@@ -1,0 +1,163 @@
+---
+title: "Inbox and email"
+description: "Message candidates from their record, keep every reply attached to the timeline, and coordinate correspondence across the hiring team with a shared inbox."
+---
+
+TryJobs keeps candidate email on the record instead of in a personal mailbox.
+Every message you send and every reply you receive is written to the shared
+mail store, so the whole hiring team can work one thread per candidate.
+
+## Before you send
+
+Set up sending in **Settings → Email & messages** before using the Inbox. On
+the **Sending and replies** tab:
+
+- Under **Email delivery**, choose Resend or SMTP, set the sender identity, and
+  send a test message.
+- Under **Reply handling**, choose **Shared mailbox** for a mailbox transport
+  or **Threaded replies** for provider-routed candidate replies. Threaded
+  replies need Resend or Postmark, the receiving hostname and the provider
+  webhook.
+
+See [email](/integrations/email) for connection and DNS details.
+
+<Info>
+  A shared mailbox and threaded replies are separate transports. Configure one
+  first, then confirm the status strip in **Inbox** says the connection is ready.
+</Info>
+
+## Send a message from a candidate record
+
+<Steps>
+  <Step title="Open the candidate">
+    Go to **Candidates**, open a candidate, and open the email composer from the
+    candidate record. If no sender is configured, TryJobs keeps the compose action
+    available from the record but does not offer Inbox replies until email is
+    configured.
+  </Step>
+  <Step title="Compose and send">
+    Choose a template if one fits, edit the rich-text body, and attach files if
+    needed. Send the message from the workspace sender identity.
+  </Step>
+  <Step title="Check the thread">
+    TryJobs stores the sent message on the candidate timeline. Replies are linked
+    to the application when the inbound provider can match the generated
+    `reply+token@domain` address.
+  </Step>
+</Steps>
+
+Templates keep common messages such as screening invitations, rejections, and
+offers consistent. Attachments sent or received remain with the thread.
+
+## Work the Inbox
+
+Open **Inbox** from the left sidebar or go to `/dashboard/inbox`. The command
+bar supports search and these filters: **All**, **Needs reply**, **Unread**,
+**Assigned to me**, **Archived**, **Replies**, **Unassigned**, **Candidates**,
+and **Assigned**.
+
+<Steps>
+  <Step title="Filter and search">
+    Choose a filter, then search by subject, participant email, candidate name,
+    preview text, or linked job/application text.
+  </Step>
+  <Step title="Open a conversation">
+    Select a person or thread. The reader shows the conversation and attachments;
+    the actions panel can link or unlink a candidate and application.
+  </Step>
+  <Step title="Reply or hand off">
+    Reply from the thread when a sender is configured. Use **Assign to** to hand
+    the conversation to a teammate, then mark it read when the next action is
+    clear.
+  </Step>
+  <Step title="Close or remove noise">
+    Use **Archive thread** for completed conversations or **Mark as spam** for
+    unwanted mail. Archived and spam threads remain separate from the active
+    queue.
+  </Step>
+</Steps>
+
+Replies sent from the Inbox and from a candidate record share the same mailbox
+store, so the timeline does not diverge. Every composer email is sent once per
+compose: the composer uses a new idempotency key for each message, so sending
+two identical messages on purpose sends two, and a double click sends one. A
+send that fails is not recorded as sent.
+
+## Email many candidates
+
+Select candidates on **Candidates** and choose **Email**. Write the subject and
+message with the candidate, job and company variables, then **Preview** the
+email for a real recipient (you can switch recipient) before **Send**. TryJobs
+queues one email per candidate through the delivery queue, so a slow provider
+does not hold the page, each email is retried with growing delays, and each
+candidate can answer you. Candidates are skipped, and counted, when they are
+sample data, their address bounced or opted out, or a variable has no value for
+them (for example no job for `{{job_title}}`).
+
+## Email & messages settings
+
+**Settings → Email & messages** is the one place for everything TryJobs emails.
+Its tabs are:
+
+| Tab | What it holds | Who sees it |
+| --- | --- | --- |
+| **Sending and replies** | Email delivery (Resend or SMTP, sender, test) and reply handling | People with **Edit workspace settings** (`settings:edit`) |
+| **Messages** | Every email TryJobs sends: which template replaces each automatic email, what triggers it, and the settings elsewhere that stop or change it | People with **Manage email templates** (`templates:manage`) |
+| **Templates** | Your email templates, their language versions and history | People with **Manage email templates** (`templates:manage`) |
+| **Delivery** | The delivery log and the suppressed addresses | People with **Edit workspace settings** (`settings:edit`) |
+
+People who manage templates without editing settings, such as recruiters, see
+**Email & messages** in Settings with only its Messages and Templates tabs. Templates used to be
+under **More → Templates**; old links open the new tab.
+
+On **Messages**, each automatic email (stage update, rejection, interview
+invitation and offer) has a picker: choose one of your templates of that type,
+or **TryJobs's built-in email**. The other emails, such as application
+confirmations, interview reminders, offer and signing reminders, portal
+sign-in links and the [daily brief](/product/ai-features#proactive-briefs)
+email, always use TryJobs's text in the recipient's language; the tab
+shows what decides whether they are sent and links to that setting. It also
+shows the current value of settings that live with their feature, such as the
+portal's application status, how offers are delivered, recruiters' sender names
+and email branding.
+
+## Email templates
+
+Templates for stage changes, rejections, offers and interviews replace the
+built-in email once they are made **active** (on the **Templates** tab, or with
+the picker on **Messages**), so a template goes live the moment it is saved:
+
+- The editor lists only the variables that type of email can fill, and refuses
+  to save a template that uses another one, because it would arrive blank.
+- Write other-language versions under **Language**. A candidate who reads email
+  in that language receives it; everyone else receives the default text.
+- **Send me a test** emails the current, unsaved text to you with example values.
+- **History** keeps what each save replaced; restore any earlier version.
+
+## Candidate-facing stage names
+
+Each pipeline stage has an optional **Shown to candidates as** name in the stage
+editor. The portal and every candidate email use it, and fall back to the stage
+name when it is empty. Give internal working names a public name. If the
+workspace hides application status from candidates (**Settings → Candidate
+portal**), stage-update emails are not sent either.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Inbox says it is not connected | No shared mailbox or threaded-reply transport is enabled | Open **Settings → Email & messages** and configure one transport under **Reply handling** |
+| Candidate reply is missing | DNS, webhook, or workspace query parameter is wrong | Check the [inbound email setup](/integrations/email), provider delivery logs, and the `?ws=<workspace-id>` value |
+| Reply button is unavailable | No sender identity is configured | Configure **Email delivery** in **Settings → Email & messages**, then send a test message |
+| Message appears twice | Providers retry deliveries | Allow TryJobs's provider-message deduplication to settle before retrying |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Email setup" icon="envelope" href="/integrations/email">
+    Connect outbound sending and inbound replies.
+  </Card>
+  <Card title="Automations" icon="workflow" href="/developers/automations">
+    Send messages automatically on stage changes.
+  </Card>
+</CardGroup>

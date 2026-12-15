@@ -1,0 +1,108 @@
+import type { ComponentType, ReactNode } from "react";
+
+import { IconTile as SharedIconTile } from "@/components/ui/icon-tile";
+import { cn } from "@/lib/utils";
+
+/**
+ * Shared building blocks for the settings surface so every section reads the
+ * same: an icon tile + title + description header and a divided key/value
+ * strip. Keeps each section card consistent without a per-file
+ * re-implementation.
+ */
+
+type IconType = ComponentType<{ className?: string }>;
+
+/**
+ * The soft rounded tile that carries a section's icon: one icon per card or
+ * section, never per row. It is the shared IconTile at settings sizes
+ * (32 / 40 / 44 px), so card headers and settings sections share one style.
+ * `tone="sage"` is the warmer variant for cards that represent a thing (a
+ * role, a policy) rather than a settings section.
+ */
+export function IconTile({
+  icon,
+  size = "md",
+  tone = "snow",
+  className,
+}: {
+  icon: IconType;
+  size?: "sm" | "md" | "lg";
+  tone?: "snow" | "sage";
+  className?: string;
+}) {
+  return (
+    <SharedIconTile
+      icon={icon}
+      tone={tone}
+      size={size === "lg" ? "2xl" : size === "sm" ? "md" : "xl"}
+      className={className}
+    />
+  );
+}
+
+export function SectionHeader({
+  icon,
+  title,
+  description,
+  badge,
+  action,
+  className,
+}: {
+  /** The section's icon, drawn in an {@link IconTile}. */
+  icon?: IconType;
+  title: ReactNode;
+  description: ReactNode;
+  badge?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between",
+        className,
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-4">
+        {icon ? <IconTile icon={icon} /> : null}
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base leading-5 font-semibold tracking-[-0.01em] text-near-ink">
+              {title}
+            </h2>
+            {badge}
+          </div>
+          <p className="max-w-prose text-sm text-muted-foreground">
+            {description}
+          </p>
+        </div>
+      </div>
+      {action ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * One cell of a divided key/value strip (account, calendar, status…). Text
+ * values, not KPIs: numbers that matter use `StatTile`.
+ */
+export function StatCell({
+  label,
+  children,
+  className,
+}: {
+  label: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("px-5 py-4", className)}>
+      <p className="text-caption font-medium text-soft-ink">{label}</p>
+      <div className="mt-1 flex min-h-6 items-center gap-2 text-body font-medium text-near-ink">
+        {children}
+      </div>
+    </div>
+  );
+}

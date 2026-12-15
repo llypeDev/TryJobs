@@ -1,0 +1,422 @@
+import "server-only";
+
+import { and, desc, eq, exists, getTableColumns, isNull, lt, or, sql } from "drizzle-orm";
+
+import { ApiError, type Cursor } from "@tryjobs/api";
+import {
+  db,
+  applications,
+  candidates,
+  jobs,
+  type Application,
+} from "@tryjobs/db";
+import {
+  DEFAULT_REJECTION_REASON_CODE,
+  TransitionError,
+  transitionApplications,
+  type ApplicationTransition,
+  type RejectionInput,
+  type TransitionActor,
+} from "@/features/applications/transitions";
+import { ConcurrencyConflictError } from "@/lib/concurrent";
+import {
+  createApplication,
+  type ApplicationChannel,
+  type CreateApplicationFailureCode,
+} from "@/features/applications/create-application";
+import {
+  actorCanAccess,
+  jobInScopeSql,
+  type ActorAccess,
+} from "@/features/workspaces/actor-access";
+import { serializeApplication } from "./application-events";
+
+/** Workspace-scoped application service for the REST API. */
+export { serializeApplication };
+
+function cursorWhere(cursor: Cursor | null) {
+  if (!cursor) return undefined;
+  const createdAt = new Date(cursor.createdAt);
+  return or(
+    lt(applications.createdAt, createdAt),
+    and(eq(applications.createdAt, createdAt), lt(applications.id, cursor.id)),
+  );
+}
+
+export async function listApplicationsForApi(input: {
+  workspaceId: string;
+  /** The member the key acts as; records outside their role scope are left out. */
+  viewer: ActorAccess;
+  jobId?: string;
+  status?: Application["status"];
+  cursor: Cursor | null;
+  limit: number;
+}): Promise<Application[]> {
+  return db
+    .select()
+    .from(applications)
+    .where(
+      and(
+        eq(applications.workspaceId, input.workspaceId),
+        jobInScopeSql(input.viewer, applications.jobId),
+        exists(
+          db
+            .select({ id: jobs.id })
+            .from(jobs)
+            .where(
+              and(
+                eq(jobs.id, applications.jobId),
+                eq(jobs.workspaceId, input.workspaceId),
+                isNull(jobs.deletedAt),
+              ),
+            ),
+        ),
+        exists(
+          db
+            .select({ id: candidates.id })
+            .from(candidates)
+            .where(
+              and(
+                eq(candidates.id, applications.candidateId),
+                eq(candidates.workspaceId, input.workspaceId),
+                isNull(candidates.deletedAt),
+              ),
+            ),
+        ),
+        input.jobId ? eq(applications.jobId, input.jobId) : undefined,
+        input.status ? eq(applications.status, input.status) : undefined,
+        cursorWhere(input.cursor),
+      ),
+    )
+    .orderBy(desc(applications.createdAt), desc(applications.id))
+    .limit(input.limit + 1);
+}
+
+export async function getApplicationForApi(input: {
+  workspaceId: string;
+  applicationId: string;
+  database?: typeof db;
+}): Promise<Application & { updatedAtVersion: string }> {
+  const database = input.database ?? db;
+  const [application] = await database
+    .select({
+      ...getTableColumns(applications),
+      updatedAtVersion: sql<string>`${applications.updatedAt}::text`,
+    })
+    .from(applications)
+    .where(
+      and(
+        eq(applications.id, input.applicationId),
+        eq(applications.workspaceId, input.workspaceId),
+        exists(
+          database
+            .select({ id: jobs.id })
+            .from(jobs)
+            .where(
+              and(
+                eq(jobs.id, applications.jobId),
+                eq(jobs.workspaceId, input.workspaceId),
+                isNull(jobs.deletedAt),
+              ),
+            ),
+        ),
+        exists(
+          database
+            .select({ id: candidates.id })
+            .from(candidates)
+            .where(
+              and(
+                eq(candidates.id, applications.candidateId),
+                eq(candidates.workspaceId, input.workspaceId),
+                isNull(candidates.deletedAt),
+              ),
+            ),
+        ),
+      ),
+    )
+    .limit(1);
+  if (!application) throw ApiError.notFound("Application not found.");
+  return application;
+}
+
+/** A refused application, as the API error clients already know. */
+function applicationFailureToApiError(code: CreateApplicationFailureCode): ApiError {
+  switch (code) {
+    case "jobNotFound":
+      return ApiError.notFound("Job not found.");
+    case "candidateNotFound":
+      return ApiError.notFound("Candidate not found.");
+    case "jobNotOpen":
+      return ApiError.unprocessable(
+        "This job is not open for applications. Only published, unexpired jobs accept them.",
+      );
+    case "notAccepting":
+      return ApiError.unprocessable(
+        "This job has no open pipeline stage to receive applications.",
+      );
+    case "alreadyApplied":
+      return ApiError.conflict("This candidate has already applied to this job.");
+    case "candidateBeingCreated":
+      return ApiError.conflict("This candidate is being created. Try again.");
+    default:
+      return ApiError.unprocessable("The application could not be created.");
+  }
+}
+
+/**
+ * Add an existing candidate to a job for a recruiter-side caller (REST API,
+ * MCP, the talent pool, "add candidate"). The job must be open on every path.
+ */
+export async function createApplicationForApi(input: {
+  workspaceId: string;
+  jobId: string;
+  candidateId: string;
+  source?: string;
+  channel?: Extract<ApplicationChannel, "api" | "mcp" | "pool" | "manual">;
+  actorUserId?: string | null;
+}): Promise<Application> {
+  const outcome = await createApplication({
+    workspaceId: input.workspaceId,
+    jobId: input.jobId,
+    channel: input.channel ?? "api",
+    source: input.source,
+    candidate: { kind: "existing", candidateId: input.candidateId },
+    actorUserId: input.actorUserId ?? null,
+  });
+  if (!outcome.ok) throw applicationFailureToApiError(outcome.code);
+  return outcome.application;
+}
+
+export type BulkApplicationItem =
+  | {
+      candidateId: string;
+      outcome: "created";
+      application: Application;
+    }
+  | {
+      candidateId: string;
+      outcome: "conflict" | "failed";
+      error: { code: string; message: string };
+    };
+
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "23505"
+  );
+}
+
+async function createBulkItem(input: {
+  workspaceId: string;
+  viewer: ActorAccess;
+  jobId: string;
+  candidateId: string;
+  source?: string;
+}): Promise<BulkApplicationItem> {
+  try {
+    // A candidate the key's creator cannot open is reported like a missing one.
+    if (!(await actorCanAccess(input.viewer, "candidate", input.candidateId))) {
+      throw ApiError.notFound("Candidate not found.");
+    }
+    const application = await createApplicationForApi(input);
+    return { candidateId: input.candidateId, outcome: "created", application };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return {
+        candidateId: input.candidateId,
+        outcome: error.code === "conflict" ? "conflict" : "failed",
+        error: { code: error.code, message: error.message },
+      };
+    }
+    if (isUniqueViolation(error)) {
+      return {
+        candidateId: input.candidateId,
+        outcome: "conflict",
+        error: {
+          code: "conflict",
+          message: "This candidate has already applied to this job.",
+        },
+      };
+    }
+    console.error("[api] bulk application item failed", error);
+    return {
+      candidateId: input.candidateId,
+      outcome: "failed",
+      error: { code: "internal", message: "Could not create application." },
+    };
+  }
+}
+
+/**
+ * Create up to 100 applications with independent transactions. A bad or
+ * duplicate candidate never rolls back successful siblings; result order
+ * exactly matches `candidateIds`.
+ */
+export async function createApplicationsBulkForApi(input: {
+  workspaceId: string;
+  /** The member the key acts as; candidates outside their role scope fail like missing ones. */
+  viewer: ActorAccess;
+  jobId: string;
+  candidateIds: string[];
+  source?: string;
+}): Promise<BulkApplicationItem[]> {
+  // Creation assigns a pipeline order from the current stage maximum. Keep a
+  // bulk request serial so its own items never race for that value.
+  const results: BulkApplicationItem[] = [];
+  for (const candidateId of input.candidateIds) {
+    results.push(
+      await createBulkItem({
+        workspaceId: input.workspaceId,
+        viewer: input.viewer,
+        jobId: input.jobId,
+        candidateId,
+        source: input.source,
+      }),
+    );
+  }
+
+  return results;
+}
+
+function mapTransitionError(error: unknown): never {
+  if (error instanceof ConcurrencyConflictError) {
+    throw ApiError.conflict("Application changed; retry request.");
+  }
+  if (error instanceof TransitionError) {
+    switch (error.code) {
+      case "notFound":
+        throw ApiError.notFound("Application not found.");
+      case "permissionDenied":
+        throw ApiError.forbidden(error.message);
+      case "offerSigningRevocationFailed":
+        throw ApiError.conflict(error.message);
+      case "offerRequired":
+        throw ApiError.unprocessable(error.message, { code: "offer_required" });
+      default:
+        throw ApiError.unprocessable(error.message);
+    }
+  }
+  throw error;
+}
+
+/** Optional rejection body of the REST API; every field has a default. */
+export type ApiRejectionInput = {
+  reasonCode?: string;
+  note?: string;
+  sendEmail?: boolean;
+  templateId?: string | null;
+  emailDelayHours?: number;
+};
+
+function rejectionDecision(
+  input: ApiRejectionInput | undefined,
+  defaultSendEmail: boolean,
+): RejectionInput {
+  return {
+    reasonCode: input?.reasonCode ?? DEFAULT_REJECTION_REASON_CODE,
+    note: input?.note || undefined,
+    sendEmail: input?.sendEmail ?? defaultSendEmail,
+    ...(input?.templateId !== undefined ? { templateId: input.templateId } : {}),
+    ...(input?.emailDelayHours !== undefined ? { emailDelayHours: input.emailDelayHours } : {}),
+  };
+}
+
+type ApiTransitionInput = {
+  workspaceId: string;
+  applicationId: string;
+  actor: TransitionActor;
+  automationRunId?: string;
+  retryOnConflict?: boolean;
+  database?: typeof db;
+};
+
+async function runApiTransition(
+  input: ApiTransitionInput,
+  transition: ApplicationTransition,
+): Promise<Application> {
+  try {
+    const result = await transitionApplications({
+      workspaceId: input.workspaceId,
+      actor: input.actor,
+      applicationIds: [input.applicationId],
+      transition,
+      automationRunId: input.automationRunId,
+      retryOnConflict: input.retryOnConflict,
+      database: input.database,
+    });
+    return result.applications[0]!.application;
+  } catch (error) {
+    return mapTransitionError(error);
+  }
+}
+
+/**
+ * REST / automation stage move. A destination of kind rejected or hired is
+ * routed through the reject / hire transition, so it needs that permission and
+ * carries the same side effects. `rejection` applies to a rejected stage; the
+ * default is reason "other" with no candidate email (a move never emailed a
+ * rejection before; pass `sendEmail: true` to opt in).
+ */
+export function moveApplicationStageForApi(
+  input: ApiTransitionInput & {
+    toStageId: string;
+    rejection?: ApiRejectionInput;
+    /** For a hired destination without an accepted offer: why hire anyway. */
+    withoutOfferReason?: string;
+  },
+): Promise<Application> {
+  return runApiTransition(input, {
+    kind: "move",
+    toStageId: input.toStageId,
+    terminalDestination: "route",
+    rejection: rejectionDecision(input.rejection, false),
+    ...(input.withoutOfferReason ? { withoutOfferReason: input.withoutOfferReason } : {}),
+  });
+}
+
+/**
+ * REST / automation hire. Needs an accepted offer on the application, or a
+ * `withoutOfferReason` (recorded in the timeline and the `application.hired`
+ * event); otherwise it fails with 422 `offer_required`.
+ */
+export function hireApplicationForApi(
+  input: ApiTransitionInput & { withoutOfferReason?: string },
+): Promise<Application> {
+  return runApiTransition(input, {
+    kind: "hire",
+    ...(input.withoutOfferReason ? { withoutOfferReason: input.withoutOfferReason } : {}),
+  });
+}
+
+/**
+ * REST / automation reject. Without `rejection` it records reason "other" and
+ * emails the candidate, the behavior before a body existed.
+ */
+export function rejectApplicationForApi(
+  input: ApiTransitionInput & { rejection?: ApiRejectionInput },
+): Promise<Application> {
+  return runApiTransition(input, {
+    kind: "reject",
+    rejection: rejectionDecision(input.rejection, true),
+  });
+}
+
+/**
+ * Withdraw or reactivate from a workflow. Reactivation does not email the
+ * candidate unless `sendEmail` is true, so it can undo a mistaken rejection.
+ */
+export function setApplicationStatusForWorkflow(
+  input: ApiTransitionInput & {
+    status: "active" | "withdrawn";
+    sendEmail?: boolean;
+  },
+): Promise<Application> {
+  return runApiTransition(
+    input,
+    input.status === "withdrawn"
+      ? { kind: "withdraw" }
+      : { kind: "reactivate", sendEmail: input.sendEmail ?? false },
+  );
+}

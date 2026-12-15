@@ -1,0 +1,329 @@
+import "server-only";
+
+import { and, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
+
+import { ApiError, type Cursor } from "@tryjobs/api";
+import { db, candidates, type Candidate } from "@tryjobs/db";
+import type {
+  CandidateEducationEntry,
+  CandidateExperienceEntry,
+} from "@tryjobs/db";
+
+import { hasNoHiredApplication } from "@/features/candidates/lifecycle-sql";
+import { validateEntityCustomFields } from "@/features/custom-fields/server";
+import { sanitizeStoredValues } from "@/features/custom-fields/shared";
+import { candidateScopeSql } from "@/features/search/scope";
+import { type ActorAccess } from "@/features/workspaces/actor-access";
+import { emitWebhookEvent } from "@/server/webhooks/emit";
+import {
+  persistDomainEvent,
+  publishPersistedDomainEvents,
+} from "@/server/events/emit";
+import { logAuditEvent } from "@/lib/audit-log";
+
+/** Workspace-scoped candidate service for the REST API. */
+
+export type CandidateApiInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string | null;
+  address?: string | null;
+  location?: string | null;
+  headline?: string | null;
+  summary?: string | null;
+  linkedinUrl?: string | null;
+  githubUrl?: string | null;
+  websiteUrl?: string | null;
+  educationEntries?: CandidateEducationEntry[] | null;
+  experienceEntries?: CandidateExperienceEntry[] | null;
+  /** Custom field values by key; on update only the keys sent change, null clears. */
+  customFields?: Record<string, unknown>;
+};
+
+/** Validates API custom field values, or throws a 422 naming the field. */
+async function apiCustomFields(input: {
+  workspaceId: string;
+  values: Record<string, unknown> | undefined;
+  existing?: unknown;
+  mode: "merge" | "replace";
+}) {
+  const result = await validateEntityCustomFields({
+    workspaceId: input.workspaceId,
+    entity: "candidate",
+    values: input.values ?? {},
+    existing: sanitizeStoredValues(input.existing),
+    mode: input.mode,
+    enforceRequired: true,
+  });
+  if (!result.ok) throw ApiError.unprocessable(result.error);
+  return result.values;
+}
+
+export function serializeCandidate(candidate: Candidate) {
+  return {
+    id: candidate.id,
+    firstName: candidate.firstName,
+    lastName: candidate.lastName,
+    email: candidate.email,
+    phone: candidate.phone,
+    address: candidate.address,
+    location: candidate.address ?? candidate.location,
+    headline: candidate.headline,
+    summary: candidate.summary,
+    linkedinUrl: candidate.linkedinUrl,
+    githubUrl: candidate.githubUrl,
+    websiteUrl: candidate.websiteUrl,
+    educationEntries: candidate.educationEntries,
+    experienceEntries: candidate.experienceEntries,
+    /** Stored custom field values, keyed by field key. */
+    customFields: sanitizeStoredValues(candidate.customFields),
+    createdAt: candidate.createdAt.toISOString(),
+    updatedAt: candidate.updatedAt.toISOString(),
+  };
+}
+
+function cursorWhere(cursor: Cursor | null) {
+  if (!cursor) return undefined;
+  const createdAt = new Date(cursor.createdAt);
+  return or(
+    lt(candidates.createdAt, createdAt),
+    and(eq(candidates.createdAt, createdAt), lt(candidates.id, cursor.id)),
+  );
+}
+
+export async function listCandidatesForApi(input: {
+  workspaceId: string;
+  /** The member the key acts as; records outside their role scope are left out. */
+  viewer: ActorAccess;
+  cursor: Cursor | null;
+  limit: number;
+}): Promise<Candidate[]> {
+  return db
+    .select()
+    .from(candidates)
+    .where(
+      and(
+        eq(candidates.workspaceId, input.workspaceId),
+        isNull(candidates.deletedAt),
+        candidateScopeSql(input.viewer, candidates.id),
+        cursorWhere(input.cursor),
+      ),
+    )
+    .orderBy(desc(candidates.createdAt), desc(candidates.id))
+    .limit(input.limit + 1);
+}
+
+export async function getCandidateForApi(input: {
+  workspaceId: string;
+  candidateId: string;
+}): Promise<Candidate> {
+  const [candidate] = await db
+    .select()
+    .from(candidates)
+    .where(
+      and(
+        eq(candidates.id, input.candidateId),
+        eq(candidates.workspaceId, input.workspaceId),
+        isNull(candidates.deletedAt),
+      ),
+    )
+    .limit(1);
+  if (!candidate) throw ApiError.notFound("Candidate not found.");
+  return candidate;
+}
+
+export async function createCandidateForApi(input: {
+  workspaceId: string;
+  /** The member the key acts as. Recorded as the creator, which keeps the new candidate visible to a role limited to specific jobs. */
+  actorUserId: string;
+  values: CandidateApiInput;
+}): Promise<Candidate> {
+  const email = input.values.email.trim().toLowerCase();
+  const customFields = await apiCustomFields({
+    workspaceId: input.workspaceId,
+    values: input.values.customFields,
+    mode: "replace",
+  });
+
+  const { candidate, event } = await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ id: candidates.id })
+      .from(candidates)
+      .where(
+        and(
+          eq(candidates.workspaceId, input.workspaceId),
+          sql`lower(${candidates.email}) = ${email}`,
+        ),
+      )
+      .limit(1);
+    if (existing) {
+      throw ApiError.conflict("A candidate with this email already exists.");
+    }
+    const [created] = await tx
+      .insert(candidates)
+      .values({
+        workspaceId: input.workspaceId,
+        firstName: input.values.firstName,
+        lastName: input.values.lastName,
+        email,
+        phone: input.values.phone ?? null,
+        address: input.values.address ?? null,
+        headline: input.values.headline ?? null,
+        summary: input.values.summary ?? null,
+        linkedinUrl: input.values.linkedinUrl ?? null,
+        githubUrl: input.values.githubUrl ?? null,
+        websiteUrl: input.values.websiteUrl ?? null,
+        educationEntries: input.values.educationEntries ?? [],
+        experienceEntries: input.values.experienceEntries ?? [],
+        customFields,
+      })
+      .returning();
+    if (!created) throw ApiError.internal("Candidate could not be created.");
+    return {
+      candidate: created,
+      event: await persistDomainEvent(tx, {
+        name: "candidate.created",
+        workspaceId: input.workspaceId,
+        aggregateType: "candidate",
+        aggregateId: created.id,
+        payload: { candidate: serializeCandidate(created) },
+      }),
+    };
+  });
+
+  await publishPersistedDomainEvents([event]);
+  await emitWebhookEvent(input.workspaceId, "candidate.created", {
+    candidate: serializeCandidate(candidate),
+    eventId: event.eventId,
+  }, { skipDomainEvent: true, eventId: event.eventId });
+  await logAuditEvent({
+    workspaceId: input.workspaceId,
+    actorId: input.actorUserId,
+    action: "candidate.created",
+    resourceType: "candidate",
+    resourceId: candidate.id,
+    severity: "info",
+    metadata: { via: "api" },
+  });
+  return candidate;
+}
+
+export async function updateCandidateForApi(input: {
+  workspaceId: string;
+  actorUserId: string;
+  candidateId: string;
+  values: Partial<CandidateApiInput>;
+}): Promise<Candidate> {
+  const existing = await getCandidateForApi({
+    workspaceId: input.workspaceId,
+    candidateId: input.candidateId,
+  });
+  const customFields =
+    input.values.customFields === undefined
+      ? undefined
+      : await apiCustomFields({
+          workspaceId: input.workspaceId,
+          values: input.values.customFields,
+          existing: existing.customFields,
+          mode: "merge",
+        });
+
+  const { updated, event } = await db.transaction(async (tx) => {
+    const [candidate] = await tx
+      .update(candidates)
+      .set({
+        firstName: input.values.firstName ?? existing.firstName,
+        lastName: input.values.lastName ?? existing.lastName,
+        phone: input.values.phone ?? existing.phone,
+        address: input.values.address ?? existing.address,
+        headline: input.values.headline ?? existing.headline,
+        summary: input.values.summary ?? existing.summary,
+        linkedinUrl: input.values.linkedinUrl ?? existing.linkedinUrl,
+        githubUrl: input.values.githubUrl ?? existing.githubUrl,
+        websiteUrl: input.values.websiteUrl ?? existing.websiteUrl,
+        educationEntries:
+          input.values.educationEntries ?? existing.educationEntries,
+        experienceEntries:
+          input.values.experienceEntries ?? existing.experienceEntries,
+        customFields: customFields ?? existing.customFields,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(candidates.id, input.candidateId),
+          eq(candidates.workspaceId, input.workspaceId),
+        ),
+      )
+      .returning();
+    if (!candidate) throw ApiError.notFound("Candidate not found.");
+    return {
+      updated: candidate,
+      event: await persistDomainEvent(tx, {
+        name: "candidate.updated",
+        workspaceId: input.workspaceId,
+        aggregateType: "candidate",
+        aggregateId: candidate.id,
+        payload: { candidate: serializeCandidate(candidate) },
+      }),
+    };
+  });
+
+  await publishPersistedDomainEvents([event]);
+  await emitWebhookEvent(input.workspaceId, "candidate.updated", {
+    candidate: serializeCandidate(updated),
+    eventId: event.eventId,
+  }, { skipDomainEvent: true, eventId: event.eventId });
+  await logAuditEvent({
+    workspaceId: input.workspaceId,
+    actorId: input.actorUserId,
+    action: "candidate.updated",
+    resourceType: "candidate",
+    resourceId: input.candidateId,
+    severity: "info",
+    metadata: { via: "api" },
+  });
+  return updated;
+}
+
+/**
+ * Move a candidate to the trash, like the dashboard: it is reversible, refused
+ * while the candidate has a hired application, and recorded as
+ * `candidate.trashed`. Permanent erasure stays a dashboard operation.
+ */
+export async function deleteCandidateForApi(input: {
+  workspaceId: string;
+  actorUserId: string;
+  candidateId: string;
+}): Promise<void> {
+  await getCandidateForApi({
+    workspaceId: input.workspaceId,
+    candidateId: input.candidateId,
+  });
+  const trashed = await db
+    .update(candidates)
+    .set({ deletedAt: new Date(), updatedAt: new Date() })
+    .where(
+      and(
+        eq(candidates.id, input.candidateId),
+        eq(candidates.workspaceId, input.workspaceId),
+        isNull(candidates.deletedAt),
+        hasNoHiredApplication(input.workspaceId),
+      ),
+    )
+    .returning({ id: candidates.id });
+  if (trashed.length === 0) {
+    throw ApiError.conflict(
+      "This candidate has a hired application and cannot be deleted.",
+    );
+  }
+  await logAuditEvent({
+    workspaceId: input.workspaceId,
+    actorId: input.actorUserId,
+    action: "candidate.trashed",
+    resourceType: "candidate",
+    resourceId: input.candidateId,
+    severity: "warning",
+    metadata: { via: "api" },
+  });
+}

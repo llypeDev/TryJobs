@@ -1,0 +1,125 @@
+---
+title: "How TryJobs's core hiring loop fits together"
+sidebarTitle: "Using TryJobs"
+description: "How TryJobs's core concepts — jobs, candidates, pipelines, interviews, offers, and the candidate portal — connect into a single end-to-end hiring workflow."
+---
+
+TryJobs is built around one loop: post a job, collect applications, move
+candidates through a pipeline, schedule and document interviews, send an offer,
+and close the hire. Everything else, the candidate portal, automations, inbox,
+documents, AI, reports, connects into that loop.
+
+## The core loop
+
+```
+Job (open) → Application → Pipeline stage → Interview → Scorecard → Offer → Hired
+```
+
+Each step is a record in TryJobs. Records link to each other, so you can read
+the full history of a candidate's journey without leaving the application view.
+
+## Where to start
+
+| You want to… | Go to |
+| --- | --- |
+| Post a new role | [Jobs](/product/jobs) |
+| Review applications | [Candidates and pipeline](/product/candidates-and-pipeline) |
+| Schedule an interview | [Interviews and scheduling](/product/interviews-and-scheduling) |
+| Send an offer | [Offers and signatures](/product/offers-and-signatures) |
+| Reply to a candidate | [Inbox and email](/product/inbox-and-email) |
+| Request a document | [Documents](/product/documents) |
+| See the career page | [Career page](/product/career-page) |
+| Let candidates self-track | [Candidate portal](/product/candidate-portal) |
+| Measure pipeline health | [Reports and analytics](/product/reports-and-analytics) |
+
+## How data is organized
+
+**Workspace** — everything belongs to a workspace. Members, jobs, candidates,
+settings, and integrations are all workspace-scoped.
+
+**Job** — a role you are hiring for. A job has a pipeline of stages, a hiring
+team, a public listing on the career page, and an application form.
+
+**Candidate** — a person. One candidate can apply to multiple jobs. Their
+profile, notes, tags, and files are shared across all their applications.
+
+**Application** — the relationship between a candidate and a job. An application
+has a stage, a status, a scorecard set, and an offer. Moving an application
+through stages is how the pipeline works.
+
+**Interview** — a scheduled event on an application. TryJobs creates calendar
+events for the interviewer and candidate, syncs with Google Calendar or Outlook,
+and generates a video link if you have Zoom or Meet configured.
+
+**Scorecard** — structured feedback an interviewer submits after an interview.
+Scorecards are per-application and roll up into a decision view for the hiring
+team.
+
+**Offer** — a formal offer tied to an application. TryJobs tracks the state
+(`draft → sent → accepted / declined / withdrawn`) and collects a signature
+through TryJobs Sign or DocuSeal.
+
+**Talent pool** — a collection of candidates not tied to a specific open role.
+Use it to keep track of strong candidates for future openings.
+
+## Where things are
+
+The top navigation has four groups. **Hiring** holds Jobs, Pipeline, Offers and
+Inbox. **People** holds Candidates, Talent pool and Team. **Work** holds Tasks,
+the Review queue (the applications and feedback waiting on you) and Calendar.
+**More** holds the Career page, Automations and Documents. Email templates are
+in **Settings → Email & messages**.
+
+## Vocabulary
+
+TryJobs uses one word per concept. These are the terms used across the interface,
+and the ones to keep when translating.
+
+| Say | For | Not |
+| --- | --- | --- |
+| **Job** | What you are hiring for: it has a pipeline, a hiring team and a public page | position, vacancy, posting, opening, "role" |
+| **Openings** | How many people a job hires (the headcount) | positions, seats |
+| **Role** | A workspace permission role (Owner, Recruiter) or a hiring-team role | a job |
+| **Application** | One candidate applying to one job; counts of items in a pipeline, stage or job are applications | candidate, when counting |
+| **Candidate** | The person | applicant (except in "Applicants" for people who applied) |
+| **Pipeline** | The ordered stages of one job | process, funnel (funnel only in Reports) |
+| **Stage** | A step in a pipeline | column, step |
+| **Reject / Rejected** | Closing an application as not moving forward, with a reason | discard, turn down, disqualify |
+| **Not selected** | The same outcome, as candidates read it (portal and emails only) | rejected |
+| **Offer** | A formal offer on an application: draft, sent, accepted, declined, expired, withdrawn | |
+| **Inbox** | The place for candidate email conversations; a reply is one message in it | replies (as a place) |
+| **Review queue** | Your applications waiting on a review or feedback | |
+
+Candidate-facing text (the career page, the portal, emails and offer letters)
+may say "role" or "position" when that reads naturally to a candidate.
+
+## Roles and who can do what
+
+| Role | Typical responsibilities |
+| --- | --- |
+| Owner | Full access; configure workspace, security, integrations |
+| Admin | Full explicit permissions, tunable |
+| Recruiter | Run the pipeline end-to-end: jobs, candidates, offers, documents |
+| Hiring manager | Approve jobs, view pipeline, provide interview feedback |
+| Custom role | Any combination of permissions you define |
+
+See [access control](/security/access-control) for the full permission list and
+how to scope roles by department, region, or assigned jobs only.
+
+## What the candidate sees
+
+Candidates interact with TryJobs through two surfaces:
+
+1. **Career page** — public job board where they browse and apply.
+2. **Candidate portal** — authenticated self-service area to track applications,
+   upload documents, and manage their data.
+
+Neither surface exposes internal notes, scorecards, other candidates, or
+workspace configuration.
+
+## Next steps
+
+If you are new, follow the [first-hire tutorial](/tutorials/first-hire) — it
+walks through the entire loop from posting a job to marking a hire in one
+linear sequence. If a specific area is unclear, jump to its page directly from
+the table above.

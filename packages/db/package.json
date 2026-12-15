@@ -1,0 +1,33 @@
+{
+  "name": "@tryjobs/db",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:verify-migrations": "tsx scripts/verify-migrations.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:push": "drizzle-kit push",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:seed:demo": "tsx scripts/seed-demo.ts",
+    "db:migrate:local": "tsx scripts/migrate.ts",
+    "db:backfill-usernames": "tsx scripts/backfill-usernames.ts",
+    "db:backfill-signature-fields": "tsx scripts/backfill-signature-fields.ts",
+    "test": "node --import tsx --test test/*.test.ts scripts/*.test.ts"
+  },
+  "dependencies": {
+    "@tryjobs/config": "workspace:*",
+    "@tryjobs/storage": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^3.4.10"
+  },
+  "devDependencies": {
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./stage-kind": "./src/stage-kind.ts"
+  }
+}

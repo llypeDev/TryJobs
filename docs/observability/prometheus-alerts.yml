@@ -1,0 +1,115 @@
+groups:
+  - name: tryjobs-operational
+    rules:
+      - alert: TryJobsCronJobFailures
+        expr: increase(tryjobs_cron_runs_failed_total[15m]) > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: TryJobs scheduled job failed
+          description: Inspect the cron run counters and structured logs for the failing job.
+      - alert: TryJobsSSEDeliveryLatencyHigh
+        expr: histogram_quantile(0.95, rate(tryjobs_sse_delivery_latency_seconds_bucket[10m])) > 2
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: TryJobs realtime delivery is slow
+          description: p95 SSE delivery latency exceeded two seconds.
+      - alert: TryJobsHTTP5xxRateHigh
+        expr: sum(rate(tryjobs_http_requests_total{status="5xx"}[5m])) / clamp_min(sum(rate(tryjobs_http_requests_total[5m])), 1) > 0.05
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: TryJobs HTTP error rate is high
+          description: More than five percent of requests are returning 5xx responses.
+      - alert: TryJobsEvaluationDeadLetter
+        expr: tryjobs_evaluation_jobs{state="dead_letter"} > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: Candidate evaluations are in dead letter
+          description: Investigate the evaluation job error and replay only after human review.
+      - alert: TryJobsEvaluationQueueStale
+        expr: tryjobs_evaluation_jobs{state="stale"} > 0
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: Candidate evaluation worker is stale
+          description: A running evaluation has held its lock for more than 15 minutes.
+      - alert: TryJobsCandidateDeletionDeadLetter
+        expr: tryjobs_candidate_deletion_jobs{state="dead_letter"} > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: Candidate deletion jobs are in dead letter
+          description: Investigate the recorded deletion error and replay only after the underlying issue is fixed.
+      - alert: TryJobsCandidateDeletionBlocked
+        expr: tryjobs_candidate_deletion_jobs{state="blocked"} > 0
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: Candidate deletion is blocked
+          description: Review the legal hold owner and deadline before replaying the erasure.
+      - alert: TryJobsCandidateDeletionFailures
+        expr: tryjobs_candidate_deletion_jobs{state="failed"} > 10
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Candidate deletion failures are accumulating
+          description: Inspect storage, database, or external-provider errors before the queue reaches dead letter.
+      - alert: TryJobsCandidateDeletionQueueStale
+        expr: tryjobs_candidate_deletion_jobs{state="stale"} > 0
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: Candidate deletion worker is stale
+          description: A deletion worker has held its lock for more than 15 minutes and should be recovered automatically.
+      - alert: TryJobsRetentionCronFailure
+        expr: increase(tryjobs_http_requests_total{route="/api/cron/retention-enforcement",status="5xx"}[15m]) > 0 or increase(tryjobs_cron_runs_failed_total[15m]) > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: Retention enforcement failed
+          description: Check retention job logs before changing retention settings or deleting records manually.
+      - alert: TryJobsSlackDeliveryDeadLetter
+        expr: increase(tryjobs_slack_deliveries_total{status="dead_letter"}[15m]) > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: Slack notification was dead-lettered
+          description: Inspect the Slack delivery history, correct the channel or installation, then replay intentionally.
+      - alert: TryJobsSlackDeliveryFailures
+        expr: increase(tryjobs_slack_deliveries_total{status="failed"}[10m]) > 10
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Slack notification failures are increasing
+          description: Check Slack rate limits, network health, and the workspace installation before messages accumulate.
+      - alert: TryJobsMailDeliveryUnknown
+        expr: tryjobs_mail_idempotency_keys{state="unknown"} > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: Mail delivery outcome requires reconciliation
+          description: A provider outcome was not confirmed. Check the provider before marking the reservation sent or retryable.
+      - alert: TryJobsMailDeliveryStale
+        expr: tryjobs_mail_idempotency_keys{state="stale"} > 0
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: Mail delivery worker has stale sends
+          description: A mail reservation has remained sending beyond the lease and should be normalized by mail-reconciliation.
+      - alert: TryJobsWorkflowUncertainNode
+        expr: tryjobs_workflow_uncertain_nodes > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: Workflow action needs external reconciliation
+          description: An automation node has an ambiguous provider outcome. Reconcile the provider effect before resuming the run; do not blindly replay it.
+      - alert: TryJobsWorkflowRunStale
+        expr: tryjobs_workflow_runs_stale > 0
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: Workflow worker has stale runs
+          description: A v2 workflow lease or node attempt is stale. Inspect worker heartbeats and scheduler health; takeover is safe only through the fenced runtime.

@@ -1,0 +1,9 @@
+[Unit]
+Description=TryJobs deployment monitor
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/tryjobs-monitor.env
+ExecStart=/usr/local/lib/tryjobs/tryjobs-monitor.sh

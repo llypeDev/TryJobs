@@ -1,0 +1,29 @@
+{
+  "name": "@tryjobs/emails",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.tsx"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tryjobs/config": "workspace:*",
+    "@react-email/render": "^2.3.1",
+    "next-intl": "4.16.2",
+    "nodemailer": "^10.6.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-email": "6.11.17",
+    "resend": "^6.41.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
+  }
+}

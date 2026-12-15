@@ -1,0 +1,182 @@
+---
+title: "Webhooks"
+description: "Subscribe to TryJobs domain events, verify HMAC signatures, handle retries with exponential backoff, and replay failed webhook deliveries from the dashboard."
+---
+
+Webhooks notify external systems after TryJobs records a domain change. Delivery
+is durable and at-least-once: your receiver must be idempotent.
+
+## Create an endpoint
+
+1. Open **Settings → Developers → Webhooks**.
+2. Enter an HTTPS endpoint and select event types.
+3. Store the signing secret — it begins with `whsec_` — in your secret manager.
+4. Send a test delivery and confirm a `2xx` response.
+
+TryJobs blocks loopback, private, link-local, and metadata destinations by default.
+For a controlled internal deployment, an owner may set
+`TRYJOBS_ALLOW_PRIVATE_WEBHOOKS=true`.
+
+## Verify the signature
+
+Every delivery includes an `x-tryjobs-signature-256` header with the format:
+
+```text
+t=<unix-seconds>,v1=<hex-hmac>
+```
+
+The HMAC-SHA256 is computed over `${t}.${rawBody}` keyed by the endpoint
+secret. The timestamp lets receivers reject replayed deliveries (TryJobs's
+default tolerance window is 5 minutes).
+
+Always verify the raw request body **before** parsing JSON.
+
+```ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function verifyTryJobsWebhook(
+  rawBody: string,
+  signatureHeader: string | null,
+  secret: string,
+  toleranceSeconds = 300,
+): boolean {
+  if (!signatureHeader) return false;
+
+  // Parse t=<unix>,v1=<hex>
+  const parts = Object.fromEntries(
+    signatureHeader.split(",").map((kv) => kv.split("=") as [string, string]),
+  );
+  const t = Number.parseInt(parts.t ?? "", 10);
+  const v1 = parts.v1;
+  if (Number.isNaN(t) || !v1) return false;
+
+  // Reject stale timestamps
+  const now = Math.floor(Date.now() / 1000);
+  if (Math.abs(now - t) > toleranceSeconds) return false;
+
+  // Constant-time HMAC comparison
+  const expected = createHmac("sha256", secret)
+    .update(`${t}.${rawBody}`)
+    .digest("hex");
+
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(v1, "utf8");
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+```
+
+```ts
+// Express example
+import express from "express";
+
+const app = express();
+
+app.post(
+  "/tryjobs/events",
+  express.raw({ type: "application/json" }),
+  (req, res) => {
+    const valid = verifyTryJobsWebhook(
+      req.body.toString(),
+      req.headers["x-tryjobs-signature-256"] as string ?? null,
+      process.env.TRYJOBS_WEBHOOK_SECRET!,
+    );
+    if (!valid) return res.status(400).json({ error: "invalid_signature" });
+
+    const event = JSON.parse(req.body.toString());
+    res.status(200).json({ received: true });
+
+    // Deduplicate and process asynchronously
+    processEvent(event).catch(console.error);
+  },
+);
+```
+
+## Receiver contract
+
+- Return `2xx` after durable acceptance, not after completing a slow workflow.
+- Deduplicate by `event.id` — delivery is at-least-once.
+- Persist the event before enqueueing downstream work.
+- Treat unknown event types as accepted and observable.
+- Return `4xx` for an invalid signature, `5xx` for a transient failure.
+
+## Event types
+
+| Event | When it fires |
+| --- | --- |
+| `application.created` | An application was created, from any channel (career page, public API, candidate portal, REST API, MCP, talent pool, import or **Add candidate**). The payload always has `application` (with `source`), `candidate` (`id`, `email`, `name`), `job` (`id`, `title`) and `source`. |
+| `application.stage_changed` | Application moved to a different stage |
+| `application.status_changed` | Application status changed (`fromStatus`, `toStatus`) |
+| `application.hired` | Application marked as hired. When it was hired without an accepted offer, the payload carries `hiredWithoutOffer.reason` |
+| `application.rejected` | Application rejected, with the `rejection.reasonCode` |
+| `application.withdrawn` | Application withdrawn, by the candidate, a recruiter or because the candidate was hired for another role |
+| `candidate.created` | Candidate record created |
+| `candidate.updated` | Candidate profile updated |
+| `candidate.referred` | A candidate was referred |
+| `candidate.referral_deleted` | A referral was removed |
+| `interview.scheduled` | Interview created |
+| `interview.rescheduled` | Interview time or details changed |
+| `interview.canceled` | Interview canceled |
+| `interview.completed` | Interview marked complete |
+| `interview.no_show` | Candidate did not attend |
+| `offer.created` | An offer was drafted |
+| `offer.sent` | An offer reached the candidate |
+| `offer.accepted` | The candidate accepted the offer (also fires `application.hired`) |
+| `offer.declined` | The candidate declined the offer |
+| `offer.withdrawn` | The offer was withdrawn, by hand or because its application was closed (`reason`) |
+| `offer.expired` | The offer passed its respond-by date without an answer |
+| `scorecard.submitted` | Interview feedback was submitted or updated (`resubmitted`) |
+| `task.created` | Task created |
+| `task.updated` | Task changed |
+| `task.completed` | Task marked done |
+| `task.deleted` | Task deleted |
+| `document.signature_sent` | A document was sent for signature |
+| `document.signature_changed` | A signer viewed, signed or declined |
+| `document.signature_voided` | A signature request was voided |
+| `job.published` | Job published or reopened. The payload carries the `job` and `previousStatus`. |
+| `job.updated` | Job content edited, unpublished back to draft (`change: "unpublished"`), or restored from the trash (`change: "restored"`) |
+| `job.closed` | Job closed, with a `reason`: `filled`, `cancelled`, `on_hold`, `expired` or `other` (a trashed job closes as `cancelled`) |
+| `requisition.created` | A [requisition](/product/requisitions) was created (as a draft) |
+| `requisition.submitted` | A requisition was sent for approval; the payload names the `approverId` |
+| `requisition.approved` | The approver approved the requisition |
+| `requisition.rejected` | The approver rejected it; the payload carries the `comment` |
+| `requisition.cancelled` | The requisition was cancelled |
+| `evaluation.completed` | An AI evaluation finished |
+| `webhook.received` | TryJobs received a payload on an inbound webhook |
+
+`offer.*` payloads carry `offer` (the same shape the REST API returns),
+`application`, `candidate` and `job`. Every event has an `eventId`; use it to
+deduplicate.
+
+Webhooks are durable: if TryJobs stops between recording a change and queueing
+its delivery, the scheduler rebuilds the missing delivery from the event log
+within a few minutes (events from the last two hours, to endpoints that
+already existed when the event happened).
+
+## Delivery and retries
+
+Failed deliveries are retried by the scheduler with exponential backoff:
+
+| Attempt | Delay |
+| ---: | --- |
+| 1 | 1 minute |
+| 2 | 5 minutes |
+| 3 | 30 minutes |
+| 4 | 2 hours |
+| 5 | 6 hours |
+| 6 | 24 hours |
+
+After 6 failed attempts, the delivery is marked permanently failed. Owners can
+inspect delivery attempts and use **Replay** from the delivery history after
+correcting the receiver.
+
+## Secret format
+
+Webhook secrets generated by TryJobs begin with `whsec_` and contain 32 bytes
+of cryptographically random data encoded as base64url. Rotate the secret by
+deleting and recreating the endpoint.
+
+<Note>
+  Webhooks are for durable external reactions. For browser UI updates inside a
+  TryJobs workspace, use [realtime events](/developers/realtime).
+</Note>

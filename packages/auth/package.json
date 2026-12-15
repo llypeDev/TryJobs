@@ -1,0 +1,32 @@
+{
+  "name": "@tryjobs/auth",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./cookies": "./src/cookies.ts",
+    "./next": "./src/next.ts",
+    "./setup": "./src/setup.ts",
+    "./server": "./src/auth.ts",
+    "./saml-config": "./src/saml-config.ts",
+    "./crypto": "./src/crypto-adapter.ts",
+    "./derive-subkey": "./src/derive-subkey.ts"
+  },
+  "dependencies": {
+    "@better-auth/sso": "^1.7.29",
+    "@tryjobs/config": "workspace:*",
+    "@tryjobs/db": "workspace:*",
+    "@tryjobs/emails": "workspace:*",
+    "better-auth": "^1.7.29",
+    "drizzle-orm": "0.45.4",
+    "fast-xml-parser": "5.12.1",
+    "resend": "^6.41.0"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

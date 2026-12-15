@@ -1,0 +1,31 @@
+name: curious-monkey
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tryjobs-postgres
+    restart: unless-stopped
+    mem_limit: ${TRYJOBS_DEV_POSTGRES_MEMORY:-512m}
+    cpus: ${TRYJOBS_DEV_POSTGRES_CPUS:-1.0}
+    shm_size: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: ${TRYJOBS_DEV_LOG_MAX_SIZE:-10m}
+        max-file: ${TRYJOBS_DEV_LOG_MAX_FILES:-2}
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - tryjobs_postgres:/var/lib/postgresql/data
+
+volumes:
+  tryjobs_postgres:

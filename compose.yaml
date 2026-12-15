@@ -1,0 +1,239 @@
+name: tryjobs
+
+x-tryjobs-image: &tryjobs-image ${TRYJOBS_IMAGE:?Set TRYJOBS_IMAGE to an immutable tag or digest}
+x-logging: &tryjobs-logging
+  driver: json-file
+  options:
+    max-size: ${TRYJOBS_LOG_MAX_SIZE:-10m}
+    max-file: ${TRYJOBS_LOG_MAX_FILES:-3}
+x-tryjobs-env: &tryjobs-env
+  NODE_ENV: production
+  TRYJOBS_URL: ${TRYJOBS_URL:?Set TRYJOBS_URL}
+  TRYJOBS_VERSION: ${TRYJOBS_VERSION:?Set TRYJOBS_VERSION}
+  DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB}
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
+  AI_ENCRYPTION_KEY: ${AI_ENCRYPTION_KEY:-}
+  STORAGE_UPLOAD_SECRET: ${STORAGE_UPLOAD_SECRET:?Set STORAGE_UPLOAD_SECRET}
+  CRON_SECRET: ${CRON_SECRET:?Set CRON_SECRET}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+  TRYJOBS_SETUP_SECRET: ${TRYJOBS_SETUP_SECRET:?Set TRYJOBS_SETUP_SECRET}
+  TRYJOBS_INITIAL_ADMIN_EMAIL: ${TRYJOBS_INITIAL_ADMIN_EMAIL:?Set TRYJOBS_INITIAL_ADMIN_EMAIL}
+  TRYJOBS_ORG_NAME: ${TRYJOBS_ORG_NAME:-}
+  STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+  UPLOADS_DIR: /data/uploads
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_REGION: ${S3_REGION:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
+  TRYJOBS_ALLOW_PRIVATE_WEBHOOKS: ${TRYJOBS_ALLOW_PRIVATE_WEBHOOKS:-false}
+  TRYJOBS_ALLOW_PRIVATE_MAIL_HOSTS: ${TRYJOBS_ALLOW_PRIVATE_MAIL_HOSTS:-false}
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+  EMAIL_FROM: ${EMAIL_FROM:-}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+  MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+  LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+  LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+  SLACK_CLIENT_ID: ${SLACK_CLIENT_ID:-}
+  SLACK_CLIENT_SECRET: ${SLACK_CLIENT_SECRET:-}
+  ZOOM_CLIENT_ID: ${ZOOM_CLIENT_ID:-}
+  ZOOM_CLIENT_SECRET: ${ZOOM_CLIENT_SECRET:-}
+  ZOOM_WEBHOOK_URL: ${ZOOM_WEBHOOK_URL:-}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  # "memory" (single instance) or "database" (several app replicas).
+  RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
+  # Comma-separated reverse proxy IPs whose X-Forwarded-For header is trusted.
+  TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
+  # Both fall back to the key they default to in the app when left unset.
+  NATIVE_SIGN_SESSION_SECRET: ${NATIVE_SIGN_SESSION_SECRET:-${AI_ENCRYPTION_KEY}}
+  AUTOMATION_PREVIEW_SECRET: ${AUTOMATION_PREVIEW_SECRET:-${BETTER_AUTH_SECRET}}
+  SIGNATURE_EVIDENCE_RETENTION_DAYS: ${SIGNATURE_EVIDENCE_RETENTION_DAYS:-3650}
+  SLACK_DELIVERY_RETENTION_DAYS: ${SLACK_DELIVERY_RETENTION_DAYS:-90}
+  TRYJOBS_ALLOW_LOCAL_LLM: ${TRYJOBS_ALLOW_LOCAL_LLM:-}
+  TRYJOBS_MODELS_DEV: ${TRYJOBS_MODELS_DEV:-}
+  TRYJOBS_MODELS_DEV_TTL_HOURS: ${TRYJOBS_MODELS_DEV_TTL_HOURS:-}
+  TRYJOBS_MODELS_DEV_URL: ${TRYJOBS_MODELS_DEV_URL:-}
+  API_V1_SUNSET: ${API_V1_SUNSET:-}
+  AUTOMATIONS_DISABLE_V1_DISPATCH: ${AUTOMATIONS_DISABLE_V1_DISPATCH:-}
+  TRYJOBS_MIGRATION_LOCK_TIMEOUT_MS: ${TRYJOBS_MIGRATION_LOCK_TIMEOUT_MS:-}
+  TRYJOBS_SCHEDULER_STALE_AFTER_SECONDS: ${TRYJOBS_SCHEDULER_STALE_AFTER_SECONDS:-300}
+  TRYJOBS_DB_POOL_MAX: ${TRYJOBS_DB_POOL_MAX:-}
+  TRYJOBS_DB_LOCK_POOL_MAX: ${TRYJOBS_DB_LOCK_POOL_MAX:-}
+  TRYJOBS_DB_MAILBOX_LOCK_POOL_MAX: ${TRYJOBS_DB_MAILBOX_LOCK_POOL_MAX:-}
+  TRYJOBS_DB_IDLE_TIMEOUT: ${TRYJOBS_DB_IDLE_TIMEOUT:-}
+  TRYJOBS_DB_CONNECT_TIMEOUT: ${TRYJOBS_DB_CONNECT_TIMEOUT:-}
+  TRYJOBS_DB_MAX_LIFETIME: ${TRYJOBS_DB_MAX_LIFETIME:-}
+  DEMO_MODE: ${DEMO_MODE:-false}
+  DEMO_LOGIN_EMAIL: ${DEMO_LOGIN_EMAIL:-}
+  DEMO_WORKSPACE_ID: ${DEMO_WORKSPACE_ID:-}
+  DEMO_SANDBOX_TTL_MINUTES: ${DEMO_SANDBOX_TTL_MINUTES:-}
+  DEMO_SANDBOX_MAX_ACTIVE: ${DEMO_SANDBOX_MAX_ACTIVE:-}
+  DEMO_AI_API_KEY: ${DEMO_AI_API_KEY:-}
+  DEMO_AI_MODEL: ${DEMO_AI_MODEL:-}
+  DEMO_AI_DAILY_REQUEST_LIMIT: ${DEMO_AI_DAILY_REQUEST_LIMIT:-}
+  DEMO_CDN_URL: ${DEMO_CDN_URL:-}
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+  TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+  TRYJOBS_CACHE_MAX_MB: ${TRYJOBS_CACHE_MAX_MB:-512}
+  TRYJOBS_CACHE_MAX_AGE_DAYS: ${TRYJOBS_CACHE_MAX_AGE_DAYS:-7}
+  # Settings → Updates reads the public release channel. Point it at a mirror, or
+  # set TRYJOBS_DISABLE_UPDATE_CHECK=true on an air-gapped host.
+  TRYJOBS_RELEASE_MANIFEST_URL: ${TRYJOBS_RELEASE_MANIFEST_URL:-}
+  TRYJOBS_DISABLE_UPDATE_CHECK: ${TRYJOBS_DISABLE_UPDATE_CHECK:-false}
+  # Extra browser origins allowed to call /mcp (comma separated). Empty by default:
+  # only the public origin and loopback are answered.
+  MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
+  # DocuSeal (self-hosted e-signature). Optional global fallback for single-tenant
+  # installs; per-workspace URL + token entered in Settings → Integrations override
+  # these. When the bundled `docuseal` service is used, DOCUSEAL_URL is http://docuseal:3000.
+  DOCUSEAL_URL: ${DOCUSEAL_URL:-}
+  DOCUSEAL_API_TOKEN: ${DOCUSEAL_API_TOKEN:-}
+
+services:
+  postgres:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    mem_limit: ${TRYJOBS_POSTGRES_MEMORY:-768m}
+    cpus: ${TRYJOBS_POSTGRES_CPUS:-1.0}
+    shm_size: 128m
+    logging: *tryjobs-logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  migrate:
+    image: *tryjobs-image
+    command: ["migrate"]
+    environment: *tryjobs-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: ${TRYJOBS_MIGRATE_MEMORY:-768m}
+    cpus: ${TRYJOBS_MIGRATE_CPUS:-1.0}
+    logging: *tryjobs-logging
+
+  app:
+    image: *tryjobs-image
+    command: ["serve"]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: ${TRYJOBS_APP_MEMORY:-1536m}
+    cpus: ${TRYJOBS_APP_CPUS:-2.0}
+    logging: *tryjobs-logging
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    environment:
+      <<: *tryjobs-env
+      NODE_OPTIONS: ${TRYJOBS_APP_NODE_OPTIONS:---max-old-space-size=1024}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${TRYJOBS_PORT:-3000}:3000"
+    volumes:
+      - uploads:/data/uploads
+      - next-cache:/app/apps/web/.next/cache
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+
+  scheduler:
+    image: *tryjobs-image
+    command: ["scheduler"]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: ${TRYJOBS_SCHEDULER_MEMORY:-256m}
+    cpus: ${TRYJOBS_SCHEDULER_CPUS:-0.5}
+    logging: *tryjobs-logging
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    environment:
+      <<: *tryjobs-env
+      TRYJOBS_INTERNAL_URL: http://app:3000
+      NODE_OPTIONS: ${TRYJOBS_SCHEDULER_NODE_OPTIONS:---max-old-space-size=160}
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "/app/runtime.mjs", "doctor"]
+      interval: 30s
+      timeout: 10s
+      start_period: 45s
+      retries: 3
+
+  caddy:
+    image: caddy:2.10-alpine
+    profiles: ["proxy"]
+    restart: unless-stopped
+    mem_limit: ${TRYJOBS_CADDY_MEMORY:-256m}
+    cpus: ${TRYJOBS_CADDY_CPUS:-0.5}
+    logging: *tryjobs-logging
+    environment:
+      # Never default the public proxy hostname to localhost. Deployments
+      # should set TRYJOBS_DOMAIN explicitly; this placeholder is non-routable.
+      TRYJOBS_DOMAIN: ${TRYJOBS_DOMAIN:-example.invalid}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Self-hosted DocuSeal e-signature. Opt-in via `--profile esign`. Shares the
+  # bundled Postgres (separate database `docuseal`, which you must create once:
+  #   docker compose exec postgres createdb -U "$POSTGRES_USER" docuseal
+  # ). After first boot, create an API token in the DocuSeal UI and paste it, plus
+  # the instance URL (http://docuseal:3000 from the app network, or your public
+  # URL), into TryJobs → Settings → Integrations → DocuSeal.
+  docuseal:
+    image: docuseal/docuseal:${TRYJOBS_DOCUSEAL_VERSION:-3.3.4}
+    profiles: ["esign"]
+    restart: unless-stopped
+    mem_limit: ${TRYJOBS_DOCUSEAL_MEMORY:-1024m}
+    cpus: ${TRYJOBS_DOCUSEAL_CPUS:-1.0}
+    logging: *tryjobs-logging
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${DOCUSEAL_DB:-docuseal}
+      # Optional profile: Compose must still interpolate this value when it
+      # parses the file, so keep it empty by default. Set a strong secret
+      # before enabling the esign profile; DocuSeal will reject an empty key.
+      SECRET_KEY_BASE: ${DOCUSEAL_SECRET_KEY_BASE:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DOCUSEAL_PORT:-3200}:3000"
+    volumes:
+      - docuseal-data:/data
+
+volumes:
+  postgres-data:
+  uploads:
+  next-cache:
+  caddy-data:
+  caddy-config:
+  docuseal-data:

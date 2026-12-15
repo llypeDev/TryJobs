@@ -1,0 +1,61 @@
+{
+  "name": "@tryjobs/cli",
+  "version": "0.8.0",
+  "private": false,
+  "type": "module",
+  "description": "Official CLI for self-hosted TryJobs deployments.",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "tryjobs",
+    "ats",
+    "applicant-tracking",
+    "recruiting",
+    "hiring",
+    "self-hosted",
+    "docker",
+    "docker-compose",
+    "caddy",
+    "devops"
+  ],
+  "homepage": "https://github.com/llypeDev/TryJobs#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/llypeDev/TryJobs.git",
+    "directory": "tooling/tryjobs"
+  },
+  "bugs": {
+    "url": "https://github.com/llypeDev/TryJobs/issues"
+  },
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "bin": {
+    "tryjobs": "bin/tryjobs.mjs"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --packages=external --platform=node --format=esm --target=node20 --loader:.yaml=text --outfile=dist/index.js",
+    "typecheck": "tsc --noEmit --module NodeNext --moduleResolution NodeNext --target ES2022 --types node src/yaml.d.ts src/index.ts",
+    "test": "pnpm build && node scripts/sync-release-assets.mjs --check && node --test test/*.test.mjs",
+    "test:backup-restore": "pnpm build && ./test/backup-restore.destructive.sh",
+    "test:backup-restore:ci": "pnpm build && bash ./test/backup-restore.ci.sh",
+    "pack:check": "pnpm build && npm pack --dry-run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "picocolors": "^1.1.1"
+  }
+}

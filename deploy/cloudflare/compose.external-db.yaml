@@ -1,0 +1,20 @@
+# Apply last to run TryJobs against a PostgreSQL server outside this stack.
+x-external-database: &external-database
+  DATABASE_URL: ${TRYJOBS_EXTERNAL_DATABASE_URL:?Set TRYJOBS_EXTERNAL_DATABASE_URL for external PostgreSQL}
+
+services:
+  postgres:
+    profiles: !override [bundled-db]
+
+  docuseal:
+    profiles: !override [bundled-db]
+
+  migrate:
+    environment: *external-database
+    depends_on: !reset {}
+
+  app:
+    environment: *external-database
+
+  scheduler:
+    environment: *external-database
