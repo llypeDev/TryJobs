@@ -234,7 +234,7 @@ jobs:
           # Checkout now, inside the gate, so the manifest includes any stable
           # channel update that completed while this release was building.
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - id: decide
