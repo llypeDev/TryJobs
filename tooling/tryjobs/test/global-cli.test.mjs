@@ -2,14 +2,11 @@ import assert from "node:assert/strict";
 import { chmod, mkdtemp, mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { bundleModule } from "./bundle-module.mjs";
 
-const packageRoot = path.resolve(import.meta.dirname, "..");
 const temp = await mkdtemp(path.join(os.tmpdir(), "tryjobs-global-cli-test-"));
-const bundle = path.join(temp, "global-cli.mjs");
-const build = spawnSync("npx", ["esbuild", path.join(packageRoot, "src/global-cli.ts"), "--bundle", "--platform=node", "--format=esm", "--target=node20", `--outfile=${bundle}`], { cwd: packageRoot, encoding: "utf8" });
-assert.equal(build.status, 0, build.stderr);
+const bundle = await bundleModule(temp, "global-cli");
 const { isNpxInvocation, offerGlobalCliInstallation, installGlobalCli, shouldOfferGlobalInstall, classifyInstalled, planExplicitInstall, pathHint } = await import(bundle);
 test.after(() => rm(temp, { recursive: true, force: true }));
 
@@ -18,6 +15,7 @@ async function fixture(t, { answer = true, installedVersion, failure = false, on
   const bin = path.join(directory, "bin");
   const prefix = path.join(directory, "global");
   const calls = path.join(directory, "npm.calls");
+  const globalBin = process.platform === "win32" ? prefix : path.join(prefix, "bin");
   await mkdir(bin);
   await writeFile(path.join(bin, "npm"), `#!/bin/sh
 printf '%s\\n' "$*" >> "$TRYJOBS_TEST_NPM_CALLS"
@@ -34,6 +32,21 @@ esac
 exit 0
 `);
   await chmod(path.join(bin, "npm"), 0o755);
+  // A Windows npm installation uses npm-cli.js instead of an executable
+  // POSIX script. Keep the fixture independent of the machine's npm.
+  const npmCli = path.join(bin, "npm-cli.js");
+  if (process.platform === "win32") {
+    await writeFile(npmCli, `
+const args = process.argv.slice(2);
+require("node:fs").appendFileSync(process.env.TRYJOBS_TEST_NPM_CALLS, args.join(" ") + "\\n");
+if (args[0] === "ls") console.log(process.env.TRYJOBS_TEST_NPM_LIST);
+if (args[0] === "prefix") console.log(process.env.TRYJOBS_TEST_NPM_PREFIX);
+if (args[0] === "install" && process.env.TRYJOBS_TEST_NPM_FAILURE === "1") {
+  console.error("npm error EACCES permission denied");
+  process.exitCode = 1;
+}
+`);
+  }
   const events = [];
   const ui = {
     confirm: async (message) => { events.push(["confirm", message]); return answer; },
@@ -46,17 +59,17 @@ exit 0
     interactive: true, version: "0.5.2", directory, ui,
     entrypoint: "/tmp/_npx/hash/node_modules/@tryjobs/cli/bin/tryjobs.mjs",
     env: {
-      ...process.env, npm_execpath: "", npm_command: "exec",
+      ...process.env, npm_execpath: process.platform === "win32" ? npmCli : "", npm_command: "exec",
       // Remembered answers must never touch the developer's real config.
       TRYJOBS_CONFIG_DIR: path.join(directory, "config"),
-      PATH: [bin, ...(onPath ? [path.join(prefix, "bin")] : []), process.env.PATH].join(path.delimiter),
+      PATH: [bin, ...(onPath ? [globalBin] : []), process.env.PATH].join(path.delimiter),
       TRYJOBS_TEST_NPM_CALLS: calls, TRYJOBS_TEST_NPM_PREFIX: prefix,
       TRYJOBS_TEST_NPM_LIST: JSON.stringify({ dependencies: installedVersion ? { "@tryjobs/cli": { version: installedVersion } } : {} }),
       TRYJOBS_TEST_NPM_FAILURE: failure ? "1" : "0",
     },
   };
   t.after(() => rm(directory, { recursive: true, force: true }));
-  return { options, events, calls, prefix, directory, run: (extra = {}) => offerGlobalCliInstallation({ ...options, ...extra }) };
+  return { options, events, calls, prefix, globalBin, directory, run: (extra = {}) => offerGlobalCliInstallation({ ...options, ...extra }) };
 }
 
 test("npx detection accepts cached entrypoints and npm exec, but excludes global and pnpm runs", () => {
@@ -75,7 +88,7 @@ test("non-interactive npx runs never inspect or install global packages", async 
 
 test("global CLI runs do not offer to reinstall themselves", async (t) => {
   const f = await fixture(t);
-  assert.equal(await f.run({ entrypoint: "/usr/bin/tryjobs" }), "skipped");
+  assert.equal(await f.run({ entrypoint: "/usr/bin/tryjobs", env: { ...f.options.env, npm_command: undefined } }), "skipped");
   assert.deepEqual(f.events, []);
   await assert.rejects(stat(f.calls), { code: "ENOENT" });
 });
@@ -115,7 +128,7 @@ test("npm permissions failures are nonfatal and give a manual retry command", as
 test("successful installation warns when the global bin directory is outside PATH", async (t) => {
   const f = await fixture(t, { onPath: false });
   assert.equal(await f.run(), "installed");
-  assert.ok(f.events.some(([kind, message]) => kind === "warn" && message.includes(path.join(f.prefix, "bin")) && message.includes("PATH")));
+  assert.ok(f.events.some(([kind, message]) => kind === "warn" && message.includes(f.globalBin) && message.includes("PATH")));
   assert.ok(!f.events.some(([kind, message]) => kind === "info" && message.includes("Use tryjobs doctor")));
 });
 
@@ -204,7 +217,8 @@ test("the off-PATH warning includes the exact shell command", async (t) => {
   const f = await fixture(t, { onPath: false });
   f.options.env.SHELL = "/bin/zsh";
   await f.run();
-  assert.ok(f.events.some(([kind, message]) => kind === "info" && message.includes("~/.zshrc") && message.includes(path.join(f.prefix, "bin"))));
+  const expected = pathHint({ binDir: f.globalBin, shell: f.options.env.SHELL });
+  assert.ok(f.events.some(([kind, message]) => kind === "info" && message.includes(expected.command)));
 });
 
 test("explicit install-global installs with yes, previews with dry-run, and refuses without consent", async (t) => {

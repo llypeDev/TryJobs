@@ -6,6 +6,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import test from "node:test";
+import { fixtureEnv } from "./fixture-env.mjs";
 
 process.env.TRYJOBS_REQUIRED_DISK_GB = "0";
 
@@ -74,7 +75,7 @@ test(
     await Promise.all(expectedFiles.map((file) => stat(path.join(target, file))));
 
     const envStat = await stat(path.join(target, ".env"));
-    assert.equal(envStat.mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(envStat.mode & 0o777, 0o600);
 
     const env = await readFile(path.join(target, ".env"), "utf8");
     assert.match(env, /^TRYJOBS_ORG_NAME="TryJobs E2E"$/m);
@@ -99,7 +100,7 @@ test(
     assert.match(env, new RegExp(`^TRYJOBS_PORT="${port}"$`, "m"));
 
     const compose = await readFile(path.join(target, "compose.yaml"), "utf8");
-    assert.match(compose, /services:\n/);
+    assert.match(compose, /^services:\r?\n/m);
     assert.match(compose, /postgres:/);
     assert.match(compose, /scheduler:/);
     assert.match(compose, /profiles: \["proxy"\]/);
@@ -210,7 +211,7 @@ exit 0
   await chmod(path.join(bin, "docker"), 0o755);
   try {
     const result = spawnSync(process.execPath, [cli], {
-      cwd: child, encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      cwd: child, encoding: "utf8", env: { ...process.env, ...fixtureEnv(bin) },
     });
     // Automation parses these keys, so a non-interactive run must keep them
     // even though the interactive render drops them as noise.
@@ -221,7 +222,7 @@ exit 0
     // The --json document is the automation contract: stable machine keys,
     // plus the human label alongside them.
     const asJson = spawnSync(process.execPath, [cli, "doctor", directory, "--json"], {
-      cwd: child, encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      cwd: child, encoding: "utf8", env: { ...process.env, ...fixtureEnv(bin) },
     });
     const report = JSON.parse(asJson.stdout);
     assert.deepEqual(
@@ -251,7 +252,7 @@ exit 0
   await chmod(path.join(bin, "docker"), 0o755);
   try {
     const result = spawnSync(process.execPath, [cli, "backup", directory], {
-      cwd: packageRoot, encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, AGE_RECIPIENT: "" },
+      cwd: packageRoot, encoding: "utf8", env: { ...process.env, ...fixtureEnv(bin), AGE_RECIPIENT: "" },
     });
     assert.equal(result.status, 0);
     assert.match(result.stdout, /tryjobs-.*\.tar\.gz/);
@@ -294,7 +295,7 @@ exit 0
     const result = spawnSync(process.execPath, [cli, "update", directory, "--to", "0.2.0", "--yes", "--allow-plaintext"], {
       cwd: packageRoot,
       encoding: "utf8",
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      env: { ...process.env, ...fixtureEnv(bin) },
     });
     assert.equal(result.status, 0, result.stderr || result.stdout);
     const env = await readFile(path.join(directory, ".env"), "utf8");
@@ -309,7 +310,7 @@ exit 0
     const backupFiles = await import("node:fs/promises").then(({ readdir }) => readdir(path.join(directory, "backups")));
     assert.equal(backupFiles.length, 1);
     const backupStat = await stat(path.join(directory, "backups", backupFiles[0]));
-    assert.equal(backupStat.mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(backupStat.mode & 0o777, 0o600);
   } finally {
     server.kill();
     await rm(directory, { recursive: true, force: true });
@@ -392,7 +393,7 @@ async function resumeFixture(t, { failures = 0, caddyState = { State: "running",
     await writeFile(path.join(directory, name), contents, { mode: 0o600 });
   }
   await writeFile(path.join(bin, "docker"), `#!/bin/sh
-printf '%s|%s\\n' "$PWD" "$*" >> "$TRYJOBS_TEST_DOCKER_CALLS"
+printf '%s|%s\\n' "$(pwd -W 2>/dev/null || pwd)" "$*" >> "$TRYJOBS_TEST_DOCKER_CALLS"
 if [ "$1 $2" = "compose up" ] && [ "$TRYJOBS_TEST_UP_FAILURE" = "1" ]; then
   echo 'simulated startup failure' >&2
   exit 1
@@ -411,7 +412,7 @@ exit 0
     return runCli(args, {
       cwd: extra.cwd ?? parent, timeout: 8_000,
       env: {
-        ...process.env, PATH: `${bin}:${process.env.PATH}`,
+        ...process.env, ...fixtureEnv(bin),
         TRYJOBS_TEST_DOCKER_CALLS: calls,
         TRYJOBS_TEST_CADDY_STATE: JSON.stringify(caddyState),
         TRYJOBS_TEST_UP_FAILURE: extra.failUp ? "1" : "0",
@@ -422,7 +423,7 @@ exit 0
     for (const [name, contents] of Object.entries(files)) {
       assert.equal(await readFile(path.join(directory, name), "utf8"), contents);
     }
-    assert.equal((await stat(path.join(directory, ".env"))).mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal((await stat(path.join(directory, ".env"))).mode & 0o777, 0o600);
   }
   return { parent, directory, calls, requests, run, assertUnchanged };
 }
@@ -440,7 +441,7 @@ test("resume finds the default installation, preserves files, and waits for Cadd
   assert.match(result.stderr, /Caddy HTTPS: public endpoint returned HTTP 503/);
   const calls = await readFile(fixture.calls, "utf8");
   assert.ok(calls.indexOf("json scheduler") < calls.indexOf("json caddy"));
-  assert.ok(calls.split("\n").filter(Boolean).every((line) => line.startsWith(`${fixture.directory}|`)));
+  assert.ok(calls.split("\n").filter(Boolean).every((line) => line.startsWith(`${fixture.directory.split(path.sep).join("/")}|`)));
   await fixture.assertUnchanged();
 });
 
@@ -566,7 +567,7 @@ exit 0
       cwd: child,
       env: {
         ...process.env,
-        PATH: `${bin}:${process.env.PATH}`,
+        ...fixtureEnv(bin),
         TRYJOBS_RELEASE_MANIFEST_URL: manifest.url,
       },
     });
@@ -622,7 +623,7 @@ exit 0
       cwd: child,
       env: {
         ...process.env,
-        PATH: `${bin}:${process.env.PATH}`,
+        ...fixtureEnv(bin),
         TRYJOBS_RELEASE_MANIFEST_URL: manifest.url,
       },
     });
@@ -739,7 +740,7 @@ exit 0
   await chmod(path.join(bin, "docker"), 0o755);
   const server = spawn(process.execPath, ["-e", `require('http').createServer((_,r)=>{r.writeHead(200,{'content-type':'application/json'});r.end('{"status":"ok"}')}).listen(${port},'127.0.0.1')`], { stdio: "ignore" });
   await new Promise((resolve) => setTimeout(resolve, 150));
-  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+  const env = { ...process.env, ...fixtureEnv(bin) };
   try {
     const made = await runCli(["backup", directory], { cwd: directory, env });
     assert.equal(made.status, 0, made.stderr || made.stdout);

@@ -63,13 +63,10 @@ describe.skipIf(!live)("live Google Calendar event smoke test", () => {
         .select({
           candidateId: candidates.id,
           candidateEmail: candidates.email,
-          interviewId: interviews.id,
+          applicationId: interviews.applicationId,
+          jobId: interviews.jobId,
           gcalEventId: interviews.gcalEventId,
-          scheduledAt: interviews.scheduledAt,
           durationMins: interviews.durationMins,
-          title: interviews.title,
-          location: interviews.location,
-          mode: interviews.mode,
         })
         .from(candidates)
         .innerJoin(
@@ -105,31 +102,52 @@ describe.skipIf(!live)("live Google Calendar event smoke test", () => {
         return;
       }
 
-      const result = await syncInterviewToGCal({
-        workspaceId: liveState.workspaceId,
-        interviewId: target!.interviewId,
-        summary: "[TryJobs smoke] Google Calendar connection",
-        description: "Temporary connection check; no attendees.",
-        start: new Date(Date.now() + 15 * 60_000),
-        durationMins: Math.min(target!.durationMins ?? 30, 30),
-        location: "https://meet.google.com/tryjobs-gcal-smoke",
-        mode: "video",
-      });
-      expect(result).toMatchObject({ ok: true, eventId: expect.any(String) });
-
-      const event = await getEvent(
-        config!.oauth2Client,
-        config!.calendarId,
-        result.ok ? result.eventId : "",
-      );
-      expect(event.id).toBe(result.ok ? result.eventId : "");
-
-      const cleaned = await cancelInterviewGCalEvent({
-        workspaceId: liveState.workspaceId,
-        interviewId: target!.interviewId,
-        gcalEventId: result.ok ? result.eventId : "",
-      });
-      expect(cleaned).toBe(true);
+      // Sync writes the event ID and Meet link to the interview. Use a fresh
+      // interview so a retry cannot reuse or cancel the candidate's event.
+      const start = new Date(Date.now() + 15 * 60_000);
+      const durationMins = Math.min(target!.durationMins, 30);
+      const [temporary] = await db
+        .insert(interviews)
+        .values({
+          workspaceId: liveState.workspaceId,
+          applicationId: target!.applicationId,
+          jobId: target!.jobId,
+          candidateId: target!.candidateId,
+          scheduledAt: start,
+          durationMins,
+          title: "[TryJobs smoke] Google Calendar connection",
+        })
+        .returning({ id: interviews.id });
+      const interviewId = temporary!.id;
+      try {
+        const result = await syncInterviewToGCal({
+          workspaceId: liveState.workspaceId,
+          interviewId,
+          summary: "[TryJobs smoke] Google Calendar connection",
+          description: "Temporary connection check; no attendees.",
+          start,
+          durationMins,
+          mode: "video",
+        });
+        if (!result.ok) throw new Error(`Calendar sync failed: ${result.reason}`);
+        try {
+          const event = await getEvent(
+            config!.oauth2Client,
+            config!.calendarId,
+            result.eventId,
+          );
+          expect(event.id).toBe(result.eventId);
+        } finally {
+          const cleaned = await cancelInterviewGCalEvent({
+            workspaceId: liveState.workspaceId,
+            interviewId,
+            gcalEventId: result.eventId,
+          });
+          expect(cleaned).toBe(true);
+        }
+      } finally {
+        await db.delete(interviews).where(eq(interviews.id, interviewId));
+      }
     },
     60_000,
   );

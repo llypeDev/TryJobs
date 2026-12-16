@@ -62,7 +62,7 @@ describe("access screens respect the device theme", () => {
   it("has no forced theme or hardcoded surface colors", () => {
     const offenders: string[] = [];
     for (const f of files) {
-      const rel = relative(ROOT, f);
+      const rel = relative(ROOT, f).replaceAll("\\", "/");
       const src = readFileSync(f, "utf8");
       for (const [name, re] of FORBIDDEN) {
         if (ALLOW[rel]?.includes(name)) continue;

@@ -26,11 +26,20 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ### Changed
 
-- **Proprietary license.** TryJobs is now proprietary software, all rights reserved. See [LICENSE](LICENSE). Package metadata, documentation, product copy, credits, and third-party notice files were updated or removed accordingly.
+- **MIT No Attribution license.** You can now use, modify, rebrand, redistribute, or sell your own version of TryJobs without crediting the project or carrying its license notice. See [LICENSE](LICENSE).
 - **TryJobs name across the product.** The application, package scopes, CLI and its commands, npm package, container image, deployment templates, environment variables, API key prefix, webhook signature header, locale cookie, docs, emails and brand assets now use TryJobs. Deployments created with an earlier name must update their environment variables and manifests to the `TRYJOBS_*` settings and `ghcr.io/llypedev/tryjobs` image, and reinstall the CLI as `@tryjobs/cli` to get the `tryjobs` command.
 - **Settings → Email is now Email & messages, the one place for everything TryJobs emails.** It has four tabs: **Sending and replies** (email delivery and reply handling, as before), **Messages** (new), **Templates** and **Delivery** (the delivery log and suppressed addresses). **Messages** lists every email TryJobs sends: for the stage update, rejection, interview invitation and offer emails you pick which template replaces TryJobs's text, and for the others it shows what decides whether they go out, with the current value of the related settings (portal application status, signing and offer reminders, offer delivery, sender names, email branding, Outlook notifications) and a link to each. Email templates moved from **More → Templates** to the **Templates** tab; old `/dashboard/templates` links redirect, and the template editor keeps its address. People who can manage email templates but not edit settings, such as the built-in Recruiter role, see **Email & messages** in Settings with only its Messages and Templates tabs, and a role whose only settings permission is `templates:manage` now gets the **Settings** entry and lands on Messages. Delivery problem notifications now open the **Delivery** tab. No database migration is needed.
 
 ### Fixed
+
+- The Next.js development server now loads filesystem configuration checks only in the Node.js runtime, avoiding an Edge compilation error.
+- Application activity records now identify status changes made by workflows and include the previous and new statuses.
+- Native e-signature now reports that a document was already sent when a second send arrives while signatures are pending.
+- Draft offers now reject stale edits and wait for the workspace time zone before saving. Switching applications resets job-specific terms after confirming unsaved changes. Hourly pay is no longer suggested as an annual salary.
+- Recruiters receive a new expiry notification when a reopened offer expires again.
+- Task reminders now work through backlogs larger than 500 and include API tasks due later on the same UTC day.
+- REST list cursors preserve PostgreSQL timestamp precision so records created within the same millisecond are not skipped.
+- The migration verification command now runs on Windows paths and paths containing spaces.
 
 - The sign-up page no longer fails with "Something went wrong". Since 0.6.0 it crashed for every visitor, which blocked creating the first owner account after `/setup` and joining through an invite link.
 - **Remove TryJobs branding** applies again to public job pages, the application form, the Join career template and the candidate portal sign-in. These still showed "Powered by TryJobs" with the setting on.

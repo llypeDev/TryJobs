@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import {
@@ -65,6 +65,7 @@ export async function listOffersForCandidate(
       createdByImage: authUsers.image,
       decidedAt: offers.decidedAt,
       createdAt: offers.createdAt,
+      updatedAtVersion: sql<string>`extract(epoch from ${offers.updatedAt})::text`,
       sentAt: offers.sentAt,
       declineReasonCode: offers.declineReasonCode,
       declineReason: offers.declineReason,

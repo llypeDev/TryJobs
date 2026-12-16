@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, exists, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, exists, getTableColumns, isNull } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
+import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
 import {
   candidates,
   db,
@@ -47,15 +48,6 @@ export function serializePoolEntry(entry: PoolEntry) {
   };
 }
 
-function cursorWhere(cursor: Cursor | null) {
-  if (!cursor) return undefined;
-  const createdAt = new Date(cursor.createdAt);
-  return or(
-    lt(poolEntries.createdAt, createdAt),
-    and(eq(poolEntries.createdAt, createdAt), lt(poolEntries.id, cursor.id)),
-  );
-}
-
 export async function listPoolEntriesForApi(input: {
   workspaceId: string;
   /** The member the key acts as; records outside their role scope are left out. */
@@ -65,9 +57,9 @@ export async function listPoolEntriesForApi(input: {
   candidateId?: string;
   jobId?: string;
   source?: PoolEntrySource;
-}): Promise<PoolEntry[]> {
+}): Promise<(PoolEntry & { cursorCreatedAt: string })[]> {
   return db
-    .select()
+    .select({ ...getTableColumns(poolEntries), cursorCreatedAt: cursorTimestamp(poolEntries.createdAt) })
     .from(poolEntries)
     .where(
       and(
@@ -91,7 +83,7 @@ export async function listPoolEntriesForApi(input: {
           : undefined,
         input.jobId ? eq(poolEntries.jobId, input.jobId) : undefined,
         input.source ? eq(poolEntries.source, input.source) : undefined,
-        cursorWhere(input.cursor),
+        beforeCursor(poolEntries, input.cursor),
       ),
     )
     .orderBy(desc(poolEntries.createdAt), desc(poolEntries.id))

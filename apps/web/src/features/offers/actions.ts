@@ -1,5 +1,6 @@
 "use server";
 
+import { offerPayDefaults } from "./pay-defaults";
 import { revalidatePath } from "next/cache";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -99,6 +100,7 @@ function buildCreateOfferSchema(t: Translate) {
 function buildUpdateOfferSchema(t: Translate) {
   return offerFieldsSchema(t).extend({
     offerId: z.uuid(),
+    updatedAtVersion: z.string().min(1).max(40),
   });
 }
 
@@ -360,6 +362,7 @@ export async function createOffer(input: {
 
 /** Edit a draft offer's terms. Sent/decided offers are immutable. */
 export async function updateOffer(input: {
+  updatedAtVersion: string;
   offerId: string;
   title: string;
   salaryAmount: number | null;
@@ -424,14 +427,14 @@ export async function updateOffer(input: {
 
   const [updated] = await db
     .update(offers)
-    .set({ ...next, updatedAt: new Date() })
+    .set({ ...next, updatedAt: sql`greatest(clock_timestamp(), ${offers.updatedAt} + interval '1 microsecond')` })
     .where(
       and(
         eq(offers.workspaceId, workspaceId),
         eq(offers.id, offer.id),
         eq(offers.status, "draft"),
         // Optimistic lock on the version the editor loaded.
-        sql`${offers.updatedAt} = ${offer.updatedAtVersion}::timestamptz`,
+        sql`extract(epoch from ${offers.updatedAt})::text = ${parsed.data.updatedAtVersion}`,
       ),
     )
     .returning({ id: offers.id });
@@ -965,22 +968,9 @@ export async function getOfferFormDefaults(
     workspaceRequiresOfferApproval(workspaceId),
   ]);
 
-  const hasRange = job.salaryMin !== null || job.salaryMax !== null;
-  const midpoint =
-    job.salaryMin !== null && job.salaryMax !== null
-      ? Math.round((job.salaryMin + job.salaryMax) / 2)
-      : (job.salaryMax ?? job.salaryMin);
   return {
     title: job.title,
-    salaryAmount: midpoint,
-    currency: midpoint !== null ? job.currency : null,
-    salaryPeriod:
-      midpoint !== null && (job.salaryPeriod === "annual" || job.salaryPeriod === "monthly")
-        ? job.salaryPeriod
-        : midpoint !== null
-          ? "annual"
-          : null,
-    salaryRange: hasRange ? { min: job.salaryMin, max: job.salaryMax } : null,
+    ...offerPayDefaults(job),
     timeZone,
     today: calendarDayInTimeZone(new Date(), timeZone),
     requiresApproval,

@@ -18,6 +18,7 @@ vi.mock("@/features/workspaces/context", () => ({
     },
     user: { id: liveState.userId, name: liveState.userName },
     role: "owner",
+    roleKey: "owner",
   })),
   getWorkspaceContextOrNull: vi.fn(async () => ({
     organization: {
@@ -26,23 +27,8 @@ vi.mock("@/features/workspaces/context", () => ({
     },
     user: { id: liveState.userId, name: liveState.userName },
     role: "owner",
+    roleKey: "owner",
   })),
-}));
-
-vi.mock("@/features/workspaces/permissions-server", () => ({
-  requirePermission: vi.fn(async () => ({
-    organization: { id: liveState.workspaceId },
-    user: { id: liveState.userId, email: "ai-smoke-test@localhost" },
-  })),
-  getActorPermissions: vi.fn(async () => [
-    "candidates:move",
-    "candidates:edit",
-    "tasks:write",
-    "collab:write",
-    "jobs:create",
-    "offers:manage",
-    "automations:manage",
-  ]),
 }));
 
 // Server actions call this after a successful DB write; Vitest has no Next.js
@@ -167,7 +153,12 @@ describe.skipIf(!live)("live TryJobs AI agent read smoke test", () => {
     const [workspaceMember] = await db
       .select({ userId: member.userId })
       .from(member)
-      .where(eq(member.organizationId, workspace!.id))
+      .where(
+        and(
+          eq(member.organizationId, workspace!.id),
+          eq(member.role, "owner"),
+        ),
+      )
       .limit(1);
     expect(workspaceMember?.userId).toBeTruthy();
     liveState.userId = workspaceMember!.userId;
@@ -339,7 +330,7 @@ describe.skipIf(!live)("live TryJobs AI agent read smoke test", () => {
       toolChoice: { type: "tool", toolName: "scheduleInterview" },
       stopWhen: isStepCount(1),
       maxOutputTokens: 700,
-      prompt: `Prepare a confirmation proposal to schedule a 60-minute video interview for ${candidateName} on their application. Candidate id: ${candidate!.id}. Application id: ${candidate!.applicationId}. Title: Introduction to Syntrix. Meeting URL: https://meet.google.com/wdk-sfc-xck. Use the external meeting link and preserve the title. Use tomorrow at 13:00 in America/Santiago. Do not execute anything.`,
+      prompt: `Prepare a confirmation proposal to schedule a 60-minute video interview for ${candidateName} on their application. Candidate id: ${candidate!.id}. Application id: ${candidate!.applicationId}. Title: Introduction to Syntrix. Meeting URL: https://meet.example.test/tryjobs-smoke. Use the external meeting link and preserve the title. Use tomorrow at 13:00 in America/Santiago. Do not execute anything.`,
     });
     const proposalCall = proposal.steps
       .flatMap((step) => step.toolCalls ?? [])
@@ -354,7 +345,7 @@ describe.skipIf(!live)("live TryJobs AI agent read smoke test", () => {
     expect(String(proposalInput.title).replace(/\.$/, "")).toBe(
       "Introduction to Syntrix",
     );
-    expect(proposalInput.location).toBe("https://meet.google.com/wdk-sfc-xck");
+    expect(proposalInput.location).toBe("https://meet.example.test/tryjobs-smoke");
     expect(proposalInput.meetingProvider).toBe("external");
   }, 180_000);
 });

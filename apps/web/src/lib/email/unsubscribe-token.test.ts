@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createUnsubscribeToken,
@@ -7,6 +7,12 @@ import {
 } from "./unsubscribe-token";
 
 describe("unsubscribe tokens", () => {
+  beforeEach(() => {
+    vi.stubEnv("TRYJOBS_URL", "https://ci.example.invalid");
+    vi.stubEnv("BETTER_AUTH_SECRET", "synthetic-unsubscribe-test-only");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
   it("round-trips a workspace and a normalized address", () => {
     const token = createUnsubscribeToken({ workspaceId: "ws-1", email: " Ava@Example.com " });
     expect(verifyUnsubscribeToken(token)).toEqual({ workspaceId: "ws-1", email: "ava@example.com" });

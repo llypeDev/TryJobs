@@ -18,16 +18,17 @@ export function configDir(
   platform: NodeJS.Platform = process.platform,
   home: string = os.homedir(),
 ): string {
-  if (env.TRYJOBS_CONFIG_DIR?.trim()) return path.resolve(env.TRYJOBS_CONFIG_DIR);
+  const paths = platform === "win32" ? path.win32 : path.posix;
+  if (env.TRYJOBS_CONFIG_DIR?.trim()) return paths.resolve(env.TRYJOBS_CONFIG_DIR);
   if (platform === "win32") {
     return path.win32.join(env.APPDATA?.trim() || path.win32.join(home, "AppData", "Roaming"), "tryjobs");
   }
-  return path.join(env.XDG_CONFIG_HOME?.trim() || path.join(home, ".config"), "tryjobs");
+  return paths.join(env.XDG_CONFIG_HOME?.trim() || paths.join(home, ".config"), "tryjobs");
 }
 
 export function prefsPath(env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, home?: string): string {
   const dir = configDir(env, platform, home);
-  return (platform ?? process.platform) === "win32" ? path.win32.join(dir, "config.json") : path.join(dir, "config.json");
+  return (platform ?? process.platform) === "win32" ? path.win32.join(dir, "config.json") : path.posix.join(dir, "config.json");
 }
 
 /** Reads preferences; a missing, unreadable or corrupt file is simply empty. */

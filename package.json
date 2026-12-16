@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.6.2",
   "description": "Self-hosted applicant tracking system for modern teams.",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT-0",
   "engines": {
     "node": ">=22"
   },
