@@ -32,7 +32,7 @@ export const GET = withApi(
       limit,
     });
     const { items, meta } = paginate(rows, limit, (application) => ({
-      createdAt: application.createdAt.toISOString(),
+      createdAt: application.cursorCreatedAt,
       id: application.id,
     }));
     return apiOk(items.map(serializeApplication), { pagination: meta });

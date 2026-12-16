@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, lt, or } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
+import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
 import {
   activityEvents,
   applications,
@@ -91,21 +92,6 @@ export function serializeActivityEvent(row: {
   };
 }
 
-function cursorWhere(cursor: Cursor | null) {
-  if (!cursor) return undefined;
-  const createdAt = new Date(cursor.createdAt);
-  if (Number.isNaN(createdAt.getTime())) {
-    throw ApiError.badRequest("Invalid `cursor`.");
-  }
-  return or(
-    lt(activityEvents.createdAt, createdAt),
-    and(
-      eq(activityEvents.createdAt, createdAt),
-      lt(activityEvents.id, cursor.id),
-    ),
-  );
-}
-
 async function assertEntityInWorkspace(input: {
   workspaceId: string;
   entityType: ActivityEntityType;
@@ -160,6 +146,7 @@ export async function listActivityEventsForApi(input: {
       actorName: user.name,
       metadata: activityEvents.metadata,
       createdAt: activityEvents.createdAt,
+      cursorCreatedAt: cursorTimestamp(activityEvents.createdAt),
     })
     .from(activityEvents)
     .leftJoin(user, eq(user.id, activityEvents.actorId))
@@ -171,7 +158,7 @@ export async function listActivityEventsForApi(input: {
           : undefined,
         input.entityId ? eq(activityEvents.entityId, input.entityId) : undefined,
         input.type ? eq(activityEvents.type, input.type) : undefined,
-        cursorWhere(input.cursor),
+        beforeCursor(activityEvents, input.cursor),
       ),
     )
     .orderBy(desc(activityEvents.createdAt), desc(activityEvents.id))

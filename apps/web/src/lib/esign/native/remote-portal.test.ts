@@ -299,6 +299,25 @@ describe("createNativeSigningLink database boundary", () => {
       expect.objectContaining({ skipDomainEvent: true, eventId: "event-1", database: isolatedDatabase }),
     );
   });
+  it("reports a duplicate send when the other request committed before the first read", async () => {
+    mocks.select
+      .mockReturnValueOnce(query([{ enabled: true, expirationDays: 30, securityMode: "link_only" }]))
+      .mockReturnValueOnce(query([{ id: "document-1", mimeType: "application/pdf", status: "active", signatureStatus: "pending" }]));
+    const transaction = vi.fn();
+    const result = await createNativeSigningLink({
+      database: { select: mocks.select, transaction } as unknown as typeof import("@tryjobs/db").db,
+      workspaceId: "workspace-1",
+      documentId: "document-1",
+      actorId: "user-1",
+      recipientEmail: "signer@example.test",
+      recipientName: "Test Signer",
+    });
+
+    expect(result).toEqual({ ok: false, error: expect.stringMatching(/already sent for signature/) });
+    expect(transaction).not.toHaveBeenCalled();
+    expect(mocks.processEmailOutbox).not.toHaveBeenCalled();
+  });
+
   it("creates no envelope when a concurrent send already moved the document on", async () => {
     const fieldsSnapshot = [{ id: "field-1", type: "signature", page: 1, x: 0.1, y: 0.1, w: 0.2, h: 0.05, required: true, recipientIndex: 0 }];
     mocks.select

@@ -35,7 +35,7 @@ export const GET = withApi(
       limit,
     });
     const { items, meta } = paginate(rows, limit, (event) => ({
-      createdAt: event.createdAt.toISOString(),
+      createdAt: event.cursorCreatedAt,
       id: event.id,
     }));
     return apiOk(items.map(serializeActivityEvent), { pagination: meta });

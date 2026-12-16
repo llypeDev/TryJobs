@@ -32,6 +32,15 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ### Fixed
 
+- The Next.js development server now loads filesystem configuration checks only in the Node.js runtime, avoiding an Edge compilation error.
+- Application activity records now identify status changes made by workflows and include the previous and new statuses.
+- Native e-signature now reports that a document was already sent when a second send arrives while signatures are pending.
+- Draft offers now reject stale edits and wait for the workspace time zone before saving. Switching applications resets job-specific terms after confirming unsaved changes. Hourly pay is no longer suggested as an annual salary.
+- Recruiters receive a new expiry notification when a reopened offer expires again.
+- Task reminders now work through backlogs larger than 500 and include API tasks due later on the same UTC day.
+- REST list cursors preserve PostgreSQL timestamp precision so records created within the same millisecond are not skipped.
+- The migration verification command now runs on Windows paths and paths containing spaces.
+
 - The sign-up page no longer fails with "Something went wrong". Since 0.6.0 it crashed for every visitor, which blocked creating the first owner account after `/setup` and joining through an invite link.
 - **Remove TryJobs branding** applies again to public job pages, the application form, the Join career template and the candidate portal sign-in. These still showed "Powered by TryJobs" with the setting on.
 - Home lists applications past their stage time limit again in the **No movement** card, and the approvals row opens **Offers** when only offers are waiting for approval.

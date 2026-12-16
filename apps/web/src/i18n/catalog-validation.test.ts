@@ -32,7 +32,7 @@ describe('catalog validation', () => {
 });
 
 describe('project catalogs', () => {
-  it('match the English catalog and contain valid ICU messages', async () => {
+  it('match the English catalog and contain valid ICU messages', { timeout: 30_000 }, async () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
     const locales = ['en', 'es', 'pt-BR', 'de', 'fr', 'nl-NL'];

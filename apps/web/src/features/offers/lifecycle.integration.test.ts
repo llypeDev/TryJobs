@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
@@ -34,12 +34,22 @@ vi.mock("@/features/workspaces/context", () => ({
   }),
   getWorkspaceContextOrNull: vi.fn(async () => null),
 }));
-vi.mock("@/server/webhooks/emit", () => ({ emitWebhookEvent: vi.fn(async () => undefined) }));
+vi.mock("@/server/webhooks/emit", () => ({
+  emitWebhookEvent: vi.fn(async () => undefined),
+  webhookOptionsAfterPersist: vi.fn(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+const authorizeEdit = vi.hoisted(() => vi.fn());
+vi.mock("@/features/workspaces/permissions-server", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/features/workspaces/permissions-server")>(),
+  requireOfferPermission: authorizeEdit,
+}));
 vi.mock("@/lib/email/outbox-processor", () => ({
   enqueueEmailOutbox: vi.fn(async () => randomUUID()),
   processEmailOutbox: vi.fn(async () => ({ processed: 0, sent: 0, failed: 0 })),
 }));
 
+import { updateOffer } from "./actions";
 import { decideOfferApproval, OfferApprovalError, requestOfferApproval } from "./approval";
 import {
   expireDueOffers,
@@ -119,6 +129,31 @@ describe.skipIf(!runPipelineIntegration)("offer lifecycle (database)", () => {
       userId: teamMemberId,
       role: "hiring_manager",
     });
+  });
+
+  it("rejects an older draft after a different editor saves", async () => {
+    const draft = await addOffer({ status: "draft", sentAt: null });
+    authorizeEdit.mockResolvedValue({ organization: { id: fx.workspaceId } });
+    const [snapshot] = await db
+      .select({ version: sql<string>`extract(epoch from ${offers.updatedAt})::text` })
+      .from(offers)
+      .where(eq(offers.id, draft.id));
+    const edit = {
+      offerId: draft.id,
+      updatedAtVersion: snapshot!.version,
+      title: draft.title,
+      salaryAmount: 120_000,
+      currency: "USD",
+      salaryPeriod: "annual" as const,
+      equity: null,
+      startDate: null,
+      expiresAt: null,
+      notes: null,
+    };
+    expect(await updateOffer(edit)).toMatchObject({ success: true });
+    const stale = await updateOffer({ ...edit, salaryAmount: 100_000, notes: "Stale" });
+    expect(stale.success).toBe(false);
+    expect(await reload(draft.id)).toMatchObject({ salaryAmount: 120_000, notes: null });
   });
 
   afterAll(async () => {
@@ -512,6 +547,28 @@ describe.skipIf(!runPipelineIntegration)("offer lifecycle (database)", () => {
       expect(alerts.some((row) => row.userId === fx.userId)).toBe(true);
       // Running again does nothing more.
       expect(await expireDueOffers(new Date())).toBe(0);
+    });
+
+    it("notifies the same follower again after reopening and expiring", async () => {
+      const first = new Date(Date.now() - HOUR);
+      const second = new Date(Date.now() + HOUR);
+      const offer = await addOffer({ expiresAt: first });
+      await expireDueOffers();
+      await extendOfferDeadline({
+        workspaceId: fx.workspaceId,
+        actorUserId: fx.userId,
+        offerId: offer.id,
+        expiresAt: second,
+      });
+      const after = new Date(second.getTime() + 1);
+      await expireDueOffers(after);
+      await expireDueOffers(after);
+      const alerts = await db.select().from(notifications).where(and(
+        eq(notifications.workspaceId, fx.workspaceId),
+        eq(notifications.userId, fx.userId),
+        eq(notifications.type, "offer.expired"),
+      ));
+      expect(alerts.filter((alert) => (alert.metadata as { offerId?: string } | null)?.offerId === offer.id)).toHaveLength(2);
     });
 
     it("warns about an offer within 48 hours of its deadline once", async () => {

@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { fixtureEnv } from "./fixture-env.mjs";
 
 // Dev machines and CI runners don't always have the 5 GB the installer
 // recommends. Tests run with the floor disabled so a full /tmp doesn't
@@ -62,7 +63,7 @@ test("Welcome menu no longer offers cloud providers as first-class options", asy
   const source = await import("node:fs/promises").then(({ readFile }) =>
     readFile(path.join(packageRoot, "src/index.ts"), "utf8"),
   );
-  const menuBlock = source.match(/async function menu\([\s\S]*?\n\}\n/)?.[0] ?? "";
+  const menuBlock = source.match(/async function menu\([\s\S]*?\n\}\r?\n/)?.[0] ?? "";
   assert.ok(menuBlock.length > 0, "could not locate menu() in source");
   for (const value of ["railway", "fly", "digitalocean"]) {
     assert.doesNotMatch(
@@ -87,19 +88,20 @@ test("Interactive flow no longer prints 'Welcome to TryJobs' inside init", async
     readFile(path.join(packageRoot, "src/index.ts"), "utf8"),
   );
   const initBlock =
-    source.match(/async function collectInteractiveAnswers[\s\S]*?\n\}\n/)?.[0] ?? "";
+    source.match(/async function collectInteractiveAnswers[\s\S]*?\n\}\r?\n/)?.[0] ?? "";
   assert.ok(initBlock.length > 0, "could not locate collectInteractiveAnswers");
   assert.doesNotMatch(initBlock, /p\.intro\(/);
   assert.doesNotMatch(initBlock, /accentBadge/);
 });
 
-test("Non-interactive init with a busy port 80 surfaces an actionable error", async () => {
+test("Non-interactive init with a busy port 80 surfaces an actionable error", async (t) => {
   const hold = await holdPort(80).catch(() => null);
   if (!hold) {
     // Port 80 may not be bindable in this environment; the e2e layer covers
     // it on real Linux. Skip rather than fail the suite.
     return;
   }
+  t.after(() => hold.close());
   const bin = await makeFakeDocker(`#!/bin/sh
 if [ "$1 $2 $3" = "version --format {{.Server.Version}}" ]; then echo 24.0.0; fi
 if [ "$1 $2 $3" = "compose version --short" ]; then echo 2.20.0; fi
@@ -110,7 +112,7 @@ exit 0
       encoding: "utf8",
       env: {
         ...process.env,
-        PATH: `${bin}:${process.env.PATH}`,
+        ...fixtureEnv(bin),
         TRYJOBS_PROXY_MODE: "caddy",
         TRYJOBS_URL: "https://careers.example.com",
         TRYJOBS_INITIAL_ADMIN_EMAIL: "owner@example.com",
@@ -122,7 +124,6 @@ exit 0
     assert.match(combined, /TCP 80/);
     assert.match(combined, /TRYJOBS_PROXY_MODE=external/);
   } finally {
-    hold.close();
     await rm(bin, { recursive: true, force: true });
   }
 });
@@ -137,7 +138,7 @@ exit 1
       encoding: "utf8",
       env: {
         ...process.env,
-        PATH: `${bin}:${process.env.PATH}`,
+        ...fixtureEnv(bin),
         TRYJOBS_PROXY_MODE: "local",
         TRYJOBS_URL: "http://127.0.0.1:3000",
         TRYJOBS_INITIAL_ADMIN_EMAIL: "owner@example.com",
@@ -163,7 +164,7 @@ exit 0
       encoding: "utf8",
       env: {
         ...process.env,
-        PATH: `${bin}:${process.env.PATH}`,
+        ...fixtureEnv(bin),
         TRYJOBS_REQUIRED_DISK_GB: "0",
         CI: "1",
       },
@@ -214,7 +215,7 @@ exit 0
       encoding: "utf8",
       env: {
         ...process.env,
-        PATH: `${fakeBin}:${process.env.PATH}`,
+        ...fixtureEnv(fakeBin),
         CI: "1",
       },
     });
@@ -243,7 +244,7 @@ exit 0
         encoding: "utf8",
         env: {
           ...process.env,
-          PATH: `${bin}:${process.env.PATH}`,
+          ...fixtureEnv(bin),
           TRYJOBS_PROXY_MODE: "local",
           TRYJOBS_URL: "http://127.0.0.1:3000",
           TRYJOBS_PORT: String(testPort()),
@@ -269,7 +270,7 @@ exit 0
     const stat_ = await import("node:fs/promises").then(({ stat }) =>
       stat(path.join(target, ".env")),
     );
-    assert.equal(stat_.mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(stat_.mode & 0o777, 0o600);
   } finally {
     await rm(target, { recursive: true, force: true });
     await rm(bin, { recursive: true, force: true });
@@ -341,7 +342,7 @@ exit 0
         encoding: "utf8",
         env: {
           ...process.env,
-          PATH: `${bin}:${process.env.PATH}`,
+          ...fixtureEnv(bin),
           TRYJOBS_PROXY_MODE: "local",
           TRYJOBS_URL: "http://127.0.0.1:3000",
           TRYJOBS_PORT: String(testPort()),
@@ -382,7 +383,7 @@ test("Launch polls each service individually for per-service timing", async () =
   const source = await import("node:fs/promises").then(({ readFile }) =>
     readFile(path.join(packageRoot, "src/index.ts"), "utf8"),
   );
-  const launchBlock = source.match(/async function launch\([\s\S]*?\n\}\n/)?.[0] ?? "";
+  const launchBlock = source.match(/async function launch\([\s\S]*?\n\}\r?\n/)?.[0] ?? "";
   assert.ok(launchBlock.length > 0);
   // The old macro spinner is gone; each service gets its own wait + duration.
   assert.doesNotMatch(
@@ -431,7 +432,7 @@ exit 0
   try {
     const result = spawnSync(process.execPath, [cli, "restore", archive, installation, "--force"], {
       encoding: "utf8",
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      env: { ...process.env, ...fixtureEnv(bin) },
     });
     const calls = await import("node:fs/promises").then(({ readFile }) =>
       readFile(path.join(root, "docker-calls"), "utf8").catch(() => ""),

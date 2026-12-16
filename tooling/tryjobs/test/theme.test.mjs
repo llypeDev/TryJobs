@@ -4,26 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { bundleModule } from "./bundle-module.mjs";
 
 // theme.ts reads its environment once at module load, so each variant is
 // exercised in a fresh process rather than by mutating process.env.
-const packageRoot = path.resolve(import.meta.dirname, "..");
 const temp = await mkdtemp(path.join(os.tmpdir(), "tryjobs-theme-"));
-const bundle = path.join(temp, "theme.mjs");
-const build = spawnSync(
-  "npx",
-  [
-    "esbuild",
-    path.join(packageRoot, "src", "theme.ts"),
-    "--bundle",
-    "--platform=node",
-    "--format=esm",
-    "--target=node20",
-    `--outfile=${bundle}`,
-  ],
-  { cwd: packageRoot, encoding: "utf8" },
-);
-assert.equal(build.status, 0, build.stderr);
+const bundle = await bundleModule(temp, "theme");
 
 test.after(() => rm(temp, { recursive: true, force: true }));
 
