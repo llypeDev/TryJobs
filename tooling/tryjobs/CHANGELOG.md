@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- Backups stream the database dump to disk and publish only completed archives. Failed encryption cleans up temporary files.
+- Restore removes extracted data on exit and restores PostgreSQL in a single transaction. If recovery fails, the app and scheduler stay stopped until the operator restores a consistent deployment.
+
 ### Changed
 
 - The CLI is now distributed under MIT No Attribution (MIT-0), which lets you modify and redistribute it without crediting TryJobs.

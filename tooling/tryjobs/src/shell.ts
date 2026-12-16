@@ -6,19 +6,19 @@ export function run(
   options: {
     cwd?: string;
     input?: Buffer;
-    binary?: boolean;
+    stdoutFd?: number;
     allowFailure?: boolean;
   } = {},
 ) {
   const result = spawnSync(program, commandArgs, {
     cwd: options.cwd,
     input: options.input,
-    // Database dumps are binary. Never decode them as UTF-8 on the way out
-    // of Docker, otherwise pg_restore receives a silently corrupted archive.
-    encoding: options.input || options.binary ? undefined : "utf8",
-    stdio: options.input || options.binary ? ["pipe", "pipe", "pipe"] : "pipe",
+    encoding: options.input ? undefined : "utf8",
+    // Direct binary output to disk without decoding or buffering it in Node.
+    stdio: ["pipe", options.stdoutFd ?? "pipe", "pipe"],
     maxBuffer: 1024 * 1024 * 512,
   });
+  if (result.error && !options.allowFailure) throw result.error;
   if (result.status !== 0 && !options.allowFailure) {
     const message = Buffer.isBuffer(result.stderr)
       ? result.stderr.toString("utf8")
@@ -33,7 +33,7 @@ export function run(
 export function compose(
   cwd: string,
   composeArgs: string[],
-  options: { input?: Buffer; binary?: boolean; allowFailure?: boolean } = {},
+  options: { input?: Buffer; stdoutFd?: number; allowFailure?: boolean } = {},
 ) {
   return run("docker", ["compose", ...composeArgs], { cwd, ...options });
 }

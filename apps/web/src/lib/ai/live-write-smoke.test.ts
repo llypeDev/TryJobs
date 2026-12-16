@@ -17,6 +17,7 @@ vi.mock("@/features/workspaces/context", () => ({
       email: liveState.userEmail,
     },
     role: "owner",
+    roleKey: "owner",
   })),
   getWorkspaceContextOrNull: vi.fn(async () => ({
     organization: { id: liveState.workspaceId, name: "Syntrix" },
@@ -26,17 +27,7 @@ vi.mock("@/features/workspaces/context", () => ({
       email: liveState.userEmail,
     },
     role: "owner",
-  })),
-}));
-
-vi.mock("@/features/workspaces/permissions-server", () => ({
-  requirePermission: vi.fn(async () => ({
-    organization: { id: liveState.workspaceId },
-    user: {
-      id: liveState.userId,
-      name: liveState.userName,
-      email: liveState.userEmail,
-    },
+    roleKey: "owner",
   })),
 }));
 
@@ -80,12 +71,23 @@ describe.skipIf(!live)("live TryJobs AI write smoke test", () => {
       .limit(1);
     expect(workspace?.id).toBeTruthy();
     liveState.workspaceId = workspace!.id;
+    // Fail before modifying an interview if scoring cannot run.
+    const { getWorkspaceAiConfig } = await import("@/lib/ai/config");
+    expect(
+      await getWorkspaceAiConfig(liveState.workspaceId),
+      "The smoke workspace needs a configured AI provider.",
+    ).not.toBeNull();
 
     const [workspaceMember] = await db
       .select({ id: member.userId, name: user.name, email: user.email })
       .from(member)
       .innerJoin(user, eq(user.id, member.userId))
-      .where(eq(member.organizationId, liveState.workspaceId))
+      .where(
+        and(
+          eq(member.organizationId, liveState.workspaceId),
+          eq(member.role, "owner"),
+        ),
+      )
       .limit(1);
     expect(workspaceMember?.id).toBeTruthy();
     liveState.userId = workspaceMember!.id;
@@ -118,6 +120,8 @@ describe.skipIf(!live)("live TryJobs AI write smoke test", () => {
     const [scheduledInterview] = await db
       .select({
         id: interviews.id,
+        title: interviews.title,
+        location: interviews.location,
         scheduledAt: interviews.scheduledAt,
         durationMins: interviews.durationMins,
       })
@@ -131,29 +135,41 @@ describe.skipIf(!live)("live TryJobs AI write smoke test", () => {
       )
       .limit(1);
     expect(scheduledInterview).toBeTruthy();
-    const repairedInterview = await updateInterview({
-      interviewId: scheduledInterview!.id,
-      candidateId: target!.id,
-      title: "Introduction to Syntrix",
-      location: "https://meet.google.com/wdk-sfc-xck",
-    });
-    expect(repairedInterview).toMatchObject({ success: true });
-    const [verifiedInterview] = await db
-      .select({
-        title: interviews.title,
-        location: interviews.location,
-        scheduledAt: interviews.scheduledAt,
-        durationMins: interviews.durationMins,
-      })
-      .from(interviews)
-      .where(eq(interviews.id, scheduledInterview!.id))
-      .limit(1);
-    expect(verifiedInterview).toMatchObject({
-      title: "Introduction to Syntrix",
-      location: "https://meet.google.com/wdk-sfc-xck",
-      scheduledAt: scheduledInterview!.scheduledAt,
-      durationMins: scheduledInterview!.durationMins,
-    });
+    try {
+      const updatedInterview = await updateInterview({
+        interviewId: scheduledInterview!.id,
+        candidateId: target!.id,
+        title: "[TryJobs smoke] Interview",
+        location: "https://meet.example.test/tryjobs-smoke",
+        sendEmail: false,
+      });
+      expect(updatedInterview).toMatchObject({ success: true });
+      const [verifiedInterview] = await db
+        .select({
+          title: interviews.title,
+          location: interviews.location,
+          scheduledAt: interviews.scheduledAt,
+          durationMins: interviews.durationMins,
+        })
+        .from(interviews)
+        .where(eq(interviews.id, scheduledInterview!.id))
+        .limit(1);
+      expect(verifiedInterview).toMatchObject({
+        title: "[TryJobs smoke] Interview",
+        location: "https://meet.example.test/tryjobs-smoke",
+        scheduledAt: scheduledInterview!.scheduledAt,
+        durationMins: scheduledInterview!.durationMins,
+      });
+    } finally {
+      const restored = await updateInterview({
+        interviewId: scheduledInterview!.id,
+        candidateId: target!.id,
+        title: scheduledInterview!.title,
+        location: scheduledInterview!.location,
+        sendEmail: false,
+      });
+      expect(restored).toMatchObject({ success: true });
+    }
 
     const evaluation = await confirmAgentWriteAction(
       "generateCandidateScore",

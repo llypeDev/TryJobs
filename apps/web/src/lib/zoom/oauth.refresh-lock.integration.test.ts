@@ -67,9 +67,6 @@ describe.skipIf(!runPipelineIntegration)("zoom refresh across processes", () => 
       vi.fn(async (url: string) => {
         if (url !== ZOOM_TOKEN_URL) throw new Error(`unexpected fetch ${url}`);
         exchanges += 1;
-        // Zoom rotates the refresh token on every use. Hold the exchange so the
-        // second caller must wait on the lock.
-        await new Promise((resolve) => setTimeout(resolve, 150));
         return new Response(
           JSON.stringify({
             access_token: `zoom-access-${exchanges}`,
@@ -81,7 +78,23 @@ describe.skipIf(!runPipelineIntegration)("zoom refresh across processes", () => 
     );
   });
 
-  it("two processes refreshing at once rotate the token once and both get the new access token", async () => {
+  it("two processes refreshing at once rotate the token once and both get the new access token", async ({ onTestFinished }) => {
+    // Both callers must have observed the original token before either can
+    // rotate it. A fixed delay in fetch cannot guarantee this on a busy host.
+    const bothReady = Promise.withResolvers<void>();
+    let arrivals = 0;
+    vi.doMock("@/server/provider-refresh-lock", async (importOriginal) => {
+      const actual = await importOriginal<typeof import("@/server/provider-refresh-lock")>();
+      return {
+        async withProviderRefreshLock(...args: Parameters<typeof actual.withProviderRefreshLock>) {
+          if (++arrivals === 2) bothReady.resolve();
+          await bothReady.promise;
+          return actual.withProviderRefreshLock(...args);
+        },
+      };
+    });
+    onTestFinished(() => { vi.doUnmock("@/server/provider-refresh-lock"); });
+
     vi.resetModules();
     const processA = await import("./oauth");
     vi.resetModules();

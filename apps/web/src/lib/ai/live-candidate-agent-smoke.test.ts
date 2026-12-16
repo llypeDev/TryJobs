@@ -15,18 +15,13 @@ vi.mock("@/features/workspaces/context", () => ({
     organization: { id: liveState.workspaceId, name: "Syntrix" },
     user: { id: liveState.userId, name: liveState.userName, email: liveState.userEmail },
     role: "owner",
+    roleKey: "owner",
   })),
   getWorkspaceContextOrNull: vi.fn(async () => ({
     organization: { id: liveState.workspaceId, name: "Syntrix" },
     user: { id: liveState.userId, name: liveState.userName, email: liveState.userEmail },
     role: "owner",
-  })),
-}));
-
-vi.mock("@/features/workspaces/permissions-server", () => ({
-  requirePermission: vi.fn(async () => ({
-    organization: { id: liveState.workspaceId },
-    user: { id: liveState.userId, name: liveState.userName, email: liveState.userEmail },
+    roleKey: "owner",
   })),
 }));
 
@@ -44,7 +39,7 @@ describe.skipIf(!live)("live TryJobs AI candidate agent smoke test", () => {
       });
 
       const [
-        { db, workspaceSettings, member, user, candidates, applications },
+        { db, workspaceSettings, member, user, candidates, applications, jobs, jobStages },
         { eq, and },
         { getWorkspaceAiConfig },
         { buildTryJobsTools },
@@ -81,7 +76,12 @@ describe.skipIf(!live)("live TryJobs AI candidate agent smoke test", () => {
         .select({ id: member.userId, name: user.name, email: user.email })
         .from(member)
         .innerJoin(user, eq(user.id, member.userId))
-        .where(eq(member.organizationId, liveState.workspaceId))
+        .where(
+          and(
+            eq(member.organizationId, liveState.workspaceId),
+            eq(member.role, "owner"),
+          ),
+        )
         .limit(1);
       expect(workspaceMember?.id).toBeTruthy();
       liveState.userId = workspaceMember!.id;
@@ -105,6 +105,9 @@ describe.skipIf(!live)("live TryJobs AI candidate agent smoke test", () => {
           lastName: candidates.lastName,
           applicationId: applications.id,
           jobId: applications.jobId,
+          jobTitle: jobs.title,
+          stageName: jobStages.name,
+          stageKind: jobStages.kind,
         })
         .from(candidates)
         .innerJoin(
@@ -114,10 +117,13 @@ describe.skipIf(!live)("live TryJobs AI candidate agent smoke test", () => {
             eq(applications.workspaceId, liveState.workspaceId),
           ),
         )
+        .innerJoin(jobs, eq(jobs.id, applications.jobId))
+        .innerJoin(jobStages, eq(jobStages.id, applications.currentStageId))
         .where(eq(candidates.email, candidateEmail!))
         .limit(1);
       expect(target?.id).toBeTruthy();
 
+      expect(target?.stageKind, "Use a hired test application.").toBe("hired");
       const fullNameSearch = await searchWorkspace(candidateName!);
       expect(fullNameSearch.candidates).toEqual(
         expect.arrayContaining([
@@ -133,7 +139,7 @@ describe.skipIf(!live)("live TryJobs AI candidate agent smoke test", () => {
       await expect(
         resolveCandidateApplication({
           candidateId: target!.id,
-          jobQuery: "Junior Software Engineer PHP",
+          jobQuery: target!.jobTitle,
           applicationId: null,
         }),
       ).resolves.toMatchObject({
@@ -183,7 +189,7 @@ describe.skipIf(!live)("live TryJobs AI candidate agent smoke test", () => {
         expect.arrayContaining([
           expect.objectContaining({
             applicationId: target!.applicationId,
-            currentStage: "Hired",
+            currentStage: target!.stageName,
             nextStage: null,
           }),
         ]),
@@ -264,7 +270,10 @@ describe.skipIf(!live)("live TryJobs AI candidate agent smoke test", () => {
       expect(profile.steps.flatMap((step) => step.toolCalls ?? []).some((call) =>
         ["resolveCandidate", "searchCandidates", "candidateProfile", "getCandidateScore"].includes(call.toolName),
       )).toBe(true);
-      expect(profile.text).toMatch(/Junior Software Engineer|hired|strong_yes/i);
+      expect(
+        profile.text.toLowerCase().includes(target!.jobTitle.toLowerCase()) ||
+          /hired|strong_yes/i.test(profile.text),
+      ).toBe(true);
       expect(writeWasProposed(profile)).toBe(false);
 
       const contextualOpinion = await run(

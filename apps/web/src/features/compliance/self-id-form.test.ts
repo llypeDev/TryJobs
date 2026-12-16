@@ -84,7 +84,7 @@ describe("self-identification data stays apart", () => {
   it("is read only by the report, merge and the store", () => {
     const readers = sources(root)
       .filter((file) => /candidateDemographics|join candidate_demographics/.test(readFileSync(file, "utf8")))
-      .map((file) => path.relative(root, file))
+      .map((file) => path.relative(root, file).replaceAll("\\", "/"))
       .sort();
     expect(readers).toEqual([
       "features/candidates/merge.ts",
@@ -95,9 +95,9 @@ describe("self-identification data stays apart", () => {
 
   it("is never referenced by AI, scoring, export or API code", () => {
     const offenders = sources(root)
-      .filter((file) => /(^|\/)(ai|ai-chat|scoring|exports?|api)(\/|\.)|auto-score|evaluation/.test(path.relative(root, file)))
+      .filter((file) => /(^|\/)(ai|ai-chat|scoring|exports?|api)(\/|\.)|auto-score|evaluation/.test(path.relative(root, file).replaceAll("\\", "/")))
       .filter((file) => /compliance\/self-id|candidateDemographics|veteranStatus/.test(readFileSync(file, "utf8")))
-      .map((file) => path.relative(root, file));
+      .map((file) => path.relative(root, file).replaceAll("\\", "/"));
     expect(offenders).toEqual([]);
   });
 });

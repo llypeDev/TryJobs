@@ -77,10 +77,10 @@ test("release manifest is the single source of truth for deployment assets", asy
 });
 
 test("version tags are the only published images", async () => {
-  const workflow = await readFile(
+  const workflow = (await readFile(
     path.join(repositoryRoot, ".github/workflows/release-image.yml"),
     "utf8",
-  );
+  )).replaceAll("\r\n", "\n");
   assert.match(workflow, /tags:\n\s+- "v\[0-9\]\+\.\[0-9\]\+\.\[0-9\]\+"/);
   assert.doesNotMatch(workflow, /branches:\s*\[main\]/);
   assert.doesNotMatch(workflow, /value=edge/);
@@ -191,10 +191,10 @@ test("failed higher stable tags do not block the newest published stable release
 });
 
 test("a stable manifest published under the lock blocks older queued releases", async () => {
-  const workflow = await readFile(
+  const workflow = (await readFile(
     path.join(repositoryRoot, ".github/workflows/release-image.yml"),
     "utf8",
-  );
+  )).replaceAll("\r\n", "\n");
   const channelDecision = workflow.slice(
     workflow.indexOf("name: Recompute which stable version owns the channel"),
     workflow.indexOf("- name: Require the tag to be on main"),

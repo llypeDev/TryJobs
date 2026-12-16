@@ -2,28 +2,13 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { bundleModule } from "./bundle-module.mjs";
 
 // version.ts is bundled into dist/index.js and not separately exported, so
 // compile just that module to a temp file to exercise it directly.
-const packageRoot = path.resolve(import.meta.dirname, "..");
 const temp = await mkdtemp(path.join(os.tmpdir(), "tryjobs-version-"));
-const bundle = path.join(temp, "version.mjs");
-const build = spawnSync(
-  "npx",
-  [
-    "esbuild",
-    path.join(packageRoot, "src", "version.ts"),
-    "--bundle",
-    "--platform=node",
-    "--format=esm",
-    "--target=node20",
-    `--outfile=${bundle}`,
-  ],
-  { cwd: packageRoot, encoding: "utf8" },
-);
-assert.equal(build.status, 0, build.stderr);
+const bundle = await bundleModule(temp, "version");
 const {
   compareSemver,
   describeImage,

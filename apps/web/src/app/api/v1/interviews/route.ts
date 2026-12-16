@@ -44,7 +44,7 @@ export const GET = withApi(
       limit,
     });
     const { items, meta } = paginate(rows, limit, (interview) => ({
-      createdAt: interview.createdAt.toISOString(),
+      createdAt: interview.cursorCreatedAt,
       id: interview.id,
     }));
     return apiOk(await presentInterviews(auth.workspaceId, items), { pagination: meta });
