@@ -13,18 +13,13 @@ vi.mock("@/features/workspaces/context", () => ({
     organization: { id: liveState.workspaceId, name: "Syntrix" },
     user: { id: liveState.userId, name: liveState.userName, email: liveState.userEmail },
     role: "owner",
+    roleKey: "owner",
   })),
   getWorkspaceContextOrNull: vi.fn(async () => ({
     organization: { id: liveState.workspaceId, name: "Syntrix" },
     user: { id: liveState.userId, name: liveState.userName, email: liveState.userEmail },
     role: "owner",
-  })),
-}));
-
-vi.mock("@/features/workspaces/permissions-server", () => ({
-  requirePermission: vi.fn(async () => ({
-    organization: { id: liveState.workspaceId },
-    user: { id: liveState.userId, name: liveState.userName, email: liveState.userEmail },
+    roleKey: "owner",
   })),
 }));
 
@@ -66,7 +61,12 @@ describe.skipIf(!live)("live TryJobs orchestration smoke test", () => {
         .select({ id: member.userId, name: user.name, email: user.email })
         .from(member)
         .innerJoin(user, eq(user.id, member.userId))
-        .where(eq(member.organizationId, liveState.workspaceId))
+        .where(
+          and(
+            eq(member.organizationId, liveState.workspaceId),
+            eq(member.role, "owner"),
+          ),
+        )
         .limit(1);
       expect(workspaceMember?.id).toBeTruthy();
       liveState.userId = workspaceMember!.id;

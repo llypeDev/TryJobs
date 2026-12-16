@@ -69,12 +69,15 @@ integration("Inbox tenant and active-job isolation", () => {
   let activeAttachmentId: string;
   let deletedAttachmentId: string;
   const foreignUserId = "mailbox-it-foreign-user";
+  const foreignWorkspaceId = "mailbox-it-foreign-workspace";
 
   beforeAll(async () => {
     // Make reruns recoverable if setup was interrupted after creating the
     // fixture organization but before all rows were inserted.
     await db.delete(organization).where(eq(organization.id, context.workspaceId));
+    await db.delete(organization).where(eq(organization.id, foreignWorkspaceId));
     await db.delete(user).where(eq(user.id, context.userId));
+    await db.delete(user).where(eq(user.id, foreignUserId));
     await db.insert(organization).values({
       id: context.workspaceId,
       name: "Inbox isolation",
@@ -349,7 +352,6 @@ integration("Inbox tenant and active-job isolation", () => {
   });
 
   it("does not reuse a foreign workspace thread through message references", async () => {
-    const foreignWorkspaceId = "mailbox-it-foreign-workspace";
     await db.insert(organization).values({
       id: foreignWorkspaceId,
       name: "Foreign Inbox",

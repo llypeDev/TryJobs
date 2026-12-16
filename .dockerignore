@@ -8,8 +8,11 @@
 .worktrees
 graphify-out
 **/node_modules
+**/.pnpm-store
 **/.next
 **/.turbo
+**/playwright-report
+**/test-results
 **/*.tsbuildinfo
 .env
 .env.*

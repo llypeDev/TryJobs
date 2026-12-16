@@ -190,6 +190,7 @@ export const offerTools = [
       const current = await requireOfferVisible(input.offerId);
       assertSuccess(
         await updateOffer({
+          updatedAtVersion: current.updatedAtVersion,
           offerId: input.offerId,
           title: input.title ?? current.title,
           salaryAmount: input.salaryAmount !== undefined ? input.salaryAmount : current.salaryAmount,

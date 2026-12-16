@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, exists, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, exists, getTableColumns, inArray, isNull } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
+import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
 import {
   candidates,
   db,
@@ -112,15 +113,6 @@ export async function presentInterview(workspaceId: string, row: Interview) {
   return (await presentInterviews(workspaceId, [row]))[0]!;
 }
 
-function cursorWhere(cursor: Cursor | null) {
-  if (!cursor) return undefined;
-  const createdAt = new Date(cursor.createdAt);
-  return or(
-    lt(interviews.createdAt, createdAt),
-    and(eq(interviews.createdAt, createdAt), lt(interviews.id, cursor.id)),
-  );
-}
-
 export async function listInterviewsForApi(input: {
   workspaceId: string;
   /** The member the key acts as; records outside their role scope are left out. */
@@ -132,9 +124,9 @@ export async function listInterviewsForApi(input: {
   status?: Interview["status"];
   cursor: Cursor | null;
   limit: number;
-}): Promise<Interview[]> {
+}): Promise<(Interview & { cursorCreatedAt: string })[]> {
   return db
-    .select()
+    .select({ ...getTableColumns(interviews), cursorCreatedAt: cursorTimestamp(interviews.createdAt) })
     .from(interviews)
     .where(
       and(
@@ -148,7 +140,7 @@ export async function listInterviewsForApi(input: {
         // The lead or a panelist.
         input.interviewerId ? interviewIsMineSql(input.interviewerId) : undefined,
         input.status ? eq(interviews.status, input.status) : undefined,
-        cursorWhere(input.cursor),
+        beforeCursor(interviews, input.cursor),
       ),
     )
     .orderBy(desc(interviews.createdAt), desc(interviews.id))

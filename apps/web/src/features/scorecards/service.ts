@@ -1,10 +1,11 @@
 import "server-only";
 
-import { and, desc, eq, exists, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, exists, getTableColumns, isNull, or } from "drizzle-orm";
 
 import { getMemberPermissions } from "@/features/workspaces/member-permissions";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
+import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
 import {
   applications,
   candidates,
@@ -68,15 +69,6 @@ export function serializeScorecard(scorecard: Scorecard) {
   };
 }
 
-function cursorWhere(cursor: Cursor | null) {
-  if (!cursor) return undefined;
-  const createdAt = new Date(cursor.createdAt);
-  return or(
-    lt(scorecards.createdAt, createdAt),
-    and(eq(scorecards.createdAt, createdAt), lt(scorecards.id, cursor.id)),
-  );
-}
-
 export async function listScorecardsForApi(input: {
   workspaceId: string;
   /** The member the key acts as; records outside their role scope are left out. */
@@ -85,9 +77,9 @@ export async function listScorecardsForApi(input: {
   applicationId?: string;
   cursor: Cursor | null;
   limit: number;
-}): Promise<Scorecard[]> {
+}): Promise<(Scorecard & { cursorCreatedAt: string })[]> {
   return db
-    .select()
+    .select({ ...getTableColumns(scorecards), cursorCreatedAt: cursorTimestamp(scorecards.createdAt) })
     .from(scorecards)
     .where(
       and(
@@ -115,7 +107,7 @@ export async function listScorecardsForApi(input: {
         input.applicationId
           ? eq(scorecards.applicationId, input.applicationId)
           : undefined,
-        cursorWhere(input.cursor),
+        beforeCursor(scorecards, input.cursor),
       ),
     )
     .orderBy(desc(scorecards.createdAt), desc(scorecards.id))

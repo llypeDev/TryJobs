@@ -2,9 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- Backups stream the database dump to disk and publish only completed archives. Failed encryption cleans up temporary files.
+- Restore removes extracted data on exit and restores PostgreSQL in a single transaction. If recovery fails, the app and scheduler stay stopped until the operator restores a consistent deployment.
+
 ### Changed
 
-- The CLI is now distributed under the proprietary TryJobs license; the package metadata and README were updated.
+- The CLI is now distributed under MIT No Attribution (MIT-0), which lets you modify and redistribute it without crediting TryJobs.
 - The package is now `@tryjobs/cli` and the command is `tryjobs`. Configuration, environment variables and generated deployment files use the TryJobs names. Reinstall the CLI from the new package and regenerate deployments created with the earlier name.
 
 ## 0.8.0 — 2026-12-04

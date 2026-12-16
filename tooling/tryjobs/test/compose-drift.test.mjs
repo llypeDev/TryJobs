@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { fixtureEnv } from "./fixture-env.mjs";
 
 process.env.TRYJOBS_REQUIRED_DISK_GB = "0";
 
@@ -36,7 +37,7 @@ exit 0
     encoding: "utf8",
     env: {
       ...process.env,
-      PATH: `${bin}:${process.env.PATH}`,
+      ...fixtureEnv(bin),
       TRYJOBS_PROXY_MODE: "local",
       TRYJOBS_URL: "http://localhost:3999",
       TRYJOBS_INITIAL_ADMIN_EMAIL: "owner@example.com",

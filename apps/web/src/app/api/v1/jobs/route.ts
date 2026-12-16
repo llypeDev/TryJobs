@@ -40,7 +40,7 @@ export const GET = withApi(
       rows,
       q.limit ?? parseLimit(null),
       (job) => ({
-        createdAt: job.createdAt.toISOString(),
+        createdAt: job.cursorCreatedAt,
         id: job.id,
       }),
     );

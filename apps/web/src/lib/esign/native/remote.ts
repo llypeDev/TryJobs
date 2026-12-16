@@ -316,7 +316,10 @@ export async function createNativeSigningLink(input: {
   const [document] = await database.select({ id: documents.id, name: documents.name, storageKey: documents.storageKey, mimeType: documents.mimeType, status: documents.status, signatureStatus: documents.signatureStatus, fieldsSnapshot: documents.fieldsSnapshot })
     .from(documents).where(and(eq(documents.id, input.documentId), eq(documents.workspaceId, input.workspaceId))).limit(1);
   if (!document) return { ok: false as const, error: t("documentNotFound") };
-  if (document.status !== "active" || !["unsigned", "declined", "expired"].includes(document.signatureStatus) || document.mimeType !== "application/pdf") return { ok: false as const, error: t("documentNotAvailable") };
+  if (document.status !== "active" || document.mimeType !== "application/pdf") return { ok: false as const, error: t("documentNotAvailable") };
+  // A competing send may have committed before this read or before the row lock.
+  if (document.signatureStatus === "pending") return { ok: false as const, error: t("documentChanged") };
+  if (!["unsigned", "declined", "expired"].includes(document.signatureStatus)) return { ok: false as const, error: t("documentNotAvailable") };
   const fields = Array.isArray(document.fieldsSnapshot) ? document.fieldsSnapshot : [];
   if (!isSignableNativeFieldsSnapshot(fields)) return { ok: false as const, error: t("needsSignatureField") };
   const hasSignatureFieldFor = (recipientIndex: number) => fields.some((field) => field.type === "signature" && field.required !== false && (field.recipientIndex ?? 0) === recipientIndex);

@@ -19,6 +19,7 @@ import {
   startOfWorkDay,
 } from "@/features/offers/dates";
 import type { CandidateOfferItem } from "@/features/offers/shared";
+import { UnsavedChangesDialog } from "@/components/focus-mode/UnsavedChangesDialog";
 import { DrawerLayout } from "@/features/candidates/DrawerLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,6 +62,8 @@ export function OfferDrawer({
   const [isPending, startTransition] = useTransition();
 
   const [applicationId, setApplicationId] = useState(applications[0]?.id ?? "");
+  const [copyingTerms, setCopyingTerms] = useState(false);
+  const [nextApplication, setNextApplication] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [salary, setSalary] = useState("");
   const [currency, setCurrency] = useState("USD");
@@ -71,6 +74,7 @@ export function OfferDrawer({
   const [notes, setNotes] = useState("");
   const [documentIds, setDocumentIds] = useState<string[]>([]);
   const [documentQuery, setDocumentQuery] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [defaults, setDefaults] = useState<OfferFormDefaults | null>(null);
   const [letterTemplateId, setLetterTemplateId] = useState(DEFAULT_TEMPLATE);
   const [supersedesId, setSupersedesId] = useState(NO_PREVIOUS);
@@ -79,30 +83,33 @@ export function OfferDrawer({
   // Hydrate fields when switching into edit mode (or reset for create). Done as
   // a render-time sync keyed on the drawer target , the React-recommended
   // "adjust state when a prop changes" pattern, no effect/cascading render.
-  const syncKey = open ? (offer?.id ?? `__new__:${reissueFrom?.id ?? ""}:${applicationId}`) : "__closed__";
-  const [syncedKey, setSyncedKey] = useState<string | null>(null);
-  if (syncKey !== syncedKey) {
-    const switchingApplication =
-      open && !offer && !reissueFrom && syncedKey?.startsWith("__new__:") === true;
-    setSyncedKey(syncKey);
+  const target = open ? (offer?.id ?? reissueFrom?.id ?? "new") : "closed";
+  const [syncedTarget, setSyncedTarget] = useState("closed");
+  const [syncedApplication, setSyncedApplication] = useState(applicationId);
+  if (target !== syncedTarget || applicationId !== syncedApplication) {
+    const switchingApplication = target === syncedTarget;
+    const source = switchingApplication ? null : (offer ?? reissueFrom ?? null);
+    const nextId = switchingApplication ? applicationId : (source?.applicationId ?? applications[0]?.id ?? "");
+    setSyncedTarget(target);
+    setSyncedApplication(nextId);
+    setApplicationId(nextId);
     setDefaults(null);
+    setLoadFailed(false);
+    setNextApplication(null);
     if (open) {
-      if (!switchingApplication) {
-        const source = offer ?? reissueFrom ?? null;
-        setApplicationId(source?.applicationId ?? applications[0]?.id ?? "");
-        setTitle(source?.title ?? "");
-        setSalary(source?.salaryAmount?.toString() ?? "");
-        setCurrency(source?.currency ?? "USD");
-        setPeriod(source?.salaryPeriod ?? "annual");
-        setEquity(source?.equity ?? "");
-        setStartDate(offer?.startDate ? startDayOf(new Date(offer.startDate)) : "");
-        setExpiresAt("");
-        setNotes(source?.notes ?? "");
-        setDocumentIds([]);
-        setDocumentQuery("");
-        setLetterTemplateId(source?.letterTemplateId ?? DEFAULT_TEMPLATE);
-        setSupersedesId(!offer && reissueFrom ? reissueFrom.id : NO_PREVIOUS);
-      }
+      setCopyingTerms(!!source);
+      setTitle(source?.title ?? "");
+      setSalary(source?.salaryAmount?.toString() ?? "");
+      setCurrency(source?.currency ?? "USD");
+      setPeriod(source?.salaryPeriod ?? "annual");
+      setEquity(source?.equity ?? "");
+      setStartDate(offer?.startDate ? startDayOf(new Date(offer.startDate)) : "");
+      setExpiresAt("");
+      setNotes(source?.notes ?? "");
+      setDocumentIds([]);
+      setDocumentQuery("");
+      setLetterTemplateId(source?.letterTemplateId ?? DEFAULT_TEMPLATE);
+      setSupersedesId(!offer && source ? source.id : NO_PREVIOUS);
     }
   }
 
@@ -110,15 +117,18 @@ export function OfferDrawer({
   // server action updates router state, so it must run after render, not in the
   // render-time sync above.
   const defaultsTarget = open
-    ? (offer?.applicationId ?? reissueFrom?.applicationId ?? applicationId ?? applications[0]?.id ?? "")
+    ? (offer?.applicationId ?? applicationId)
     : "";
+  const [retry, setRetry] = useState(0);
+  const errorText = useTranslations("ui.routeError");
   const editingExpiresAt = offer ? (offer.expiresAt ?? "") : null;
   useEffect(() => {
     if (!defaultsTarget) return;
     let cancelled = false;
-    void getOfferFormDefaults(defaultsTarget).then((loaded) => {
+    void getOfferFormDefaults(defaultsTarget).catch(() => null).then((loaded) => {
       if (cancelled) return;
       setDefaults(loaded);
+      setLoadFailed(!loaded);
       if (!loaded) return;
       if (editingExpiresAt !== null) {
         setExpiresAt(
@@ -126,20 +136,19 @@ export function OfferDrawer({
         );
         return;
       }
-      // Start a new offer from what the job already says.
-      setTitle((current) => current || loaded.title);
-      if (loaded.salaryAmount !== null) {
-        setSalary((current) => current || String(loaded.salaryAmount));
-        if (loaded.currency) setCurrency(loaded.currency);
-        if (loaded.salaryPeriod) setPeriod(loaded.salaryPeriod);
-      }
+      if (copyingTerms) return;
+      setTitle(loaded.title);
+      setSalary(loaded.salaryAmount?.toString() ?? "");
+      setCurrency(loaded.currency ?? "USD");
+      setPeriod(loaded.salaryPeriod ?? "annual");
     });
     return () => {
       cancelled = true;
     };
-  }, [defaultsTarget, editingExpiresAt, syncKey]);
+  }, [defaultsTarget, editingExpiresAt, target, copyingTerms, retry]);
 
   function submit() {
+    if (!defaults) return;
     if (!title.trim()) {
       toast.error(t("roleTitleRequired"));
       return;
@@ -157,15 +166,17 @@ export function OfferDrawer({
       salaryPeriod: salaryAmount !== null ? period : null,
       equity: equity.trim() || null,
       startDate: startDate ? (startOfWorkDay(startDate)?.toISOString() ?? null) : null,
-      // The respond-by day ends at midnight in the workspace timezone.
-      expiresAt: expiresAt ? (endOfDayInTimeZone(expiresAt, timeZone)?.toISOString() ?? null) : null,
+      // Keep exact API deadlines when the editor did not change the day.
+      expiresAt: editingExpiresAt && calendarDayInTimeZone(new Date(editingExpiresAt), timeZone) === expiresAt
+        ? editingExpiresAt
+        : (endOfDayInTimeZone(expiresAt, timeZone)?.toISOString() ?? null),
       notes: notes.trim() || null,
       letterTemplateId: letterTemplateId === DEFAULT_TEMPLATE ? null : letterTemplateId,
     };
 
     startTransition(async () => {
       const result = offer
-        ? await updateOffer({ offerId: offer.id, ...fields })
+        ? await updateOffer({ offerId: offer.id, updatedAtVersion: offer.updatedAtVersion, ...fields })
         : await createOffer({
             applicationId,
             ...fields,
@@ -199,21 +210,39 @@ export function OfferDrawer({
                 {t("cancel")}
               </Button>
             </SheetClose>
-            <Button onClick={submit} disabled={isPending}>
+            <Button onClick={submit} disabled={isPending || !defaults}>
               {isPending ? t("saving") : offer ? t("saveChanges") : t("createDraft")}
             </Button>
           </>
         }
       >
-        <div className="space-y-5">
+        {loadFailed ? (
+          <div role="alert" className="space-y-2">
+            <p>{errorText("message")}</p>
+            <Button variant="outline" onClick={() => {
+              setLoadFailed(false);
+              setRetry((attempt) => attempt + 1);
+            }}>
+              {errorText("tryAgain")}
+            </Button>
+          </div>
+        ) : null}
+        <fieldset disabled={!defaults || isPending} className="min-w-0 space-y-5" aria-busy={!defaults}>
           {!offer && applications.length > 1 ? (
             <div className="space-y-2">
               <Label>{t("application")}</Label>
               <Select
                 value={applicationId}
                 onValueChange={(value) => {
-                  setApplicationId(value);
-                  setSupersedesId(NO_PREVIOUS);
+                  if (value === applicationId) return;
+                  if (title !== defaults?.title || salary !== (defaults?.salaryAmount?.toString() ?? "") ||
+                      currency !== (defaults?.currency ?? "USD") || period !== (defaults?.salaryPeriod ?? "annual") ||
+                      equity || startDate || expiresAt || notes || documentIds.length ||
+                      letterTemplateId !== DEFAULT_TEMPLATE || supersedesId !== NO_PREVIOUS) {
+                    setNextApplication(value);
+                  } else {
+                    setApplicationId(value);
+                  }
                 }}
               >
                 <SelectTrigger className="w-full">
@@ -398,8 +427,16 @@ export function OfferDrawer({
               className="min-h-24"
             />
           </div>
-        </div>
+        </fieldset>
       </DrawerLayout>
+      <UnsavedChangesDialog
+        open={nextApplication !== null}
+        onCancel={() => setNextApplication(null)}
+        onConfirm={() => {
+          if (nextApplication) setApplicationId(nextApplication);
+          setNextApplication(null);
+        }}
+      />
     </Sheet>
   );
 }

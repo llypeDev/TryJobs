@@ -37,7 +37,8 @@ vi.mock("@/server/events/emit", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/events/emit")>()),
   publishPersistedDomainEvents: vi.fn(async () => undefined),
 }));
-vi.mock("@/server/webhooks/emit", () => ({
+vi.mock("@/server/webhooks/emit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/webhooks/emit")>()),
   emitWebhookEvent: vi.fn(async () => undefined),
 }));
 vi.mock("@/features/pipeline/emails", () => ({

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, gte, inArray, isNotNull, isNull, lte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, isNull, lt, notExists, sql } from "drizzle-orm";
 
 import { db, notifications, tasks } from "@tryjobs/db";
 
@@ -26,6 +26,7 @@ export type DueReminderResult = { due: number; notified: number };
 export async function notifyDueTasks(now = new Date()): Promise<DueReminderResult> {
   const today = now.toISOString().slice(0, 10);
   const startOfToday = new Date(`${today}T00:00:00.000Z`);
+  const tomorrow = new Date(startOfToday.getTime() + 86_400_000);
   const earliest = new Date(startOfToday.getTime() - LOOKBACK_DAYS * 24 * 60 * 60 * 1000);
 
   const dueTasks = await db
@@ -43,11 +44,23 @@ export async function notifyDueTasks(now = new Date()): Promise<DueReminderResul
         isNull(tasks.deletedAt),
         inArray(tasks.status, ["pending", "in_progress"]),
         isNotNull(tasks.dueDate),
-        lte(tasks.dueDate, startOfToday),
+        lt(tasks.dueDate, tomorrow),
+        // Skip delivered reminders before limiting the batch. The unique
+        // index still resolves races between concurrent runs.
+        notExists(
+          db.select({ id: notifications.id }).from(notifications).where(
+            and(
+              eq(notifications.workspaceId, tasks.workspaceId),
+              eq(notifications.userId, tasks.ownerId),
+              eq(notifications.dedupeKey, sql`'task-due:' || ${tasks.id} || ':' ||
+                to_char(${tasks.dueDate} at time zone 'UTC', 'YYYY-MM-DD')`),
+            ),
+          ),
+        ),
         gte(tasks.dueDate, earliest),
       ),
     )
-    .orderBy(asc(tasks.dueDate))
+    .orderBy(asc(tasks.dueDate), asc(tasks.id))
     .limit(BATCH_SIZE);
 
   if (dueTasks.length === 0) return { due: 0, notified: 0 };
