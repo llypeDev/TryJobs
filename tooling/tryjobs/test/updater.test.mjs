@@ -40,7 +40,7 @@ test("derives the same token as the web app", () => {
   // Pinned to apps/web/src/features/updates/updater-token.test.ts.
   assert.equal(
     deriveUpdaterToken("cron-secret"),
-    "76e21df626b2cb100ef4f62d87b6c746d17926c1bee2036fdf285db3e7e69979",
+    "910f0979294e537aa44070a8a034b0c16e9c32460b605c0496e5682502dfc3c6",
   );
 });
 

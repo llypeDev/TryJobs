@@ -37,7 +37,7 @@ test("DigitalOcean assets keep the database secret app-wide and run all runtime 
   assert.match(source, /from "\.\/release\.js"/);
   assert.match(
     source,
-    /https:\/\/raw\.githubusercontent\.com\/llypeDev\/tryjobs\/main\/release-manifest\.json/,
+    /https:\/\/raw\.githubusercontent\.com\/llypeDev\/TryJobs\/main\/release-manifest\.json/,
   );
   assert.doesNotMatch(source, /ghcr\.io\/llypedev\/tryjobs:0\.1\./);
 });
