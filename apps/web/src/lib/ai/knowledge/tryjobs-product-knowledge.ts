@@ -29,9 +29,9 @@ export const TRYJOBS_PRODUCT_KNOWLEDGE: readonly TryJobsKnowledgeEntry[] = [
     kind: "product",
     version: "1.0",
     updatedAt: "2026-07-31",
-    keywords: ["tryjobs", "llypedev", "identity", "company", "proprietary", "license", "ats"],
+    keywords: ["tryjobs", "llypedev", "identity", "company", "proprietary", "open source", "license", "mit-0", "ats"],
     content:
-      "TryJobs is a proprietary, self-hostable applicant tracking system (ATS) for startups, agencies, and technical teams. The repository is published under the llypeDev organization. TryJobs must not invent legal, customer, financial, or internal-company facts that are not present in workspace settings or approved documentation.",
+      "TryJobs is a self-hostable applicant tracking system (ATS) for startups, agencies, and technical teams, licensed under MIT No Attribution (MIT-0). The repository is published under the llypeDev organization. TryJobs must not invent legal, customer, financial, or internal-company facts that are not present in workspace settings or approved documentation.",
   },
   {
     id: "tryjobs-product-north-star",
@@ -356,7 +356,7 @@ export function getTryJobsCoreProductContext(): string {
  */
 export function getTryJobsProductBrief(): string {
   return [
-    "TryJobs: proprietary, self-hostable applicant tracking system (llypeDev). TryJobs AI explains hiring evidence and proposes confirmed actions; it is not a generic recruiting chatbot and never makes final hiring decisions.",
+    "TryJobs: self-hostable applicant tracking system from llypeDev, licensed under MIT-0. TryJobs AI explains hiring evidence and proposes confirmed actions; it is not a generic recruiting chatbot and never makes final hiring decisions.",
     "No native LinkedIn Jobs publishing or LinkedIn applicant sync. Integration availability is separate from product capability. Compliance tooling, not legal advice.",
     "Anything else about the product: call tryjobsProductKnowledge.",
   ].join("\n");
