@@ -38,7 +38,7 @@ import { restoreSetupChecklistAction } from "@/features/onboarding/checklist-act
 
 const REPO_URL = "https://github.com/llypeDev/TryJobs";
 const ISSUES_URL = `${REPO_URL}/issues`;
-const DOCS_URL = "https://docs.tryjobs.dev";
+const DOCS_URL = "/documentacao";
 
 type UserMenuProps = {
   user: { name: string; email: string; image: string | null; username: string | null };
