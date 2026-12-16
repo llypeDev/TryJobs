@@ -6,7 +6,7 @@ app = "replace-with-your-tryjobs-app-name"
 primary_region = "iad"
 
 [build]
-  image = "ghcr.io/llypedev/tryjobs@sha256:123eee44abc982fc389664dde1023a825fd188691022f9f0ab0adb2cf052dba2"
+  image = "ghcr.io/llypedev/tryjobs@sha256:fbfd78b397878d5373ffe3700d36b549275d6350da0d90db0a2d643d95f766df"
 
 [processes]
   web = "serve"
