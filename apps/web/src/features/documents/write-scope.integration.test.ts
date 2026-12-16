@@ -63,7 +63,10 @@ vi.mock("@/lib/esign/document-automation-context", () => ({
 vi.mock("@/lib/esign/native/remote", () => ({ createNativeSigningLink: vi.fn() }));
 vi.mock("@/lib/esign/native/finalize", () => ({ finalizeNativeSignature: vi.fn() }));
 vi.mock("@/features/automations/runtime/worker", () => ({ resumeWorkflowDocumentWaits: vi.fn(async () => undefined) }));
-vi.mock("@/server/webhooks/emit", () => ({ emitWebhookEvent: vi.fn(async () => undefined) }));
+vi.mock("@/server/webhooks/emit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/webhooks/emit")>()),
+  emitWebhookEvent: vi.fn(async () => undefined),
+}));
 vi.mock("@/lib/email/outbox-processor", () => ({
   enqueueOfferEmail: vi.fn(async () => undefined),
   drainOutboxForKeys: vi.fn(async () => undefined),

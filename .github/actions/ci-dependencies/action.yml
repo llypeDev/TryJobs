@@ -1,0 +1,49 @@
+name: CI dependencies
+description: Install workspace dependencies once and restore them in downstream jobs.
+inputs:
+  populate-cache:
+    description: Validate the frozen lockfile and populate missing caches in the install job.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+      with:
+        version: 9.15.0
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: ${{ inputs.populate-cache == 'true' && 'pnpm' || '' }}
+
+    # The install job always validates the lockfile, so it only needs to
+    # check if the immutable cache exists. Other jobs download it.
+    - uses: actions/cache/restore@v6
+      id: modules
+      with:
+        lookup-only: ${{ inputs.populate-cache }}
+        key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', 'package.json', 'apps/*/package.json', 'packages/*/package.json', 'tooling/*/package.json', 'patches/**') }}
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+          tooling/*/node_modules
+
+    # Readers can recover from a cache eviction without racing to save it.
+    - if: inputs.populate-cache == 'true' || steps.modules.outputs.cache-hit != 'true'
+      shell: bash
+      # The production build and browser jobs also need devDependencies.
+      env:
+        NODE_ENV: test
+      run: pnpm install --frozen-lockfile
+
+    - uses: actions/cache/save@v6
+      if: inputs.populate-cache == 'true' && steps.modules.outputs.cache-hit != 'true' && steps.modules.outputs.cache-primary-key != ''
+      with:
+        key: ${{ steps.modules.outputs.cache-primary-key }}
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+          tooling/*/node_modules

@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, utimes, writeFile } from "node:fs/promise
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { bundleModule } from "./bundle-module.mjs";
 
 const packageRoot = path.resolve(import.meta.dirname, "..");
 const cli = path.join(packageRoot, "dist", "index.js");
@@ -12,10 +13,7 @@ test.after(() => rm(temp, { recursive: true, force: true }));
 
 /** Bundles one source file so tests can import its pure functions. */
 async function load(name) {
-  const outfile = path.join(temp, `${name}.mjs`);
-  const build = spawnSync("npx", ["esbuild", path.join(packageRoot, "src", `${name}.ts`), "--bundle", "--platform=node", "--format=esm", "--target=node20", `--outfile=${outfile}`], { cwd: packageRoot, encoding: "utf8" });
-  assert.equal(build.status, 0, build.stderr);
-  return import(outfile);
+  return import(await bundleModule(temp, name));
 }
 
 const { suggest, editDistance, didYouMean, commandAliases } = await load("suggest");

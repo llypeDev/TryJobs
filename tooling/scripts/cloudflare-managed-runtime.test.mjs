@@ -8,9 +8,14 @@ import test from "node:test";
 import { rootCertificates } from "node:tls";
 
 const source = new URL("../../deploy/cloudflare-managed/supervisor.mjs", import.meta.url);
+const windows = process.platform === "win32";
 const fixture = `
 import { readFileSync, statSync } from "node:fs";
 const role = process.argv[2];
+if (process.send) {
+  process.on("message", signal => process.emit(signal));
+  process.on("disconnect", () => process.exit(1));
+}
 process.on("SIGTERM", () => {
   console.log(role + ":terminated");
   process.exit(0);
@@ -19,7 +24,7 @@ console.log(role + ":started:" + (process.env.TRYJOBS_INTERNAL_URL ?? ""));
 if (process.env.FIXTURE_MODE === "verify-ca") {
   const path = process.env.NODE_EXTRA_CA_CERTS;
   const ca = readFileSync(path, "utf8");
-  if (statSync(path).mode % 0o1000 !== 0o600 || process.env.TRYJOBS_POSTGRES_CA_PEM ||
+  if ((process.platform !== "win32" && statSync(path).mode % 0o1000 !== 0o600) || process.env.TRYJOBS_POSTGRES_CA_PEM ||
       !ca.includes("BEGIN CERTIFICATE")) process.exit(18);
   console.log(role + ":ca:" + path);
 }
@@ -38,7 +43,11 @@ async function launch(t, mode, { storage = "s3", certificate = "" } = {}) {
   const wrapper = join(directory, "supervisor.mjs");
   await copyFile(source, wrapper);
   await writeFile(join(directory, "runtime.mjs"), fixture);
-  const child = spawn(process.execPath, [wrapper], {
+  const args = windows
+    ? ["--import", new URL("./windows-process-groups.mjs", import.meta.url).href, wrapper]
+    : [wrapper];
+  const child = spawn(process.execPath, args, {
+    stdio: windows ? ["ignore", "pipe", "pipe", "ipc"] : "pipe",
     env: {
       ...process.env,
       STORAGE_PROVIDER: storage,
@@ -52,13 +61,20 @@ async function launch(t, mode, { storage = "s3", certificate = "" } = {}) {
   let output = "";
   child.stdout.on("data", (chunk) => { output += chunk; });
   child.stderr.on("data", (chunk) => { output += chunk; });
+  function terminate() {
+    if (windows) {
+      if (child.connected) child.send("SIGTERM");
+    } else {
+      child.kill("SIGTERM");
+    }
+  }
   t.after(async () => {
-    child.kill("SIGTERM");
+    terminate();
     await exited;
     await rm(directory, { force: true, recursive: true });
   });
   return {
-    child,
+    terminate,
     exited,
     output: () => output,
     async waitFor(pattern) {
@@ -78,7 +94,7 @@ test("starts both roles after migration with loopback and stops them on SIGTERM"
   const log = run.output();
   assert(log.indexOf("migrate:finished") < log.indexOf("serve:started"));
   assert(log.indexOf("migrate:finished") < log.indexOf("scheduler:started"));
-  run.child.kill("SIGTERM");
+  run.terminate();
   assert.deepEqual(await run.exited, [0, null]);
   assert.match(run.output(), /serve:terminated/);
   assert.match(run.output(), /scheduler:terminated/);
@@ -94,7 +110,7 @@ test("exits on migration failure before serving", async (t) => {
 test("stops a migration on shutdown and skips serving", async (t) => {
   const run = await launch(t, "migrate-hang");
   await run.waitFor(/migrate:started/);
-  run.child.kill("SIGTERM");
+  run.terminate();
   assert.deepEqual(await run.exited, [0, null]);
   assert.match(run.output(), /migrate:terminated/);
   assert.doesNotMatch(run.output(), /(?:serve|scheduler):started/);
@@ -124,7 +140,7 @@ test("passes a single temporary CA file to every role and removes it on exit", a
   assert.equal(paths.length, 3);
   assert.equal(new Set(paths).size, 1);
   await access(paths[0]);
-  run.child.kill("SIGTERM");
+  run.terminate();
   assert.deepEqual(await run.exited, [0, null]);
   await assert.rejects(access(paths[0]), { code: "ENOENT" });
 });

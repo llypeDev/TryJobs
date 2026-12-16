@@ -232,9 +232,9 @@ should follow [AGENTS.md](AGENTS.md).
 
 ## License
 
-TryJobs is proprietary software; see [LICENSE](LICENSE). By contributing, you
-agree that your contribution becomes the property of TryJobs and may be used
-and distributed under the terms in [LICENSE](LICENSE).
+TryJobs is licensed under [MIT No Attribution (MIT-0)](LICENSE). By contributing,
+you agree that your contribution becomes the property of TryJobs and may be used
+and distributed under those terms.
 
 ## Security and conduct
 
