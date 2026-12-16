@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, exists, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, exists, getTableColumns, inArray, isNull, sql } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
+import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
 import {
   activityEvents,
   applications,
@@ -111,15 +112,6 @@ export async function serializeOffersWithApproval(rows: readonly Offer[]) {
   return rows.map((row) => ({ ...serializeOffer(row), ...states.get(row.id)! }));
 }
 
-function cursorWhere(cursor: Cursor | null) {
-  if (!cursor) return undefined;
-  const createdAt = new Date(cursor.createdAt);
-  return or(
-    lt(offers.createdAt, createdAt),
-    and(eq(offers.createdAt, createdAt), lt(offers.id, cursor.id)),
-  );
-}
-
 async function assertOfferTermsOrThrow(workspaceId: string, values: OfferTerms) {
   const result = assertOfferTerms(values, {
     timeZone: await getWorkspaceTimeZone(workspaceId),
@@ -200,9 +192,9 @@ export async function listOffersForApi(input: {
   status?: Offer["status"];
   cursor: Cursor | null;
   limit: number;
-}): Promise<Offer[]> {
+}): Promise<(Offer & { cursorCreatedAt: string })[]> {
   return db
-    .select()
+    .select({ ...getTableColumns(offers), cursorCreatedAt: cursorTimestamp(offers.createdAt) })
     .from(offers)
     .where(
       and(
@@ -252,7 +244,7 @@ export async function listOffersForApi(input: {
           ? eq(offers.applicationId, input.applicationId)
           : undefined,
         input.status ? eq(offers.status, input.status) : undefined,
-        cursorWhere(input.cursor),
+        beforeCursor(offers, input.cursor),
       ),
     )
     .orderBy(desc(offers.createdAt), desc(offers.id))

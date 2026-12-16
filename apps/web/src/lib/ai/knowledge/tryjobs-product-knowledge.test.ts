@@ -25,7 +25,7 @@ describe("TryJobs product knowledge", () => {
   it("provides always-on identity and hard boundaries", () => {
     const context = getTryJobsCoreProductContext();
     expect(context).toContain(
-      "proprietary, self-hostable applicant tracking system",
+      "licensed under MIT No Attribution (MIT-0)",
     );
     expect(context).toContain("not a generic recruiting chatbot");
     expect(context).toContain(

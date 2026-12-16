@@ -7,6 +7,7 @@ import {
   cp,
   mkdir,
   mkdtemp,
+  open,
   readFile,
   readdir,
   rename,
@@ -15,7 +16,7 @@ import {
   statfs,
   writeFile,
 } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { createReadStream, readFileSync } from "node:fs";
 import { createServer, isIP } from "node:net";
 import { createSocket } from "node:dgram";
 import os from "node:os";
@@ -2486,8 +2487,10 @@ async function doctor(explicitDirectory?: string, print = true) {
   return result;
 }
 
-function sha256(buffer: Buffer) {
-  return createHash("sha256").update(buffer).digest("hex");
+async function fileChecksum(file: string) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(file)) hash.update(chunk);
+  return hash.digest("hex");
 }
 
 async function checksums(
@@ -2502,7 +2505,7 @@ async function checksums(
     if (entry.isDirectory())
       Object.assign(result, await checksums(absolute, relative));
     else if (entry.isFile())
-      result[relative] = sha256(await readFile(absolute));
+      result[relative] = await fileChecksum(absolute);
   }
   return result;
 }
@@ -2560,34 +2563,31 @@ async function backup(
     throw new CliError(
       "--encrypt requires AGE_RECIPIENT. See the advanced encryption guide.",
     );
-  const temp = await mkdtemp(path.join(os.tmpdir(), "tryjobs-backup-"));
   const outputDirectory = path.join(directory, "backups");
   await mkdir(outputDirectory, { recursive: true, mode: 0o700 });
   // An existing backups/ directory may have been created with looser
   // permissions by an older CLI; archives hold database contents and .env.
   await chmod(outputDirectory, 0o700);
-  compose(directory, ["stop", "app", "scheduler"], { allowFailure: true });
+  // Keep intermediate files private and on the destination filesystem so
+  // the final rename publishes only complete archives, even across mounts.
+  const staging = await mkdtemp(path.join(outputDirectory, ".pending-"));
+  const temp = path.join(staging, "contents");
   let written = false;
+  let stopped = false;
   try {
-    const dump = compose(
-      directory,
-      [
-        "exec",
-        "-T",
-        "postgres",
-        "pg_dump",
-        "-U",
-        database.user,
-        "-d",
-        database.database,
-        "-Fc",
-      ],
-      { binary: true },
-    );
-    const bytes = Buffer.isBuffer(dump.stdout)
-      ? dump.stdout
-      : Buffer.from(dump.stdout);
-    await writeFile(path.join(temp, "database.dump"), bytes);
+    await mkdir(temp, { mode: 0o700 });
+    compose(directory, ["stop", "app", "scheduler"]);
+    stopped = true;
+    const dump = await open(path.join(temp, "database.dump"), "wx", 0o600);
+    try {
+      compose(
+        directory,
+        ["exec", "-T", "postgres", "pg_dump", "-U", database.user, "-d", database.database, "-Fc"],
+        { stdoutFd: dump.fd },
+      );
+    } finally {
+      await dump.close();
+    }
     await cp(path.join(directory, ".env"), path.join(temp, ".env"));
     await cp(
       path.join(directory, "tryjobs.config.json"),
@@ -2615,48 +2615,30 @@ async function backup(
       outputDirectory,
       `${automatic ? AUTOMATIC_BACKUP_PREFIX : "tryjobs-"}${new Date().toISOString().replace(/[:.]/g, "-")}.tar.gz`,
     );
-    // Create the archive owner-only from the start (umask 077) so it is never
-    // readable by other users, not even briefly before the chmod below.
+    const plain = path.join(staging, "archive.tar.gz");
+    const prepared = encrypt ? `${plain}.age` : plain;
+    const destination = encrypt ? `${archive}.age` : archive;
     const previousUmask = process.umask(0o077);
     try {
-      run("tar", ["-czf", archive, "-C", temp, "."]);
+      run("tar", ["-czf", plain, "-C", temp, "."]);
+      if (encrypt) run("age", ["-r", recipient!, "-o", prepared, plain]);
     } finally {
       process.umask(previousUmask);
     }
-    await chmod(archive, 0o600);
-    // A mode-0600 archive is the automatic local rollback point used before
-    // updates. It is intentionally dependency-free, but not a replacement for
-    // an off-host disaster-recovery backup.
-    if (!encrypt) {
-      written = true;
-      if (!automatic)
-        process.stderr.write(
-          "Warning: this backup is not encrypted and includes .env (database password, auth secret, API keys). Store it securely, or use --encrypt with AGE_RECIPIENT.\n",
-        );
-      if (automatic) await pruneAutomaticBackups(directory);
-      if (print) process.stdout.write(`${archive}\n`);
-      return archive;
-    }
-    const encrypted = `${archive}.age`;
-    const encryptUmask = process.umask(0o077);
-    try {
-      run("age", ["-r", recipient!, "-o", encrypted, archive]);
-    } finally {
-      process.umask(encryptUmask);
-    }
-    await chmod(encrypted, 0o600);
-    await rm(archive, { force: true });
+    await chmod(prepared, 0o600);
+    await rename(prepared, destination);
     written = true;
+    if (!encrypt && !automatic)
+      process.stderr.write(
+        "Warning: this backup is not encrypted and includes .env (database password, auth secret, API keys). Store it securely, or use --encrypt with AGE_RECIPIENT.\n",
+      );
     if (automatic) await pruneAutomaticBackups(directory);
-    if (print) process.stdout.write(`${encrypted}\n`);
-    return encrypted;
+    if (print) process.stdout.write(`${destination}\n`);
+    return destination;
   } finally {
-    // A failed backup always brings the writers back: nothing was updated.
-    if (restartWriters || !written)
-      compose(directory, ["up", "-d", "app", "scheduler"], {
-        allowFailure: true,
-      });
-    await rm(temp, { recursive: true, force: true });
+    if (stopped && (restartWriters || !written))
+      compose(directory, ["up", "-d", "app", "scheduler"], { allowFailure: true });
+    await rm(staging, { recursive: true, force: true });
   }
 }
 
@@ -2754,6 +2736,20 @@ async function restore() {
   const config = await readConfig(directory);
   const database = await deploymentDatabase(directory);
   const temp = await mkdtemp(path.join(os.tmpdir(), "tryjobs-restore-"));
+  try {
+    await restoreArchive(archive, directory, config, database, temp);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+}
+
+async function restoreArchive(
+  archive: string,
+  directory: string,
+  config: TryJobsFileConfig,
+  database: Awaited<ReturnType<typeof deploymentDatabase>>,
+  temp: string,
+) {
   let plaintext = archive;
   if (archive.endsWith(".age")) {
     plaintext = path.join(temp, "backup.tar.gz");
@@ -2783,10 +2779,8 @@ async function restore() {
   process.stdout.write("Safety backup saved. Preparing restore…\n");
   // Stop the one-shot migration service too: otherwise it can race pg_restore
   // and recreate tables while the database is being restored.
-  compose(directory, ["stop", "app", "scheduler", "migrate"], {
-    allowFailure: true,
-  });
   try {
+    compose(directory, ["stop", "app", "scheduler", "migrate"]);
     // `docker compose exec` does not reliably preserve a binary stdin stream
     // across every supported Docker Desktop/Compose combination. Copy the
     // verified dump into Postgres instead, then restore it by filename.
@@ -2796,24 +2790,16 @@ async function restore() {
       path.join(temp, "database.dump"),
       "postgres:/tmp/tryjobs-restore.dump",
     ]);
-    compose(directory, [
-      "exec",
-      "-T",
-      "postgres",
-      "pg_restore",
-      "-U",
-      database.user,
-      "-d",
-      database.database,
-      "--clean",
-      "--if-exists",
-      "/tmp/tryjobs-restore.dump",
-    ]);
-    compose(
-      directory,
-      ["exec", "-T", "postgres", "rm", "-f", "/tmp/tryjobs-restore.dump"],
-      { allowFailure: true },
-    );
+    try {
+      compose(directory, [
+        "exec", "-T", "postgres", "pg_restore", "-U", database.user, "-d", database.database,
+        "--single-transaction", "--clean", "--if-exists", "/tmp/tryjobs-restore.dump",
+      ]);
+    } finally {
+      compose(directory, ["exec", "-T", "postgres", "rm", "-f", "/tmp/tryjobs-restore.dump"], {
+        allowFailure: true,
+      });
+    }
     if (await exists(path.join(temp, "uploads"))) {
       process.stdout.write("Restoring local uploads…\n");
       compose(directory, [
@@ -2833,11 +2819,13 @@ async function restore() {
     }
     process.stdout.write("Applying migrations…\n");
     compose(directory, ["run", "--rm", "migrate"]);
-  } finally {
-    compose(directory, ["up", "-d", "app", "scheduler"], {
-      allowFailure: true,
-    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new CliError(
+      `Restore failed. App and scheduler were not restarted. Recover from the safety backup before resuming writes. ${reason}`,
+    );
   }
+  compose(directory, ["up", "-d", "app", "scheduler"]);
   const result = await doctor(directory, false);
   if (!result.ok)
     throw new CliError(

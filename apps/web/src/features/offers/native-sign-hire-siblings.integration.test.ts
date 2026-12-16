@@ -24,7 +24,10 @@ import {
 } from "@/test-support/pipeline-fixture";
 
 const webhookMock = vi.hoisted(() => ({ emitWebhookEvent: vi.fn(async () => undefined) }));
-vi.mock("@/server/webhooks/emit", () => webhookMock);
+vi.mock("@/server/webhooks/emit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/webhooks/emit")>()),
+  ...webhookMock,
+}));
 vi.mock("@/lib/email/outbox-processor", () => ({
   processEmailOutbox: vi.fn(async () => ({ processed: 0, sent: 0, failed: 0 })),
 }));

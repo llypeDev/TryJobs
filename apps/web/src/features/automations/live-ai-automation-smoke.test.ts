@@ -1,22 +1,13 @@
 import path from "node:path";
 
 import { config as loadEnv } from "dotenv";
-import { and, eq, gt, ilike, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-
-import {
-  automationAiProposals,
-  db,
-  member,
-  organization,
-  user,
-  workspaceSettings,
-} from "@tryjobs/db";
 
 const live = process.env.LIVE_AI_AUTOMATION_SMOKE === "1";
 
 /**
- * Opt-in provider smoke test for the real Isabella workspace.
+ * Opt-in provider smoke test for an isolated AI-enabled workspace.
  *
  * It exercises the model -> automation tool loop, but deliberately exposes no
  * secret and never includes write tools (apply, send, or execute). The two
@@ -31,6 +22,7 @@ describe.skipIf(!live)("live TryJobs AI automation smoke test", () => {
     });
 
     const [
+      { automationAiProposals, db, member, organization, user, workspaceSettings },
       { getWorkspaceAiConfig },
       { buildReadTools },
       { buildTryJobsSystemPrompt },
@@ -38,6 +30,7 @@ describe.skipIf(!live)("live TryJobs AI automation smoke test", () => {
       { toolsForProvider },
       { generateText, isStepCount },
     ] = await Promise.all([
+      import("@tryjobs/db"),
       import("@/lib/ai/config"),
       import("@/lib/ai/agent/tools"),
       import("@/lib/ai/agent/system-prompt"),
@@ -46,12 +39,12 @@ describe.skipIf(!live)("live TryJobs AI automation smoke test", () => {
       import("ai"),
     ]);
 
-    const startedAt = new Date();
+    let startedAt: Date | null = null;
     let workspaceId: string | null = null;
     let actorId: string | null = null;
 
     try {
-      const [workspace] = await db
+      const workspaces = await db
         .select({
           workspaceId: organization.id,
           workspaceName: organization.name,
@@ -67,13 +60,14 @@ describe.skipIf(!live)("live TryJobs AI automation smoke test", () => {
         )
         .where(
           and(
-            ilike(user.name, "Isabella Adielford"),
+            eq(member.role, "owner"),
             eq(workspaceSettings.aiEnabled, true),
           ),
         )
-        .limit(1);
+        .limit(2);
 
-      expect(workspace).toBeDefined();
+      expect(workspaces, "Use an isolated AI workspace with one test owner.").toHaveLength(1);
+      const [workspace] = workspaces;
       workspaceId = workspace!.workspaceId;
       actorId = workspace!.actorId;
 
@@ -130,11 +124,12 @@ describe.skipIf(!live)("live TryJobs AI automation smoke test", () => {
       const config = await getWorkspaceAiConfig(workspaceId);
       expect(config).not.toBeNull();
 
+      startedAt = new Date();
       const result = await generateText({
         model: getModel(config!),
         instructions: buildTryJobsSystemPrompt({
           workspaceName: workspace!.workspaceName,
-          userName: workspace!.actorName ?? "Isabella",
+          userName: workspace!.actorName ?? "Automation smoke test",
           role: "owner",
           today: new Intl.DateTimeFormat("en-US", {
             dateStyle: "full",
@@ -199,7 +194,7 @@ describe.skipIf(!live)("live TryJobs AI automation smoke test", () => {
       expect(toolCalls).not.toContain("applyAutomationProposal");
       expect(result.text.length).toBeGreaterThan(20);
     } finally {
-      if (workspaceId && actorId) {
+      if (workspaceId && actorId && startedAt) {
         try {
           await db
             .delete(automationAiProposals)

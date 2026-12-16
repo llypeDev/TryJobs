@@ -323,4 +323,4 @@ the tarball locally. See `docs/operations/release-policy.md`.
 
 ## License
 
-Proprietary — all rights reserved. See [LICENSE](https://github.com/llypeDev/TryJobs/blob/main/LICENSE).
+The CLI is licensed under [MIT No Attribution (MIT-0)](LICENSE).

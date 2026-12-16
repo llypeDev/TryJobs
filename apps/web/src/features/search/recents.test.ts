@@ -358,7 +358,7 @@ describe("clearAllSearchRecents", () => {
 
     clearAllSearchRecents(storage);
 
-    expect(storage.keys().sort()).toEqual(["tryjobs-legal-draft", "theme"]);
+    expect(storage.keys().sort()).toEqual(["theme", "tryjobs-legal-draft"]);
     expect(readRecents(storage, alice)).toEqual([]);
     expect(readRecents(storage, bob)).toEqual([]);
   });

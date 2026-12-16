@@ -44,7 +44,7 @@ describe("password-manager autofill protection", () => {
   it('keeps type="password" out of key / token / secret forms', () => {
     const offenders = files
       .filter((file) => /type=\{?"password"/.test(readFileSync(file, "utf8")))
-      .map((file) => relative(SRC, file))
+      .map((file) => relative(SRC, file).replaceAll("\\", "/"))
       .filter((file) => !REAL_PASSWORD_FILES.has(file));
     expect(offenders).toEqual([]);
   });

@@ -1,13 +1,15 @@
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 
-import { db, notifications, tasks } from "@tryjobs/db";
+import { db, member, notifications, tasks } from "@tryjobs/db";
 
 import {
   createPipelineFixture,
   runPipelineIntegration,
   type PipelineFixture,
 } from "@/test-support/pipeline-fixture";
+import { createTaskForApi } from "./service";
 import { notifyDueTasks } from "./due-reminders";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -66,13 +68,13 @@ describe.skipIf(!runPipelineIntegration)("due task reminders (database)", () => 
   });
 
   it("does not notify again on later runs, but does when the due date moves", async () => {
-    expect(await notifyDueTasks(NOW)).toEqual({ due: 2, notified: 0 });
+    expect(await notifyDueTasks(NOW)).toEqual({ due: 0, notified: 0 });
     expect(await notifyDueTasks(new Date(NOW.getTime() + 3 * 60 * 60 * 1000))).toEqual({
-      due: 2,
+      due: 0,
       notified: 0,
     });
     await db.update(tasks).set({ dueDate: dayStart(-1) }).where(eq(tasks.id, ids.today));
-    expect(await notifyDueTasks(NOW)).toEqual({ due: 2, notified: 1 });
+    expect(await notifyDueTasks(NOW)).toEqual({ due: 1, notified: 1 });
   });
 
   it("announces a task whose day arrives later", async () => {
@@ -80,5 +82,32 @@ describe.skipIf(!runPipelineIntegration)("due task reminders (database)", () => 
     const result = await notifyDueTasks(tomorrow);
     expect(result.notified).toBeGreaterThanOrEqual(1);
     expect((await reminders()).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("stores the UTC day of a timestamp supplied by an API client", async () => {
+    await db.insert(member).values({
+      id: randomUUID(), userId: fx.userId, organizationId: fx.workspaceId,
+      role: "recruiter", createdAt: new Date(),
+    });
+    const saved = await createTaskForApi({
+      workspaceId: fx.workspaceId,
+      actorId: fx.userId,
+      values: { ownerId: fx.userId, title: "Dated", dueDate: new Date("2026-06-12T18:30:00Z") },
+    });
+    expect(saved.dueDate).toEqual(dayStart(2));
+  });
+
+  it("drains a second batch including a legacy non-midnight date", async () => {
+    await db.insert(tasks).values(Array.from({ length: 500 }, (_, i) => ({
+      workspaceId: fx.workspaceId,
+      ownerId: fx.userId,
+      createdById: fx.userId,
+      title: `Backlog ${i}`,
+      dueDate: dayStart(-1),
+    })));
+    await addTask("timed", { title: "Timed", dueDate: new Date("2026-06-10T14:00:00Z") });
+    expect((await notifyDueTasks(NOW)).notified).toBe(500);
+    expect((await notifyDueTasks(NOW)).notified).toBe(1);
+    expect((await notifyDueTasks(NOW)).notified).toBe(0);
   });
 });

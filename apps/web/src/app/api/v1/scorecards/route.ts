@@ -43,7 +43,7 @@ export const GET = withApi(
       limit,
     });
     const { items, meta } = paginate(rows, limit, (scorecard) => ({
-      createdAt: scorecard.createdAt.toISOString(),
+      createdAt: scorecard.cursorCreatedAt,
       id: scorecard.id,
     }));
     return apiOk(items.map(serializeScorecard), { pagination: meta });
