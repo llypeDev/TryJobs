@@ -21,7 +21,10 @@ import {
 } from "@/test-support/pipeline-fixture";
 
 const webhookMock = vi.hoisted(() => ({ emitWebhookEvent: vi.fn(async () => undefined) }));
-vi.mock("@/server/webhooks/emit", () => webhookMock);
+vi.mock("@/server/webhooks/emit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/webhooks/emit")>()),
+  ...webhookMock,
+}));
 const esignMock = vi.hoisted(() => ({ archiveSubmissionIdempotent: vi.fn<(ctx: unknown, id: string) => Promise<boolean>>(async () => true) }));
 vi.mock("@/lib/esign/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/esign/client")>()),

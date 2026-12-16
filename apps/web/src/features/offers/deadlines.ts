@@ -105,7 +105,7 @@ async function expireOffer(workspaceId: string, offerId: string, now: Date): Pro
       type: "offer.expired",
       title: t("expiryNotice.expired", { title: updated.title }),
       copy: { key: "offerExpired", values: { offerTitle: updated.title } },
-      dedupeKey: `offer:${updated.id}:expired`,
+      dedupeKey: `offer:${updated.id}:expired:${updated.expiresAt?.toISOString()}`,
     });
     const expiredEvent = await persistOfferEvent(tx, "offer.expired", updated, {
       extra: { reason: "expiry" },

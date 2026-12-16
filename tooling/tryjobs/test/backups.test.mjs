@@ -4,27 +4,14 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { bundleModule } from "./bundle-module.mjs";
 
 // backups.ts is bundled into dist/index.js and not exported separately, so
 // compile just that module to a temp file to exercise it directly.
 const packageRoot = path.resolve(import.meta.dirname, "..");
 const cli = path.join(packageRoot, "dist", "index.js");
 const temp = await mkdtemp(path.join(os.tmpdir(), "tryjobs-backups-test-"));
-const bundle = path.join(temp, "backups.mjs");
-const build = spawnSync(
-  "npx",
-  [
-    "esbuild",
-    path.join(packageRoot, "src", "backups.ts"),
-    "--bundle",
-    "--platform=node",
-    "--format=esm",
-    "--target=node20",
-    `--outfile=${bundle}`,
-  ],
-  { cwd: packageRoot, encoding: "utf8" },
-);
-assert.equal(build.status, 0, build.stderr);
+const bundle = await bundleModule(temp, "backups");
 const { AUTOMATIC_BACKUP_KEEP, listBackups, pruneBackups } = await import(bundle);
 test.after(() => rm(temp, { recursive: true, force: true }));
 

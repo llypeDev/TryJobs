@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
+import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
 import { db, candidates, type Candidate } from "@tryjobs/db";
 import type {
   CandidateEducationEntry,
@@ -83,31 +84,22 @@ export function serializeCandidate(candidate: Candidate) {
   };
 }
 
-function cursorWhere(cursor: Cursor | null) {
-  if (!cursor) return undefined;
-  const createdAt = new Date(cursor.createdAt);
-  return or(
-    lt(candidates.createdAt, createdAt),
-    and(eq(candidates.createdAt, createdAt), lt(candidates.id, cursor.id)),
-  );
-}
-
 export async function listCandidatesForApi(input: {
   workspaceId: string;
   /** The member the key acts as; records outside their role scope are left out. */
   viewer: ActorAccess;
   cursor: Cursor | null;
   limit: number;
-}): Promise<Candidate[]> {
+}): Promise<(Candidate & { cursorCreatedAt: string })[]> {
   return db
-    .select()
+    .select({ ...getTableColumns(candidates), cursorCreatedAt: cursorTimestamp(candidates.createdAt) })
     .from(candidates)
     .where(
       and(
         eq(candidates.workspaceId, input.workspaceId),
         isNull(candidates.deletedAt),
         candidateScopeSql(input.viewer, candidates.id),
-        cursorWhere(input.cursor),
+        beforeCursor(candidates, input.cursor),
       ),
     )
     .orderBy(desc(candidates.createdAt), desc(candidates.id))

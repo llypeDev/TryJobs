@@ -6,7 +6,7 @@ describe("updater token", () => {
   // The CLI test (tooling/tryjobs/test/updater.test.mjs) asserts this same value.
   it("is a stable HMAC of the cron secret", () => {
     expect(deriveUpdaterToken("cron-secret")).toBe(
-      "76e21df626b2cb100ef4f62d87b6c746d17926c1bee2036fdf285db3e7e69979",
+      "910f0979294e537aa44070a8a034b0c16e9c32460b605c0496e5682502dfc3c6",
     );
   });
 

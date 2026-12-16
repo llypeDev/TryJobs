@@ -94,6 +94,7 @@ export type OfferApprovalItem = {
 };
 
 export type CandidateOfferItem = {
+  updatedAtVersion: string;
   id: string;
   applicationId: string;
   jobTitle: string;

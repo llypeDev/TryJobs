@@ -172,8 +172,9 @@ legal obligations.
 
 ## License
 
-TryJobs is proprietary software. All rights reserved. See [LICENSE](LICENSE)
-for the terms.
+TryJobs is licensed under [MIT No Attribution (MIT-0)](LICENSE). You can use,
+modify, rebrand, redistribute, or sell your own version without crediting TryJobs
+or including the TryJobs license notice.
 
 The TryJobs name and logo are brand assets of TryJobs and may not be used
 without permission.

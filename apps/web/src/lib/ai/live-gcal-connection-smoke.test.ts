@@ -20,23 +20,32 @@ vi.mock("@/features/workspaces/permissions-server", () => ({
 const live = process.env.LIVE_GCAL_CONNECTION_SMOKE === "1";
 
 describe.skipIf(!live)("live Google Calendar connection smoke test", () => {
-  it("checks the stored OAuth connection through the real Settings action", async () => {
+  it("checks the stored OAuth connection through the real Settings action", async ({ skip }) => {
     loadEnv({
       path: `${process.cwd()}/../../.env.local`,
       quiet: true,
     });
 
-    const [{ db, workspaceSettings }, { eq }] = await Promise.all([
+    const [{ db, workspaceSettings }, { desc, isNotNull }] = await Promise.all([
       import("@tryjobs/db"),
       import("drizzle-orm"),
     ]);
     const { testGCalConnectionAction } = await import(
       "@/features/workspaces/gcal-settings-actions"
     );
+    const { getWorkspaceGCalStatus } = await import("@/lib/gcal/config");
 
     const [workspace] = await db
-      .select({ id: workspaceSettings.organizationId })
+      .select({
+        id: workspaceSettings.organizationId,
+        enabled: workspaceSettings.gcalEnabled,
+        hasRefreshToken: isNotNull(workspaceSettings.gcalRefreshTokenCiphertext),
+      })
       .from(workspaceSettings)
+      .orderBy(
+        desc(workspaceSettings.gcalEnabled),
+        desc(isNotNull(workspaceSettings.gcalRefreshTokenCiphertext)),
+      )
       .limit(1);
     expect(workspace?.id).toBeTruthy();
     liveState.workspaceId = workspace!.id;
@@ -48,18 +57,15 @@ describe.skipIf(!live)("live Google Calendar connection smoke test", () => {
     }
 
     expect(result.error).toMatch(/not connected|reconnect/i);
-    const [afterInvalidGrant] = await db
-      .select({
-        enabled: workspaceSettings.gcalEnabled,
-        hasRefreshToken:
-          workspaceSettings.gcalRefreshTokenCiphertext,
-      })
-      .from(workspaceSettings)
-      .where(eq(workspaceSettings.organizationId, liveState.workspaceId))
-      .limit(1);
-    expect(afterInvalidGrant).toMatchObject({
-      enabled: false,
-      hasRefreshToken: null,
+    const after = await getWorkspaceGCalStatus(liveState.workspaceId);
+    expect(after).toMatchObject({
+      enabled: workspace!.enabled,
+      hasRefreshToken: workspace!.enabled ? false : workspace!.hasRefreshToken,
     });
+    if (!workspace!.enabled || !workspace!.hasRefreshToken) {
+      skip("Google Calendar is disconnected. No OAuth request was made.");
+    }
+    // A revoked grant can be cleaned up correctly without a successful connection.
+    throw new Error(result.error);
   }, 60_000);
 });

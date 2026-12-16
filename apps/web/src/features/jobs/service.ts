@@ -4,9 +4,10 @@ import "server-only";
 
 type JobTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, isNull } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
+import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
 import { jobSalaryIssues } from "@tryjobs/validators";
 import {
   db,
@@ -88,16 +89,6 @@ export {
   serializePublicJob,
 } from "./serialize";
 
-/** Cursor predicate for (createdAt desc, id desc) keyset pagination. */
-function cursorWhere(cursor: Cursor | null) {
-  if (!cursor) return undefined;
-  const createdAt = new Date(cursor.createdAt);
-  return or(
-    lt(jobs.createdAt, createdAt),
-    and(eq(jobs.createdAt, createdAt), lt(jobs.id, cursor.id)),
-  );
-}
-
 export async function listJobsForApi(input: {
   workspaceId: string;
   /** The member the key acts as; records outside their role scope are left out. */
@@ -107,9 +98,9 @@ export async function listJobsForApi(input: {
   status?: JobStatus;
   cursor: Cursor | null;
   limit: number;
-}): Promise<Job[]> {
+}): Promise<(Job & { cursorCreatedAt: string })[]> {
   return db
-    .select()
+    .select({ ...getTableColumns(jobs), cursorCreatedAt: cursorTimestamp(jobs.createdAt) })
     .from(jobs)
     .where(
       and(
@@ -118,7 +109,7 @@ export async function listJobsForApi(input: {
         jobScopeSql(input.viewer),
         input.publicOnly ? publicJobVisibilityConditions() : undefined,
         input.status ? eq(jobs.status, input.status) : undefined,
-        cursorWhere(input.cursor),
+        beforeCursor(jobs, input.cursor),
       ),
     )
     .orderBy(desc(jobs.createdAt), desc(jobs.id))

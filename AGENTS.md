@@ -6,7 +6,7 @@ others) working in this repository. Humans should read
 
 ## What this is
 
-TryJobs is a proprietary, self-hosted applicant tracking system. It is a
+TryJobs is a self-hosted applicant tracking system licensed under MIT-0. It is a
 pnpm + Turborepo monorepo on Node.js 22:
 
 | Path | What |
