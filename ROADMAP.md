@@ -4,9 +4,9 @@ Where TryJobs is going. What already shipped is in the [changelog](CHANGELOG.md)
 and the [documentation](https://docs.tryjobs.dev); this page is only about what
 comes next. Saved report views and task queues, the Email & messages settings,
 import preview and merge, proactive AI briefs, custom fields and job
-requisitions are done and listed under Unreleased in the changelog.
+requisitions shipped in 0.7.0.
 
-_Last reviewed: 2026-12-15. Current release: 0.6.2._
+_Last reviewed: 2026-12-16. Current release: 0.7.0._
 
 Plans change as we learn. Work in progress is tracked in
 [issues](https://github.com/llypeDev/TryJobs/issues) and

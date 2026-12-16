@@ -13,6 +13,12 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-16
+
+This release adds job requisitions with approval, custom fields on candidates and jobs, XML job feeds for Indeed, LinkedIn and job aggregators, candidate imports you review before anything is written, a migration from Pandapé, and a brief of what needs you on Home. Six additive database migrations (`0172` to `0177`) run automatically on start; take a backup first (`tryjobs backup`). If you run your own scheduler, add `POST /api/cron/candidate-imports` (every minute) and `POST /api/cron/brief-digests` (every 15 minutes). The CLI is `@tryjobs/cli` 0.9.0.
+
+**Breaking for deployments created with an earlier name:** environment variables, the container image, the CLI package and the webhook signature header now use TryJobs names. Update them before you upgrade. See Changed.
+
 ### Added
 
 - **Pandapé migration.** Move a Pandapé account to TryJobs in two steps. From **Settings → Integrations → Pandapé**, list your Pandapé processes with the API client ID and secret (used for that request only, never stored), pick the ones to bring over, confirm what each Pandapé stage means (entry, screening, interview, offer, hired, rejected or another step) and TryJobs creates one job per process with those stages: open processes as drafts to review, ended ones closed. Running it again skips processes already imported. Then import candidates from Pandapé's monthly export (**Candidates → Import → Pandapé**, `.csv` in Pandapé's UTF-16 encoding or `.xlsx`, up to 20,000 rows): each candidate applies to the job made from their Pandapé process with the original application date and source (Infojobs, Indeed, LinkedIn…), in its first stage since the export has no stage column, and candidates without an imported process go to the talent pool or a job you choose. Education, work history and languages are read; CPF, birth date and sex are only imported into custom fields you map. Duplicates across files are merged like in any import. Pandapé's API allows 1,000 requests every 5 minutes. Adds database migration `0177_pandape_import`.
@@ -1205,7 +1211,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.7.0
 [0.6.2]: https://github.com/llypeDev/TryJobs/releases/tag/v0.6.2
 [0.6.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.6.1
 [0.6.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.6.0
