@@ -47,16 +47,16 @@ jobs:
         working-directory: tooling/tryjobs
     steps:
       # main, including the release commit the image workflow just pushed.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 9.15.0
 
       # Trusted publishing needs npm 11.5.1 or newer, which Node 24 ships.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gte, inArray, isNull, isNotNull, lt, lte, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, isNotNull, lt, lte, or, sql } from "drizzle-orm";
 
 import {
   applications,
@@ -177,7 +177,7 @@ export async function queryOffers(filters: {
   offerId?: string;
   limit: number;
   offset: number;
-}): Promise<OfferRow[]> {
+}): Promise<(OfferRow & { updatedAtVersion: string })[]> {
   const actor = await resolveSearchActor();
   const rows = await db
     .select({
@@ -201,6 +201,7 @@ export async function queryOffers(filters: {
       decidedAt: offers.decidedAt,
       createdAt: offers.createdAt,
       updatedAt: offers.updatedAt,
+      updatedAtVersion: sql<string>`extract(epoch from ${offers.updatedAt})::text`,
     })
     .from(offers)
     .innerJoin(

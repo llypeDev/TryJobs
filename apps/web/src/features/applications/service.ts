@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, exists, getTableColumns, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, exists, getTableColumns, isNull, sql } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
+import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
 import {
   db,
   applications,
@@ -34,15 +35,6 @@ import { serializeApplication } from "./application-events";
 /** Workspace-scoped application service for the REST API. */
 export { serializeApplication };
 
-function cursorWhere(cursor: Cursor | null) {
-  if (!cursor) return undefined;
-  const createdAt = new Date(cursor.createdAt);
-  return or(
-    lt(applications.createdAt, createdAt),
-    and(eq(applications.createdAt, createdAt), lt(applications.id, cursor.id)),
-  );
-}
-
 export async function listApplicationsForApi(input: {
   workspaceId: string;
   /** The member the key acts as; records outside their role scope are left out. */
@@ -51,9 +43,9 @@ export async function listApplicationsForApi(input: {
   status?: Application["status"];
   cursor: Cursor | null;
   limit: number;
-}): Promise<Application[]> {
+}): Promise<(Application & { cursorCreatedAt: string })[]> {
   return db
-    .select()
+    .select({ ...getTableColumns(applications), cursorCreatedAt: cursorTimestamp(applications.createdAt) })
     .from(applications)
     .where(
       and(
@@ -85,7 +77,7 @@ export async function listApplicationsForApi(input: {
         ),
         input.jobId ? eq(applications.jobId, input.jobId) : undefined,
         input.status ? eq(applications.status, input.status) : undefined,
-        cursorWhere(input.cursor),
+        beforeCursor(applications, input.cursor),
       ),
     )
     .orderBy(desc(applications.createdAt), desc(applications.id))

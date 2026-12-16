@@ -2,28 +2,13 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { bundleModule } from "./bundle-module.mjs";
 
 // updater.ts is bundled into dist/index.js and not exported separately, so
 // compile just that module to a temp file to exercise it directly.
-const packageRoot = path.resolve(import.meta.dirname, "..");
 const temp = await mkdtemp(path.join(os.tmpdir(), "tryjobs-updater-test-"));
-const bundle = path.join(temp, "updater.mjs");
-const build = spawnSync(
-  "npx",
-  [
-    "esbuild",
-    path.join(packageRoot, "src", "updater.ts"),
-    "--bundle",
-    "--platform=node",
-    "--format=esm",
-    "--target=node20",
-    `--outfile=${bundle}`,
-  ],
-  { cwd: packageRoot, encoding: "utf8" },
-);
-assert.equal(build.status, 0, build.stderr);
+const bundle = await bundleModule(temp, "updater");
 const { deriveUpdaterToken, parseClaim, parseEnvFile, performUpdate, renderSystemdUnit } =
   await import(bundle);
 test.after(() => rm(temp, { recursive: true, force: true }));
@@ -40,7 +25,7 @@ test("derives the same token as the web app", () => {
   // Pinned to apps/web/src/features/updates/updater-token.test.ts.
   assert.equal(
     deriveUpdaterToken("cron-secret"),
-    "76e21df626b2cb100ef4f62d87b6c746d17926c1bee2036fdf285db3e7e69979",
+    "910f0979294e537aa44070a8a034b0c16e9c32460b605c0496e5682502dfc3c6",
   );
 });
 

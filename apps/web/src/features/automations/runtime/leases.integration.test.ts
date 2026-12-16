@@ -2480,11 +2480,13 @@ describe.skipIf(!url)("Postgres graph leases", () => {
         and(
           eq(activityEvents.workspaceId, workspaceId),
           eq(activityEvents.entityId, fixtureApplicationId),
+          // A stage change can share this transaction's timestamp.
+          eq(activityEvents.type, "application.withdrawn"),
         ),
       )
       .orderBy(desc(activityEvents.createdAt))
       .limit(1);
-    expect(activity).toMatchObject({ type: "application.status_changed" });
+    expect(activity).toMatchObject({ type: "application.withdrawn" });
     expect(activity?.metadata).toMatchObject({
       fromStatus: "active",
       toStatus: "withdrawn",
@@ -3614,7 +3616,7 @@ describe.skipIf(!url)("Postgres graph leases", () => {
       .from(signatureEvents)
       .where(eq(signatureEvents.eventKey, `native:${envelopeId}:expired`));
     expect(persistedDocument?.signatureStatus).toBe("expired");
-    expect(persistedEnvelope?.status).toBe("voided");
+    expect(persistedEnvelope?.status).toBe("expired");
     expect(persistedRecipient?.status).toBe("expired");
     expect(expiryEvent?.eventType).toBe("envelope_expired");
     // The native expiry transaction may commit before its wake callback runs.

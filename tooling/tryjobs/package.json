@@ -4,7 +4,7 @@
   "private": false,
   "type": "module",
   "description": "Official CLI for self-hosted TryJobs deployments.",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT-0",
   "keywords": [
     "tryjobs",
     "ats",

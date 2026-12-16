@@ -46,7 +46,7 @@ export const GET = withApi(
       interviewId: q.interviewId,
     });
     const { items, meta } = paginate(rows, limit, (task) => ({
-      createdAt: task.createdAt.toISOString(),
+      createdAt: task.cursorCreatedAt,
       id: task.id,
     }));
     return apiOk(items.map(serializeTask), { pagination: meta });

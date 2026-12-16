@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, exists, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, exists, getTableColumns, isNull, or } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
+import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
 import {
   applications,
   activityEvents,
@@ -81,6 +82,11 @@ export class TaskMessageError extends ApiError {
   }
 }
 
+// The API accepts ISO timestamps, but a task is due on a UTC calendar day.
+function taskDueDay(date: Date | null | undefined) {
+  return date ? new Date(`${date.toISOString().slice(0, 10)}T00:00:00.000Z`) : null;
+}
+
 export function serializeTask(task: Task) {
   return {
     id: task.id,
@@ -101,15 +107,6 @@ export function serializeTask(task: Task) {
   };
 }
 
-function cursorWhere(cursor: Cursor | null) {
-  if (!cursor) return undefined;
-  const createdAt = new Date(cursor.createdAt);
-  return or(
-    lt(tasks.createdAt, createdAt),
-    and(eq(tasks.createdAt, createdAt), lt(tasks.id, cursor.id)),
-  );
-}
-
 export async function listTasksForApi(input: {
   workspaceId: string;
   /** The member the key acts as; records outside their role scope are left out. */
@@ -123,9 +120,9 @@ export async function listTasksForApi(input: {
   applicationId?: string;
   jobId?: string;
   interviewId?: string;
-}): Promise<Task[]> {
+}): Promise<(Task & { cursorCreatedAt: string })[]> {
   return db
-    .select()
+    .select({ ...getTableColumns(tasks), cursorCreatedAt: cursorTimestamp(tasks.createdAt) })
     .from(tasks)
     .where(
       and(
@@ -171,7 +168,7 @@ export async function listTasksForApi(input: {
           : undefined,
         input.jobId ? eq(tasks.jobId, input.jobId) : undefined,
         input.interviewId ? eq(tasks.interviewId, input.interviewId) : undefined,
-        cursorWhere(input.cursor),
+        beforeCursor(tasks, input.cursor),
       ),
     )
     .orderBy(desc(tasks.createdAt), desc(tasks.id))
@@ -414,7 +411,7 @@ export async function createTaskForApi(input: {
         description: input.values.description ?? null,
         status,
         priority: input.values.priority ?? "medium",
-        dueDate: input.values.dueDate ?? null,
+        dueDate: taskDueDay(input.values.dueDate),
         completedAt: status === "completed" ? new Date() : null,
         ownerId: input.values.ownerId,
         candidateId: input.values.candidateId ?? null,
@@ -496,7 +493,7 @@ export async function updateTaskForApi(input: {
     set.description = input.values.description;
   }
   if (input.values.priority !== undefined) set.priority = input.values.priority;
-  if (input.values.dueDate !== undefined) set.dueDate = input.values.dueDate;
+  if (input.values.dueDate !== undefined) set.dueDate = taskDueDay(input.values.dueDate);
   if (input.values.ownerId !== undefined) set.ownerId = input.values.ownerId;
   if (input.values.candidateId !== undefined) set.candidateId = input.values.candidateId;
   if (input.values.applicationId !== undefined) {

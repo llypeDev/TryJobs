@@ -623,6 +623,9 @@ async function applyToApplication(
       type: activityTypeForStatus(nextStatus),
       metadata: {
         ...activityMetadata(nextStatus, rejection, sibling),
+        ...(ctx.automationRunId
+          ? { source: "workflow", fromStatus: previousStatus, toStatus: nextStatus }
+          : {}),
         ...(hiredWithoutOffer ? { withoutOffer: hiredWithoutOffer } : {}),
         ...extras.activity,
       },

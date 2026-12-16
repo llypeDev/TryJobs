@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, like } from "drizzle-orm";
 
 import {
   account,
@@ -14,6 +14,7 @@ import {
   jobs,
   member,
   organization,
+  rateLimitBuckets,
   signatureEnvelopes,
   user,
   workspaceSettings,
@@ -117,6 +118,11 @@ export async function provisionE2EFixture() {
     await db
       .delete(candidatePortalMagicLinks)
       .where(eq(candidatePortalMagicLinks.workspaceId, FIXTURE.workspaceId));
+    // Delivery counts outlive the links. Reset this fixture workspace's mail
+    // buckets between runs so the fourth run can request its first link.
+    await db
+      .delete(rateLimitBuckets)
+      .where(like(rateLimitBuckets.key, `portal:magicmail:${FIXTURE.workspaceId}:%`));
     await db
       .delete(emailOutbox)
       .where(eq(emailOutbox.workspaceId, FIXTURE.workspaceId));

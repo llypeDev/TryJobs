@@ -38,7 +38,7 @@ export const GET = withApi(
       source: q.source,
     });
     const { items, meta } = paginate(rows, limit, (entry) => ({
-      createdAt: entry.createdAt.toISOString(),
+      createdAt: entry.cursorCreatedAt,
       id: entry.id,
     }));
     return apiOk(items.map(serializePoolEntry), { pagination: meta });
