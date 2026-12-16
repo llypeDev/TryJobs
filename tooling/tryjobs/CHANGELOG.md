@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.9.0 — 2026-12-16
+
 ### Fixed
 
 - Backups stream the database dump to disk and publish only completed archives. Failed encryption cleans up temporary files.
