@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export function SetupClaimForm() {
   const t = useTranslations("accessSetup");
+  const errorText = useErrorText();
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -23,7 +25,7 @@ export function SetupClaimForm() {
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(data.error ?? t("failed"));
+        setError(data.error ? errorText(data.error) : t("failed"));
         setPending(false);
         return;
       }

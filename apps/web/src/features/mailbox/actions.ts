@@ -40,6 +40,7 @@ import {
   SuppressedRecipientError,
   type MailDeliveryConflictCode,
 } from "@/lib/mail/delivery-state";
+import { issueText } from "@/i18n/error-text";
 
 const log = createLogger("mailbox");
 
@@ -306,7 +307,7 @@ export async function replyMailboxThreadAction(input: {
       idempotencyKey: z.string().trim().min(1).max(200),
     })
     .safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? t("actions.enterReply") };
+  if (!parsed.success) return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("actions.enterReply")) };
   await requirePermission("collab:write");
   const { organization, user } = await getWorkspaceContext();
 
@@ -483,7 +484,7 @@ export async function createMailboxThreadAction(input: {
     idempotencyKey: z.string().trim().min(1).max(200),
     attachments: composerAttachmentsSchema(t),
   }).safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? t("actions.enterSubjectAndMessage") };
+  if (!parsed.success) return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("actions.enterSubjectAndMessage")) };
 
   await requirePermission("collab:write");
   if (parsed.data.candidateId) {

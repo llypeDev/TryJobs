@@ -15,6 +15,7 @@ import { currentVersion, getUpdateState, refreshLatestRelease, reconcileUpdateRe
 import { classifyUpdate } from "./release-version";
 import { isUpdaterOnline } from "./update-request-state";
 import { validateUpdateWindow } from "./update-window";
+import { errorText } from "@/i18n/error-text";
 
 const log = createLogger("updates");
 
@@ -40,7 +41,7 @@ async function failure(name: string, error: unknown): Promise<ActionResult> {
   const t = await getTranslations("server.updates.actions");
   return {
     ok: false,
-    error: error instanceof Error ? error.message : t("somethingWrong"),
+    error: await errorText(error, t("somethingWrong")),
   };
 }
 

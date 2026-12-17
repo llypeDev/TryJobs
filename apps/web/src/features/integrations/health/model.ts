@@ -545,15 +545,6 @@ export function healthRowFromDeliveryFailure(
   };
 }
 
-/** Human label for a state, used by badges and the attention card. */
-export const INTEGRATION_STATE_LABEL: Record<IntegrationHealthState, string> = {
-  connected: "Connected",
-  degraded: "Needs attention",
-  needs_reconnect: "Reconnect required",
-  error: "Needs attention",
-  not_connected: "Not connected",
-};
-
 export function isIntegrationHealthKey(value: string): value is IntegrationHealthKey {
   return (INTEGRATION_HEALTH_KEYS as readonly string[]).includes(value);
 }

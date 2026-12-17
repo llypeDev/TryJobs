@@ -169,13 +169,20 @@ export function rolePolicyIsStrictlyBelow(
 }
 
 export type PermissionGroup = {
+  /** Key under `labels.permissions.groups`. */
+  id: string;
   label: string;
   permissions: { key: Permission; label: string; hint?: string }[];
 };
 
-/** Grouped for the role-editor matrix. */
+/**
+ * Grouped for the role-editor matrix. The text here is the English source: the
+ * editor shows `labels.permissions.groups.<id>` and `labels.permissions.items.<key>`
+ * in the reader's language, and permissions.test.ts keeps both in step.
+ */
 export const PERMISSION_GROUPS: PermissionGroup[] = [
   {
+    id: "jobs",
     label: "Jobs",
     permissions: [
       { key: "jobs:create", label: "Create jobs" },
@@ -192,6 +199,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: "requisitions",
     label: "Requisitions",
     permissions: [
       { key: "requisitions:view", label: "View requisitions" },
@@ -208,6 +216,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: "candidates",
     label: "Candidates",
     permissions: [
       { key: "candidates:edit", label: "Edit candidates" },
@@ -231,6 +240,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: "privacy",
     label: "Privacy",
     permissions: [
       {
@@ -241,6 +251,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: "collaboration",
     label: "Collaboration",
     permissions: [
       {
@@ -281,6 +292,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: "documents",
     label: "Documents",
     permissions: [
       { key: "documents:read", label: "View documents" },
@@ -293,6 +305,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: "analytics",
     label: "Analytics",
     permissions: [
       {
@@ -303,6 +316,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: "automations",
     label: "Automations",
     permissions: [
       {
@@ -313,6 +327,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: "aiAgents",
     label: "AI agents (MCP)",
     permissions: [
       {
@@ -328,6 +343,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: "administration",
     label: "Administration",
     permissions: [
       { key: "members:read", label: "View members & invitations" },
@@ -468,7 +484,10 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
   ],
 };
 
-/** One-line description of each built-in role, shown in Members & roles. */
+/**
+ * One-line description of each built-in role. English source: Members & roles
+ * shows `labels.permissions.roleDescriptions` in the reader's language.
+ */
 export const BUILTIN_ROLE_DESCRIPTIONS: Record<BuiltinRole, string> = {
   owner: "Full control of the workspace. The only role that can grant Owner.",
   admin: "Full access except granting Owner; manages members, roles and settings.",

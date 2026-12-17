@@ -17,6 +17,7 @@
  */
 
 import type { useTranslations } from "next-intl";
+import { defaultCurrency } from "@tryjobs/config/regional-defaults";
 
 import {
   ChatCircleDotsIcon,
@@ -494,7 +495,7 @@ const ACTION_ROWS: ActionRow[] = [
     config: [
       { key: "title", kind: "text", required: true, maxLength: 200, placeholder: true },
       { key: "salaryAmount", kind: "text", placeholder: "120000" },
-      { key: "currency", kind: "text", placeholder: "USD" },
+      { key: "currency", kind: "text", placeholder: defaultCurrency },
       { key: "salaryPeriod", kind: "select", options: [{ value: "annual" }, { value: "monthly" }] },
       { key: "equity", kind: "text", placeholder: true },
       { key: "startDate", kind: "datetime" },

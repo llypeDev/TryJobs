@@ -33,14 +33,11 @@ import {
 } from "@/features/developers/data";
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { errorText } from "@/i18n/error-text";
 
 export type DevActionResult = { ok: boolean; error?: string };
 
 const SETTINGS_PATH = "/settings/developers";
-
-function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
-}
 
 export async function createApiKeyAction(input: {
   name: string;
@@ -81,7 +78,7 @@ export async function createApiKeyAction(input: {
     return { ok: true, raw };
   } catch (error) {
     log.error(error, "developer action failed");
-    return { ok: false, error: errorMessage(error, t("createKeyFailed")) };
+    return { ok: false, error: await errorText(error, t("createKeyFailed")) };
   }
 }
 
@@ -96,7 +93,7 @@ export async function revokeApiKeyAction(
     revalidatePath(SETTINGS_PATH);
     return { ok: true };
   } catch (error) {
-    return { ok: false, error: errorMessage(error, t("revokeKeyFailed")) };
+    return { ok: false, error: await errorText(error, t("revokeKeyFailed")) };
   }
 }
 
@@ -123,7 +120,7 @@ export async function createWebhookAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("createWebhookFailed")),
+      error: await errorText(error, t("createWebhookFailed")),
     };
   }
 }
@@ -154,7 +151,7 @@ export async function updateWebhookAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("updateWebhookFailed")),
+      error: await errorText(error, t("updateWebhookFailed")),
     };
   }
 }
@@ -172,7 +169,7 @@ export async function deleteWebhookAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("deleteWebhookFailed")),
+      error: await errorText(error, t("deleteWebhookFailed")),
     };
   }
 }
@@ -193,7 +190,7 @@ export async function rotateWebhookSecretAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("rotateSecretFailed")),
+      error: await errorText(error, t("rotateSecretFailed")),
     };
   }
 }
@@ -227,7 +224,7 @@ export async function listWebhookDeliveriesAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("loadDeliveriesFailed")),
+      error: await errorText(error, t("loadDeliveriesFailed")),
     };
   }
 }
@@ -250,7 +247,7 @@ export async function replayWebhookDeliveryAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("replayDeliveryFailed")),
+      error: await errorText(error, t("replayDeliveryFailed")),
     };
   }
 }
@@ -344,6 +341,6 @@ export async function testWebhookAction(id: string): Promise<WebhookTestResult> 
       detail: row?.lastError ?? null,
     };
   } catch (error) {
-    return { ok: false, error: errorMessage(error, t("sendTestFailed")) };
+    return { ok: false, error: await errorText(error, t("sendTestFailed")) };
   }
 }

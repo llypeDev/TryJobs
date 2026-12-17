@@ -58,6 +58,7 @@ export function EsignConnectPanel({
   description: string;
 }) {
   const t = useTranslations("features.workspaces.esignConnectPanel");
+  const tHealth = useTranslations("features.integrations.integrationHealthNotice.states");
   const router = useRouter();
   const connected = status.enabled && status.hasToken;
   const [open, setOpen] = useState(false);
@@ -81,7 +82,7 @@ export function EsignConnectPanel({
         tileSurface={tileSurface}
         name="DocuSeal"
         description={description}
-        statusLabel={providerStatusLabel(health, connected ? t("connected") : t("notConnected"))}
+        statusLabel={providerStatusLabel(health, connected ? t("connected") : t("notConnected"), tHealth)}
         statusTone={providerStatusTone(health, connected ? "success" : "neutral")}
         action={
           canEdit && status.encryptionReady ? (

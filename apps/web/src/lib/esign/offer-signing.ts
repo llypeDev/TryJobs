@@ -25,6 +25,8 @@ import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { hashOfferTerms } from "@/features/offers/core";
 import { discardOfferLetter } from "./offer-cycle";
 import { buildOfferLetter, OFFER_SIGNER_ROLE } from "./offer-letter";
+import { defaultLocale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/translator";
 
 export { OFFER_SIGNER_ROLE };
 
@@ -119,14 +121,15 @@ export async function createOfferEnvelope(input: {
 
   const returnUrl = `${getTryJobsPublicOrigin()}/portal/applications/${input.offer.applicationId}?signed=pending`;
 
+  const tDocuseal = translatorFor(defaultLocale, "labels.esign.docuseal");
   const submissionInput: CreateSubmissionFromHtmlInput = {
-    name: `Offer — ${input.offer.title}`,
+    name: tDocuseal("offerName", { title: input.offer.title }),
     // The offer email is the delivery mechanism; the candidate signs in-portal.
     send_email: false,
     ...(input.offer.expiresAt
       ? { expire_at: toDocusealDate(input.offer.expiresAt) }
       : {}),
-    documents: [{ name: "Offer", html }],
+    documents: [{ name: tDocuseal("offer"), html }],
     submitters: [
       {
         role: OFFER_SIGNER_ROLE,

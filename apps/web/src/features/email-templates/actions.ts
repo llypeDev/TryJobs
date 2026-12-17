@@ -32,6 +32,7 @@ import { sendWorkspaceEmail } from "@/lib/email";
 import { getWorkspaceEmailBranding } from "@/lib/email/branding";
 import { createLogger } from "@/lib/logger";
 import { enforceRateLimit } from "@/server/api/ratelimit";
+import { issueText } from "@/i18n/error-text";
 
 const log = createLogger("email-templates");
 
@@ -147,7 +148,7 @@ export async function createEmailTemplate(input: {
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? t("actions.invalidTemplate"),
+      error: await issueText(parsed.error.issues[0]?.message, t("actions.invalidTemplate")),
     };
   }
 
@@ -220,7 +221,7 @@ export async function updateEmailTemplate(input: {
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? t("actions.invalidTemplate"),
+      error: await issueText(parsed.error.issues[0]?.message, t("actions.invalidTemplate")),
     };
   }
 
@@ -511,7 +512,7 @@ export async function saveEmailTemplateVariant(input: {
   const t = await getTranslations("server.emailTemplates");
   const parsed = variantSchema(t).safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? t("actions.invalidTemplate") };
+    return { success: false, error: await issueText(parsed.error.issues[0]?.message, t("actions.invalidTemplate")) };
   }
   let context;
   try {
@@ -805,7 +806,7 @@ export async function sendTestEmailTemplate(input: {
     })
     .safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? t("actions.invalidTemplate") };
+    return { success: false, error: await issueText(parsed.error.issues[0]?.message, t("actions.invalidTemplate")) };
   }
   let context;
   try {

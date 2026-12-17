@@ -59,6 +59,7 @@ export function TelegramConnectPanel({
   description: string;
 }) {
   const t = useTranslations("features.workspaces.telegramConnectPanel");
+  const tHealth = useTranslations("features.integrations.integrationHealthNotice.states");
   const router = useRouter();
   const isConnected = status.hasToken;
   const [open, setOpen] = useState(isConnected);
@@ -69,7 +70,7 @@ export function TelegramConnectPanel({
     ? status.enabled
       ? t("connected")
       : t("disabled")
-    : t("notConnected"));
+    : t("notConnected"), tHealth);
 
   function toggleEnabled(next: boolean) {
     if (!isConnected) return;
@@ -153,7 +154,7 @@ export function TelegramConnectPanel({
           <div className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <StatCell label={t("bot")}>
               <TelegramLogo className="size-4" />
-              {status.botUsername ? `@${status.botUsername}` : providerStatusLabel(health, t("connected"))}
+              {status.botUsername ? `@${status.botUsername}` : providerStatusLabel(health, t("connected"), tHealth)}
             </StatCell>
             <StatCell label={t("chat")}>
               <span className="font-mono text-[13px]">

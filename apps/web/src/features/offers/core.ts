@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
 
 import { candidates, db, organization, workspaceSettings } from "@tryjobs/db";
+import { defaultTimeZone } from "@tryjobs/config/regional-defaults";
 
 import {
   calendarDayInTimeZone,
@@ -219,7 +220,7 @@ export async function getWorkspaceTimeZone(workspaceId: string): Promise<string>
     .from(workspaceSettings)
     .where(eq(workspaceSettings.organizationId, workspaceId))
     .limit(1);
-  return resolveOfferTimeZone(row?.timezone);
+  return resolveOfferTimeZone(row?.timezone ?? defaultTimeZone);
 }
 
 /** Stable hash of the terms a letter or approval refers to. */

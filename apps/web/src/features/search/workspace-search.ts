@@ -313,6 +313,8 @@ export async function searchWorkspaceForActor(
     limitPerGroup?: number;
     /** Translated task status for the palette. Defaults to the English label. */
     taskStatusLabel?: (status: string) => string;
+    /** Translated stage name for the palette. Defaults to the stored name, which is what the AI tools match on. */
+    stageLabel?: (name: string) => string;
   } = {},
 ): Promise<WorkspaceSearchResults> {
   const query = normalizeSearchQuery(rawQuery);
@@ -377,7 +379,7 @@ export async function searchWorkspaceForActor(
         group: "applications",
         id: row.applicationId,
         primary: name,
-        secondary: joinParts([row.jobTitle, row.stageName]),
+        secondary: joinParts([row.jobTitle, options.stageLabel?.(row.stageName) ?? row.stageName]),
         href: `/dashboard/candidates/${row.candidateId}`,
         avatarUrl: row.avatarUrl,
         highlight: highlightRanges(name, query.tokens),

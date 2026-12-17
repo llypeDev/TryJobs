@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { ensureSensitiveActionReauth } from "@/features/security/reauth-client";
 import { deletePasskeyAction } from "@/features/security/actions";
 import { DemoLockedNotice } from "@/features/demo/DemoLockedNotice";
+import { useErrorText } from "@/i18n/use-error-text";
 
 type PasskeyView = {
   id: string;
@@ -45,6 +46,8 @@ export function PasskeysCard({
   const [passkeyName, setPasskeyName] = useState("");
   const t = useTranslations("features.security.passkeysCard");
   const tReauth = useTranslations("labels.security.reauth");
+  const tSecurity = useTranslations("labels.security");
+  const errorText = useErrorText();
   const locale = useLocale();
   const [isPending, startTransition] = useTransition();
 
@@ -68,12 +71,12 @@ export function PasskeysCard({
         const verRes = await fetch("/api/passkey/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ challengeId, response: attestation, name: passkeyName || "Passkey" }),
+          body: JSON.stringify({ challengeId, response: attestation, name: passkeyName || tSecurity("defaultPasskeyName") }),
         });
 
         if (!verRes.ok) {
           const err = await verRes.json();
-          throw new Error(err.error ?? t("errors.registrationFailed"));
+          throw new Error(err.error ? errorText(err.error) : t("errors.registrationFailed"));
         }
 
         toast.success(t("toasts.registered"));
@@ -83,7 +86,7 @@ export function PasskeysCard({
         // Refresh list
         const newKey: PasskeyView = {
           id: randomId(),
-          name: passkeyName || "Passkey",
+          name: passkeyName || tSecurity("defaultPasskeyName"),
           deviceType: "singleDevice",
           backedUp: false,
           createdAt: new Date().toISOString(),

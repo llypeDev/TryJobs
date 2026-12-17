@@ -7,6 +7,7 @@ import { z } from "zod";
 import { candidateImports, db } from "@tryjobs/db";
 import { isDemoMode } from "@tryjobs/config";
 
+import { issueText } from "@/i18n/error-text";
 import { getTranslations } from "@/i18n/server";
 import {
   requireJobPermission,
@@ -55,8 +56,7 @@ export type StageImportActionResult = { success: true; importId: string } | Fail
 /** Zod messages are i18n ids; anything else passes through unchanged. */
 async function issueMessage(message: string | undefined, fallbackId: string) {
   const t = await getTranslations("server.candidates.validation");
-  if (!message) return t(fallbackId);
-  return t.has(message) ? t(message) : message;
+  return message && t.has(message) ? t(message) : issueText(message, t(fallbackId));
 }
 
 /** The session user as an importer into `jobId`, or a translated error. */

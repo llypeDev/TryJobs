@@ -7,6 +7,7 @@ import type { ConditionNode, FieldRef, LeafCondition, Operator } from "../schema
 import { fieldKindCatalog, fieldKindMeta, operatorMeta, RECRUITER_OPERATORS } from "./catalog";
 import { BuilderSelect } from "./inspector/BuilderSelect";
 import { builderFieldClass } from "./field-styles";
+import { useStageLabel } from "@/features/pipeline/use-labels";
 
 /**
  * The IF panel: Recruiter-friendly condition builder.
@@ -547,6 +548,7 @@ function SmartValueInput({
 }) {
   const uniqueId = useId().replace(/:/g, "");
   const t = useTranslations("features.automations.ConditionPanel");
+  const stageLabel = useStageLabel();
   const tl = useTranslations("labels.automations");
   const meta = operatorMeta(op, tl);
   if (!meta.wantsValue) {
@@ -588,7 +590,7 @@ function SmartValueInput({
         <option value="">{t("selectStage")}</option>
         {stageNames.map((s) => (
           <option key={s} value={s}>
-            {s}
+            {stageLabel(s)}
           </option>
         ))}
       </BuilderSelect>

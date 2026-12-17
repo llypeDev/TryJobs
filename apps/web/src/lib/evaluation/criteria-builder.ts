@@ -1,6 +1,8 @@
 import type { CriterionImportance, CriterionOrigin, CriterionType } from "./types";
 import type { TextProvenance } from "./ats-parser";
 import type { RulesInput } from "./rules";
+import { foldText } from "./language";
+import { portugueseEducationRequirement, portugueseTenureMonths } from "./portuguese-resume";
 import { resolveSkillConcept } from "./taxonomy/skill-concepts";
 import { normalizeJobTitle } from "./taxonomy/occupation-concepts";
 
@@ -47,19 +49,27 @@ function parseExperienceMonths(
   const reqText = plain(reqsValue);
   const explicit = reqText.match(/(\d{1,2})\s*\+?\s*(?:years|yrs|year|años|año)/i);
   if (explicit) return Number(explicit[1]) * 12;
+  // "anos" alone may be an age ("maior de 18 anos"), so Portuguese needs the word experience.
+  const explicitPortuguese = portugueseTenureMonths(reqText);
+  if (explicitPortuguese) return explicitPortuguese;
 
+  // `normalized` drops accents, so "años" arrives here as "anos".
   const levelText = normalized(levelValue ?? "");
-  const levelMatch = levelText.match(/(\d{1,2})\s*\+?\s*(?:years|yrs|year|años|año)/);
+  const levelMatch = levelText.match(/(\d{1,2})\s*\+?\s*(?:years|yrs|year|anos|ano)/);
   if (levelMatch) return Number(levelMatch[1]) * 12;
+  const levelMonths = levelText.match(/(\d{1,2})\s*\+?\s*(?:months?|mes(?:es)?)\b/);
+  if (levelMonths) return Number(levelMonths[1]);
 
-  if (/intern|trainee|entry|junior|jr/.test(levelText)) return 0;
-  if (/mid|intermediate|semi/.test(levelText)) return 24;
-  if (/senior|sr|lead|principal|staff/.test(levelText)) return 60;
+  if (/intern|trainee|entry|junior|jr|estagi|aprendiz|primeiro emprego|sem experiencia/.test(levelText)) return 0;
+  if (/mid|intermediate|semi|pleno/.test(levelText)) return 24;
+  if (/senior|sr|lead|principal|staff|lider|especialista/.test(levelText)) return 60;
   return null;
 }
 
 function parseEducationRank(eduValue: string | null | undefined): number | null {
   if (!eduValue) return null;
+  const portuguese = portugueseEducationRequirement(eduValue);
+  if (portuguese !== null) return portuguese;
   const text = normalized(eduValue);
   if (/ph d|phd|doctor/.test(text)) return 5;
   if (/master|msc|mba|magister|maestria|postgrad/.test(text)) return 4;
@@ -69,12 +79,41 @@ function parseEducationRank(eduValue: string | null | undefined): number | null 
   return null;
 }
 
+const REQUIRED_MARKER =
+  /required|must|mandatory|essential|requisito|obligatorio|excluyente|(?<!nao )obrigatori|(?<!nao )necessari|indispensave|imprescindive|exigid|exigencia|essencia|eliminatori/;
+const OPTIONAL_MARKER = /desejave|diferencia|nao obrigatori|nao necessari|sera um plus|preferencialmente/;
+
+/**
+ * Whether the words right after a skill mark it: "Excel avançado (desejável)".
+ * A marker followed by a colon is the heading of the next list instead.
+ */
+function isMarkedInline(text: string, term: string, marker: RegExp): boolean {
+  const folded = foldText(text);
+  const idx = folded.indexOf(foldText(term));
+  if (idx < 0) return false;
+  const after = folded.slice(idx + term.length);
+  return new RegExp(`^[^.;,:]{0,24}?(?:${marker.source})\\p{L}*(?!\\p{L}|\\s*:)`, "u").test(after);
+}
+
+function lastMatchEnd(text: string, pattern: RegExp): number {
+  let end = -1;
+  for (const match of text.matchAll(new RegExp(pattern.source, "g"))) end = match.index + match[0].length;
+  return end;
+}
+
 function hasRequiredMarker(text: string, term: string): boolean {
   const norm = normalized(text);
   const idx = norm.indexOf(normalized(term));
   if (idx < 0) return false;
-  const window = norm.slice(Math.max(0, idx - 80), idx + term.length + 80);
-  return /required|must|mandatory|essential|requisito|obligatorio|excluyente/.test(window);
+  const after = norm.slice(idx + term.length, idx + term.length + 80);
+  const before = norm.slice(Math.max(0, idx - 80), idx);
+  // Brazilian jobs list "Requisitos" and "Desejável" side by side: the closest word decides.
+  if (isMarkedInline(text, term, OPTIONAL_MARKER)) return false;
+  const optionalBefore = lastMatchEnd(before, OPTIONAL_MARKER);
+  if (optionalBefore >= 0 && optionalBefore > lastMatchEnd(before, REQUIRED_MARKER)) {
+    return isMarkedInline(text, term, REQUIRED_MARKER);
+  }
+  return REQUIRED_MARKER.test(`${before}${norm.slice(idx, idx + term.length)}${after}`);
 }
 
 /**
@@ -108,7 +147,9 @@ export function buildStructuredCriteria(input: RulesInput): StructuredCriterion[
         minimumMonths:
           c.type === "education"
             ? undefined
-            : c.minimumValue
+            : c.minimumMonths
+              ? c.minimumMonths
+              : c.minimumValue
               ? c.minimumValue * 12
               : undefined,
         minimumEducationLevelRank:
@@ -134,12 +175,13 @@ export function buildStructuredCriteria(input: RulesInput): StructuredCriterion[
     const resolved = resolveSkillConcept(skill);
 
     // Check if requirements explicitly state duration for this skill (e.g. "3+ years Python" or "5 yrs React")
-    const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escaped = foldText(skill).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const tenureRegex = new RegExp(
-      `(\\d{1,2})\\+?\\s*(?:years?|yrs?|años?)\\s*(?:of\\s+)?(?:experience\\s+in\\s+)?${escaped}`,
-      "i",
+      `(\\d{1,2})\\s*\\+?\\s*(?:years?|yrs?|anos?)\\s*(?:(?:of|de|com)\\s+)?` +
+        `(?:(?:experience|experiencia|atuacao|vivencia)\\s+(?:in|with|en|con|em|com|no|na)\\s+)?${escaped}(?![\\p{L}\\p{N}])`,
+      "u",
     );
-    const tenureMatch = reqText.match(tenureRegex);
+    const tenureMatch = foldText(reqText).match(tenureRegex);
     const minimumMonths = tenureMatch ? Number(tenureMatch[1]) * 12 : undefined;
 
     criteria.push({

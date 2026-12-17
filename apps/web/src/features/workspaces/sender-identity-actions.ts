@@ -19,6 +19,7 @@ import { provisionMemberSenderIdentity } from "@/features/workspaces/sender-iden
 import { isSafeSenderDisplayName } from "@/lib/email/display-name";
 import { logAuditEvent } from "@/lib/audit-log";
 import { createLogger } from "@/lib/logger";
+import { issueText, localizeErrorText } from "@/i18n/error-text";
 
 const log = createLogger("workspaces.sender-identity");
 
@@ -42,7 +43,7 @@ async function requireOwnerResult(): Promise<Result | null> {
     await requireOwner();
     return null;
   } catch (error) {
-    if (error instanceof ApiError) return { success: false, error: error.message };
+    if (error instanceof ApiError) return { success: false, error: await localizeErrorText(error.message) };
     throw error;
   }
 }
@@ -63,7 +64,7 @@ export async function updateMemberSenderIdentityAction(input: {
     if (!parsedLocalPart.success) {
       return {
         success: false,
-        error: parsedLocalPart.error.issues[0]?.message ?? t("invalidLocalPart"),
+        error: await issueText(parsedLocalPart.error.issues[0]?.message, t("invalidLocalPart")),
       };
     }
 

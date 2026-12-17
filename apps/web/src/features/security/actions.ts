@@ -27,6 +27,7 @@ import {
   parseEnabledLoginMethods,
   type LoginMethod,
 } from "@/features/auth/login-methods";
+import { errorText } from "@/i18n/error-text";
 
 const log = createLogger("security");
 
@@ -93,7 +94,7 @@ export async function toggleForce2FAAction(
     log.error(error, "toggleForce2FAAction failed");
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("failed"),
+      error: await errorText(error, t("failed")),
     };
   }
 }
@@ -141,7 +142,7 @@ export async function updateAdvancedSecurityPolicyAction(input: {
     return { ok: true };
   } catch (error) {
     log.error(error, "updateAdvancedSecurityPolicyAction failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("failed") };
+    return { ok: false, error: await errorText(error, t("failed")) };
   }
 }
 
@@ -274,7 +275,7 @@ export async function saveOAuthProviderAction(input: {
     log.error(error, "saveOAuthProviderAction failed");
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("failed"),
+      error: await errorText(error, t("failed")),
     };
   }
 }
@@ -317,7 +318,7 @@ export async function toggleOAuthProviderAction(
     log.error(error, "toggleOAuthProviderAction failed");
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("failed"),
+      error: await errorText(error, t("failed")),
     };
   }
 }
@@ -376,7 +377,7 @@ export async function deleteOAuthProviderAction(
     log.error(error, "deleteOAuthProviderAction failed");
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("failed"),
+      error: await errorText(error, t("failed")),
     };
   }
 }
@@ -591,7 +592,7 @@ export async function updateEnabledLoginMethodsAction(
     log.error(error, "updateEnabledLoginMethodsAction failed");
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("failed"),
+      error: await errorText(error, t("failed")),
     };
   }
 }

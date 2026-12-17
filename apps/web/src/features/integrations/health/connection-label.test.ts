@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { makeT } from "@/test-support/translator";
+
 import { buildIntegrationHealthView, type IntegrationHealthView } from "./model";
 import { providerStatusLabel, providerStatusTone } from "./connection-label";
+
+const t = makeT("features.integrations.integrationHealthNotice.states");
 
 function viewFor(state: "connected" | "degraded" | "needs_reconnect" | "error" | "not_connected"): IntegrationHealthView {
   return buildIntegrationHealthView("telegram", state !== "not_connected", state === "not_connected" || state === "connected"
@@ -11,26 +15,26 @@ function viewFor(state: "connected" | "degraded" | "needs_reconnect" | "error" |
 
 describe("providerStatusLabel", () => {
   it("keeps the configured label while the integration is healthy", () => {
-    expect(providerStatusLabel(viewFor("connected"), "Connected")).toBe("Connected");
-    expect(providerStatusLabel(viewFor("connected"), "Disabled")).toBe("Disabled");
+    expect(providerStatusLabel(viewFor("connected"), "Connected", t)).toBe("Connected");
+    expect(providerStatusLabel(viewFor("connected"), "Disabled", t)).toBe("Disabled");
   });
 
   it("says reconnect required, never Connected, after a credential failure", () => {
-    expect(providerStatusLabel(viewFor("needs_reconnect"), "Connected")).toBe("Reconnect required");
+    expect(providerStatusLabel(viewFor("needs_reconnect"), "Connected", t)).toBe("Reconnect required");
   });
 
   it("says needs attention for degraded and error states", () => {
-    expect(providerStatusLabel(viewFor("degraded"), "Connected")).toBe("Needs attention");
-    expect(providerStatusLabel(viewFor("error"), "Connected")).toBe("Needs attention");
+    expect(providerStatusLabel(viewFor("degraded"), "Connected", t)).toBe("Needs attention");
+    expect(providerStatusLabel(viewFor("error"), "Connected", t)).toBe("Needs attention");
   });
 
   it("falls back to the configured label when no health view is available", () => {
-    expect(providerStatusLabel(undefined, "Not connected")).toBe("Not connected");
-    expect(providerStatusLabel(null, "Connected")).toBe("Connected");
+    expect(providerStatusLabel(undefined, "Not connected", t)).toBe("Not connected");
+    expect(providerStatusLabel(null, "Connected", t)).toBe("Connected");
   });
 
   it("reads not connected for an unconfigured integration", () => {
-    expect(providerStatusLabel(viewFor("not_connected"), "Connected")).toBe("Not connected");
+    expect(providerStatusLabel(viewFor("not_connected"), "Connected", t)).toBe("Not connected");
   });
 });
 

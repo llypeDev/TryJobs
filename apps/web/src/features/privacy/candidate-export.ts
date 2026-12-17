@@ -21,6 +21,7 @@ import {
 import { neutralizeSpreadsheetFormula } from "@/lib/csv";
 import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { describeCustomFields } from "@/features/custom-fields/shared";
+import { dsarNote } from "@/features/privacy/dsar-note";
 
 export type CandidateExportFormat = "json" | "csv";
 
@@ -343,7 +344,7 @@ export async function recordCompletedCandidateExport(input: {
     status: "completed",
     requestedBy: input.requestedBy,
     processedBy: "candidate-self-service",
-    notes: "Self-service authenticated data export.",
+    notes: dsarNote("portalExport"),
     completedAt: now,
     updatedAt: now,
   });

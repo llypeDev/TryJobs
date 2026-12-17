@@ -51,6 +51,7 @@ vi.mock("@/features/applications/notifications", () => ({
 vi.mock("@/features/applications/resume-upload", () => ({ verifyResumeUpload: mocks.verify }));
 
 import { createApplication, createApplicationInTx } from "./create-application";
+import { getPublicJobApplicationContext } from "./data";
 
 function profile(email: string, overrides: Record<string, unknown> = {}) {
   return {
@@ -406,7 +407,36 @@ describe.skipIf(!runPipelineIntegration)("createApplication (database)", () => {
         .from(consentRecords)
         .where(eq(consentRecords.applicationId, outcome.application.id));
       expect(record).toMatchObject({ granted: true, consentType: "data_processing", ipAddress: "198.51.100.1" });
-      expect(record?.consentText).toMatch(/By applying you agree/);
+      expect(record?.consentText).toMatch(/Ao se candidatar, você concorda/);
+    });
+
+    it("records the text the embed widget showed, in the career site's language", async () => {
+      const jobId = await openJob();
+      await db
+        .insert(workspaceSettings)
+        .values({ organizationId: fx.workspaceId, careerPageConfig: { language: "en" } });
+      try {
+        const [job] = await db.select({ slug: jobs.slug }).from(jobs).where(eq(jobs.id, jobId));
+        const shown = (await getPublicJobApplicationContext({ jobSlug: job!.slug }))?.applicationConfig.consentText;
+        expect(shown).toMatch(/^By applying you agree/);
+
+        const outcome = await createApplication({
+          workspaceId: fx.workspaceId,
+          jobId,
+          channel: "public_api",
+          candidate: { kind: "profile", values: profile(email("widget")) },
+          submission: { consent: { given: false, ipAddress: null, userAgent: null, locale: "en" } },
+          locale: "pt-BR",
+        });
+        if (!outcome.ok) throw new Error(outcome.code);
+        const [record] = await db
+          .select()
+          .from(consentRecords)
+          .where(eq(consentRecords.applicationId, outcome.application.id));
+        expect(record?.consentText).toBe(shown);
+      } finally {
+        await db.delete(workspaceSettings).where(eq(workspaceSettings.organizationId, fx.workspaceId));
+      }
     });
 
     it("needs the box ticked once legal pages are configured, and records the workspace text", async () => {

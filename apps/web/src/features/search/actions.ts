@@ -18,6 +18,7 @@ import {
   visibleRecentRefsForActor,
   type RecentRef,
 } from "./workspace-search";
+import { stageLabel } from "@/features/pipeline/stage-label";
 
 export type WorkspaceSearchActionResult =
   | { ok: true; results: WorkspaceSearchResults }
@@ -65,8 +66,10 @@ export async function searchWorkspaceAction(
   try {
     const actor = await resolveSearchActor();
     const tStatus = await getTranslations("features.tasks.TaskBoard.statuses");
+    const tStages = await getTranslations("labels.pipeline.stages");
     const results = await searchWorkspaceForActor(actor, query.text, {
       taskStatusLabel: (status) => (tStatus.has(status) ? tStatus(status) : status),
+      stageLabel: (name) => stageLabel(name, tStages),
     });
     return { ok: true, results };
   } catch (error) {

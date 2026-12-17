@@ -13,6 +13,7 @@ import {
 } from "@tryjobs/db";
 import { candidateRejectedSubject, emailTranslator } from "@tryjobs/emails";
 
+import { getTranslations } from "@/i18n/server";
 import { interpolateTemplate, interpolateTemplateHtml } from "@/features/email-templates/interpolate";
 import { templateHtmlToPlainText } from "@/features/email-templates/plain-text";
 import { sanitizeTemplateHtml } from "@/features/email-templates/template-html.server";
@@ -26,6 +27,19 @@ import {
 } from "./shared";
 
 type Database = typeof db;
+
+/**
+ * A default reason that nobody renamed is stored in English and shown in the
+ * reader's language, like the default pipeline stages. A renamed or custom
+ * reason is shown as the workspace wrote it.
+ */
+async function reasonLabeler(): Promise<(reason: { code: string; label: string }) => string> {
+  const t = await getTranslations("labels.rejectionReasons.defaults");
+  return ({ code, label }) =>
+    DEFAULT_REJECTION_REASONS.some((reason) => reason.code === code && reason.label === label)
+      ? t(code as never)
+      : label;
+}
 
 /**
  * Seed the default catalog the first time a workspace touches rejection
@@ -80,10 +94,11 @@ export async function listRejectionReasons(
           ),
     )
     .orderBy(asc(rejectionReasons.position), asc(rejectionReasons.createdAt));
+  const labelOf = await reasonLabeler();
   return rows
     .map((row) => ({
       code: row.code,
-      label: row.label,
+      label: labelOf(row),
       archived: row.archivedAt !== null,
     }))
     .sort((a, b) => Number(a.archived) - Number(b.archived));
@@ -98,7 +113,8 @@ export async function rejectionReasonLabels(
     .select({ code: rejectionReasons.code, label: rejectionReasons.label })
     .from(rejectionReasons)
     .where(eq(rejectionReasons.workspaceId, workspaceId));
-  return new Map(rows.map((row) => [row.code, row.label]));
+  const labelOf = await reasonLabeler();
+  return new Map(rows.map((row) => [row.code, labelOf(row)]));
 }
 
 /**

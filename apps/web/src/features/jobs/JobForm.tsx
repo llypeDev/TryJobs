@@ -66,8 +66,10 @@ import { FocusModeShell } from "@/components/focus-mode/FocusModeShell";
 import { useUnsavedChangesGuard } from "@/components/focus-mode/useUnsavedChangesGuard";
 import { UnsavedChangesDialog } from "@/components/focus-mode/UnsavedChangesDialog";
 import { ArrowLeft, ArrowRight, Eye } from "lucide-react";
+import { defaultCurrency } from "@tryjobs/config/regional-defaults";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { initialSalaryPeriod } from "@/lib/salary-period";
 import { cn } from "@/lib/utils";
 import type { CareerPageConfig } from "@/features/career-page/config";
 import type { WorkspaceBoardBranding } from "@/features/workspaces/board";
@@ -339,8 +341,8 @@ export function JobForm({
     education: job?.education ?? "",
     salaryMin: job?.salaryMin ?? undefined,
     salaryMax: job?.salaryMax ?? undefined,
-    currency: job?.currency ?? "USD",
-    salaryPeriod: job?.salaryPeriod ?? "annual",
+    currency: job?.currency ?? defaultCurrency,
+    salaryPeriod: initialSalaryPeriod(job?.salaryPeriod, job?.salaryMin != null || job?.salaryMax != null),
     officeAddress: job?.officeAddress ?? "",
     jobLocationCountry: job?.jobLocationCountry ?? "",
     jobLocationRegion: job?.jobLocationRegion ?? "",

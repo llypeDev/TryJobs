@@ -19,6 +19,7 @@ import {
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
 import { getTranslations } from "@/i18n/server";
+import { issueText } from "@/i18n/error-text";
 
 export type PortalSettingsResult = { ok: boolean; error?: string };
 
@@ -117,7 +118,7 @@ export async function savePortalOAuthAction(input: {
   if (!parsed.success)
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidInput"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidInput")),
     };
 
   const { provider, clientId, clientSecret } = parsed.data;

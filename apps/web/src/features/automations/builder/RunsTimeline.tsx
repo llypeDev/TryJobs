@@ -19,6 +19,7 @@ import {
 import { actionMeta } from "./catalog";
 import { BuilderSelect } from "./inspector/BuilderSelect";
 import type { SerializedRun, SerializedRunStep } from "./types";
+import { useErrorText } from "@/i18n/use-error-text";
 
 /**
  * Run history for a workflow: the latest runs with status badges, each
@@ -108,6 +109,7 @@ function RunRow({
   const [pending, startLoad] = useTransition();
   const t = useTranslations("features.automations.runsTimeline");
   const tLifecycle = useTranslations("labels.automations.lifecycle");
+  const errorText = useErrorText();
   const statusNames = statusNameMap(t);
   const logicalStatus = run.logicalStatus ?? run.status;
 
@@ -173,7 +175,7 @@ function RunRow({
             <RelativeTime value={run.startedAt} /> · {statusNames[logicalStatus] ?? logicalStatus}
           </p>
         </div>
-        {run.error && <span className="truncate text-xs text-danger-rust">{run.error}</span>}
+        {run.error && <span className="truncate text-xs text-danger-rust">{errorText(run.error)}</span>}
         <CaretDownIcon
           aria-hidden
           className={cn("size-3.5 shrink-0 text-soft-ink transition-transform", open && "rotate-180")}
@@ -283,6 +285,7 @@ function StepRow({
 }) {
   const [decisionPending, startDecision] = useTransition();
   const t = useTranslations("features.automations.runsTimeline");
+  const errorText = useErrorText();
   const tl = useTranslations("labels.automations");
   const meta = actionMeta(step.actionType as never, tl);
   const duration = step.finishedAt
@@ -305,7 +308,7 @@ function StepRow({
           <p className="mt-0.5 truncate text-xs text-danger-rust">
             {step.status === "uncertain"
               ? String(step.errorCode ?? t("uncertainFallback"))
-              : String((step.result as { error?: unknown }).error ?? step.errorCode ?? t("stepFailedFallback"))}
+              : errorText(String((step.result as { error?: unknown }).error ?? step.errorCode ?? t("stepFailedFallback")))}
           </p>
         )}
         {step.attemptCount && step.attemptCount > 1 ? (

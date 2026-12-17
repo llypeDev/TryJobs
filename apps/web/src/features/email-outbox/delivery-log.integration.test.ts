@@ -78,8 +78,8 @@ describe.skipIf(!runPipelineIntegration)("delivery log", () => {
     expect(failed.rows.map((row) => row.id)).toContain(failedId);
     expect(failed.rows.every((row) => row.status === "failed")).toBe(true);
     expect(failed.rows.find((row) => row.id === failedId)).toMatchObject({
-      kindLabel: "Stage update",
-      summary: "Engineer: moved to Interview",
+      kindLabel: "Atualização de etapa",
+      summary: "Engineer: movido para Entrevista",
       canRetry: true,
       canCancel: true,
     });
@@ -177,7 +177,7 @@ describe.skipIf(!runPipelineIntegration)("delivery log accepted-row and audit sa
 
     expect(result).toEqual({
       ok: false,
-      error: "The email provider already accepted this email, so it cannot be cancelled.",
+      error: "O provedor de e-mail já aceitou este e-mail, então ele não pode ser cancelado.",
     });
     const [row] = await db.select().from(emailOutbox).where(eq(emailOutbox.id, id));
     expect(row?.status).toBe("failed");

@@ -19,6 +19,7 @@ import { safeFetchWebhook } from "@/lib/ssrf";
 import { eq } from "drizzle-orm";
 import { getTranslations } from "@/i18n/server";
 import { abandonProviderSyncs } from "@/lib/interviews/sync-ledger";
+import { issueText } from "@/i18n/error-text";
 
 const log = createLogger("workspace-jitsi-settings");
 
@@ -66,7 +67,7 @@ export async function saveJitsiSettingsAction(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidInput"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidInput")),
     };
   }
 

@@ -38,6 +38,7 @@ import {
   StepStagger,
   type OnboardingStepMeta,
 } from "./OnboardingShell";
+import { useErrorText } from "@/i18n/use-error-text";
 
 const PINE = "#3f6212";
 
@@ -81,6 +82,7 @@ export function OwnerOnboarding({
   suggestedCompanyName?: string | null;
 }) {
   const t = useTranslations("accessOwnerOnboarding");
+  const errorText = useErrorText();
   const router = useRouter();
   const steps: OnboardingStepMeta[] = [
     ...(!initialOrg && !suggestedCompanyName ? [{key: "workspace", label: t("company"), desc: t("companyDesc"), icon: BuildingsIcon}] : []),
@@ -120,7 +122,7 @@ export function OwnerOnboarding({
     });
     const created = (await response.json()) as { id?: string; error?: string };
     if (!response.ok || !created.id) {
-      setError(created.error ?? t("createFailed"));
+      setError(created.error ? errorText(created.error) : t("createFailed"));
       return false;
     }
     setOrgId(created.id);

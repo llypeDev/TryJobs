@@ -20,7 +20,6 @@ import {
   type MarketplaceIntegration,
 } from "@/features/workspaces/IntegrationMarketplace";
 import {
-  CATEGORY_LABELS,
   CATEGORY_ORDER,
   INTEGRATIONS,
   getIntegrationStatuses,
@@ -28,6 +27,7 @@ import {
   isConnected,
   type IntegrationSlug,
 } from "@/features/workspaces/integrations-registry";
+import { localizeIntegration } from "@/features/workspaces/integration-copy";
 import { integrationHealthKeyForSlug } from "@/features/integrations/health/registry-mapping";
 import { JOB_BOARDS, jobBoardStatus } from "@/features/job-boards/catalog";
 import { getJobBoardSettings } from "@/features/job-boards/data";
@@ -140,6 +140,7 @@ const IMPORTERS: Importer[] = [
 
 export default async function IntegrationsSettingsPage() {
   const t = await getTranslations("pages.settingsIntegrations.page");
+  const tIntegrations = await getTranslations("labels.integrations");
   await requirePagePermission("integrations:manage");
   const { organization } = await getWorkspaceContext();
   const [statuses, boardSettings, tBoards] = await Promise.all([
@@ -169,17 +170,18 @@ export default async function IntegrationsSettingsPage() {
 
   const marketplaceGroups: MarketplaceGroup[] = CATEGORY_ORDER.map(
     (category) => ({
-      label: category === "distribution" ? tBoards("groupTitle") : CATEGORY_LABELS[category],
+      label: tIntegrations(`categories.${category}`),
       integrations: INTEGRATIONS.filter(
         (i) => i.category === category,
       ).map<MarketplaceIntegration>((i) => {
+        const copy = localizeIntegration(i, tIntegrations);
         const connected = isConnected(i.slug, statuses);
         const healthKey = integrationHealthKeyForSlug(i.slug);
         const health = healthKey ? statuses.health[healthKey] : null;
         return {
           id: i.slug,
-          name: i.slug === "job-feeds" ? tBoards("other.name") : i.name,
-          description: i.slug === "job-feeds" ? tBoards("other.description") : i.description,
+          name: copy.name,
+          description: copy.description,
           logo: INTEGRATION_LOGOS[i.slug],
           logoClassName: i.logoClassName,
           tileSurface: i.tileSurface,

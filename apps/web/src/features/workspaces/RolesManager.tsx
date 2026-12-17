@@ -11,7 +11,6 @@ import {
   updateCustomRole,
 } from "@/features/workspaces/roles-actions";
 import {
-  BUILTIN_ROLE_DESCRIPTIONS,
   PERMISSION_GROUPS,
   isBuiltinRole,
   type RoleScope,
@@ -66,6 +65,7 @@ const TOTAL_PERMISSIONS = PERMISSION_GROUPS.reduce(
 
 export function RolesManager({ roles }: { roles: RoleSummary[] }) {
   const t = useTranslations("features.workspaces.rolesManager");
+  const tPermissions = useTranslations("labels.permissions");
   const [editing, setEditing] = useState<RoleSummary | null>(null);
 
   return (
@@ -97,7 +97,7 @@ export function RolesManager({ roles }: { roles: RoleSummary[] }) {
                   </div>
                   {role.isBuiltin && isBuiltinRole(role.key) ? (
                     <p className="mt-0.5 text-caption text-soft-ink">
-                      {BUILTIN_ROLE_DESCRIPTIONS[role.key]}
+                      {tPermissions(`roleDescriptions.${role.key}`)}
                     </p>
                   ) : null}
                 </div>
@@ -192,6 +192,7 @@ export function RoleEditor({
   onDone: () => void;
 }) {
   const t = useTranslations("features.workspaces.roleEditor");
+  const tPermissions = useTranslations("labels.permissions");
   const router = useRouter();
   const readOnly = mode === "view";
   const [name, setName] = useState(role?.name ?? "");
@@ -349,9 +350,9 @@ export function RoleEditor({
 
         <div className="space-y-4">
           {PERMISSION_GROUPS.map((group) => (
-            <div key={group.label} className="space-y-2">
+            <div key={group.id} className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {group.label}
+                {tPermissions(`groups.${group.id}`)}
               </p>
               <div className="space-y-1.5">
                 {group.permissions.map((perm) => (
@@ -371,11 +372,11 @@ export function RoleEditor({
                     />
                     <span className="min-w-0">
                       <span className="block text-sm font-medium">
-                        {perm.label}
+                        {tPermissions(`items.${perm.key}.label`)}
                       </span>
                       {perm.hint ? (
                         <span className="mt-0.5 block text-xs text-muted-foreground">
-                          {perm.hint}
+                          {tPermissions(`items.${perm.key}.hint`)}
                         </span>
                       ) : null}
                     </span>

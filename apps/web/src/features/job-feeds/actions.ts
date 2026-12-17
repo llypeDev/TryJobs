@@ -10,6 +10,7 @@ import { detachLinkedInFromGenericFeed } from "@/features/job-boards/data";
 import { requirePermission } from "@/features/workspaces/permissions-server";
 import { getTranslations } from "@/i18n/server";
 import { logAuditEvent } from "@/lib/audit-log";
+import { issueText } from "@/i18n/error-text";
 
 export type JobFeedSettingsResult = { ok: boolean; error?: string };
 
@@ -40,7 +41,7 @@ export async function saveJobFeedSettingsAction(input: {
   const t = await getTranslations("server.jobFeeds.actions");
   const parsed = settingsSchema(t).safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalidInput") };
+    return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidInput")) };
   }
 
   const set = {

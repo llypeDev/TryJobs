@@ -96,7 +96,7 @@ describe.skipIf(!runPipelineIntegration)("UI scorecard writer and archived stage
     });
 
     expect(result.success).toBe(false);
-    expect(result.error).toMatch(/archived/i);
+    expect(result.error).toMatch(/arquivada/i);
     const stored = await db
       .select({ id: scorecards.id })
       .from(scorecards)
@@ -151,7 +151,7 @@ describe.skipIf(!runPipelineIntegration)("UI scorecard writer and archived stage
         applicationId,
         rating: "weak",
       });
-      expect(result).toEqual({ success: false, error: "You are not assigned to this job." });
+      expect(result).toEqual({ success: false, error: "Você não faz parte desta vaga." });
     } finally {
       ctx.denied = "";
     }

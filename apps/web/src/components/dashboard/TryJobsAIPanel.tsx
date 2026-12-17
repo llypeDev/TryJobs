@@ -61,6 +61,8 @@ import type {
   ConversationListItem,
   StoredUIMessage,
 } from "@/features/ai-chat/data";
+import { useErrorText } from "@/i18n/use-error-text";
+import { useEvaluationText } from "@/i18n/use-evaluation-text";
 
 // ─── Phosphor icons ────────────────────────────────────────────────────────────
 
@@ -470,6 +472,7 @@ function ToolResultCard({
 }) {
   const t = useTranslations("shell.tryjobsAI");
   const locale = useLocale();
+  const evaluationText = useEvaluationText();
   const recommendationLabel = (value: string) => {
     const labels: Record<string, string> = {
       strong_yes: t("recommendStrongYes"),
@@ -643,7 +646,7 @@ function ToolResultCard({
         </div>
         {typeof o.summary === "string" && (
           <p className="text-[12px] leading-snug text-muted-foreground">
-            {o.summary as string}
+            {evaluationText.sentence(o.summary)}
           </p>
         )}
         {(strengths.length > 0 || gaps.length > 0) && (
@@ -654,7 +657,7 @@ function ToolResultCard({
                 className="flex items-start gap-1.5 text-[11px]"
               >
                 <PhCheck className="mt-0.5 shrink-0 text-emerald-500" />
-                <span className="text-foreground/80">{s}</span>
+                <span className="text-foreground/80">{evaluationText.sentence(s)}</span>
               </div>
             ))}
             {gaps.slice(0, 2).map((g, i) => (
@@ -663,7 +666,7 @@ function ToolResultCard({
                 className="flex items-start gap-1.5 text-[11px]"
               >
                 <PhWarning className="mt-0.5 shrink-0 text-amber-500" />
-                <span className="text-foreground/80">{g}</span>
+                <span className="text-foreground/80">{evaluationText.sentence(g)}</span>
               </div>
             ))}
           </div>
@@ -1163,7 +1166,7 @@ function ToolResultCard({
               </span>
               {of.salaryAmount != null && (
                 <span className="truncate text-[11px] text-muted-foreground">
-                  {of.currency ?? ""} {of.salaryAmount.toLocaleString()}
+                  {of.currency ?? ""} {of.salaryAmount.toLocaleString(locale)}
                   {of.salaryPeriod
                     ? of.salaryPeriod === "annual"
                       ? t("perYearShort")
@@ -1325,7 +1328,7 @@ function ToolResultCard({
                 {recommendationLabel(c.recommendation)}
               </span>
               <span className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
-                {c.summary}
+                {evaluationText.sentence(c.summary)}
               </span>
             </div>
           </div>
@@ -1713,6 +1716,7 @@ function WriteConfirmCard({
   onUndo?: () => void;
 }) {
   const t = useTranslations("shell.tryjobsAI");
+  const errorText = useErrorText();
   const isMove = toolName === "moveCandidateStage";
   const from = String(input.fromStageName ?? "");
   const to = String(input.toStageName ?? "");
@@ -1760,11 +1764,11 @@ function WriteConfirmCard({
         <div className="min-w-0 flex-1">
           <p className={cn("leading-snug", done.error ? "text-danger-rust" : "text-near-ink")}>
             {done.error
-              ? done.error
+              ? errorText(done.error)
               : done.undone
                 ? t("undone")
                 : ok
-                  ? (done.message ?? t("donePeriod"))
+                  ? (done.message ? errorText(done.message) : t("donePeriod"))
                   : t("cancelledNoChanges")}
           </p>
           {isMove && ok && !done.undone && from && to ? (
@@ -1819,7 +1823,7 @@ function WriteConfirmCard({
             className="rounded-[var(--radius-btn)] bg-danger-rust/10 px-2.5 py-2 text-[12.5px] leading-snug text-danger-rust"
             role="alert"
           >
-            {serverPreview?.error ?? t("actionCouldNotBeVerified")}
+            {serverPreview?.error ? errorText(serverPreview.error) : t("actionCouldNotBeVerified")}
           </p>
         ) : verifying ? (
           <div className="space-y-1.5" aria-hidden="true">
@@ -2211,6 +2215,7 @@ function TryJobsChat({
   onPendingPromptConsumed,
 }: TryJobsChatProps) {
   const t = useTranslations("shell.tryjobsAI");
+  const errorText = useErrorText();
   const { assistant } = useTryJobsAI();
   const [input, setInput] = useState("");
   const [mentionQuery, setMentionQuery] = useState<string | null>(null);
@@ -2652,7 +2657,8 @@ function TryJobsChat({
                   return;
                 }
                 if (part.type === "error") {
-                  partErrorMessage = chatErrorMessage(part.error, t("unavailable"));
+                  const message = chatErrorMessage(part.error, t("unavailable"));
+                  partErrorMessage = message && errorText(message);
                   return;
                 }
                 if (!part.type.startsWith("tool-")) return;
@@ -2944,7 +2950,8 @@ function TryJobsChat({
                 Without this the panel swallows the server's friendly message
                 and the turn looks like a silent non-answer. */}
             {error != null && !isBusy && (() => {
-              const text = chatErrorMessage(error, t("unavailable"));
+              const message = chatErrorMessage(error, t("unavailable"));
+              const text = message && errorText(message);
               return text ? (
                 <div
                   className="flex items-start gap-2 rounded-[var(--radius-inner)] bg-danger-rust/10 px-3 py-2.5"

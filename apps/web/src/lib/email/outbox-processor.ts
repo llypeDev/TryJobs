@@ -50,7 +50,9 @@ import {
   SignatureInvitation,
   signatureInvitationSubject,
   SignatureNotice,
+  emailTranslator,
 } from "@tryjobs/emails";
+import { defaultCurrency } from "@tryjobs/config/regional-defaults";
 import { buildNativeNotice, formatNoticeDate, type NativeNoticePayload } from "@/lib/esign/native/notice-content";
 
 import {
@@ -97,6 +99,7 @@ import {
   publishOfferEvents,
   type PersistedOfferEvent,
 } from "@/features/offers/events";
+import { stageLabel } from "@/features/pipeline/stage-label";
 
 const log = createLogger("email-outbox");
 
@@ -149,7 +152,7 @@ function formatOfferSalary(
   try {
     money = new Intl.NumberFormat(locale, {
       style: "currency",
-      currency: currency || "USD",
+      currency: currency || defaultCurrency,
       maximumFractionDigits: 0,
     }).format(amount);
   } catch {
@@ -982,21 +985,25 @@ async function deliverNativeSignatureInvitation(row: OutboxRow, database: typeof
   const branding = await getWorkspaceEmailBranding(row.workspaceId);
   const brand = nativeBrandingProps(branding);
   const reminder = payload.reminder === true;
+  // Signers have no saved language, so signature emails use the default one.
+  const locale = resolveEmailLocale(null);
+  const t = translatorFor(locale, "labels.esign.notices");
   const delivered = await sendRecorded(
     row,
     database,
     {
       to: payload.recipientEmail,
       subject: reminder
-        ? signatureInvitationSubject({ companyName: brand.companyName, documentName: payload.documentName, reminder: true })
-        : payload.subject || signatureInvitationSubject({ companyName: brand.companyName, documentName: payload.documentName }),
+        ? signatureInvitationSubject({ companyName: brand.companyName, documentName: payload.documentName, reminder: true, locale })
+        : payload.subject || signatureInvitationSubject({ companyName: brand.companyName, documentName: payload.documentName, locale }),
       react: createElement(SignatureInvitation, {
         ...brand,
-        recipientName: payload.recipientName ?? "there",
+        locale,
+        recipientName: payload.recipientName ?? t("recipientFallback"),
         documentName: payload.documentName,
         requestedBy: payload.senderName,
         message: reminder ? undefined : payload.message,
-        expiresOn: payload.expiresAt ? formatNoticeDate(payload.expiresAt) || payload.expiresAt : "the date shown on the signing page",
+        expiresOn: payload.expiresAt ? formatNoticeDate(payload.expiresAt, locale) || payload.expiresAt : t("expiresFallback"),
         signerPosition: payload.signerOrder && payload.signerCount ? { order: payload.signerOrder, total: payload.signerCount } : undefined,
         signUrl: link,
         reminder,
@@ -1018,7 +1025,9 @@ async function deliverNativeSignatureNotice(row: OutboxRow, database: typeof db 
   }
   const branding = await getWorkspaceEmailBranding(row.workspaceId);
   const brand = nativeBrandingProps(branding);
-  const content = buildNativeNotice(payload, brand.companyName);
+  const locale = resolveEmailLocale(null);
+  const t = translatorFor(locale, "labels.esign.notices");
+  const content = buildNativeNotice(payload, brand.companyName, t);
   let cta: { label: string; url: string } | undefined;
   if (content.cta) {
     if (payload.token) cta = { label: content.cta.label, url: `${appBaseUrl()}/sign/${decryptSecret(payload.token)}` };
@@ -1040,7 +1049,8 @@ async function deliverNativeSignatureNotice(row: OutboxRow, database: typeof db 
       subject: content.subject,
       react: createElement(SignatureNotice, {
         ...brand,
-        recipientName: payload.recipientName ?? "there",
+        locale,
+        recipientName: payload.recipientName ?? t("recipientFallback"),
         heading: content.heading,
         paragraphs: content.paragraphs,
         rows: content.rows,
@@ -1061,14 +1071,16 @@ async function deliverNativeSignatureOtp(row: OutboxRow, database: typeof db = d
   const payload = row.payload as { code?: { ciphertext: string; iv: string; tag: string }; recipientEmail?: string; recipientName?: string } | null;
   if (!payload?.code || !payload.recipientEmail) { await markFailed(row.id, "Invalid native signature OTP payload.", database); return false; }
   const code = decryptSecret(payload.code);
+  const locale = resolveEmailLocale(null);
+  const t = translatorFor(locale, "labels.esign.notices");
   const delivered = await sendRecorded(row, database, {
     to: payload.recipientEmail,
-    subject: "Your TryJobs Signature verification code",
-    react: createElement("div", null,
-      createElement("p", null, `Hello ${payload.recipientName ?? "there"},`),
-      createElement("p", null, "Use this one-time code to continue signing:"),
+    subject: t("otp.subject"),
+    react: createElement("div", { lang: locale },
+      createElement("p", null, emailTranslator(locale)("common.greeting", { name: payload.recipientName ?? t("recipientFallback") })),
+      createElement("p", null, t("otp.intro")),
       createElement("p", { style: { fontSize: "24px", fontWeight: 700, letterSpacing: "0.2em" } }, code),
-      createElement("p", null, "This code expires in 10 minutes and can only be used once."),
+      createElement("p", null, t("otp.expiry")),
     ),
     ...deliveryOptions(row),
   });
@@ -2015,10 +2027,12 @@ async function deliverPipelineEmail(
       database,
     );
   }
-  const stageLabel = application?.candidateStageName ?? p.stageName ?? "";
-
   const branding = await getWorkspaceEmailBranding(row.workspaceId);
   const recipientLocale = resolveEmailLocale(p.recipientLocale);
+  const candidateStageLabel = stageLabel(
+    application?.candidateStageName ?? p.stageName ?? "",
+    translatorFor(recipientLocale, "labels.pipeline.stages"),
+  );
   const { first, last } = splitName(p.candidateName ?? "");
   const portalUrl = `${appBaseUrl()}/portal/applications/${p.applicationId}`;
   const workspaceName = p.workspaceName ?? application?.companyName ?? "";
@@ -2028,7 +2042,7 @@ async function deliverPipelineEmail(
     candidate_last_name: last,
     candidate_full_name: p.candidateName ?? "",
     job_title: p.jobTitle ?? "",
-    stage_name: isStage ? stageLabel : undefined,
+    stage_name: isStage ? candidateStageLabel : undefined,
     company_name: workspaceName,
     portal_link: portalUrl,
     sender_name: (await loadActorName(row.actorId)) ?? workspaceName,
@@ -2062,7 +2076,7 @@ async function deliverPipelineEmail(
     : isStage
       ? candidateStageUpdateSubject({
           jobTitle: p.jobTitle ?? "",
-          stageName: stageLabel,
+          stageName: candidateStageLabel,
           locale: recipientLocale,
         })
       : candidateRejectedSubject({
@@ -2105,7 +2119,7 @@ async function deliverPipelineEmail(
                 ...brand,
                 candidateName: greetingName(p.candidateName),
                 jobTitle: p.jobTitle ?? "",
-                stageName: stageLabel,
+                stageName: candidateStageLabel,
                 portalUrl,
                 locale: recipientLocale,
               })

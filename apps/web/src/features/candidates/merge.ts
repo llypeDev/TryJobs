@@ -772,7 +772,7 @@ export function blockerMessage(blocker: MergeBlocker): string {
     case "openPrivacyRequest":
       return "One of these candidates has an open privacy request. Finish it before merging.";
     case "sameJob":
-      return `Both candidates have an application in progress for ${blocker.jobTitle}. Reject or withdraw one of them first.`;
+      return `Both candidates have an application in progress for "${blocker.jobTitle}". Reject or withdraw one of them first.`;
     case "outOfScope":
       return "One of these candidates has applications on jobs you cannot access, so you cannot merge them.";
   }

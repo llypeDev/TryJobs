@@ -21,8 +21,11 @@ beforeEach(() => {
 
 describe("email unsubscribe", () => {
   it("a GET only asks for confirmation: a mail scanner following the link must not unsubscribe anyone", async () => {
-    const res = GET(request("GET", token()));
-    expect(await res.text()).toContain("<form");
+    const res = await GET(request("GET", token()));
+    const html = await res.text();
+    expect(html).toContain("<form");
+    expect(html).toContain('<html lang="pt-BR">');
+    expect(html).toContain("Cancelar inscrição");
     expect(mocks.add).not.toHaveBeenCalled();
   });
 
@@ -34,8 +37,8 @@ describe("email unsubscribe", () => {
 
   it("refuses a link that was altered", async () => {
     const forged = `${token()}x`;
-    expect(await GET(request("GET", forged)).text()).toContain("not valid");
-    expect(await (await POST(request("POST", forged))).text()).toContain("not valid");
+    expect(await (await GET(request("GET", forged))).text()).toContain("não é válido");
+    expect(await (await POST(request("POST", forged))).text()).toContain("não é válido");
     expect(mocks.add).not.toHaveBeenCalled();
   });
 

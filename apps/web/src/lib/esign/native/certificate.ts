@@ -2,6 +2,9 @@ import "server-only";
 
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
+import { defaultLocale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/translator";
+
 export const NATIVE_CERTIFICATE_VERSION = 1;
 
 export type CompletionCertificateInput = {
@@ -14,18 +17,17 @@ export type CompletionCertificateInput = {
   consentAt?: Date;
   originalSha256: string;
   signedDocumentSha256: string;
-  previewChecksums?: Array<{ label: string; sha256: string }>;
+  previewChecksums?: Array<{ width: number; sha256: string }>;
   verification: "self_sign" | "link_only" | "email_otp";
 };
 
-const VERIFICATION_LABELS = {
-  self_sign: "Signed in the workspace while logged in",
-  link_only: "Personal signing link sent by email",
-  email_otp: "Personal signing link plus one-time code sent by email",
-} as const;
+/** The certificate is one file for every signer, so it is written in the default language. */
+function t(key: string, values?: Record<string, string>): string {
+  return translatorFor(defaultLocale, "labels.esign.certificate")(key, values);
+}
 
 function formatUtc(value: Date) {
-  return `${new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeStyle: "medium", timeZone: "UTC" }).format(value)} UTC`;
+  return `${new Intl.DateTimeFormat(defaultLocale, { dateStyle: "long", timeStyle: "medium", timeZone: "UTC" }).format(value)} UTC`;
 }
 
 function line(value: string | null | undefined) {
@@ -48,9 +50,9 @@ export async function createCompletionCertificate(
 
   page.drawRectangle({ x: 0, y: 790, width: 595, height: 52, color: paper });
   page.drawRectangle({ x: 0, y: 788, width: 595, height: 2, color: lime });
-  page.drawText("Completion Certificate", { x: 42, y: 808, size: 22, font: bold, color: navy });
+  page.drawText(t("title"), { x: 42, y: 808, size: 22, font: bold, color: navy });
   page.drawText("TryJobs Signature", { x: 44, y: 765, size: 11, font: bold, color: navy });
-  page.drawText("Certificate version", { x: 410, y: 765, size: 8, font: regular, color: muted });
+  page.drawText(t("version"), { x: 410, y: 765, size: 8, font: regular, color: muted });
   page.drawText(String(NATIVE_CERTIFICATE_VERSION), { x: 510, y: 765, size: 10, font: bold, color: navy });
 
   let y = 710;
@@ -60,24 +62,24 @@ export async function createCompletionCertificate(
     y -= 50;
   };
 
-  field("DOCUMENT", input.documentName);
-  field("SIGNED BY", input.signerName);
-  field("EMAIL", input.signerEmail);
+  field(t("document"), input.documentName);
+  field(t("signedBy"), input.signerName);
+  field(t("email"), input.signerEmail);
   if (input.signers && input.signers.length > 1) {
-    field("ALL SIGNERS", input.signers.map((signer, index) => `${index + 1}. ${signer.name} <${signer.email ?? "—"}>`).join(" | "));
+    field(t("allSigners"), input.signers.map((signer, index) => `${index + 1}. ${signer.name} <${signer.email ?? "—"}>`).join(" | "));
   }
-  field("SIGNED AT (UTC)", formatUtc(input.signedAt));
-  if (input.consentAt) field("E-SIGN CONSENT ACCEPTED (UTC, SERVER TIME)", formatUtc(input.consentAt));
-  field("VERIFICATION METHOD", VERIFICATION_LABELS[input.verification]);
+  field(t("signedAt"), formatUtc(input.signedAt));
+  if (input.consentAt) field(t("consentAt"), formatUtc(input.consentAt));
+  field(t("verification"), t(`methods.${input.verification}`));
 
   page.drawLine({ start: { x: 44, y: y + 12 }, end: { x: 551, y: y + 12 }, thickness: 1, color: rgb(0.86, 0.87, 0.9) });
   y -= 25;
-  field("DOCUMENT SHA-256", input.originalSha256);
-  field("SIGNED DOCUMENT SHA-256", input.signedDocumentSha256);
-  for (const preview of input.previewChecksums ?? []) field(`${preview.label} SHA-256`, preview.sha256);
+  field(t("documentHash"), input.originalSha256);
+  field(t("signedHash"), input.signedDocumentSha256);
+  for (const preview of input.previewChecksums ?? []) field(t("previewHash", { label: t("preview", { width: String(preview.width) }) }), preview.sha256);
 
   page.drawText(
-    "This certificate records the signer's expressed intent, the signing event, and the integrity of the resulting artifacts. Its legal effect depends on the applicable law and the surrounding transaction.",
+    t("disclaimer"),
     { x: 44, y: 78, size: 8, maxWidth: 500, lineHeight: 12, font: regular, color: muted },
   );
   return Buffer.from(await pdf.save({ useObjectStreams: false }));

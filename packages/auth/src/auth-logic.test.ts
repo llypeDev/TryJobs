@@ -43,7 +43,7 @@ describe("localized auth email messages", () => {
     expect(messageLocale(message)).toBe("de");
   });
 
-  it("uses English for missing or unsupported saved locales", () => {
+  it("uses the default language for missing or unsupported saved locales", () => {
     for (const preferredEmailLocale of [undefined, "pt-PT"]) {
       const reset = buildResetPasswordAuthMessage({
         userName: "Ava",
@@ -55,10 +55,10 @@ describe("localized auth email messages", () => {
         preferredEmailLocale,
       });
 
-      expect(reset.subject).toBe(getResetPasswordSubject("en"));
-      expect(messageLocale(reset)).toBe("en");
-      expect(magicLink.subject).toBe(staffMagicLinkSubject("en"));
-      expect(messageLocale(magicLink)).toBe("en");
+      expect(reset.subject).toBe(getResetPasswordSubject("pt-BR"));
+      expect(messageLocale(reset)).toBe("pt-BR");
+      expect(magicLink.subject).toBe(staffMagicLinkSubject("pt-BR"));
+      expect(messageLocale(magicLink)).toBe("pt-BR");
     }
   });
 
@@ -73,18 +73,18 @@ describe("localized auth email messages", () => {
     ).resolves.toBe("fr");
     await expect(
       resolveAuthRecipientEmailLocale("unknown@example.com", readPreference),
-    ).resolves.toBe("en");
+    ).resolves.toBe("pt-BR");
 
     expect(readPreference).toHaveBeenNthCalledWith(1, "ada@example.com");
     expect(readPreference).toHaveBeenNthCalledWith(2, "unknown@example.com");
   });
 
-  it("falls back to English if the magic-link preference lookup fails", async () => {
+  it("falls back to the default language if the magic-link preference lookup fails", async () => {
     await expect(
       resolveAuthRecipientEmailLocale("ada@example.com", async () => {
         throw new Error("database unavailable");
       }),
-    ).resolves.toBe("en");
+    ).resolves.toBe("pt-BR");
   });
 });
 

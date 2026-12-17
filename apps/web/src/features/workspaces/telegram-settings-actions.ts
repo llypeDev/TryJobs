@@ -20,6 +20,7 @@ import { telegramText } from "@/server/notify/dispatch";
 import { isWebhookEvent } from "@/server/webhooks/events";
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
 import { getTranslations } from "@/i18n/server";
+import { issueText } from "@/i18n/error-text";
 
 const log = createLogger("workspace-telegram-settings");
 
@@ -53,7 +54,7 @@ export async function saveTelegramSettingsAction(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidInput"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidInput")),
     };
   }
 

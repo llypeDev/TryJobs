@@ -31,6 +31,23 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     baseURL: E2E_BASE_URL,
+    // The stories look for English text, and the app opens in Portuguese until
+    // someone picks a language.
+    storageState: {
+      cookies: [
+        {
+          name: "tryjobs_locale",
+          value: "en",
+          domain: new URL(E2E_BASE_URL).hostname,
+          path: "/",
+          expires: -1,
+          httpOnly: true,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
     trace: "retain-on-failure",
     video: "retain-on-failure",
     screenshot: "only-on-failure",

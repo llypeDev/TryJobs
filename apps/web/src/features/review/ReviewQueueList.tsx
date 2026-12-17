@@ -8,6 +8,7 @@ import { UserAvatar } from "@/components/ui/UserAvatar";
 import { StatusPill } from "@/components/ui/status-pill";
 import { candidateHref, REVIEW_ORIGIN } from "@/features/candidates/origin";
 import type { ReviewQueueItem } from "@/features/review/queue";
+import { stageLabel } from "@/features/pipeline/stage-label";
 
 /**
  * The review queue as a list: oldest wait first, each row opening the
@@ -16,6 +17,7 @@ import type { ReviewQueueItem } from "@/features/review/queue";
 export async function ReviewQueueList({ items }: { items: ReviewQueueItem[] }) {
   const t = await getTranslations("features.review.reviewQueueList");
   const tAction = await getTranslations("labels.review.queueAction");
+  const tStages = await getTranslations("labels.pipeline.stages");
 
   function waitingLabel(days: number) {
     if (days <= 0) return t("waitingToday");
@@ -45,7 +47,7 @@ export async function ReviewQueueList({ items }: { items: ReviewQueueItem[] }) {
                   {item.name}
                 </span>
                 <span className="mt-0.5 block truncate text-[13px] text-soft-ink">
-                  {item.job} · {item.stage}
+                  {item.job} · {stageLabel(item.stage, tStages)}
                 </span>
               </span>
               <span className="hidden sm:block">

@@ -7,8 +7,8 @@ describe("translatorFor", () => {
     expect(translatorFor("es", "language")("label")).toBe("Idioma");
     expect(translatorFor("de", "language")("label")).toBe("Sprache");
   });
-  it("falls back to English for unknown or missing languages", () => {
-    expect(translatorFor("xx", "language")("label")).toBe("Language");
-    expect(translatorFor(null, "language")("label")).toBe("Language");
+  it("falls back to the default language for unknown or missing languages", () => {
+    expect(translatorFor("xx", "language")("label")).toBe("Idioma");
+    expect(translatorFor(null, "language")("label")).toBe("Idioma");
   });
 });

@@ -35,93 +35,97 @@ export type NativeNoticeContent = {
   footnote?: string;
 };
 
-export function formatNoticeDate(value: string | Date | null | undefined) {
+/** Translator for `labels.esign.notices`, in the language of whoever receives the email. */
+export type NoticeTranslator = (key: string, values?: Record<string, string | number>) => string;
+
+export function formatNoticeDate(value: string | Date | null | undefined, locale: string) {
   if (!value) return "";
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) return "";
-  return `${new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" }).format(date)} UTC`;
+  return `${new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short", timeZone: "UTC" }).format(date)} UTC`;
 }
 
-function signedLine(payload: NativeNoticePayload) {
+function signedLine(payload: NativeNoticePayload, t: NoticeTranslator) {
   const signed = payload.signedBefore ?? [];
   if (signed.length === 0) return null;
-  const names = signed.map((entry) => entry.name).join(", ");
-  return `Signatures already collected from ${names} are kept in the audit record. They are not applied to a new request, so everyone will need to sign again if the document is re-sent.`;
+  return t("priorSignatures", { names: signed.map((entry) => entry.name).join(", ") });
 }
 
-export function buildNativeNotice(payload: NativeNoticePayload, companyName: string): NativeNoticeContent {
-  const doc = payload.documentName;
-  const rows = [{ label: "Document", value: doc }];
+export function buildNativeNotice(
+  payload: NativeNoticePayload,
+  companyName: string,
+  t: NoticeTranslator,
+): NativeNoticeContent {
+  const document = payload.documentName;
+  const rows = [{ label: t("document"), value: document }];
+  const name = payload.actorName ?? t("aSigner");
   switch (payload.event) {
     case "completed": {
       return {
-        subject: `Fully signed: ${doc}`,
-        heading: "Everyone has signed",
-        paragraphs: [
-          payload.audience === "sender"
-            ? `All signers have completed ${doc}. The signed document and the completion certificate are attached.`
-            : `${doc} is now fully signed. Your copy and the completion certificate are attached, so you can keep them for your records.`,
-        ],
+        subject: t("completed.subject", { document }),
+        heading: t("completed.heading"),
+        paragraphs: [t(payload.audience === "sender" ? "completed.sender" : "completed.signer", { document })],
         rows,
-        footnote: "The certificate lists each signer, when they signed, how they were verified and the document fingerprint.",
+        footnote: t("completed.footnote"),
       };
     }
     case "receipt": {
       const remaining = Math.max(0, (payload.signerCount ?? 0) - (payload.signedCount ?? 0));
       return {
-        subject: `You signed ${doc}`,
-        heading: "Your signature is recorded",
+        subject: t("receipt.subject", { document }),
+        heading: t("receipt.heading"),
         paragraphs: [
-          remaining > 0
-            ? `Thanks for signing ${doc}. ${remaining} more ${remaining === 1 ? "person still needs" : "people still need"} to sign. We will email you the final copy when everyone has finished.`
-            : `Thanks for signing ${doc}.`,
-          "A copy of the document with your signature is attached.",
+          remaining > 0 ? t("receipt.waiting", { document, count: remaining }) : t("receipt.done", { document }),
+          t("receipt.attached"),
         ],
         rows,
-        ...(payload.hasToken ? { cta: { label: "View your copy" } } : {}),
+        ...(payload.hasToken ? { cta: { label: t("receipt.cta") } } : {}),
       };
     }
     case "voided": {
-      const prior = signedLine(payload);
+      const prior = signedLine(payload, t);
       return {
-        subject: `Signature request cancelled: ${doc}`,
-        heading: "This signature request was cancelled",
+        subject: t("voided.subject", { document }),
+        heading: t("voided.heading"),
         paragraphs: [
-          `${payload.actorName ? `${payload.actorName} at ${companyName}` : companyName} cancelled the request to sign ${doc}. Your link no longer works and nothing more is needed from you.`,
-          ...(payload.reason ? [`Reason given: ${payload.reason}`] : []),
+          payload.actorName
+            ? t("voided.bodyBy", { actor: payload.actorName, company: companyName, document })
+            : t("voided.body", { company: companyName, document }),
+          ...(payload.reason ? [t("voided.reason", { reason: payload.reason })] : []),
           ...(prior ? [prior] : []),
-          "If you think this is a mistake, reply to this email or contact the sender.",
+          t("voided.contact"),
         ],
         rows,
       };
     }
     case "expired": {
+      const prior = signedLine(payload, t);
+      const toSender = payload.audience === "sender";
       return {
-        subject: `Signing link expired: ${doc}`,
-        heading: payload.audience === "sender" ? "A signing link expired" : "Your signing link expired",
+        subject: t("expired.subject", { document }),
+        heading: t(toSender ? "expired.headingSender" : "expired.headingSigner"),
         paragraphs: [
-          payload.audience === "sender"
-            ? `${payload.actorName ?? "A signer"} did not sign ${doc} before the link expired. Send the document again to restart the request.`
-            : `The link to sign ${doc} expired before it was used. Ask ${companyName} to send you a new request if you still need to sign.`,
-          ...(signedLine(payload) && payload.audience === "sender" ? [signedLine(payload)!] : []),
+          toSender ? t("expired.sender", { name, document }) : t("expired.signer", { document, company: companyName }),
+          ...(prior && toSender ? [prior] : []),
         ],
         rows,
       };
     }
     case "declined": {
+      const prior = signedLine(payload, t);
       return {
-        subject: `${payload.actorName ?? "A signer"} declined to sign ${doc}`,
-        heading: "A signer declined",
+        subject: t("declined.subject", { name, document }),
+        heading: t("declined.heading"),
         paragraphs: [
-          `${payload.actorName ?? "A signer"} declined to sign ${doc}.`,
-          payload.reason ? `Their reason: ${payload.reason}` : "They did not give a reason.",
-          ...(signedLine(payload) ? [signedLine(payload)!] : []),
+          t("declined.body", { name, document }),
+          payload.reason ? t("declined.reason", { reason: payload.reason }) : t("declined.noReason"),
+          ...(prior ? [prior] : []),
         ],
         rows,
-        ...(payload.documentUrl ? { cta: { label: "Open document" } } : {}),
+        ...(payload.documentUrl ? { cta: { label: t("declined.cta") } } : {}),
       };
     }
     default:
-      return { subject: doc, heading: doc, paragraphs: [], rows };
+      return { subject: document, heading: document, paragraphs: [], rows };
   }
 }

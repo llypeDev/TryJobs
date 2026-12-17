@@ -20,7 +20,8 @@ import type {
   RulesRubric,
 } from "@/lib/evaluation/rules";
 import type { StructuredCriterionResult } from "@/lib/evaluation/types";
-import type { CandidateFactDocument, TextProvenance } from "@/lib/evaluation/ats-parser";
+import { RESUME_PARSER_VERSION, type CandidateFactDocument, type TextProvenance } from "@/lib/evaluation/ats-parser";
+import { evaluationText } from "@/lib/evaluation/evaluation-text";
 import { fingerprintSnapshot, stableJson } from "@/lib/evaluation/snapshot";
 
 type PersistEvaluationInput = {
@@ -131,7 +132,7 @@ function toCriterionRows(
           confidence: criterion.evidence ? 50 : 0,
           missingReason: criterion.evidence
             ? null
-            : "No evidence returned by the evaluation engine.",
+            : evaluationText("noEvidenceReturned"),
         }) satisfies RuleCriterionResult,
     );
   return normalizedResults.map((criterion) => ({
@@ -400,7 +401,7 @@ export function hashEvaluationInput(value: unknown): string {
  * has not changed, so rubric/job changes re-run match/score only.
  *
  * Returns validated candidate facts, or null when no reusable snapshot
- * exists (first evaluation, new resume, unreadable snapshot). Skill profiles
+ * exists (first evaluation, new resume, newer parser, unreadable snapshot). Skill profiles
  * are always rebuilt by callers: they embed current answers/profile skills,
  * which may change while the resume stays identical.
  */
@@ -411,7 +412,10 @@ export async function findReusableCandidateFacts(input: {
 }): Promise<CandidateFactDocument | null> {
   if (!input.resumeText) return null;
   const [row] = await db
-    .select({ snapshot: aiEvaluations.candidateFactsSnapshot })
+    .select({
+      snapshot: aiEvaluations.candidateFactsSnapshot,
+      metadata: aiEvaluations.evaluationMetadataSnapshot,
+    })
     .from(aiEvaluations)
     .where(
       and(
@@ -420,6 +424,9 @@ export async function findReusableCandidateFacts(input: {
       ),
     )
     .limit(1);
+  // Facts read by an older parser would keep its mistakes after an upgrade.
+  const metadata = row?.metadata as Partial<EvaluationMetadata> | null | undefined;
+  if (metadata?.parserVersion !== RESUME_PARSER_VERSION) return null;
   const snapshot = row?.snapshot as CandidateFactDocument | null;
   if (!snapshot || snapshot.schemaVersion !== 2 || typeof snapshot.rawText !== "string") {
     return null;

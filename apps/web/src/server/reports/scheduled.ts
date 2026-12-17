@@ -18,9 +18,12 @@ import { getAdvancedHiringAnalytics, type AdvancedHiringAnalytics } from "@/feat
 import { getWorkspaceTimeZone } from "@/features/reports/canonical";
 import { loadReportsData, type ReportsData } from "@/features/reports/data";
 import { type ReportsActor } from "@/features/reports/scope";
-import { resolveWindow, zonedParts, type ReportWindow } from "@/features/reports/window";
+import { resolveWindow, type ReportWindow } from "@/features/reports/window";
 import { isUnrestrictedScope } from "@/features/search/scope";
 import { getRolePolicy } from "@/features/workspaces/permissions-server";
+import { stageLabel } from "@/features/pipeline/stage-label";
+import { defaultLocale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/translator";
 
 const log = getServerLogger();
 
@@ -235,7 +238,7 @@ export async function runDueScheduledReports(limit = 25, options: { workspaceId?
       for (const to of (Array.isArray(report.recipients) ? report.recipients : [])) {
         await enqueueEmailOutbox(report.workspaceId, "report.scheduled", {
           to,
-          subject: `${report.name} · TryJobs hiring report`,
+          subject: reportText("subject", { name: report.name }),
           bodyHtml: built.html,
           companyName: "TryJobs",
         }, scheduledReportEmailDedupeKey({ scheduledReportId: report.id, periodStart, recipient: to }));
@@ -289,8 +292,13 @@ export async function buildScheduledReport({
   return { data, advanced, window, html: renderReportHtml(name, data, advanced, timeZone) };
 }
 
+/** The report goes to a list of addresses, so it is written in the default language. */
+function reportText(key: string, values?: Record<string, string>): string {
+  return translatorFor(defaultLocale, "labels.scheduledReport")(key, values);
+}
+
 function formatDays(value: number | null): string {
-  return value == null ? "No data" : `${Math.round(value)}d`;
+  return value == null ? reportText("noData") : reportText("days", { count: String(Math.round(value)) });
 }
 
 function formatPct(value: number | null): string {
@@ -298,22 +306,25 @@ function formatPct(value: number | null): string {
 }
 
 function renderReportHtml(name: string, data: ReportsData, advanced: AdvancedHiringAnalytics | null, timeZone: string) {
-  const { summary, range } = data;
-  const asOf = zonedParts(new Date(data.generatedAt), timeZone);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const scope = `${range.label} · as of ${asOf.year}-${pad(asOf.month)}-${pad(asOf.day)} ${pad(asOf.hour)}:${pad(asOf.minute)} ${timeZone}`;
+  const { summary } = data;
+  const when = new Intl.DateTimeFormat(defaultLocale, { dateStyle: "short", timeStyle: "short", timeZone }).format(
+    new Date(data.generatedAt),
+  );
+  const scope = reportText("scope", { days: String(SCHEDULED_REPORT_DAYS), when: `${when} (${timeZone})` });
+  const tStages = translatorFor(defaultLocale, "labels.pipeline.stages");
+  const heading = (key: string) => `<th>${escapeHtml(reportText(key))}</th>`;
   const funnelRows = data.funnel
-    .map((stage) => `<tr><td>${escapeHtml(stage.name)}</td><td>${stage.count}</td><td>${formatPct(stage.pct)}</td></tr>`)
+    .map((stage) => `<tr><td>${escapeHtml(stageLabel(stage.name, tStages))}</td><td>${stage.count}</td><td>${formatPct(stage.pct)}</td></tr>`)
     .join("");
   const slaRows = advanced?.stageSla
-    .map((row) => `<tr><td>${escapeHtml(row.stage)}</td><td>${row.transitions}</td><td>${row.averageDays == null ? "—" : `${row.averageDays}d`}</td><td>${row.breached}</td></tr>`)
+    .map((row) => `<tr><td>${escapeHtml(stageLabel(row.stage, tStages))}</td><td>${row.transitions}</td><td>${row.averageDays == null ? "—" : reportText("days", { count: String(row.averageDays) })}</td><td>${row.breached}</td></tr>`)
     .join("") ?? "";
   return `<h1>${escapeHtml(name)}</h1>`
     + `<p>${escapeHtml(scope)}</p>`
-    + `<p>Applications received: <strong>${summary.applications}</strong></p>`
-    + `<p>Hires: <strong>${summary.hires}</strong></p>`
-    + `<p>Average time to hire: <strong>${formatDays(summary.avgTimeToHireDays)}</strong></p>`
-    + `<p>Offer acceptance: <strong>${formatPct(summary.offerAcceptRate)}</strong></p>`
-    + `<h2>Funnel (applications received in range)</h2><table><tr><th>Stage</th><th>Reached</th><th>Share</th></tr>${funnelRows}</table>`
-    + (advanced ? `<h2>Stage SLA</h2><table><tr><th>Stage</th><th>Transitions</th><th>Average</th><th>Breached</th></tr>${slaRows}</table>` : "");
+    + `<p>${reportText("applications")} <strong>${summary.applications}</strong></p>`
+    + `<p>${reportText("hires")} <strong>${summary.hires}</strong></p>`
+    + `<p>${reportText("timeToHire")} <strong>${formatDays(summary.avgTimeToHireDays)}</strong></p>`
+    + `<p>${reportText("offerAcceptance")} <strong>${formatPct(summary.offerAcceptRate)}</strong></p>`
+    + `<h2>${escapeHtml(reportText("funnel"))}</h2><table><tr>${heading("stage")}${heading("reached")}${heading("share")}</tr>${funnelRows}</table>`
+    + (advanced ? `<h2>${escapeHtml(reportText("stageSla"))}</h2><table><tr>${heading("stage")}${heading("transitions")}${heading("average")}${heading("breached")}</tr>${slaRows}</table>` : "");
 }

@@ -13,7 +13,13 @@ export type BlockKind =
 
 export function createBlock(
   kind: BlockKind,
-  options: { actionType?: ActionType; toolVersion?: number; event?: WorkflowEvent } = {},
+  options: {
+    actionType?: ActionType;
+    toolVersion?: number;
+    event?: WorkflowEvent;
+    /** Starting text of a generated document (`useDocumentDefaults`). */
+    documentDefaults?: { title: string; body: string };
+  } = {},
 ): WorkflowNode {
   const id = kind === "trigger" ? "trigger" : newGraphId("n");
   switch (kind) {
@@ -28,8 +34,8 @@ export function createBlock(
         if (actionType === "request_documents") {
           input.items = { kind: "literal", value: [{ title: "", instructions: "" }] };
         } else if (actionType === "generate_document") {
-          input.title = { kind: "literal", value: "Generated document" };
-          input.body = { kind: "literal", value: "Dear {{candidate_full_name}},\n\n" };
+          input.title = { kind: "literal", value: options.documentDefaults?.title ?? "" };
+          input.body = { kind: "literal", value: options.documentDefaults?.body ?? "" };
         } else if (actionType === "schedule_interview") {
           input.type = { kind: "literal", value: "screening" };
           input.mode = { kind: "literal", value: "video" };

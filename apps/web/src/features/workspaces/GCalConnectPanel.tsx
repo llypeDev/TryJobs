@@ -55,6 +55,7 @@ export function GCalConnectPanel({
   description: string;
 }) {
   const t = useTranslations("features.workspaces.gcalConnectPanel");
+  const tHealth = useTranslations("features.integrations.integrationHealthNotice.states");
   const router = useRouter();
   const isConnected = status.hasRefreshToken;
   const [open, setOpen] = useState(isConnected);
@@ -66,7 +67,7 @@ export function GCalConnectPanel({
     ? status.enabled
       ? t("connected")
       : t("disabled")
-    : t("notConnected"));
+    : t("notConnected"), tHealth);
 
   const installUrl = `/api/integrations/google/install?ws=${workspaceId}`;
 

@@ -2,9 +2,11 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Search } from "lucide-react";
+import { defaultCurrency, defaultSalaryPeriod, defaultTimeZone } from "@tryjobs/config/regional-defaults";
 import { toast } from "@/lib/notification-island/toast";
+import { initialSalaryPeriod } from "@/lib/salary-period";
 
 import {
   createOffer,
@@ -34,7 +36,7 @@ import {
 import { Sheet, SheetClose } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 
-const CURRENCIES = ["USD", "EUR", "GBP", "CLP", "MXN", "ARS", "BRL", "CAD", "AUD", "JPY"];
+const CURRENCIES = ["BRL", "USD", "EUR", "GBP", "CLP", "MXN", "ARS", "CAD", "AUD", "JPY"];
 const DEFAULT_TEMPLATE = "__default__";
 const NO_PREVIOUS = "__none__";
 
@@ -58,6 +60,7 @@ export function OfferDrawer({
   subject?: { name: string; avatarUrl?: string | null; stageName?: string | null };
 }) {
   const t = useTranslations("features.offers.offerDrawer");
+  const locale = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -66,8 +69,8 @@ export function OfferDrawer({
   const [nextApplication, setNextApplication] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [salary, setSalary] = useState("");
-  const [currency, setCurrency] = useState("USD");
-  const [period, setPeriod] = useState<"annual" | "monthly">("annual");
+  const [currency, setCurrency] = useState<string>(defaultCurrency);
+  const [period, setPeriod] = useState<"annual" | "monthly">(defaultSalaryPeriod);
   const [equity, setEquity] = useState("");
   const [startDate, setStartDate] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -78,7 +81,7 @@ export function OfferDrawer({
   const [defaults, setDefaults] = useState<OfferFormDefaults | null>(null);
   const [letterTemplateId, setLetterTemplateId] = useState(DEFAULT_TEMPLATE);
   const [supersedesId, setSupersedesId] = useState(NO_PREVIOUS);
-  const timeZone = defaults?.timeZone ?? "UTC";
+  const timeZone = defaults?.timeZone ?? defaultTimeZone;
 
   // Hydrate fields when switching into edit mode (or reset for create). Done as
   // a render-time sync keyed on the drawer target , the React-recommended
@@ -100,8 +103,8 @@ export function OfferDrawer({
       setCopyingTerms(!!source);
       setTitle(source?.title ?? "");
       setSalary(source?.salaryAmount?.toString() ?? "");
-      setCurrency(source?.currency ?? "USD");
-      setPeriod(source?.salaryPeriod ?? "annual");
+      setCurrency(source?.currency ?? defaultCurrency);
+      setPeriod(initialSalaryPeriod(source?.salaryPeriod, source?.salaryAmount != null));
       setEquity(source?.equity ?? "");
       setStartDate(offer?.startDate ? startDayOf(new Date(offer.startDate)) : "");
       setExpiresAt("");
@@ -139,8 +142,8 @@ export function OfferDrawer({
       if (copyingTerms) return;
       setTitle(loaded.title);
       setSalary(loaded.salaryAmount?.toString() ?? "");
-      setCurrency(loaded.currency ?? "USD");
-      setPeriod(loaded.salaryPeriod ?? "annual");
+      setCurrency(loaded.currency ?? defaultCurrency);
+      setPeriod(loaded.salaryPeriod ?? defaultSalaryPeriod);
     });
     return () => {
       cancelled = true;
@@ -236,7 +239,7 @@ export function OfferDrawer({
                 onValueChange={(value) => {
                   if (value === applicationId) return;
                   if (title !== defaults?.title || salary !== (defaults?.salaryAmount?.toString() ?? "") ||
-                      currency !== (defaults?.currency ?? "USD") || period !== (defaults?.salaryPeriod ?? "annual") ||
+                      currency !== (defaults?.currency ?? defaultCurrency) || period !== (defaults?.salaryPeriod ?? defaultSalaryPeriod) ||
                       equity || startDate || expiresAt || notes || documentIds.length ||
                       letterTemplateId !== DEFAULT_TEMPLATE || supersedesId !== NO_PREVIOUS) {
                     setNextApplication(value);
@@ -325,8 +328,8 @@ export function OfferDrawer({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="annual">{t("annual")}</SelectItem>
                   <SelectItem value="monthly">{t("monthly")}</SelectItem>
+                  <SelectItem value="annual">{t("annual")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -337,7 +340,7 @@ export function OfferDrawer({
               {t("salaryRangeHint", {
                 range: [defaults.salaryRange.min, defaults.salaryRange.max]
                   .filter((value) => value !== null)
-                  .map((value) => new Intl.NumberFormat().format(value as number))
+                  .map((value) => new Intl.NumberFormat(locale).format(value as number))
                   .join(" – "),
               })}
             </p>

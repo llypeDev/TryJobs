@@ -3,7 +3,8 @@ import {
   getLocale as getRequestLocale,
   getTranslations as getRequestTranslations,
 } from "next-intl/server";
-import en from "../../messages/en.json";
+import { messagesFor } from "./catalogs";
+import { defaultLocale } from "./config";
 
 /**
  * Server-side translators that also work outside an HTTP request.
@@ -11,7 +12,7 @@ import en from "../../messages/en.json";
  * `next-intl/server` resolves the language from the request's cookie and
  * headers, so it throws in workflow runs, queues, cron jobs and scripts. Code
  * shared with those paths imports from here instead: inside a request it
- * behaves exactly like next-intl; outside one it falls back to English.
+ * behaves exactly like next-intl; outside one it uses the default language.
  */
 export const getTranslations = (async (
   arg?: string | { namespace?: string; locale?: string },
@@ -23,8 +24,8 @@ export const getTranslations = (async (
   } catch {
     const namespace = typeof arg === "string" ? arg : arg?.namespace;
     return createTranslator({
-      locale: "en",
-      messages: en as never,
+      locale: defaultLocale,
+      messages: messagesFor(defaultLocale) as never,
       namespace: namespace as never,
     });
   }
@@ -34,6 +35,6 @@ export async function getLocale(): Promise<string> {
   try {
     return await getRequestLocale();
   } catch {
-    return "en";
+    return defaultLocale;
   }
 }

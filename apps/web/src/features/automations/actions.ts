@@ -78,6 +78,7 @@ import { createLogger } from "@/lib/logger";
 import { logAuditEvent } from "@/lib/audit-log";
 import { AUTOMATIONS_ENABLED } from "./status";
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { errorText, localizeErrorText } from "@/i18n/error-text";
 
 const log = createLogger("automations");
 
@@ -120,7 +121,7 @@ export async function setWorkspaceAutomationEnabledAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("updateWorkspaceFailed")),
+      error: await errorText(error, t("updateWorkspaceFailed")),
     };
   }
 }
@@ -138,10 +139,6 @@ function serializeWebhookEndpoint(endpoint: {
     ...endpoint,
     lastReceivedAt: endpoint.lastReceivedAt?.toISOString() ?? null,
   };
-}
-
-function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
 }
 
 function issuesFromError(
@@ -211,7 +208,7 @@ export async function listWorkflowsAction() {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("loadFailed")),
+      error: await errorText(error, t("loadFailed")),
     };
   }
 }
@@ -230,7 +227,7 @@ export async function listPendingWorkflowApprovalsAction() {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("loadApprovalsFailed")),
+      error: await errorText(error, t("loadApprovalsFailed")),
     };
   }
 }
@@ -244,7 +241,7 @@ export async function getWorkflowAction(id: string) {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("loadAutomationFailed")),
+      error: await errorText(error, t("loadAutomationFailed")),
     };
   }
 }
@@ -267,7 +264,7 @@ export async function searchBuilderOptionsAction(input: {
     const result = await searchBuilderOptions(input);
     return { ok: true, items: result.items, nextCursor: result.nextCursor };
   } catch (error) {
-    return { ok: false, error: errorMessage(error, t("searchFailed")) };
+    return { ok: false, error: await errorText(error, t("searchFailed")) };
   }
 }
 
@@ -283,7 +280,7 @@ export async function listWorkflowVersionsAction(id: string) {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("loadHistoryFailed")),
+      error: await errorText(error, t("loadHistoryFailed")),
     };
   }
 }
@@ -302,7 +299,7 @@ export async function getWorkflowMetricsAction(id: string) {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("loadMetricsFailed")),
+      error: await errorText(error, t("loadMetricsFailed")),
     };
   }
 }
@@ -321,7 +318,7 @@ export async function listRunsAction(input: {
     });
     return { ok: true, runs: runs.map(serializeRun) };
   } catch (error) {
-    return { ok: false, error: errorMessage(error, t("loadRunsFailed")) };
+    return { ok: false, error: await errorText(error, t("loadRunsFailed")) };
   }
 }
 
@@ -340,7 +337,7 @@ export async function getRunAction(id: string) {
       steps: steps.map(serializeRunStep),
     };
   } catch (error) {
-    return { ok: false, error: errorMessage(error, t("loadRunFailed")) };
+    return { ok: false, error: await errorText(error, t("loadRunFailed")) };
   }
 }
 
@@ -360,7 +357,7 @@ export async function cancelRunAction(
     });
     return { ok: true };
   } catch (error) {
-    return { ok: false, error: errorMessage(error, t("cancelRunFailed")) };
+    return { ok: false, error: await errorText(error, t("cancelRunFailed")) };
   }
 }
 
@@ -380,7 +377,7 @@ export async function retryRunAction(
     });
     return { ok: true };
   } catch (error) {
-    return { ok: false, error: errorMessage(error, t("retryRunFailed")) };
+    return { ok: false, error: await errorText(error, t("retryRunFailed")) };
   }
 }
 
@@ -420,7 +417,7 @@ export async function resolveRunApprovalAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("resolveApprovalFailed")),
+      error: await errorText(error, t("resolveApprovalFailed")),
     };
   }
 }
@@ -458,7 +455,7 @@ export async function reassignRunApprovalAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("reassignApprovalFailed")),
+      error: await errorText(error, t("reassignApprovalFailed")),
     };
   }
 }
@@ -521,7 +518,7 @@ export async function resolveRunUncertainAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("reconcileFailed")),
+      error: await errorText(error, t("reconcileFailed")),
     };
   }
 }
@@ -548,7 +545,7 @@ export async function replayRunFromStepAction(
     });
     return { ok: true, runId: run.id };
   } catch (error) {
-    return { ok: false, error: errorMessage(error, t("replayFailed")) };
+    return { ok: false, error: await errorText(error, t("replayFailed")) };
   }
 }
 
@@ -571,7 +568,7 @@ export async function requestWorkflowApprovalAction(
     if (issues.length > 0) {
       return {
         ok: false,
-        error: issues[0]?.message ?? t("notReadyToPublish"),
+        error: issues[0] ? await localizeErrorText(issues[0].message) : t("notReadyToPublish"),
         issues,
       };
     }
@@ -592,7 +589,7 @@ export async function requestWorkflowApprovalAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("requestApprovalFailed")),
+      error: await errorText(error, t("requestApprovalFailed")),
       issues: issuesFromError(error),
       conflict: error instanceof ApiError && error.code === "conflict",
     };
@@ -623,7 +620,7 @@ export async function approveWorkflowAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("approveFailed")),
+      error: await errorText(error, t("approveFailed")),
       conflict: error instanceof ApiError && error.code === "conflict",
     };
   }
@@ -648,7 +645,7 @@ export async function publishWorkflowAction(
     if (issues.length > 0) {
       return {
         ok: false,
-        error: issues[0]?.message ?? t("notReadyToPublish"),
+        error: issues[0] ? await localizeErrorText(issues[0].message) : t("notReadyToPublish"),
         issues,
       };
     }
@@ -670,7 +667,7 @@ export async function publishWorkflowAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("publishFailed")),
+      error: await errorText(error, t("publishFailed")),
       issues: issuesFromError(error),
       conflict: error instanceof ApiError && error.code === "conflict",
     };
@@ -696,7 +693,7 @@ export async function pauseWorkflowAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("pauseFailed")),
+      error: await errorText(error, t("pauseFailed")),
     };
   }
 }
@@ -720,7 +717,7 @@ export async function resumeWorkflowAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("resumeFailed")),
+      error: await errorText(error, t("resumeFailed")),
     };
   }
 }
@@ -750,7 +747,7 @@ export async function rollbackWorkflowAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("rollbackFailed")),
+      error: await errorText(error, t("rollbackFailed")),
     };
   }
 }
@@ -794,7 +791,7 @@ export async function createWorkflowAction(
     log.error(error, "[automations] createWorkflowAction failed");
     return {
       ok: false,
-      error: errorMessage(error, t("createFailed")),
+      error: await errorText(error, t("createFailed")),
     };
   }
 }
@@ -820,7 +817,7 @@ export async function updateWorkflowAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("updateFailed")),
+      error: await errorText(error, t("updateFailed")),
     };
   }
   try {
@@ -869,20 +866,20 @@ export async function updateWorkflowAction(
         return {
           ok: false,
           conflict: true,
-          error: errorMessage(error, t("draftSavedElsewhere")),
+          error: await errorText(error, t("draftSavedElsewhere")),
           workflow: serializeWorkflow(current),
         };
       } catch {
         return {
           ok: false,
           conflict: true,
-          error: errorMessage(error, t("draftSavedElsewhere")),
+          error: await errorText(error, t("draftSavedElsewhere")),
         };
       }
     }
     return {
       ok: false,
-      error: errorMessage(error, t("updateFailed")),
+      error: await errorText(error, t("updateFailed")),
     };
   }
 }
@@ -922,7 +919,7 @@ export async function toggleWorkflowAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("toggleFailed")),
+      error: await errorText(error, t("toggleFailed")),
     };
   }
 }
@@ -943,7 +940,7 @@ export async function listWorkflowWebhookEndpointsAction(workflowId: string) {
   } catch (error) {
     return {
       ok: false as const,
-      error: errorMessage(error, t("loadWebhooksFailed")),
+      error: await errorText(error, t("loadWebhooksFailed")),
     };
   }
 }
@@ -981,7 +978,7 @@ export async function createWorkflowWebhookEndpointAction(input: {
   } catch (error) {
     return {
       ok: false as const,
-      error: errorMessage(error, t("createWebhookFailed")),
+      error: await errorText(error, t("createWebhookFailed")),
     };
   }
 }
@@ -1011,7 +1008,7 @@ export async function toggleWorkflowWebhookEndpointAction(input: {
   } catch (error) {
     return {
       ok: false as const,
-      error: errorMessage(error, t("updateWebhookFailed")),
+      error: await errorText(error, t("updateWebhookFailed")),
     };
   }
 }
@@ -1042,7 +1039,7 @@ export async function updateWorkflowWebhookEndpointPayloadSchemaAction(input: {
   } catch (error) {
     return {
       ok: false as const,
-      error: errorMessage(
+      error: await errorText(
         error,
         t("webhookSchemaFailed"),
       ),
@@ -1070,7 +1067,7 @@ export async function deleteWorkflowAction(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("deleteFailed")),
+      error: await errorText(error, t("deleteFailed")),
     };
   }
 }
@@ -1098,7 +1095,7 @@ export async function dryRunWorkflowAction(input: {
     const result = await dryRunWorkflow(input);
     return { ok: true, ...result };
   } catch (error) {
-    return { ok: false, error: errorMessage(error, t("dryRunFailed")) };
+    return { ok: false, error: await errorText(error, t("dryRunFailed")) };
   }
 }
 
@@ -1113,7 +1110,7 @@ export async function previewWorkflowPayloadAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error, t("previewFailed")),
+      error: await errorText(error, t("previewFailed")),
     };
   }
 }
@@ -1144,7 +1141,7 @@ export async function createWorkflowFromTemplateAction(
     log.error(error, "[automations] createWorkflowFromTemplateAction failed");
     return {
       ok: false,
-      error: errorMessage(error, t("createFromTemplateFailed")),
+      error: await errorText(error, t("createFromTemplateFailed")),
     };
   }
 }

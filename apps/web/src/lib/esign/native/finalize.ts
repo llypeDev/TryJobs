@@ -276,7 +276,7 @@ export async function finalizeNativeSignature(input: {
     ? await Promise.all(([400, 1200] as const).map(async (width) => { const bytes = await createSignaturePreview({ documentName: document.name, signedAt, signedDocumentSha256, width }); return { width, bytes, checksum: sha256(bytes) }; }))
     : [];
   const certificateBytes = isPotentiallyFinal
-    ? await createCompletionCertificate({ documentName: document.name, signerName: input.signerName, signerEmail: input.signerEmail, signers: signerRows.map((row) => ({ name: row.name, email: row.email, signedAt: row.status === "signed" ? row.signedAt : row.routingOrder === signerRoutingOrder ? signedAt : null })), signedAt, consentAt: input.consentAt ?? signedAt, originalSha256, signedDocumentSha256, previewChecksums: previews.map((p) => ({ label: `Preview ${p.width}px`, sha256: p.checksum })), verification: input.verification })
+    ? await createCompletionCertificate({ documentName: document.name, signerName: input.signerName, signerEmail: input.signerEmail, signers: signerRows.map((row) => ({ name: row.name, email: row.email, signedAt: row.status === "signed" ? row.signedAt : row.routingOrder === signerRoutingOrder ? signedAt : null })), signedAt, consentAt: input.consentAt ?? signedAt, originalSha256, signedDocumentSha256, previewChecksums: previews.map((p) => ({ width: p.width, sha256: p.checksum })), verification: input.verification })
     : null;
   const signedKey = key(input.workspaceId, "signed-document", "pdf");
   const certificateKey = certificateBytes ? key(input.workspaceId, `certificate-v${NATIVE_CERTIFICATE_VERSION}`, "pdf") : null;

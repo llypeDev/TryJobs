@@ -9,6 +9,7 @@ import { db, workspaceSettings } from "@tryjobs/db";
 import { isDemoMode } from "@tryjobs/config";
 
 import { requirePermission } from "@/features/workspaces/permissions-server";
+import { issueText } from "@/i18n/error-text";
 
 export type LegalSettingsActionResult = { ok: boolean; error?: string };
 
@@ -55,7 +56,7 @@ export async function saveLegalSettingsAction(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidSettings"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidSettings")),
     };
   }
 

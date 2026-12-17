@@ -25,6 +25,8 @@ import {
 import { createLogger } from "@/lib/logger";
 import { createDocumentStorageKey } from "@/lib/storage-validation";
 import { storage } from "@/lib/storage";
+import { defaultLocale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/translator";
 
 const log = createLogger("esign-signed-artifact");
 
@@ -171,7 +173,7 @@ export async function persistSignedDocumentForEnvelope(
       .insert(documents)
       .values({
         workspaceId,
-        name: "Offer signed — " + offer.title,
+        name: translatorFor(defaultLocale, "labels.esign.docuseal")("signedOfferName", { title: offer.title }),
         originalName: "Offer signed.pdf",
         mimeType: "application/pdf",
         sizeBytes: bytes.byteLength,

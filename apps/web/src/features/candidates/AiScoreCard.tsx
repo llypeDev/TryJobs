@@ -19,6 +19,7 @@ import { formatModelLabel } from "@/lib/ai/providers";
 import { ProviderLogo } from "@/features/workspaces/provider-logos";
 import { cn } from "@/lib/utils";
 import { scoreBand } from "@/lib/evaluation/score-band";
+import { useEvaluationText } from "@/i18n/use-evaluation-text";
 
 
 const RECOMMENDATION_META = {
@@ -235,6 +236,7 @@ export function AiScoreCard({
   canGenerate?: boolean;
 }) {
   const t = useTranslations("features.candidates.AiScoreCard");
+  const evaluationText = useEvaluationText();
   if (applications.length === 0) return null;
 
   const byApplication = new Map(evaluations.map((e) => [e.applicationId, e]));
@@ -284,7 +286,7 @@ export function AiScoreCard({
                       {highlights.map((item) => (
                         <li key={item} className="flex gap-1.5 text-xs text-muted-foreground">
                           <span className="mt-1.5 size-1 shrink-0 rounded-full bg-current opacity-60" />
-                          <span className="line-clamp-1">{item}</span>
+                          <span className="line-clamp-1">{evaluationText.sentence(item)}</span>
                         </li>
                       ))}
                     </ul>
@@ -361,7 +363,7 @@ export function AiScoreCard({
                       </span>
                     </div>
                     <p className="mt-1 max-w-xl text-sm leading-6 text-muted-foreground">
-                      {evaluation.summary}
+                      {evaluationText.sentence(evaluation.summary)}
                     </p>
                   </div>
                 </div>
@@ -372,7 +374,7 @@ export function AiScoreCard({
                   {evaluation.criteria.map((criterion) => (
                     <div key={criterion.label}>
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-[13px] font-medium">{criterion.label}</p>
+                        <p className="text-[13px] font-medium">{evaluationText.criterion(criterion.label)}</p>
                         <span className="flex items-center gap-2">
                           {criterion.status ? (
                             <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", CRITERION_STATUS_META[criterion.status].className)}>
@@ -406,7 +408,7 @@ export function AiScoreCard({
                       </div>
                       {criterion.evidence ? (
                         <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                          {criterion.evidence}
+                          {evaluationText.sentence(criterion.evidence)}
                         </p>
                       ) : null}
                     </div>
@@ -445,7 +447,7 @@ export function AiScoreCard({
                         {evaluation.strengths.map((item) => (
                           <li key={item} className="flex gap-2 text-sm">
                             <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/60" />
-                            {item}
+                            {evaluationText.sentence(item)}
                           </li>
                         ))}
                       </ul>
@@ -460,7 +462,7 @@ export function AiScoreCard({
                         {evaluation.gaps.map((item) => (
                           <li key={item} className="flex gap-2 text-sm">
                             <span className="mt-2 size-1.5 shrink-0 rounded-full bg-clay/60" />
-                            {item}
+                            {evaluationText.sentence(item)}
                           </li>
                         ))}
                       </ul>

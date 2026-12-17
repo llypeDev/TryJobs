@@ -5,17 +5,16 @@
  * Connected beside a reconnect notice.
  */
 
-import { INTEGRATION_STATE_LABEL, type IntegrationHealthState, type IntegrationHealthView } from "./model";
+import type { IntegrationHealthView } from "./model";
 
 export function providerStatusLabel(
   health: Pick<IntegrationHealthView, "state"> | null | undefined,
   configuredLabel: string,
-  t?: (key: string) => string,
+  /** Translator for `features.integrations.integrationHealthNotice.states`. */
+  t: (key: IntegrationHealthView["state"]) => string,
 ): string {
   if (!health || health.state === "connected") return configuredLabel;
-  const state = health.state as IntegrationHealthState;
-  if (t) return t(`features.integrations.integrationHealthNotice.states.${state}`);
-  return INTEGRATION_STATE_LABEL[state];
+  return t(health.state);
 }
 
 /** Pill tone for a provider panel: attention states use the warning tone. */

@@ -8,7 +8,7 @@ import {
 } from "./rules";
 import { buildStructuredCriteria } from "./criteria-builder";
 
-describe("TryJobs ATS Deterministic Engine rules-v6", () => {
+describe("TryJobs ATS Deterministic Engine rules-v7", () => {
   const juniorPhpJob = {
     title: "Junior PHP Engineer",
     description: "Build web applications.",
@@ -37,7 +37,7 @@ PHP Developer - Acme Web (2024 - Present)
       referenceDate: "2026-09-19",
     });
 
-    expect(RULES_EVALUATION_VERSION).toBe("rules-v6");
+    expect(RULES_EVALUATION_VERSION).toBe("rules-v7");
     expect(result.result.score).toBeGreaterThanOrEqual(80);
     expect(result.criterionResults.map((c) => c.label)).toContain("PHP");
     expect(
@@ -528,7 +528,7 @@ Frontend Engineer — Acme Corp | Mar 2021 - Present
       expect(exp2024?.extendedStatus).toBe("partially_met");
       expect(exp2024?.evidence).toContain("3 years of experience");
       expect(res2024.metadata.referenceDate).toBe("2024-03-15");
-      expect(res2024.metadata.engineVersion).toBe("rules-v6");
+      expect(res2024.metadata.engineVersion).toBe("rules-v7");
       expect(res2024.metadata.neutralEvidenceBaseline).toBe(40);
       expect(res2024.candidateFacts.schemaVersion).toBe(2);
       expect(res2024.skillProfiles.schemaVersion).toBe(2);
@@ -763,11 +763,11 @@ Backend Developer — Acme Corp | 2020 - 2023
 
     it("exposes engine, layer, taxonomy, and configuration versions in metadata", () => {
       const res = evaluateCandidateWithRules(snapshotInput());
-      expect(res.metadata.engineVersion).toBe("rules-v6");
-      expect(res.metadata.parserVersion).toBe("parser-v3");
-    expect(res.metadata.matcherVersion).toBe("matcher-v3");
+      expect(res.metadata.engineVersion).toBe("rules-v7");
+      expect(res.metadata.parserVersion).toBe("parser-v4");
+    expect(res.metadata.matcherVersion).toBe("matcher-v4");
     expect(res.metadata.scoringVersion).toBe("scoring-v3");
-      expect(res.metadata.taxonomyVersion).toBe("skill-taxonomy-v2");
+      expect(res.metadata.taxonomyVersion).toBe("skill-taxonomy-v3");
       expect(res.metadata.referenceDate).toBe("2024-06-01");
       expect(res.metadata.configuration.neutralEvidenceBaseline).toBe(
         SCORING_CONSTANTS.UNVERIFIED_EVIDENCE_BASELINE,

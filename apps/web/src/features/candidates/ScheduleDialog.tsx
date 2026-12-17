@@ -51,6 +51,7 @@ import {
   NonexistentLocalTimeError,
   parseScheduledAt,
 } from "@/features/interviews/shared";
+import { useStageLabel } from "@/features/pipeline/use-labels";
 
 export type {
   ScheduleApplicationOption,
@@ -97,6 +98,7 @@ export function ScheduleDialog({
   trigger: ReactNode;
 }) {
   const t = useTranslations("features.candidates.scheduleDialog");
+  const stageLabel = useStageLabel();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   // A rejected, hired or withdrawn application has no interview left to hold.
@@ -331,7 +333,7 @@ export function ScheduleDialog({
                       >
                         {application.jobTitle}
                         {application.currentStageName
-                          ? ` · ${application.currentStageName}`
+                          ? ` · ${stageLabel(application.currentStageName)}`
                           : ""}
                       </SelectItem>
                     ))}

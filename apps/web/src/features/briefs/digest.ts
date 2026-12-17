@@ -7,7 +7,7 @@ import { db, member, memberBriefs, organization, user } from "@tryjobs/db";
 import { getWorkspaceTimeZone } from "@/features/reports/canonical";
 import { getRolePolicy } from "@/features/workspaces/permissions-server";
 import { translatorFor } from "@/i18n/translator";
-import { isLocale } from "@/i18n/config";
+import { resolveEmailLocale } from "@tryjobs/config/email-locale";
 import { enqueueEmailOutbox, processEmailOutbox } from "@/lib/email/outbox-processor";
 import { createLogger } from "@/lib/logger";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
@@ -180,7 +180,7 @@ export async function runBriefDigests(now: Date = new Date()): Promise<{
         empty += 1;
         continue;
       }
-      const locale = row.emailLocale && isLocale(row.emailLocale) ? row.emailLocale : "en";
+      const locale = resolveEmailLocale(row.emailLocale);
       const summary = await getCachedBriefSummary(row.workspaceId, row.userId, brief, locale);
       const { subject, html } = renderBriefDigestHtml({ brief, summary, locale, origin, name: row.name });
       const outboxId = await enqueueEmailOutbox(

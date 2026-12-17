@@ -23,6 +23,7 @@ import { encryptSecret, isEncryptionConfigured } from "@/lib/crypto";
 import { createLogger } from "@/lib/logger";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { resolveSafeAddress } from "@/lib/ssrf";
+import { errorText, issueText } from "@/i18n/error-text";
 
 const log = createLogger("workspace-cal-settings");
 
@@ -89,7 +90,7 @@ export async function saveCalSettingsAction(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidSettings"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidSettings")),
     };
   }
 
@@ -102,7 +103,7 @@ export async function saveCalSettingsAction(input: {
     return {
       ok: false,
       error:
-        error instanceof Error ? error.message : t("safeUrl"),
+        await errorText(error, t("safeUrl")),
     };
   }
 
@@ -218,9 +219,7 @@ export async function testCalConnectionAction(input: {
     return {
       ok: false,
       error:
-        error instanceof Error
-          ? error.message
-          : t("storedUrlInvalid"),
+        await errorText(error, t("storedUrlInvalid")),
     };
   }
   const requestedNormalized = requestedBaseUrl
@@ -268,7 +267,7 @@ export async function testCalConnectionAction(input: {
     return {
       ok: false,
       error:
-        error instanceof Error ? error.message : t("safeUrl"),
+        await errorText(error, t("safeUrl")),
     };
   }
 
@@ -280,9 +279,7 @@ export async function testCalConnectionAction(input: {
     return {
       ok: false,
       error:
-        error instanceof Error
-          ? error.message
-          : t("cannotReachWithKey"),
+        await errorText(error, t("cannotReachWithKey")),
     };
   }
 }

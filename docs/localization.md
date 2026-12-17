@@ -22,13 +22,24 @@ When adding a language, update the application locale configuration and the Crow
 
 The web app interface is migrated to translation messages and translated into Spanish, Brazilian Portuguese, German, French, and Dutch. Run `pnpm --filter web check:i18n` and `pnpm --filter web check:i18n:references` before merging; CI runs both.
 
-People pick a language in three places: the language menu on the sign-in screens, the footer of onboarding, and the account page. The choice is stored in a browser cookie. On a first visit with no cookie, TryJobs uses the browser's `Accept-Language`, then English. The document `lang` attribute follows the active language. Saving the choice to the user's profile, and a workspace default language, are not implemented yet.
+The app opens in Brazilian Portuguese. `defaultEmailLocale` in `packages/config/src/email-locale.ts` is the only place that sets it: pages, emails, background jobs and new career sites all read it. English stays the source language of the catalogs and the fallback for a missing key. The default currency, pay period and time zone are next to it, in `regional-defaults.ts`.
 
-Known gaps to migrate next, because their text comes from shared helpers rather than components:
+People pick another language in three places: the language menu on the sign-in screens, the footer of onboarding, and the account page. The choice is stored in a browser cookie. With no cookie, TryJobs uses the default language and ignores the browser's `Accept-Language`, so an English browser in Brazil still gets Portuguese. Public career pages use the language chosen for the career site. The document `lang` attribute follows the active language. Saving the choice to the user's profile is not implemented yet.
 
-- Label maps and helper functions in `lib` and `features/*/shared` files (status, stage, interview type and mode, DSAR, automation catalog and templates, permission groups, integration registry).
-- Error strings returned by server actions, which components show as received.
-- Relative times produced by `date-fns` (for example "2 hours ago"), which still render in English.
-- E-sign consent text and the legal page templates.
+## Text that stays in English in the code
 
-Do not advertise the target languages as complete until these are done and a native speaker has reviewed each language.
+Some text is written in English in the code because the REST API, the MCP tools or the logs return it as is. The app translates it at the last step:
+
+- **Errors thrown by services.** `server.errors` holds one entry per message. The key comes from the English text (`apps/web/src/i18n/error-key.ts`): numbers and quoted names become `{n1}` and `{q1}`. Server actions call `errorText`, `issueText` or `localizeErrorText` from `i18n/error-text.ts`; components that show an API error or a saved one call `useErrorText`. To translate one more message, add its entry; a message with no entry is shown in English.
+- **Registries**: permissions and role descriptions (`labels.permissions`), integrations (`labels.integrations`), default rejection reasons (`labels.rejectionReasons.defaults`) and default stage names (`labels.pipeline.stages`). Tests fail when a registry and the catalog differ. A stage or reason that still has its default name is translated; one the workspace renamed is shown as written.
+- **The built-in candidate score.** The sentences are templates in `apps/web/src/lib/evaluation/evaluation-text.ts`. The engine stores the English sentence; `useEvaluationText` recognizes it and shows the message of the same name in `features.evaluationText`, so scores saved earlier are translated too. A test fails when the engine writes a sentence without a template.
+
+Messages for a group of readers with no shared language (Slack, Discord, Telegram, scheduled reports, the completion certificate, signature emails) use the default language.
+
+## Known gaps
+
+- New strings since the last Crowdin sync hold English text in `es`, `de`, `fr` and `nl-NL`.
+- Text written for AI models (tool manifests, prompts) and operator diagnostics stay in English.
+- The CLI and the public documentation site are in English.
+- The built-in resume evaluation reads resumes in English, Spanish and Brazilian Portuguese. In other languages it recognizes dates, but few headings and degrees, so those resumes are scored with less evidence.
+- `apps/web/src/lib/evaluation/job-intent.ts`, which suggests criteria from a job description, reads English and Spanish only. No screen uses it yet.

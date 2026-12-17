@@ -39,6 +39,7 @@ import {
   type IntegrationDefinition,
   type IntegrationSlug,
 } from "@/features/workspaces/integrations-registry";
+import { localizeIntegration } from "@/features/workspaces/integration-copy";
 import { requirePagePermission } from "@/features/workspaces/permissions-server";
 import { getWorkspaceCalStatus } from "@/lib/cal/config";
 import { getWorkspaceEsignStatus } from "@/lib/esign/config";
@@ -107,7 +108,10 @@ export async function generateMetadata({
   params,
 }: DetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const name = getJobBoard(slug)?.name ?? getIntegration(slug)?.name;
+  const entry = getIntegration(slug);
+  const name =
+    getJobBoard(slug)?.name ??
+    (entry && localizeIntegration(entry, await getTranslations("labels.integrations")).name);
   if (!name) return {};
   const t = await getTranslations("pages.settingsIntegrationsSlug.page");
   return { title: t("metaTitle", { name }) };
@@ -138,11 +142,12 @@ export default async function IntegrationDetailPage({
     );
   }
 
-  const integration = getIntegration(slug);
-  if (!integration) notFound();
+  const entry = getIntegration(slug);
+  if (!entry) notFound();
 
   // Automation entries live in the developers surface, not here.
-  if (integration.externalHref) redirect(integration.externalHref as Route);
+  if (entry.externalHref) redirect(entry.externalHref as Route);
+  const integration = localizeIntegration(entry, await getTranslations("labels.integrations"));
 
   const { organization, role } = await getWorkspaceContext();
   const demoLocked = isDemoMode();
@@ -238,8 +243,7 @@ async function renderPanel(
     case "job-feeds": {
       const data = await getJobFeedsPanelData(ctx.organizationId);
       if (!data) return null;
-      const t = await getTranslations("features.jobBoards");
-      return <JobFeedsPanel {...data} canEdit={ctx.canEdit} description={t("other.detail")} />;
+      return <JobFeedsPanel {...data} canEdit={ctx.canEdit} description={integration.detail} />;
     }
     case "cal": {
       const status = await getWorkspaceCalStatus(ctx.organizationId);

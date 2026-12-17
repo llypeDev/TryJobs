@@ -21,10 +21,10 @@ import {
   type CreateApplicationFailureCode,
 } from "@/features/applications/create-application";
 import {
-  DEFAULT_APPLICATION_CONSENT_TEXT,
   resolveApplicationConsentText,
 } from "@/features/applications/consent";
 import type { ApplicationFormValues } from "@/lib/validations/applications";
+import { normalizeCareerPageConfig } from "@/features/career-page/config";
 import { publicJobVisibilityConditions } from "@/features/jobs/visibility";
 
 export type PublicApplicationResult =
@@ -61,7 +61,6 @@ function publicApplicationFailure(
   };
 }
 
-export { DEFAULT_APPLICATION_CONSENT_TEXT };
 
 export type PublicApplicationConfig = JobApplicationConfig & {
   legalConfigured: boolean;
@@ -133,6 +132,8 @@ export async function getPublicJobApplicationContext(input: {
       consentText: resolveApplicationConsentText({
         legalConfigured: row.legalConfigured,
         consentCheckboxText: row.consentText,
+        // The embed widget and API forms give no locale: they render in the career site's language.
+        locale: input.locale ?? normalizeCareerPageConfig(row.careerConfig).language,
       }),
     } satisfies PublicApplicationConfig,
   };
@@ -154,8 +155,10 @@ export async function createPublicApplication(
       given: boolean;
       ipAddress: string | null;
       userAgent: string | null;
+      /** Language the form was shown in, when it is not the candidate's own (the embed widget). */
+      locale?: string | null;
     } | null;
-    /** The candidate's language: page locale or Accept-Language. */
+    /** The candidate's language: the one the form was shown in, or the one the caller gives. */
     locale?: string | null;
     /** Where the candidate came from; sets `applications.source` when known. */
     source?: string | null;

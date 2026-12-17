@@ -11,6 +11,7 @@ import { logAuditEvent } from "@/lib/audit-log";
 import { requireSensitiveReauth } from "@/server/security/reauth";
 import { loadTryJobsConfig } from "@tryjobs/config";
 import { validateSamlRegistration } from "@tryjobs/auth/saml-config";
+import { errorText } from "@/i18n/error-text";
 
 const log = createLogger("sso");
 
@@ -185,7 +186,7 @@ export async function registerSSOProviderAction(
     log.error(error, "registerSSOProviderAction failed");
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("registerFailed"),
+      error: await errorText(error, t("registerFailed")),
     };
   }
 }
@@ -315,7 +316,7 @@ export async function updateSSOProviderAction(
     return { ok: true, providerId: existing.providerId };
   } catch (error) {
     log.error(error, "updateSSOProviderAction failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("updateFailed") };
+    return { ok: false, error: await errorText(error, t("updateFailed")) };
   }
 }
 
@@ -358,7 +359,7 @@ export async function deleteSSOProviderAction(
     log.error(error, "deleteSSOProviderAction failed");
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("deleteFailed"),
+      error: await errorText(error, t("deleteFailed")),
     };
   }
 }
@@ -386,7 +387,7 @@ export async function requestSSODomainVerificationAction(
     return { ok: true, providerId, token: result.domainVerificationToken };
   } catch (error) {
     log.error(error, "requestSSODomainVerificationAction failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("requestVerificationFailed") };
+    return { ok: false, error: await errorText(error, t("requestVerificationFailed")) };
   }
 }
 
@@ -419,6 +420,6 @@ export async function verifySSODomainAction(providerId: string): Promise<SSOActi
     return { ok: true, providerId };
   } catch (error) {
     log.error(error, "verifySSODomainAction failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("verifyFailed") };
+    return { ok: false, error: await errorText(error, t("verifyFailed")) };
   }
 }
