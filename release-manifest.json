@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.8.0",
+  "version": "0.9.0",
   "image": "ghcr.io/llypedev/tryjobs",
-  "digest": "sha256:17d5ee5d9a0f914b9c6aab91312b9716fff719707c33833b17b327e0c41cfeee"
+  "digest": "sha256:1c0c90cb83da316c961bd8b4d4a2c5173a7ba4043f3710f0192cf816e5a2a55b"
 }
