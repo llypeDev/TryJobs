@@ -6007,7 +6007,7 @@
         "startOverDescription": "Reset to the template's defaults",
         "languageTitle": "Language",
         "languageLabel": "Career site language",
-        "languageHelp": "Your career site, job pages and application form use this language for every visitor."
+        "languageHelp": "Your career site, job pages and application form use this language for every visitor. The template's original text changes with it; what you wrote stays as it is."
       },
       "primitives": {
         "colorSwatch": "{label} swatch",

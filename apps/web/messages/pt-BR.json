@@ -6007,7 +6007,7 @@
         "startOverDescription": "Voltar ao padrão do modelo",
         "languageTitle": "Idioma",
         "languageLabel": "Idioma do site de carreiras",
-        "languageHelp": "Seu site de carreiras, as páginas das vagas e o formulário de candidatura usam este idioma para todos os visitantes."
+        "languageHelp": "Seu site de carreiras, as páginas das vagas e o formulário de candidatura usam este idioma para todos os visitantes. Os textos originais do modelo mudam junto; o que você escreveu fica como está."
       },
       "primitives": {
         "colorSwatch": "Amostra de {label}",

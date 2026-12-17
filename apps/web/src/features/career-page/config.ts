@@ -387,8 +387,7 @@ export function normalizeCareerPageConfig(raw: unknown): CareerPageConfig {
 
   return {
     template,
-    // Existing workspaces wrote their content in English (the seeds were
-    // English), so a missing or unknown language means English.
+    // A missing or unknown language means the default one.
     language: typeof r.language === "string" && isLocale(r.language) ? r.language : base.language,
     hero: {
       headline: r.hero?.headline ?? base.hero.headline,

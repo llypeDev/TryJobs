@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Fixed
+
+- Changing the career site's language under **Template → Language** now also changes the headings, button labels and sample text that came with the template, such as "Open positions". Before, they stayed in the old language until you rewrote each one. Text you wrote or edited is never changed. **What to do:** updating does not change the language of a career site you already published. If nobody picked one before 0.9.0, publishing saved English; pick the right language there and publish again.
+
 ## [0.9.0] - 2026-12-17
 
 This release makes TryJobs a Brazilian Portuguese product out of the box: the language it opens in, the currency, pay period and time zone it starts with, and a built-in candidate score that reads Brazilian resumes. There is no database migration.

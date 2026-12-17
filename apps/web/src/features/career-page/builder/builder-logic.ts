@@ -1,11 +1,14 @@
 /**
- * Pure builder helpers (no React): design-only reset, mapping save-validation
- * issues onto builder fields, and the accent contrast guard. Unit tested in
- * builder-logic.test.ts.
+ * Pure builder helpers (no React): design-only reset, switching the site
+ * language, mapping save-validation issues onto builder fields, and the accent
+ * contrast guard. Unit tested in builder-logic.test.ts.
  */
+import type { Locale } from "@/i18n/config";
 import {
   CAREER_PRESETS,
+  DEFAULT_PRESET_COPY,
   careerPageConfigSchema,
+  careerTemplates,
   type CareerPageConfig,
   type CareerTemplate,
   type PresetCopy,
@@ -60,6 +63,80 @@ export function resetDesign(config: CareerPageConfig): CareerPageConfig {
  */
 export function resetEverything(config: CareerPageConfig, copy?: PresetCopy): CareerPageConfig {
   return CAREER_PRESETS[(config.template || "minimal") as CareerTemplate](copy, config.language);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Site language                                                     */
+/* ------------------------------------------------------------------ */
+
+type SeedKey = keyof PresetCopy;
+
+const SEED_MARK = "seed-text:";
+
+/** Seed copy whose every text is its own key, to see where a preset puts each one. */
+const MARKED_COPY = Object.fromEntries(
+  Object.keys(DEFAULT_PRESET_COPY).map((key) => [key, `${SEED_MARK}${key}`]),
+) as PresetCopy;
+
+/** Runs `map` on every string in `value`. Items of a list share one path ("values.items.*.title"). */
+function mapText(value: unknown, map: (text: string, path: string) => string, path = ""): unknown {
+  if (typeof value === "string") return map(value, path);
+  if (Array.isArray(value)) return value.map((item) => mapText(item, map, `${path}.*`));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, child]) => [key, mapText(child, map, path ? `${path}.${key}` : key)]),
+    );
+  }
+  return value;
+}
+
+/**
+ * Which seed texts each field can start with, over every template: switching
+ * templates keeps the text, so a Playful page may still hold a Minimal heading.
+ * The active template comes first, for seeds that read the same in one language
+ * and differ in another ("Open positions" and "Open roles").
+ */
+function seedKeysByPath(active: CareerTemplate): Map<string, SeedKey[]> {
+  const byPath = new Map<string, SeedKey[]>();
+  for (const template of [active, ...careerTemplates.filter((other) => other !== active)]) {
+    mapText(CAREER_PRESETS[template](MARKED_COPY), (text, path) => {
+      if (text.startsWith(SEED_MARK)) {
+        byPath.set(path, [...(byPath.get(path) ?? []), text.slice(SEED_MARK.length) as SeedKey]);
+      }
+      return text;
+    });
+  }
+  return byPath;
+}
+
+/**
+ * Switches the site language. Text still reading exactly as a template seeded
+ * it, in any language, is swapped for the new language's version; anything the
+ * recruiter wrote is kept as is.
+ */
+export function changeLanguage(
+  config: CareerPageConfig,
+  language: Locale,
+  copies: Record<Locale, PresetCopy>,
+): CareerPageConfig {
+  const seedKeys = seedKeysByPath((config.template || "minimal") as CareerTemplate);
+  // The current language first; the others cover pages whose language was
+  // switched while their seed text stayed behind.
+  const sources = [copies[config.language], ...Object.values(copies)];
+
+  const next = mapText(config, (text, path) => {
+    const keys = seedKeys.get(path);
+    if (!keys) return text;
+    // The intro's rich text editor wraps even untouched text in a paragraph.
+    const written = text.trim().replace(/^<p>([^<]*)<\/p>$/, "$1");
+    for (const source of sources) {
+      const key = keys.find((candidate) => source[candidate] === written);
+      if (key) return copies[language][key];
+    }
+    return text;
+  }) as CareerPageConfig;
+
+  return { ...next, language };
 }
 
 /* ------------------------------------------------------------------ */

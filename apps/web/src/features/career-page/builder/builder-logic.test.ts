@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { CAREER_PRESETS, DEFAULT_PRESET_COPY, careerTemplates } from "@/features/career-page/config";
 import { contrastRatio } from "@/features/career-page/color";
+import { presetCopies } from "@/features/career-page/preset-copy";
 import type { Translate } from "@/features/career-page/translate";
+
+import { locales } from "@/i18n/config";
 
 import {
   accentContrastWarnings,
+  changeLanguage,
   errorsBySection,
   readableShade,
   resetDesign,
@@ -63,6 +67,75 @@ describe("resetDesign", () => {
 
   it("resetDesign keeps the site language", () => {
     expect(resetDesign({ ...customised(), language: "de" }).language).toBe("de");
+  });
+});
+
+describe("changeLanguage", () => {
+  const copies = presetCopies();
+
+  it("turns an untouched template into the same template in the new language", () => {
+    for (const template of careerTemplates) {
+      for (const from of locales) {
+        for (const to of locales) {
+          expect(
+            changeLanguage(CAREER_PRESETS[template](copies[from], from), to, copies),
+            `${template}: ${from} to ${to}`,
+          ).toEqual(CAREER_PRESETS[template](copies[to], to));
+        }
+      }
+    }
+  });
+
+  it("keeps what the recruiter wrote and everything that is not seed text", () => {
+    const page = CAREER_PRESETS.playful(copies.en, "en");
+    page.hero.headline = "Build with us";
+    page.hero.subhead = "Open positions";
+    page.positions.title = "Our open positions in Porto Alegre";
+    page.intro.body = `<p>${copies.en.playfulIntro}</p><p>And we have a dog.</p>`;
+    page.values.items[0] = { title: "Fast", body: copies.en.valueAgileBody };
+    page.overview.stats[1].value = "120";
+    page.faq.items = [{ q: "Remote?", a: "Yes" }];
+    page.footer = { socials: [{ platform: "x", url: "https://x.com/acme" }], legalLinks: ["privacy-policy"] };
+    page.seo.title = "Careers";
+
+    const next = changeLanguage(page, "pt-BR", copies);
+
+    expect(next.hero.headline).toBe("Build with us");
+    expect(next.hero.subhead).toBe("Open positions");
+    expect(next.positions.title).toBe("Our open positions in Porto Alegre");
+    expect(next.intro.body).toBe(page.intro.body);
+    expect(next.values.items[0]).toEqual({ title: "Fast", body: copies["pt-BR"].valueAgileBody });
+    expect(next.overview.stats[1]).toEqual({ label: "Equipe", value: "120", icon: "users" });
+    expect(next.faq).toEqual({ ...page.faq, title: "Perguntas frequentes" });
+    expect(next.footer).toEqual(page.footer);
+    expect(next.seo).toEqual(page.seo);
+    expect(next.theme).toEqual(page.theme);
+  });
+
+  it("swaps text seeded by a template used before the current one", () => {
+    const page = { ...CAREER_PRESETS.minimal(copies.en, "en"), template: "playful" as const };
+    const next = changeLanguage(page, "pt-BR", copies);
+    expect(next.template).toBe("playful");
+    expect(next.positions.title).toBe("Vagas abertas");
+    expect(changeLanguage(next, "en", copies).positions.title).toBe("Open positions");
+  });
+
+  it("swaps seed text left behind in another language", () => {
+    const page = { ...CAREER_PRESETS.minimal(copies.en, "en"), language: "es" as const };
+    expect(changeLanguage(page, "pt-BR", copies).positions.title).toBe("Vagas abertas");
+  });
+
+  it("recognises the untouched intro after the rich text editor wrapped it", () => {
+    const page = CAREER_PRESETS.playful(copies.en, "en");
+    page.intro.body = `<p>${copies.en.playfulIntro}</p>`;
+    expect(changeLanguage(page, "pt-BR", copies).intro.body).toBe(copies["pt-BR"].playfulIntro);
+  });
+
+  it("does not mutate its input", () => {
+    const page = CAREER_PRESETS.playful(copies.en, "en");
+    const before = structuredClone(page);
+    changeLanguage(page, "pt-BR", copies);
+    expect(page).toEqual(before);
   });
 });
 
