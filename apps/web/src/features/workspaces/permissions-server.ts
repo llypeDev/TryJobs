@@ -38,7 +38,6 @@ import {
   exceedsPrivilege,
   isBuiltinRole,
   roleIsAllPowerful,
-  roleLabel,
   withLegacyRoleDefaults,
   normalizeRoleScope,
   builtinRoleDefaultScope,
@@ -594,12 +593,14 @@ export async function listWorkspaceRoles(): Promise<WorkspaceRoleSummary[]> {
       (Array.isArray(raw) ? (raw as string[]) : []).includes(p),
     );
 
+  const tRoles = await getTranslations("shell.userMenu.roles");
+
   // Built-in roles , overridable except owner.
   const builtin: WorkspaceRoleSummary[] = BUILTIN_ROLES.map((key) => {
     const override = overrides.get(key);
     return {
       key,
-      name: roleLabel(key),
+      name: tRoles(key),
       permissions:
         key === "owner"
           ? [...PERMISSIONS]

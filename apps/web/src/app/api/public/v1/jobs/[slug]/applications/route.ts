@@ -15,7 +15,7 @@ import { clientIp, enforceRateLimit } from "@/server/api/ratelimit";
 import { verifyCaptchaToken } from "@/lib/captcha";
 import { enforceApplyThrottles } from "@/features/applications/throttle";
 import { HONEYPOT_FIELD, isHoneypotTripped } from "@/lib/honeypot";
-import { negotiateLocale } from "@/i18n/negotiate";
+import { normalizeEmailLocale } from "@tryjobs/config/email-locale";
 import { translatorFor } from "@/i18n/translator";
 import { getCareerSiteLocale } from "@/features/career-page/site-locale";
 import { apiOk, corsPreflight, withApi } from "@/server/api/respond";
@@ -97,10 +97,8 @@ export const POST = withApi(
     // on a request that is then refused for a typo would waste the token.
     // Field messages are shown to the applicant (the embed widget prints
     // them next to the fields), so they use the career site's language.
-    const tValidation = translatorFor(
-      await getCareerSiteLocale(workspace.slug),
-      "server.applications.validation",
-    );
+    const siteLocale = await getCareerSiteLocale(workspace.slug);
+    const tValidation = translatorFor(siteLocale, "server.applications.validation");
     const schema = createApplicationFormSchema(jobContext.applicationConfig, tValidation);
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
@@ -156,12 +154,8 @@ export const POST = withApi(
     );
 
     // The candidate's language for their first email: an explicit `locale`, else
-    // the browser's Accept-Language.
-    const requestedLanguage =
-      typeof body.locale === "string" && body.locale.trim()
-        ? body.locale
-        : request.headers.get("accept-language");
-    const locale = requestedLanguage ? negotiateLocale(requestedLanguage) : null;
+    // the language of the career site, where they read the job and the form.
+    const locale = normalizeEmailLocale(body.locale) ?? siteLocale;
 
     const result = await createPublicApplication(
       { jobSlug: slug, workspaceSlug: workspace.slug },
@@ -172,6 +166,7 @@ export const POST = withApi(
           given: consentGiven,
           ipAddress: remoteIp,
           userAgent: request.headers.get("user-agent"),
+          locale: siteLocale,
         },
         locale,
       },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CAREER_PRESETS, ENGLISH_PRESET_COPY, careerTemplates } from "@/features/career-page/config";
+import { CAREER_PRESETS, DEFAULT_PRESET_COPY, careerTemplates } from "@/features/career-page/config";
 import { contrastRatio } from "@/features/career-page/color";
 import type { Translate } from "@/features/career-page/translate";
 
@@ -55,7 +55,7 @@ describe("resetDesign", () => {
 
   it("resetEverything seeds the site language's text and keeps the language", () => {
     const spanish = { ...customised(), language: "es" as const };
-    const copy = { ...ENGLISH_PRESET_COPY, joinUs: "Únete a nosotros" };
+    const copy = { ...DEFAULT_PRESET_COPY, joinUs: "Únete a nosotros" };
     const next = resetEverything(spanish, copy);
     expect(next.language).toBe("es");
     expect(next.hero.headline).toBe("Únete a nosotros");

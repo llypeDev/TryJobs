@@ -9,6 +9,7 @@ import { createScimTokenValue } from "@/server/scim/service";
 import { logAuditEvent } from "@/lib/audit-log";
 import { requireSensitiveReauth } from "@/server/security/reauth";
 import { getTranslations } from "@/i18n/server";
+import { errorText } from "@/i18n/error-text";
 
 export type ScimTokenSummary = {
   id: string;
@@ -76,7 +77,7 @@ export async function createScimTokenAction(input: {
     });
     return { ok: true, token: value.raw };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : t("createFailed") };
+    return { ok: false, error: await errorText(error, t("createFailed")) };
   }
 }
 
@@ -100,6 +101,6 @@ export async function revokeScimTokenAction(id: string) {
     });
     return { ok: true };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : t("revokeFailed") };
+    return { ok: false, error: await errorText(error, t("revokeFailed")) };
   }
 }

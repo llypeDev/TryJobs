@@ -1,5 +1,6 @@
 import type { EnumLabels } from "@/lib/enum-labels";
 import type { Translate } from "@/features/career-page/translate";
+import { defaultCurrency } from "@tryjobs/config/regional-defaults";
 
 /** The job fields the public template chrome reads. Loose by design , the row
  *  from `getPublicJobDetail` is a superset. */
@@ -46,7 +47,7 @@ export function formatCompensation(
   t: Translate,
 ): string | null {
   if (job.salaryMin == null && job.salaryMax == null) return null;
-  const currency = job.currency || "USD";
+  const currency = job.currency || defaultCurrency;
   const fmt = (n: number) => {
     try {
       return new Intl.NumberFormat(locale, {

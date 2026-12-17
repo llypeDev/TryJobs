@@ -327,7 +327,7 @@ integration("Inbox tenant and active-job isolation", () => {
         threadId: activeThreadId,
         applicationId: deletedApplicationId,
       }),
-    ).resolves.toMatchObject({ ok: false, error: expect.stringMatching(/application/i) });
+    ).resolves.toMatchObject({ ok: false, error: expect.stringMatching(/candidatura/i) });
   });
 
   it("clears stale application links before a legacy reply can reuse them", async () => {

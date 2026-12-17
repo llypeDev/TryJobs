@@ -203,8 +203,8 @@ describe.skipIf(!runPipelineIntegration)("reject with reason and email control",
       applicationId,
       templateId: null,
     });
-    expect(preview?.subject).toMatch(/^Your application for Fixture job/);
-    expect(preview?.body).toContain("we've decided to move forward with other candidates");
+    expect(preview?.subject).toMatch(/^Sua candidatura para Fixture job/);
+    expect(preview?.body).toContain("decidimos seguir com outras pessoas candidatas");
   });
 
   it("refuses a rejection that carries no reason or email decision", async () => {
@@ -239,7 +239,7 @@ describe.skipIf(!runPipelineIntegration)("reject with reason and email control",
         reasonCode,
         sendEmail: true,
       });
-      expect(result).toMatchObject({ success: false, error: "Choose a valid rejection reason." });
+      expect(result).toMatchObject({ success: false, error: "Escolha um motivo de recusa." });
     }
     expect((await applicationOf(applicationId)).status).toBe("active");
     expect(sent.calls).toHaveLength(0);

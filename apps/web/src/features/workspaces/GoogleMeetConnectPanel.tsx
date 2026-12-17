@@ -52,6 +52,7 @@ export function GoogleMeetConnectPanel({
   description: string;
 }) {
   const t = useTranslations("features.workspaces.googleMeetConnectPanel");
+  const tHealth = useTranslations("features.integrations.integrationHealthNotice.states");
   const router = useRouter();
   const isConnected = status.hasRefreshToken;
   const [open, setOpen] = useState(isConnected);
@@ -63,7 +64,7 @@ export function GoogleMeetConnectPanel({
     ? status.enabled
       ? t("connected")
       : t("disabled")
-    : t("notConnected"));
+    : t("notConnected"), tHealth);
 
   const installUrl = `/api/integrations/google/install?ws=${workspaceId}`;
 

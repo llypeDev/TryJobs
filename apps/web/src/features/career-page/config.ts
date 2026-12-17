@@ -131,54 +131,54 @@ export type CareerPageConfig = {
  * Seed text the builder puts into a new or reset career page: headings,
  * button labels and the Playful sample content. Recruiters edit it freely;
  * once stored it is their content. Localized in the message catalogs under
- * `careerPagePresets` (presetCopyFor in preset-copy.ts); English lives here as
- * the default and is kept identical to en.json by config.test.ts.
+ * `careerPagePresets` (presetCopyFor in preset-copy.ts). This copy is the one
+ * for the default language, so this module does not pull the catalogs into the
+ * browser; config.test.ts keeps it identical to the catalog.
  */
-export const ENGLISH_PRESET_COPY = {
-  viewJobs: "View jobs",
-  getInTouch: "Get in touch",
-  careers: "Careers",
-  joinUs: "Join us",
-  overview: "Overview",
-  ourValues: "Our values",
-  testimonials: "Testimonials",
-  faq: "Frequently asked questions",
-  ourOpenPositions: "Our open positions",
-  openPositions: "Open positions",
-  howWeHire: "How we hire",
-  about: "About",
-  benefits: "Benefits",
-  showcaseHeadline: "Build what's next with us",
-  seeOpenRoles: "See open roles",
-  inNumbers: "In numbers",
-  whyYoullLikeIt: "Why you'll like it here",
-  fromTheTeam: "From the team",
-  openRoles: "Open roles",
-  showcaseCtaTitle: "Don't see your role?",
-  showcaseCtaBody: "We're always glad to meet great people. Tell us what you'd like to work on.",
-  playfulIntro:
-    "People are our main asset and our main concern. We care about your skills, but even more about who you are. This is a great place for curious, positive people who like to build together.",
-  chipPeople: "People",
-  chipPersonality: "Personality",
-  chipPassion: "Passion",
-  chipPositive: "Positive",
-  chipCraft: "Craft",
-  statFounded: "Founded",
-  statTeam: "Team",
-  statLocations: "Locations",
-  statNotSet: "Not set",
-  valueAgileTitle: "Agile",
-  valueAgileBody: "We adapt our roadmap to what users actually need.",
-  valueOpenTitle: "Open",
-  valueOpenBody: "Our methods are transparent and co-constructed.",
-  valueInventiveTitle: "Inventive",
-  valueInventiveBody: "We invest heavily in figuring things out.",
-  valuePresentTitle: "Present",
-  valuePresentBody: "We are proactive and we listen.",
-  playfulCtaTitle: "Don't see a role that fits?",
-  playfulCtaBody: "We are always opening new opportunities for great people. Reach out.",
+export const DEFAULT_PRESET_COPY = {
+  viewJobs: "Ver vagas",
+  getInTouch: "Fale conosco",
+  careers: "Carreiras",
+  joinUs: "Venha fazer parte",
+  overview: "Visão geral",
+  ourValues: "Nossos valores",
+  testimonials: "Depoimentos",
+  faq: "Perguntas frequentes",
+  ourOpenPositions: "Nossas vagas abertas",
+  openPositions: "Vagas abertas",
+  howWeHire: "Como contratamos",
+  about: "Sobre",
+  benefits: "Benefícios",
+  showcaseHeadline: "Construa o que vem por aí com a gente",
+  seeOpenRoles: "Ver vagas abertas",
+  inNumbers: "Em números",
+  whyYoullLikeIt: "Por que você vai gostar daqui",
+  fromTheTeam: "Da equipe",
+  openRoles: "Vagas abertas",
+  showcaseCtaTitle: "Não encontrou sua vaga?",
+  showcaseCtaBody: "Sempre gostamos de conhecer pessoas incríveis. Conte para a gente no que você gostaria de trabalhar.",
+  playfulIntro: "As pessoas são nosso maior patrimônio e nossa principal preocupação. Valorizamos suas habilidades, mas ainda mais quem você é. Este é um ótimo lugar para pessoas curiosas e positivas que gostam de construir juntas.",
+  chipPeople: "Pessoas",
+  chipPersonality: "Personalidade",
+  chipPassion: "Paixão",
+  chipPositive: "Positividade",
+  chipCraft: "Capricho",
+  statFounded: "Fundada",
+  statTeam: "Equipe",
+  statLocations: "Locais",
+  statNotSet: "Não informado",
+  valueAgileTitle: "Ágeis",
+  valueAgileBody: "Adaptamos nosso roadmap ao que os usuários realmente precisam.",
+  valueOpenTitle: "Abertos",
+  valueOpenBody: "Nossos métodos são transparentes e construídos em conjunto.",
+  valueInventiveTitle: "Inventivos",
+  valueInventiveBody: "Investimos muito em encontrar soluções.",
+  valuePresentTitle: "Presentes",
+  valuePresentBody: "Somos proativos e sabemos ouvir.",
+  playfulCtaTitle: "Não encontrou uma vaga que combine?",
+  playfulCtaBody: "Estamos sempre abrindo novas oportunidades para pessoas incríveis. Fale com a gente.",
 };
-export type PresetCopy = typeof ENGLISH_PRESET_COPY;
+export type PresetCopy = Record<keyof typeof DEFAULT_PRESET_COPY, string>;
 
 function emptyConfig(copy: PresetCopy, language: Locale): CareerPageConfig {
   return {
@@ -218,19 +218,19 @@ function emptyConfig(copy: PresetCopy, language: Locale): CareerPageConfig {
   };
 }
 
-/** Fallback for fields missing from stored config (stored data predates i18n seeds: English). */
-const EMPTY: CareerPageConfig = emptyConfig(ENGLISH_PRESET_COPY, defaultLocale);
+/** Fallback for fields missing from stored config. */
+const EMPTY: CareerPageConfig = emptyConfig(DEFAULT_PRESET_COPY, defaultLocale);
 
 /**
  * Preset seeds, what the builder loads when a template is first chosen or
- * reset. `copy` is the seed text in the career site's language (English by
- * default) and `language` is kept on the result.
+ * reset. `copy` is the seed text in the career site's language (the default
+ * one when omitted) and `language` is kept on the result.
  */
 export const CAREER_PRESETS: Record<
   CareerTemplate,
   (copy?: PresetCopy, language?: Locale) => CareerPageConfig
 > = {
-  minimal: (copy = ENGLISH_PRESET_COPY, language = defaultLocale) => {
+  minimal: (copy = DEFAULT_PRESET_COPY, language = defaultLocale) => {
     const base = emptyConfig(copy, language);
     return {
       ...base,
@@ -250,7 +250,7 @@ export const CAREER_PRESETS: Record<
       theme: { mode: "light", background: "#ffffff", font: "sans", accent: null, rounded: "sharp" },
     };
   },
-  playful: (copy = ENGLISH_PRESET_COPY, language = defaultLocale) => {
+  playful: (copy = DEFAULT_PRESET_COPY, language = defaultLocale) => {
     const base = emptyConfig(copy, language);
     return {
       ...base,
@@ -297,7 +297,7 @@ export const CAREER_PRESETS: Record<
       theme: { mode: "light", background: "#FFF9E6", font: "sans", accent: "#f4c100", rounded: "soft" },
     };
   },
-  ashby: (copy = ENGLISH_PRESET_COPY, language = defaultLocale) => {
+  ashby: (copy = DEFAULT_PRESET_COPY, language = defaultLocale) => {
     const base = emptyConfig(copy, language);
     return {
       ...base,
@@ -308,7 +308,7 @@ export const CAREER_PRESETS: Record<
       cta: { ...base.cta, buttonText: copy.getInTouch },
     };
   },
-  join: (copy = ENGLISH_PRESET_COPY, language = defaultLocale) => {
+  join: (copy = DEFAULT_PRESET_COPY, language = defaultLocale) => {
     const base = emptyConfig(copy, language);
     return {
       ...base,
@@ -323,7 +323,7 @@ export const CAREER_PRESETS: Record<
       theme: { mode: "light", background: "#ffffff", font: "sans", accent: null, rounded: "soft" },
     };
   },
-  showcase: (copy = ENGLISH_PRESET_COPY, language = defaultLocale) => {
+  showcase: (copy = DEFAULT_PRESET_COPY, language = defaultLocale) => {
     const base = emptyConfig(copy, language);
     return {
       ...base,

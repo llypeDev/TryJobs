@@ -8,6 +8,7 @@ import { requireCandidatePermission } from "@/features/workspaces/permissions-se
 import { getPortalAuthMethods } from "@/lib/portal-auth-methods";
 import { auditPortalEvent, issueOneTimeCode } from "@/lib/portal-credentials";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
+import { errorText } from "@/i18n/error-text";
 
 export type IssuePortalCodeResult =
   | { ok: true; url: string; code: string; expiresAt: string }
@@ -69,7 +70,7 @@ export async function issueCandidatePortalCodeAction(input: {
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : t("issueFailed"),
+      error: await errorText(err, t("issueFailed")),
     };
   }
 }

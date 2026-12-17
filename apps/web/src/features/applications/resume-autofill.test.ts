@@ -99,4 +99,65 @@ describe("extractResumeAutofillFields", () => {
     expect(result.experienceYears).toBeUndefined();
     expect(result.education).toBeUndefined();
   });
+
+  it.each([
+    ["Doutorado em Química", "PhD"],
+    ["Pós-graduação em Gestão de Pessoas", "Master's degree"],
+    ["MBA em Varejo", "Master's degree"],
+    ["Bacharelado em Administração", "Bachelor's degree"],
+    ["Graduação em Logística", "Bachelor's degree"],
+    ["Tecnólogo em Processos Gerenciais", "Bachelor's degree"],
+    ["Técnico em Enfermagem", "Associate degree"],
+    ["Ensino médio completo", "High school"],
+    ["ENSINO MÉDIO", "High school"],
+  ])("reads a Brazilian education level: %s", (text, expected) => {
+    expect(extractResumeAutofillFields({ fileName: "cv.pdf", text }).education).toBe(expected);
+  });
+
+  it("does not read an address or a trade as a degree", () => {
+    const read = (text: string) => extractResumeAutofillFields({ fileName: "cv.pdf", text }).education;
+    expect(read("Rua Doutor Flores, 100")).toBeUndefined();
+    expect(read("Mestre de obras")).toBeUndefined();
+  });
+
+  it("reads years of experience in Portuguese", () => {
+    const result = extractResumeAutofillFields({ fileName: "cv.pdf", text: "8 anos de experiência em vendas" });
+    expect(result.experienceYears).toBe(8);
+  });
+
+  it("does not take the candidate's age or school years for work experience", () => {
+    const text = [
+      "Joana Exemplo",
+      "Brasileira, solteira, 32 anos",
+      "Salvador/BA",
+      "ESCOLARIDADE",
+      "Ensino médio completo - Colégio Exemplo (2010)",
+      "EXPERIÊNCIA PROFISSIONAL",
+      "Empresa: Lojas Exemplo",
+      "Cargo: Vendedora",
+      "Período: 01/03/2018 a 15/05/2021",
+      "Atividades: atendimento ao cliente e vendas",
+    ].join("\n");
+    const read = (value: string) =>
+      extractResumeAutofillFields({ fileName: "cv.pdf", text: value, referenceYear: 2026 });
+
+    expect(read(text)).toMatchObject({ experienceYears: 3, education: "High school" });
+    const withoutJobs = text.slice(0, text.indexOf("EXPERIÊNCIA")) + "OBJETIVO\nAtuar na área de vendas e atendimento.";
+    expect(read(withoutJobs).experienceYears).toBeUndefined();
+  });
+
+  it.each(["CURRÍCULO\nJoana Exemplo", "Curriculum Vitae\nDados pessoais\nNome: Joana Exemplo"])(
+    "skips the resume's own title when looking for the name: %j",
+    (text) => {
+      expect(extractResumeAutofillFields({ fileName: "cv.pdf", text })).toMatchObject({
+        firstName: "Joana",
+        lastName: "Exemplo",
+      });
+    },
+  );
+
+  it("does not credit a course the candidate has not finished", () => {
+    const text = "Ensino superior incompleto em Administração";
+    expect(extractResumeAutofillFields({ fileName: "cv.pdf", text }).education).toBe("High school");
+  });
 });

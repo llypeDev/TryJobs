@@ -50,6 +50,7 @@ import { operationPermission } from "@/features/workspaces/operation-permissions
 import type { CustomFieldValues } from "@tryjobs/db";
 import { validateEntityCustomFields } from "@/features/custom-fields/server";
 import { readCustomFieldsFromForm } from "@/features/custom-fields/shared";
+import { issueText } from "@/i18n/error-text";
 
 function parseJobFormData(formData: FormData) {
   return jobFormSchema.safeParse({
@@ -130,7 +131,7 @@ async function readJobForm(formData: FormData): Promise<ParsedJobForm> {
   const t = await getTranslations("jobs.errors");
   return {
     ok: false,
-    state: { success: false, code: "invalidJob", error: issue?.message || t("invalidJob") },
+    state: { success: false, code: "invalidJob", error: await issueText(issue?.message, t("invalidJob")) },
   };
 }
 

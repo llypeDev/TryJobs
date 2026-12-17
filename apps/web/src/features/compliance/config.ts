@@ -57,11 +57,12 @@ export type JobComplianceOverrides = {
   notices?: Partial<Record<NoticeKind, boolean>>;
 };
 
+/** Starting text of the custom questions, in the default language. The workspace edits it before using it. */
 export const DEFAULT_CUSTOM_QUESTIONS: Record<SelfIdDimension, CustomSelfIdQuestion> = {
-  gender: { enabled: true, question: "What is your gender?", options: ["Woman", "Man", "Non-binary"] },
-  ethnicity: { enabled: false, question: "What is your ethnic group?", options: [] },
-  disability: { enabled: false, question: "Do you consider yourself to have a disability?", options: ["Yes", "No"] },
-  veteranStatus: { enabled: false, question: "Are you a veteran?", options: ["Yes", "No"] },
+  gender: { enabled: true, question: "Qual é o seu gênero?", options: ["Mulher", "Homem", "Não binário"] },
+  ethnicity: { enabled: false, question: "Qual é a sua cor ou raça?", options: [] },
+  disability: { enabled: false, question: "Você é uma pessoa com deficiência (PCD)?", options: ["Sim", "Não"] },
+  veteranStatus: { enabled: false, question: "Você é veterano das Forças Armadas?", options: ["Sim", "Não"] },
 };
 
 export const DEFAULT_NOTICE_PLACEMENT: Record<NoticeKind, NoticePlacement> = {

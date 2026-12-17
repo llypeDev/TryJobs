@@ -17,6 +17,7 @@ import {
 import { sendChatMessage } from "@/server/notify/dispatch";
 import { isWebhookEvent } from "@/server/webhooks/events";
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { issueText } from "@/i18n/error-text";
 
 export type ChatSettingsActionResult = { ok: boolean; error?: string };
 
@@ -77,7 +78,7 @@ export async function saveChatSettingsAction(input: {
 
   const parsed = saveSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalidInput") };
+    return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidInput")) };
   }
 
   const { enabled, provider, webhookUrl, events } = parsed.data;

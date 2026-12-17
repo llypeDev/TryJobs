@@ -188,6 +188,7 @@ export default async function JobDetailPage({ params }: PageProps) {
             consentText={resolveApplicationConsentText({
               legalConfigured: legal?.legalConfigured,
               consentCheckboxText: legal?.consentCheckboxText,
+              locale,
             })}
           />
         )}

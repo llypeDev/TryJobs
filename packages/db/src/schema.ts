@@ -707,7 +707,8 @@ export const workspaceSettings = pgTable("workspace_settings", {
   // application only after submitting their own. Admins can turn it off.
   blindFeedbackEnabled: boolean("blind_feedback_enabled").default(true).notNull(),
   // IANA time zone (e.g. "America/Los_Angeles") that day and month buckets in
-  // hiring reports and the dashboard are computed in. NULL means UTC.
+  // hiring reports and the dashboard are computed in. NULL means the product
+  // default (`defaultTimeZone` in @tryjobs/config).
   timezone: text("timezone"),
   // AI provider config (bring-your-own-key). The API key is encrypted at rest
   // (AES-256-GCM) — never stored or returned in plaintext.

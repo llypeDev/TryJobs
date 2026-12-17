@@ -23,6 +23,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { duration, easing, useMotionSafe } from "@/lib/motion";
+import { useErrorText } from "@/i18n/use-error-text";
 
 type Step = "idle" | "password" | "configure" | "done" | "disable";
 
@@ -37,6 +38,7 @@ export function TwoFactorCard({ enabled }: { enabled: boolean }) {
   const router = useRouter();
   const motionSafe = useMotionSafe();
   const t = useTranslations("features.security.twoFactorCard");
+  const errorText = useErrorText();
   const [step, setStep] = useState<Step>("idle");
   const [totpUri, setTotpUri] = useState("");
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
@@ -60,7 +62,7 @@ export function TwoFactorCard({ enabled }: { enabled: boolean }) {
         issuer: currentIssuer(),
       });
       if (res.error) {
-        toast.error(res.error.message ?? t("invalidPassword"));
+        toast.error(res.error.message ? errorText(res.error.message) : t("invalidPassword"));
         return;
       }
       const data = res.data as { totpURI?: string; backupCodes?: string[] } | null;
@@ -76,7 +78,7 @@ export function TwoFactorCard({ enabled }: { enabled: boolean }) {
     startTransition(async () => {
       const res = await authClient.twoFactor.verifyTotp({ code: otp });
       if (res.error) {
-        toast.error(res.error.message ?? t("invalidCode"));
+        toast.error(res.error.message ? errorText(res.error.message) : t("invalidCode"));
         return;
       }
       setOtp("");
@@ -89,7 +91,7 @@ export function TwoFactorCard({ enabled }: { enabled: boolean }) {
     startTransition(async () => {
       const res = await authClient.twoFactor.disable({ password });
       if (res.error) {
-        toast.error(res.error.message ?? t("invalidPassword"));
+        toast.error(res.error.message ? errorText(res.error.message) : t("invalidPassword"));
         return;
       }
       toast.success(t("disabledToast"));

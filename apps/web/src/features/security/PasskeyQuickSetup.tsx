@@ -12,6 +12,7 @@ import {
   LoaderCircleIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useErrorText } from "@/i18n/use-error-text";
 
 /**
  * Compact passkey enrollment used in the onboarding security step, offered
@@ -21,6 +22,8 @@ import { Button } from "@/components/ui/button";
 export function PasskeyQuickSetup() {
   const router = useRouter();
   const t = useTranslations("features.security.passkeyQuickSetup");
+  const tSecurity = useTranslations("labels.security");
+  const errorText = useErrorText();
   const [done, setDone] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -36,11 +39,11 @@ export function PasskeyQuickSetup() {
         const verRes = await fetch("/api/passkey/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ challengeId, response: attestation, name: "Passkey" }),
+          body: JSON.stringify({ challengeId, response: attestation, name: tSecurity("defaultPasskeyName") }),
         });
         if (!verRes.ok) {
           const err = await verRes.json();
-          throw new Error(err.error ?? t("errors.setupFailed"));
+          throw new Error(err.error ? errorText(err.error) : t("errors.setupFailed"));
         }
 
         toast.success(t("toasts.registered"));

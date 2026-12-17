@@ -30,6 +30,7 @@ const schema = z.object({
 });
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { errorText, issueText } from "@/i18n/error-text";
 
 export type MailboxActionResult = { ok: boolean; error?: string };
 
@@ -45,7 +46,7 @@ export async function saveMailboxSettingsAction(
   if (!parsed.success)
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidSettings"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidSettings")),
     };
   const value = parsed.data;
   try {
@@ -54,7 +55,7 @@ export async function saveMailboxSettingsAction(
   } catch (error) {
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("invalidSettings"),
+      error: await errorText(error, t("invalidSettings")),
     };
   }
   const [existing] = await db

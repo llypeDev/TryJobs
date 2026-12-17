@@ -7,6 +7,7 @@ import { db, jobBoardSettings } from "@tryjobs/db";
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
 import { requirePermission } from "@/features/workspaces/permissions-server";
+import { issueText } from "@/i18n/error-text";
 import { getTranslations } from "@/i18n/server";
 import { logAuditEvent } from "@/lib/audit-log";
 
@@ -67,7 +68,7 @@ export async function saveJobBoardSettingsAction(input: {
   if (!board || board.mode === "automatic") return { ok: false, error: t("invalidInput") };
   const parsed = settingsSchema(t).safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalidInput") };
+    return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidInput")) };
   }
   const { enabled } = parsed.data;
   if (enabled) {

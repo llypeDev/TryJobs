@@ -57,6 +57,7 @@ import { InfoRow, InfoRows } from "@/components/ui/info-row";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShortDate } from "@/lib/date-hydration";
+import { educationLevelLabel } from "@/features/applications/education-level";
 
 type Application = {
   id: string;
@@ -302,6 +303,7 @@ export function CandidateDetailsPanel({
   customFieldDefinitions = [],
 }: CandidateDetailsPanelProps) {
   const t = useTranslations("candidates.detailsPanel");
+  const tEducation = useTranslations("labels.candidates.educationLevels");
   const [open, setOpen] = useState(true);
   const latestFile = files[0] ?? null;
   const resumeSummary = latestFile?.parsedSummary ?? null;
@@ -313,7 +315,9 @@ export function CandidateDetailsPanel({
   const experience =
     experienceEntries.length > 0 ? experienceEntries : resumeExperience;
   const education = educationEntries.length > 0 ? educationEntries : resumeEducation;
-  const educationFallback = latestFile?.parsedEducation ?? null;
+  const educationFallback = latestFile?.parsedEducation
+    ? educationLevelLabel(latestFile.parsedEducation, tEducation)
+    : null;
   const applicationsWithAnswers = applications.filter(
     (application) => application.answers.length > 0,
   );

@@ -59,6 +59,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { revokeMySessionAction, revokeOtherMySessionsAction, type SessionDevice } from "@/features/security/session-actions";
+import { useErrorText } from "@/i18n/use-error-text";
 
 const WEEKDAYS: (keyof WeeklyAvailability)[] = [
   "monday",
@@ -335,6 +336,7 @@ export function AccountSettingsPanel({
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const t = useTranslations("features.account.accountSettingsPanel");
   const tStorage = useTranslations("labels.storageValidation");
+  const errorText = useErrorText();
   const locale = useLocale();
 
   const initialName = splitPersonName(user.name);
@@ -577,7 +579,7 @@ export function AccountSettingsPanel({
     startEmail(async () => {
       const result = await authClient.changeEmail({ newEmail: email });
       if (result.error) {
-        toast.error(result.error.message ?? t("emailUpdateFailed"));
+        toast.error(result.error.message ? errorText(result.error.message) : t("emailUpdateFailed"));
       } else {
         toast.success(t("emailUpdated"));
         setNewEmail("");
@@ -598,7 +600,7 @@ export function AccountSettingsPanel({
         revokeOtherSessions: true,
       });
       if (result.error) {
-        toast.error(result.error.message ?? t("passwordChangeFailed"));
+        toast.error(result.error.message ? errorText(result.error.message) : t("passwordChangeFailed"));
       } else {
         toast.success(t("passwordChanged"));
         setCurrentPassword("");
@@ -725,7 +727,7 @@ export function AccountSettingsPanel({
                       setFirstName(e.target.value);
                       markDirty();
                     }}
-                    placeholder="Ada"
+                    placeholder="Maria"
                   />
                 </div>
                 <div className="space-y-2">
@@ -737,7 +739,7 @@ export function AccountSettingsPanel({
                       setLastName(e.target.value);
                       markDirty();
                     }}
-                    placeholder="Lovelace"
+                    placeholder="Silva"
                   />
                 </div>
               </div>
@@ -781,7 +783,7 @@ export function AccountSettingsPanel({
                       setLocation(e.target.value);
                       markDirty();
                     }}
-                    placeholder="San Francisco, CA"
+                    placeholder="Porto Alegre, RS"
                   />
                 </div>
               </div>
@@ -875,7 +877,7 @@ export function AccountSettingsPanel({
                     setUsernameStatus("idle");
                     setUsernameError(null);
                   }}
-                  placeholder="ada-lovelace"
+                  placeholder="maria-silva"
                   className="pl-7 pr-9"
                   aria-describedby="acc-username-hint"
                 />
@@ -1117,7 +1119,7 @@ export function AccountSettingsPanel({
                   type="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
-                  placeholder="you@company.com"
+                  placeholder="voce@empresa.com.br"
                 />
               </div>
             </div>

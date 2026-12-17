@@ -14,6 +14,7 @@ import {
   workspaceSettings,
   type StageKind,
 } from "@tryjobs/db";
+import { defaultTimeZone } from "@tryjobs/config/regional-defaults";
 
 import { notSampleRecordRawSql, notSampleRecordSql } from "./sample-records";
 import { dayKeysInWindow, normalizeTimeZone, type ReportWindow } from "./window";
@@ -217,14 +218,14 @@ function memoForWindow<T>(compute: (scope: ScopedWindow) => Promise<T>) {
 
 // ── Workspace settings ──────────────────────────────────────────────────────
 
-/** The workspace's reporting zone. NULL or unknown values resolve to UTC. */
+/** The workspace's reporting zone. NULL uses the product default; unknown names resolve to UTC. */
 export const getWorkspaceTimeZone = cache(async (workspaceId: string): Promise<string> => {
   const [row] = await db
     .select({ timezone: workspaceSettings.timezone })
     .from(workspaceSettings)
     .where(eq(workspaceSettings.organizationId, workspaceId))
     .limit(1);
-  return normalizeTimeZone(row?.timezone);
+  return normalizeTimeZone(row?.timezone ?? defaultTimeZone);
 });
 
 // ── Population ──────────────────────────────────────────────────────────────

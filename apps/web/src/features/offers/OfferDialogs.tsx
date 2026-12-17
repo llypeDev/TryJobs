@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { defaultTimeZone } from "@tryjobs/config/regional-defaults";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -194,7 +195,7 @@ export function OfferExtendDialog({
   onSubmit: (expiresAtIso: string) => Promise<string | undefined>;
 }) {
   const t = useTranslations("features.offers.dialogs");
-  const [timeZone, setTimeZone] = useState("UTC");
+  const [timeZone, setTimeZone] = useState<string>(defaultTimeZone);
   const [day, setDay] = useState("");
   const [minimum, setMinimum] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);

@@ -4,6 +4,8 @@ import {
   unionWorkIntervals,
 } from "./ats-parser";
 import type { StructuredCriterion } from "./criteria-builder";
+import { evaluationText, roleYearsText } from "./evaluation-text";
+import { createTermReader, type TermReader } from "./language";
 import { buildCandidateSkillProfiles } from "./skill-profiler";
 import {
   applySemanticThresholds,
@@ -27,8 +29,8 @@ import type {
   StructuredCriterionResult,
 } from "./types";
 
-function escapeRegExp(val: string): string {
-  return val.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function roleEvidence(role: { company: string; title: string }, snippet: string): string {
+  return evaluationText("roleEvidence", { company: role.company, title: role.title, evidence: snippet });
 }
 
 function supportingEvidenceForRoles(
@@ -36,7 +38,7 @@ function supportingEvidenceForRoles(
 ): CriterionEvidenceFragment[] {
   return matches.map((match, index) => ({
     id: `role-evidence:${index + 1}`,
-    verbatimSnippet: `${match.role.company} (${match.role.title}): "${match.snippet}"`,
+    verbatimSnippet: roleEvidence(match.role, match.snippet),
     strength: "demonstrated",
     method: match.method,
     confidence: 95,
@@ -45,42 +47,14 @@ function supportingEvidenceForRoles(
 }
 
 /** Version of the deterministic criterion matcher (Audit doc §5.1). Bump on matching-behavior changes. */
-export const CRITERION_MATCHER_VERSION = "matcher-v3";
-
-/** Check if text includes a skill/keyword token honoring word boundaries and tech symbols (+, #) */
-function textMatchesToken(text: string, token: string): boolean {
-  const cleanToken = token.trim();
-  if (!cleanToken) return false;
-  // Match with word boundaries, taking care of trailing punctuation
-  const pattern = new RegExp(
-    `(?<![a-z0-9+#])${escapeRegExp(cleanToken)}(?![a-z0-9+#])`,
-    "i",
-  );
-  return pattern.test(text);
-}
+export const CRITERION_MATCHER_VERSION = "matcher-v4";
 
 /**
- * Conservative negation detector (§20.2 adversarial / §27).
- * A token occurrence preceded by an explicit negation cue in its immediate
- * window ("no Java development", "sin experiencia en X") must NOT be treated
- * as positive evidence.
+ * Whether a skills list names the term. In Portuguese, lists also say what the
+ * candidate does not have ("Não possuo CNH"), which is not a claim.
  */
-function isNegatedOccurrence(text: string, token: string): boolean {
-  const cleanToken = token.trim();
-  if (!cleanToken) return false;
-  const pattern = new RegExp(
-    `(?<![a-z0-9+#])${escapeRegExp(cleanToken)}(?![a-z0-9+#])`,
-    "gi",
-  );
-  let m: RegExpExecArray | null;
-  while ((m = pattern.exec(text)) !== null) {
-    const before = text.slice(Math.max(0, m.index - 30), m.index).toLowerCase();
-    if (/\b(no|not|never|without|nunca|except|excluding|lacking|lack)\b/.test(before)) {
-      return true;
-    }
-    if (/\bsin\b/.test(before)) return true;
-  }
-  return false;
+function declares(terms: TermReader, text: string, term: string): boolean {
+  return terms.mentions(text, term) && !(terms.portuguese && terms.negates(text, term));
 }
 
 /**
@@ -91,38 +65,39 @@ function isNegatedOccurrence(text: string, token: string): boolean {
 function findFragmentForConcept(
   concept: string,
   facts: CandidateFactDocument,
+  terms: TermReader,
   additionalContext?: {
     answers?: Array<{ question: string; answer: string }>;
     profileSkills?: string[];
   },
 ): { snippet: string; provenance: TextProvenance } | null {
   for (const role of facts.workHistory) {
-    if (textMatchesToken(role.title, concept)) {
-      return { snippet: `Held role: ${role.title}`, provenance: role.provenance };
+    if (terms.mentions(role.title, concept)) {
+      return { snippet: evaluationText("heldRole", { title: role.title }), provenance: role.provenance };
     }
     for (const ach of role.achievements) {
-      if (textMatchesToken(ach.text, concept) && !isNegatedOccurrence(ach.text, concept)) {
+      if (terms.mentions(ach.text, concept) && !terms.negates(ach.text, concept)) {
         return { snippet: ach.text, provenance: ach.provenance };
       }
     }
   }
   for (const skill of facts.declaredSkills) {
-    if (textMatchesToken(skill.name, concept)) {
-      return { snippet: `Declared in Skills section: "${skill.name}"`, provenance: skill.provenance };
+    if (declares(terms, skill.name, concept)) {
+      return { snippet: evaluationText("declaredSkill", { skill: skill.name }), provenance: skill.provenance };
     }
   }
-  const profileHit = additionalContext?.profileSkills?.find((term) => textMatchesToken(term, concept));
+  const profileHit = additionalContext?.profileSkills?.find((term) => terms.mentions(term, concept));
   if (profileHit) {
     return {
-      snippet: `Candidate profile skill: "${profileHit}"`,
+      snippet: evaluationText("profileSkill", { skill: profileHit }),
       provenance: { sourceType: "candidate_profile", rawText: profileHit },
     };
   }
   if (additionalContext?.answers) {
     for (const qa of additionalContext.answers) {
-      if (textMatchesToken(qa.answer, concept)) {
+      if (terms.mentions(qa.answer, concept)) {
         return {
-          snippet: `Application response to "${qa.question}": "${qa.answer}"`,
+          snippet: evaluationText("applicationAnswer", { question: qa.question, answer: qa.answer }),
           provenance: { sourceType: "application_qa", rawText: qa.answer },
         };
       }
@@ -160,7 +135,11 @@ function buildSemanticAssistResult(
     isKnockout: criterion.isKnockout,
     knockoutFailed: criterion.isKnockout && applied.status !== "met",
     evidence: {
-      verbatimSnippet: `${fragment.snippet} — semantically aligned with "${criterion.canonicalName ?? criterion.label}" (model ${resolution.modelId}).`,
+      verbatimSnippet: evaluationText("semanticMatch", {
+        evidence: fragment.snippet,
+        target: criterion.canonicalName ?? criterion.label,
+        model: resolution.modelId,
+      }),
       strength: "inferred_assist",
       method: "semantic_assist",
       confidence: Math.max(1, Math.min(99, Math.round((similarity ?? 0.7) * 100))),
@@ -179,7 +158,7 @@ function buildSemanticAssistResult(
     missingReason:
       applied.status === "met"
         ? null
-        : `Semantically related but not equivalent — review recommended.`,
+        : evaluationText("semanticOnlyRelated"),
   };
 }
 
@@ -191,6 +170,7 @@ function buildSemanticAssistResult(
 function trySemanticAssist(
   criterion: StructuredCriterion,
   facts: CandidateFactDocument,
+  terms: TermReader,
   additionalContext: {
     answers?: Array<{ question: string; answer: string }>;
     profileSkills?: string[];
@@ -205,7 +185,7 @@ function trySemanticAssist(
     resolveSemanticThresholds(additionalContext?.semanticThresholds),
   );
   if (!applied) return null;
-  const fragment = findFragmentForConcept(resolution.targetConcept, facts, additionalContext);
+  const fragment = findFragmentForConcept(resolution.targetConcept, facts, terms, additionalContext);
   if (!fragment) return null;
   return buildSemanticAssistResult(criterion, resolution, fragment, applied);
 }
@@ -234,6 +214,7 @@ export function matchCriteriaAgainstFacts(
   // evidence/timeline layer while preserving the legacy role-union fallback
   // for unresolved custom criteria.
   const skillProfiles = buildCandidateSkillProfiles(facts, additionalContext);
+  const terms = createTermReader(facts.rawText);
 
   return criteria.map((criterion) => {
     // 0. EXCLUDED CONSTRAINT (§3.4 Taleo-style, recruiter-governed).
@@ -253,7 +234,7 @@ export function matchCriteriaAgainstFacts(
       for (const role of facts.workHistory) {
         for (const ach of role.achievements) {
           for (const token of searchTokens) {
-            if (textMatchesToken(ach.text, token) && !isNegatedOccurrence(ach.text, token)) {
+            if (terms.mentions(ach.text, token) && !terms.negates(ach.text, token)) {
               violation = { snippet: ach.text, provenance: ach.provenance };
               break;
             }
@@ -265,7 +246,7 @@ export function matchCriteriaAgainstFacts(
       if (!violation) {
         for (const skill of facts.declaredSkills) {
           for (const token of searchTokens) {
-            if (textMatchesToken(skill.name, token)) {
+            if (declares(terms, skill.name, token)) {
               violation = { snippet: skill.name, provenance: skill.provenance };
               break;
             }
@@ -294,7 +275,7 @@ export function matchCriteriaAgainstFacts(
             provenance: violation.provenance,
             canonicalSkillName: criterion.canonicalName,
           },
-          missingReason: `Excluded skill "${criterion.label}" was found in the candidate's evidence.`,
+          missingReason: evaluationText("excludedSkillFound", { skill: criterion.label }),
         };
       }
       return {
@@ -332,17 +313,22 @@ export function matchCriteriaAgainstFacts(
           isKnockout: criterion.isKnockout,
           knockoutFailed: false,
           evidence: null,
-          missingReason: "No work experience timeline could be determined from the resume.",
+          missingReason: evaluationText("noTimeline"),
         };
       }
 
       const roleSummary = facts.workHistory
-        .map((r) => `${r.company}${r.durationMonths ? ` (${Math.round(r.durationMonths / 12)} yrs)` : ""}`)
+        .map((r) => roleYearsText(r.company, r.durationMonths))
         .slice(0, 4)
         .join(", ");
 
       if (actualMonths >= requiredMonths) {
-        const snippet = `${actualYears} years of experience verified across ${facts.workHistory.length} positions (meets ${requiredYears}+ yrs requirement): ${roleSummary}.`;
+        const snippet = evaluationText("experienceMet", {
+          years: actualYears,
+          count: facts.workHistory.length,
+          required: requiredYears,
+          roles: roleSummary,
+        });
         const firstRoleProvenance = facts.workHistory[0]?.provenance ?? {
           sourceType: "resume",
           section: "experience",
@@ -373,7 +359,12 @@ export function matchCriteriaAgainstFacts(
       // Less experience than required
       const ratio = requiredMonths > 0 ? actualMonths / requiredMonths : 0;
       const rawScore = Math.max(10, Math.round(ratio * 100));
-      const snippet = `${actualYears} years of experience found across ${facts.workHistory.length} roles (${requiredYears}+ yrs required): ${roleSummary}.`;
+      const snippet = evaluationText("experienceShort", {
+        years: actualYears,
+        count: facts.workHistory.length,
+        required: requiredYears,
+        roles: roleSummary,
+      });
 
       return {
         criterionId: criterion.id,
@@ -396,7 +387,7 @@ export function matchCriteriaAgainstFacts(
             rawText: snippet,
           },
         },
-        missingReason: `${requiredYears}+ years required, but only ${actualYears} years verified.`,
+        missingReason: evaluationText("experienceMissing", { required: requiredYears, years: actualYears }),
       };
     }
 
@@ -418,7 +409,7 @@ export function matchCriteriaAgainstFacts(
           isKnockout: criterion.isKnockout,
           knockoutFailed: false,
           evidence: null,
-          missingReason: "No formal education history detected in the resume.",
+          missingReason: evaluationText("noEducation"),
         };
       }
 
@@ -439,13 +430,13 @@ export function matchCriteriaAgainstFacts(
           isKnockout: criterion.isKnockout,
           knockoutFailed: false,
           evidence: {
-            verbatimSnippet: `Education line detected but degree level is unrecognized: ${eduSnippet}.`,
+            verbatimSnippet: evaluationText("educationUnrecognized", { education: eduSnippet }),
             strength: "declared",
             method: "deterministic_exact",
             confidence: 40,
             provenance: highest.provenance,
           },
-          missingReason: "Education was found but the degree level could not be determined.",
+          missingReason: evaluationText("educationLevelUnknown"),
         };
       }
 
@@ -462,7 +453,7 @@ export function matchCriteriaAgainstFacts(
           isKnockout: criterion.isKnockout,
           knockoutFailed: false,
           evidence: {
-            verbatimSnippet: `Education detected: ${eduSnippet}.`,
+            verbatimSnippet: evaluationText("educationDetected", { education: eduSnippet }),
             strength: "credentialed",
             method: "deterministic_exact",
             confidence: 90,
@@ -484,7 +475,7 @@ export function matchCriteriaAgainstFacts(
           isKnockout: criterion.isKnockout,
           knockoutFailed: false,
           evidence: {
-            verbatimSnippet: `Education detected: ${eduSnippet} (meets requirement).`,
+            verbatimSnippet: evaluationText("educationMet", { education: eduSnippet }),
             strength: "credentialed",
             method: "deterministic_exact",
             confidence: 95,
@@ -505,13 +496,13 @@ export function matchCriteriaAgainstFacts(
         isKnockout: criterion.isKnockout,
         knockoutFailed: criterion.isKnockout,
         evidence: {
-          verbatimSnippet: `Education detected: ${eduSnippet} (below required level).`,
+          verbatimSnippet: evaluationText("educationBelow", { education: eduSnippet }),
           strength: "credentialed",
           method: "deterministic_exact",
           confidence: 90,
           provenance: highest.provenance,
         },
-        missingReason: "Highest detected education does not meet required degree rank.",
+        missingReason: evaluationText("educationTooLow"),
       };
     }
 
@@ -525,7 +516,7 @@ export function matchCriteriaAgainstFacts(
           status: "unknown", rawScore: null, weight: criterion.weight,
           importance: criterion.importance, isKnockout: criterion.isKnockout,
           knockoutFailed: false, evidence: null,
-          missingReason: `Target title "${criterion.label}" could not be normalized to a known occupation.`,
+          missingReason: evaluationText("targetTitleUnknown", { title: criterion.label }),
         };
       }
 
@@ -558,14 +549,14 @@ export function matchCriteriaAgainstFacts(
       if (!bestRole) {
         // Phase 6: semantic assist is the last resort before absence. Runs
         // only when no deterministic occupation evidence exists (§14.1).
-        const assisted = trySemanticAssist(criterion, facts, additionalContext);
+        const assisted = trySemanticAssist(criterion, facts, terms, additionalContext);
         if (assisted) return assisted;
         return {
           criterionId: criterion.id, label: criterion.label, type: criterion.type,
           status: "not_demonstrated", rawScore: null, weight: criterion.weight,
           importance: criterion.importance, isKnockout: criterion.isKnockout,
           knockoutFailed: criterion.isKnockout, evidence: null,
-          missingReason: `No work history aligns with the target occupation "${target.canonicalName}".`,
+          missingReason: evaluationText("noTitleMatch", { target: criterion.label }),
         };
       }
 
@@ -573,12 +564,13 @@ export function matchCriteriaAgainstFacts(
       const scoreMap = { exact: 100, family: 60, related: 45 } as const;
       const status = statusMap[bestRole.kind];
       const rawScore = scoreMap[bestRole.kind];
-      const snippet =
-        bestRole.kind === "exact"
-          ? `${bestRole.company} (${bestRole.title}) — occupation matches target "${target.canonicalName}".`
-          : bestRole.kind === "family"
-            ? `${bestRole.company} (${bestRole.title}) — same occupation family as "${target.canonicalName}" (partial alignment).`
-            : `${bestRole.company} (${bestRole.title}) — related but not equivalent to "${target.canonicalName}" (§8.4).`;
+      const textMap = { exact: "titleMatch", family: "titleFamily", related: "titleRelated" } as const;
+      // The job's own title: the taxonomy name is English and the recruiter never wrote it.
+      const snippet = evaluationText(textMap[bestRole.kind], {
+        company: bestRole.company,
+        title: bestRole.title,
+        target: criterion.label,
+      });
 
       return {
         criterionId: criterion.id, label: criterion.label, type: criterion.type,
@@ -592,7 +584,7 @@ export function matchCriteriaAgainstFacts(
           confidence: bestRole.confidence,
           provenance: bestRole.provenance,
         },
-        missingReason: status === "met" ? null : `Title aligns only partially with target occupation "${target.canonicalName}".`,
+        missingReason: status === "met" ? null : evaluationText("titlePartial", { target: criterion.label }),
       };
     }
 
@@ -618,7 +610,7 @@ export function matchCriteriaAgainstFacts(
       let matchedInRole = false;
       for (const ach of role.achievements) {
         for (const token of searchTokens) {
-          if (textMatchesToken(ach.text, token) && !isNegatedOccurrence(ach.text, token)) {
+          if (terms.mentions(ach.text, token) && !terms.negates(ach.text, token)) {
             const method: MatchMethod =
               token.toLowerCase() === criterion.label.toLowerCase()
                 ? "deterministic_exact"
@@ -640,10 +632,10 @@ export function matchCriteriaAgainstFacts(
 
       if (!matchedInRole) {
         for (const token of searchTokens) {
-          if (textMatchesToken(role.title, token)) {
+          if (terms.mentions(role.title, token)) {
             matchingRoles.push({
               role,
-              snippet: `Held role: ${role.title}`,
+              snippet: evaluationText("heldRole", { title: role.title }),
               provenance: role.provenance,
               method:
                 token.toLowerCase() === criterion.label.toLowerCase()
@@ -676,9 +668,13 @@ export function matchCriteriaAgainstFacts(
         const first = matchingRoles[0]!;
 
         if (provenDurationMonths >= requiredMonths) {
-          const snippet = hasExactDuration
-            ? `${actualYears} years of ${criterion.label} experience verified across ${matchingRoles.length} role(s) (${roleSummary}) (meets ${requiredYears}+ yrs requirement).`
-            : `At least ${actualYears} years of ${criterion.label} evidence is established across ${matchingRoles.length} role(s) (${roleSummary}) (meets ${requiredYears}+ yrs requirement).`;
+          const snippet = evaluationText(hasExactDuration ? "skillYearsMet" : "skillYearsAtLeast", {
+            years: actualYears,
+            skill: criterion.label,
+            count: matchingRoles.length,
+            companies: roleSummary,
+            required: requiredYears,
+          });
           return {
             criterionId: criterion.id,
             label: criterion.label,
@@ -712,8 +708,19 @@ export function matchCriteriaAgainstFacts(
           : "partially_met";
         const rawScore = Math.max(25, Math.round(ratio * 90));
         const snippet = hasExactDuration
-          ? `${actualYears} years of ${criterion.label} evidence verified across ${matchingRoles.length} role(s) (${roleSummary}) (${requiredYears}+ yrs required).`
-          : `Evidence appears in roles spanning up to ${possibleYears} years of ${criterion.label} (${roleSummary}), but continuous skill duration is not established (${requiredYears}+ yrs required).`;
+          ? evaluationText("skillYearsShort", {
+              years: actualYears,
+              skill: criterion.label,
+              count: matchingRoles.length,
+              companies: roleSummary,
+              required: requiredYears,
+            })
+          : evaluationText("skillYearsPossible", {
+              years: possibleYears,
+              skill: criterion.label,
+              companies: roleSummary,
+              required: requiredYears,
+            });
 
         return {
           criterionId: criterion.id,
@@ -738,15 +745,15 @@ export function matchCriteriaAgainstFacts(
             supportingEvidence: supportingEvidenceForRoles(matchingRoles),
           },
           missingReason: possibleDurationMonths >= requiredMonths
-            ? `${requiredYears}+ years of ${criterion.label} may be covered by the role window, but continuous duration is not established; review the source evidence.`
-            : `${requiredYears}+ years of ${criterion.label} required, but the documented evidence window reaches at most ${possibleYears} years.`,
+            ? evaluationText("skillYearsUnproven", { required: requiredYears, skill: criterion.label })
+            : evaluationText("skillYearsMissing", { required: requiredYears, skill: criterion.label, years: possibleYears }),
         };
       }
 
       // Check if skill was declared in skills section without work tenure
       for (const skill of facts.declaredSkills) {
         for (const token of searchTokens) {
-          if (textMatchesToken(skill.name, token)) {
+          if (declares(terms, skill.name, token)) {
             const explicitDuration = criterion.conceptId
               ? skillProfiles.profiles.find((profile) => profile.conceptId === criterion.conceptId)?.relevantDuration
               : undefined;
@@ -763,7 +770,7 @@ export function matchCriteriaAgainstFacts(
                 isKnockout: criterion.isKnockout,
                 knockoutFailed: false,
                 evidence: {
-                  verbatimSnippet: `Declared in Skills section: "${skill.name}" with an explicit ${years}-year duration claim.`,
+                  verbatimSnippet: evaluationText("declaredSkillDuration", { skill: skill.name, years }),
                   strength: "declared",
                   method: token.toLowerCase() === criterion.label.toLowerCase() ? "deterministic_exact" : "built_in_alias",
                   confidence: 80,
@@ -787,7 +794,7 @@ export function matchCriteriaAgainstFacts(
               isKnockout: criterion.isKnockout,
               knockoutFailed: criterion.isKnockout,
               evidence: {
-                verbatimSnippet: `Declared in Skills section: "${skill.name}" (requires ${requiredYears}+ yrs of verified experience).`,
+                verbatimSnippet: evaluationText("declaredSkillShort", { skill: skill.name, required: requiredYears }),
                 strength: "declared",
                 method:
                   token.toLowerCase() === criterion.label.toLowerCase()
@@ -798,7 +805,7 @@ export function matchCriteriaAgainstFacts(
                 canonicalSkillName: criterion.canonicalName,
                 relevantDurationMonths: 0,
               },
-              missingReason: `${requiredYears}+ years of ${criterion.label} required, but only declared as a skill without verified work tenure.`,
+              missingReason: evaluationText("skillOnlyDeclared", { required: requiredYears, skill: criterion.label }),
             };
           }
         }
@@ -815,7 +822,7 @@ export function matchCriteriaAgainstFacts(
         profileDuration?.exactMonths ??
         profileDuration?.upperBoundMonths ??
         unionWorkIntervals(matchingRoles.map((m) => m.role));
-      const snippet = `${first.role.company} (${first.role.title}): "${first.snippet}"`;
+      const snippet = roleEvidence(first.role, first.snippet);
 
       return {
         criterionId: criterion.id,
@@ -846,7 +853,7 @@ export function matchCriteriaAgainstFacts(
     // Priority B: Declared in Skills section
     for (const skill of facts.declaredSkills) {
       for (const token of searchTokens) {
-        if (textMatchesToken(skill.name, token)) {
+        if (declares(terms, skill.name, token)) {
           const method: MatchMethod =
             token.toLowerCase() === criterion.label.toLowerCase()
               ? "deterministic_exact"
@@ -865,7 +872,7 @@ export function matchCriteriaAgainstFacts(
             isKnockout: criterion.isKnockout,
             knockoutFailed: false,
             evidence: {
-              verbatimSnippet: `Declared in Skills section: "${skill.name}"`,
+              verbatimSnippet: evaluationText("declaredSkill", { skill: skill.name }),
               strength: "declared",
               method,
               confidence: 85,
@@ -882,7 +889,7 @@ export function matchCriteriaAgainstFacts(
     if (additionalContext?.answers) {
       for (const qa of additionalContext.answers) {
         for (const token of searchTokens) {
-          if (textMatchesToken(qa.answer, token)) {
+          if (terms.mentions(qa.answer, token)) {
             return {
               criterionId: criterion.id,
               label: criterion.label,
@@ -894,7 +901,7 @@ export function matchCriteriaAgainstFacts(
               isKnockout: criterion.isKnockout,
               knockoutFailed: false,
               evidence: {
-                verbatimSnippet: `Application response to "${qa.question}": "${qa.answer}"`,
+                verbatimSnippet: evaluationText("applicationAnswer", { question: qa.question, answer: qa.answer }),
                 strength: "declared",
                 method: "deterministic_exact",
                 confidence: 80,
@@ -924,8 +931,8 @@ export function matchCriteriaAgainstFacts(
         for (const ach of role.achievements) {
           for (const token of uniqueRelated) {
             if (
-              textMatchesToken(ach.text, token) &&
-              !isNegatedOccurrence(ach.text, token) &&
+              terms.mentions(ach.text, token) &&
+              !terms.negates(ach.text, token) &&
               isRelatedButNotEquivalent(criterion.canonicalName ?? criterion.label, token)
             ) {
               return {
@@ -940,7 +947,7 @@ export function matchCriteriaAgainstFacts(
                 isKnockout: criterion.isKnockout,
                 knockoutFailed: criterion.isKnockout,
                 evidence: null,
-                missingReason: `Found related skill evidence ("${token}") but not an equivalent match for ${criterion.label}.`,
+                missingReason: evaluationText("relatedSkillInWork", { related: token, skill: criterion.label }),
               };
             }
           }
@@ -949,7 +956,7 @@ export function matchCriteriaAgainstFacts(
       for (const skill of facts.declaredSkills) {
         for (const token of uniqueRelated) {
           if (
-            textMatchesToken(skill.name, token) &&
+            declares(terms, skill.name, token) &&
             isRelatedButNotEquivalent(criterion.canonicalName ?? criterion.label, token)
           ) {
             return {
@@ -964,7 +971,7 @@ export function matchCriteriaAgainstFacts(
               isKnockout: criterion.isKnockout,
               knockoutFailed: criterion.isKnockout,
               evidence: null,
-              missingReason: `Found related skill "${skill.name}" but not an equivalent match for ${criterion.label}.`,
+              missingReason: evaluationText("relatedSkillDeclared", { related: skill.name, skill: criterion.label }),
             };
           }
         }
@@ -974,7 +981,7 @@ export function matchCriteriaAgainstFacts(
     // Not found in any section: try semantic assist before declaring absence.
     // Absence of evidence != failure — and an unverifiable provider claim
     // is absence, not evidence (§2.1, §14.3).
-    const assisted = trySemanticAssist(criterion, facts, additionalContext);
+    const assisted = trySemanticAssist(criterion, facts, terms, additionalContext);
     if (assisted) return assisted;
 
     return {
@@ -988,7 +995,7 @@ export function matchCriteriaAgainstFacts(
       isKnockout: criterion.isKnockout,
       knockoutFailed: criterion.isKnockout, // If explicit knockout was unmentioned, it fails gate
       evidence: null,
-      missingReason: `No explicit evidence found for ${criterion.label} in work experience or skills.`,
+      missingReason: evaluationText("skillNotFound", { skill: criterion.label }),
     };
   });
 }

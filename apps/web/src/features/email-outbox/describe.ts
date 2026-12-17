@@ -52,6 +52,8 @@ export function summaryOf(
   payload: Record<string, unknown>,
   t: OutboxTranslator,
   locale: string,
+  /** Translates a default stage name. This module is also used in the browser, so it cannot load the catalogs. */
+  stageLabel: (name: string) => string = (name) => name,
 ): string {
   const job = text(payload, "jobTitle");
   switch (kind) {
@@ -59,7 +61,7 @@ export function summaryOf(
       const stage = text(payload, "stageName");
       return t("summary.stageMoved", {
         job: job ?? t("summary.applicationFallback"),
-        stage: stage ?? t("summary.stageFallback"),
+        stage: stage ? stageLabel(stage) : t("summary.stageFallback"),
       });
     }
     case "pipeline.rejected":

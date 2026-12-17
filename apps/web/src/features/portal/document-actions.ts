@@ -30,6 +30,7 @@ import {
 import { appendDocumentVersion } from "@/features/documents/versions";
 import { rotateNativePortalSigningLink } from "@/lib/esign/native/remote";
 import { withNotificationCopy } from "@/features/notifications/copy";
+import { errorText } from "@/i18n/error-text";
 
 const log = createLogger("portal-document-submit");
 
@@ -320,7 +321,7 @@ export async function submitDocumentRequestAction(input: {
     log.error({ error, requestId: request.id }, "submitDocumentRequestAction failed");
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("submitFailed"),
+      error: await errorText(error, t("submitFailed")),
     };
   }
 

@@ -58,6 +58,7 @@ export function JitsiConnectPanel({
   description: string;
 }) {
   const t = useTranslations("features.workspaces.jitsiConnectPanel");
+  const tHealth = useTranslations("features.integrations.integrationHealthNotice.states");
   const router = useRouter();
   const isConfigured = Boolean(status.baseUrl);
   const [open, setOpen] = useState(isConfigured);
@@ -72,7 +73,7 @@ export function JitsiConnectPanel({
     ? status.enabled
       ? t("statusConnected")
       : t("statusDisabled")
-    : t("statusNotConnected"));
+    : t("statusNotConnected"), tHealth);
 
   function toggleEnabled(next: boolean) {
     if (!status.baseUrl) {

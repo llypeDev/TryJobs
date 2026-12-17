@@ -46,7 +46,7 @@ describe("listOwnerOptionsAction with several applications", () => {
 
     const result = await listOwnerOptionsAction([A, B]);
 
-    expect(result).toEqual({ success: false, error: "Application not found." });
+    expect(result).toEqual({ success: false, error: "Candidatura não encontrada." });
     expect(mocks.members).not.toHaveBeenCalled();
   });
 
@@ -55,7 +55,7 @@ describe("listOwnerOptionsAction with several applications", () => {
     mocks.targets = [{ id: "job-a", department: null, region: null }];
     mocks.reachable = new Set(["job-a"]);
 
-    expect(await listOwnerOptionsAction([A, B])).toEqual({ success: false, error: "Application not found." });
+    expect(await listOwnerOptionsAction([A, B])).toEqual({ success: false, error: "Candidatura não encontrada." });
   });
 
   it("lists the members who can see every job when the caller may edit them all", async () => {

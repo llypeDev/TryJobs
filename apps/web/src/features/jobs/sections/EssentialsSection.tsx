@@ -78,7 +78,7 @@ export function EssentialsSection({
             id="jobLocationCountry"
             name="jobLocationCountry"
             defaultValue={job?.jobLocationCountry ?? ""}
-            placeholder="US"
+            placeholder="BR"
             maxLength={2}
             className={cnUppercase}
           />
@@ -145,7 +145,7 @@ export function EssentialsSection({
             id="remoteEligibleCountries"
             name="remoteEligibleCountries"
             defaultValue={(job?.remoteEligibleCountries as string[] | undefined)?.join(", ") ?? ""}
-            placeholder="US, CA, CL"
+            placeholder="BR, AR, PT"
             className={fieldBoxControlClassName}
           />
         </FieldBox>

@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Ban, CheckCircle2, Clock, Download, Lock, PenLine, ShieldCheck, XCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "@/lib/notification-island/toast";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { PdfFieldFiller, type FillableField } from "@/features/documents/PdfFiel
 import { SignaturePad } from "@/features/documents/SignaturePad";
 import type { VectorSignatureData } from "@/features/documents/signature-vector";
 import { ESIGN_DISCLOSURE_POINT_IDS } from "@/lib/esign/native/consent";
+import { useErrorText } from "@/i18n/use-error-text";
 
 const emptyPng =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
@@ -61,20 +62,22 @@ function todayIso() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
-/** "2026-10-31" -> "Oct 31, 2026", the text that is baked into the PDF. */
-function dateFieldText(iso: string) {
+/** "2026-10-31" -> "31 de out. de 2026", the text that is baked into the PDF. */
+function dateFieldText(iso: string, locale: string) {
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return iso;
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(y, m - 1, d));
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(y, m - 1, d));
 }
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null, locale: string) {
   if (!value) return "";
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(value));
 }
 
 export function NativeSigningPage({ token }: { token: string }) {
   const t = useTranslations("pages.sign.nativeSigningPage");
+  const locale = useLocale();
+  const errorText = useErrorText();
   const tConsent = useTranslations("labels.esign.consent");
   const [meta, setMeta] = useState<Meta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -141,7 +144,7 @@ export function NativeSigningPage({ token }: { token: string }) {
           if (!cancelled) setNeedsOtp(true);
           return;
         }
-        if (!res.ok) throw new Error(data.error ?? t("fieldsLoadFailed"));
+        if (!res.ok) throw new Error(data.error ? errorText(data.error) : t("fieldsLoadFailed"));
         if (cancelled) return;
         const loaded: FillableField[] = Array.isArray(data.fields) ? data.fields : [];
         setFields(loaded);
@@ -158,7 +161,7 @@ export function NativeSigningPage({ token }: { token: string }) {
     return () => {
       cancelled = true;
     };
-  }, [token, active, needsOtp, unlockedOnce, reloadKey, t]);
+  }, [token, active, needsOtp, unlockedOnce, reloadKey, t, errorText]);
 
   const signatureFields = useMemo(() => (fields ?? []).filter((f) => f.type === "signature"), [fields]);
   const missingText = useMemo(
@@ -208,7 +211,7 @@ export function NativeSigningPage({ token }: { token: string }) {
     setSubmitting(true);
     try {
       const submitted: Record<string, string> = { ...textValues };
-      for (const field of fields ?? []) if (field.type === "date" && submitted[field.id]) submitted[field.id] = dateFieldText(submitted[field.id]);
+      for (const field of fields ?? []) if (field.type === "date" && submitted[field.id]) submitted[field.id] = dateFieldText(submitted[field.id], locale);
       const response = await fetch(`/api/native-sign/${token}/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -222,7 +225,7 @@ export function NativeSigningPage({ token }: { token: string }) {
         return;
       }
       if (!response.ok || !result.ok) {
-        toast.error(result.error ?? t("signFailed"));
+        toast.error(result.error ? errorText(result.error) : t("signFailed"));
         return;
       }
       setJustSigned(true);
@@ -288,7 +291,7 @@ export function NativeSigningPage({ token }: { token: string }) {
     return (
       <Shell meta={meta}>
         <StatePanel icon={<Clock className="size-6" />} tone="warning" title={t("expiredTitle")}>
-          {t("expiredBody", { document: meta.documentName, date: formatDate(meta.expiresAt), company: meta.company.name })}
+          {t("expiredBody", { document: meta.documentName, date: formatDate(meta.expiresAt, locale), company: meta.company.name })}
           {contact}
         </StatePanel>
       </Shell>
@@ -311,7 +314,7 @@ export function NativeSigningPage({ token }: { token: string }) {
             <h1 className="font-display text-xl font-semibold tracking-tight text-near-ink sm:text-2xl">{meta.documentName}</h1>
             <p className="mt-1 text-sm text-soft-ink">
               {t("requestedBy", { sender: meta.sender.name ? t("senderAtCompany", { name: meta.sender.name, company: meta.company.name }) : meta.company.name })}
-              {" "}{t("linkValidUntil", { date: formatDate(meta.expiresAt) })}
+              {" "}{t("linkValidUntil", { date: formatDate(meta.expiresAt, locale) })}
             </p>
           </div>
           <span className="rounded-full bg-card-inset px-3 py-1 text-xs font-medium text-near-ink">
@@ -497,6 +500,7 @@ function ContactLine({ meta }: { meta: Meta }) {
 
 function SignedPanel({ token, meta, justSigned, needsOtp, onNeedsOtp, onVerified }: { token: string; meta: Meta; justSigned: boolean; needsOtp: boolean; onNeedsOtp: () => void; onVerified: () => void }) {
   const t = useTranslations("pages.sign.nativeSigningPage");
+  const locale = useLocale();
   const [downloading, setDownloading] = useState(false);
   const remaining = Math.max(0, meta.signerCount - meta.routingOrder);
   async function download() {
@@ -530,7 +534,7 @@ function SignedPanel({ token, meta, justSigned, needsOtp, onNeedsOtp, onVerified
       <p>
         {t("thanks", { name: meta.recipientName })}
         {" "}
-        {meta.signedAt ? t("signedOn", { document: meta.documentName, date: formatDate(meta.signedAt) }) : null}
+        {meta.signedAt ? t("signedOn", { document: meta.documentName, date: formatDate(meta.signedAt, locale) }) : null}
       </p>
       <p className="mt-2">
         {meta.envelopeCompleted
@@ -579,6 +583,7 @@ function SignBar({ steps, reason, canSubmit, submitting, onSubmit, onDecline, in
 
 function DeclineDialog({ open, onOpenChange, token, companyName, onDeclined }: { open: boolean; onOpenChange: (open: boolean) => void; token: string; companyName: string; onDeclined: () => void }) {
   const t = useTranslations("pages.sign.nativeSigningPage");
+  const errorText = useErrorText();
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
   async function decline() {
@@ -587,7 +592,7 @@ function DeclineDialog({ open, onOpenChange, token, companyName, onDeclined }: {
       const response = await fetch(`/api/native-sign/${token}/decline`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        toast.error(result.error ?? t("declineFailed"));
+        toast.error(result.error ? errorText(result.error) : t("declineFailed"));
         return;
       }
       onDeclined();
@@ -619,6 +624,7 @@ function DeclineDialog({ open, onOpenChange, token, companyName, onDeclined }: {
 
 function OtpCard({ token, maskedEmail, onVerified, reverify, purpose }: { token: string; maskedEmail: string; onVerified: () => void; reverify: boolean; purpose?: string }) {
   const t = useTranslations("pages.sign.nativeSigningPage");
+  const errorText = useErrorText();
   const [challengeId, setChallengeId] = useState("");
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
@@ -643,7 +649,7 @@ function OtpCard({ token, maskedEmail, onVerified, reverify, purpose }: { token:
     try {
       const { response, result } = await post({ action: "request_otp" });
       if (!response.ok || !result.ok) {
-        setError(result.error ?? t("sendCodeFailed"));
+        setError(result.error ? errorText(result.error) : t("sendCodeFailed"));
         if (result.retryAfterSeconds) setCooldown(result.retryAfterSeconds);
         return;
       }
@@ -662,7 +668,7 @@ function OtpCard({ token, maskedEmail, onVerified, reverify, purpose }: { token:
     try {
       const { response, result } = await post({ action: "verify_otp", challengeId, code: otp });
       if (!response.ok || !result.ok) {
-        setError(result.error ?? t("codeInvalid"));
+        setError(result.error ? errorText(result.error) : t("codeInvalid"));
         return;
       }
       onVerified();

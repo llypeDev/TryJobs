@@ -643,7 +643,7 @@ function SenderIdentityDialog({
                 id="sender-local-part"
                 value={localPart}
                 onChange={(e) => setLocalPart(e.target.value)}
-                placeholder="benjamin.gonzalez"
+                placeholder="maria.silva"
               />
             </div>
             <div className="space-y-1.5">
@@ -946,6 +946,7 @@ function ManageMemberAccountSheet({
 
 function MemberAccessForm({ member, workspaceMembers, onDone }: { member: WorkspaceMemberItem; workspaceMembers: WorkspaceMemberItem[]; onDone: () => void }) {
   const t = useTranslations("features.workspaces.membersSection");
+  const locale = useLocale();
   const router = useRouter();
   const [saving, startSave] = useTransition();
   const [sessions, setSessions] = useState<SessionDevice[] | null>(null);
@@ -971,7 +972,7 @@ function MemberAccessForm({ member, workspaceMembers, onDone }: { member: Worksp
       <div className="space-y-1.5"><Label htmlFor="mm-manager">{t("manager")}</Label><Select value={form.managerMemberId} onValueChange={(value) => setForm((p) => ({ ...p, managerMemberId: value }))}><SelectTrigger id="mm-manager"><SelectValue placeholder={t("noManager")} /></SelectTrigger><SelectContent><SelectItem value="none">{t("noManager")}</SelectItem>{workspaceMembers.filter((candidate) => candidate.id !== member.id && candidate.status === "active").map((candidate) => <SelectItem key={candidate.id} value={candidate.id}>{candidate.name}</SelectItem>)}</SelectContent></Select></div>
     </div>
     <div className="space-y-1.5"><Label htmlFor="mm-status">{t("membershipStatus")}</Label><Select value={form.status} onValueChange={(value: typeof form.status) => setForm((p) => ({ ...p, status: value }))}><SelectTrigger id="mm-status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">{t("active")}</SelectItem><SelectItem value="suspended">{t("suspended")}</SelectItem><SelectItem value="inactive">{t("inactive")}</SelectItem></SelectContent></Select></div>
-    <div className="space-y-2 border-t pt-4"><div><p className="text-sm font-medium">{t("activeDevices")}</p><p className="text-xs text-muted-foreground">{t("revokeHint")}</p></div>{sessions === null ? <p className="text-xs text-muted-foreground">{t("loadingSessions")}</p> : sessions.length === 0 ? <p className="text-xs text-muted-foreground">{t("noActiveSessions")}</p> : <div className="divide-y rounded-lg border">{sessions.map((item) => <div key={item.id} className="flex items-center gap-3 px-3 py-2.5"><div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{item.userAgent ?? t("unknownDevice")}</p><p className="text-[11px] text-muted-foreground">{item.ipAddress ?? t("unknownIp")} · {item.updatedAt.toLocaleString()}</p></div><Button type="button" size="sm" variant="outline" disabled={sessionPending} onClick={() => startSession(async () => { const result = await revokeMemberSessionAction(member.id, item.id); if (!result.ok) { toast.error(result.error); return; } setSessions((previous) => previous?.filter((session) => session.id !== item.id) ?? []); toast.success(t("sessionRevoked")); })}>{t("revoke")}</Button></div>)}</div>}</div>
+    <div className="space-y-2 border-t pt-4"><div><p className="text-sm font-medium">{t("activeDevices")}</p><p className="text-xs text-muted-foreground">{t("revokeHint")}</p></div>{sessions === null ? <p className="text-xs text-muted-foreground">{t("loadingSessions")}</p> : sessions.length === 0 ? <p className="text-xs text-muted-foreground">{t("noActiveSessions")}</p> : <div className="divide-y rounded-lg border">{sessions.map((item) => <div key={item.id} className="flex items-center gap-3 px-3 py-2.5"><div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{item.userAgent ?? t("unknownDevice")}</p><p className="text-[11px] text-muted-foreground">{item.ipAddress ?? t("unknownIp")} · {item.updatedAt.toLocaleString(locale)}</p></div><Button type="button" size="sm" variant="outline" disabled={sessionPending} onClick={() => startSession(async () => { const result = await revokeMemberSessionAction(member.id, item.id); if (!result.ok) { toast.error(result.error); return; } setSessions((previous) => previous?.filter((session) => session.id !== item.id) ?? []); toast.success(t("sessionRevoked")); })}>{t("revoke")}</Button></div>)}</div>}</div>
     <div className="flex justify-end gap-2 border-t pt-4"><SheetClose asChild><Button variant="ghost" disabled={saving}>{t("cancel")}</Button></SheetClose><Button onClick={submit} disabled={saving}>{saving ? t("saving") : t("saveAccess")}</Button></div>
   </div>;
 }
@@ -1312,7 +1313,7 @@ function CreateMemberForm({
             id="cm-name"
             value={form.name}
             onChange={(e) => set("name")(e.target.value)}
-            placeholder="Jordan Rivera"
+            placeholder="Maria Silva"
           />
         </div>
       </div>
@@ -1325,7 +1326,7 @@ function CreateMemberForm({
             type="email"
             value={form.email}
             onChange={(e) => set("email")(e.target.value)}
-            placeholder="jordan@company.com"
+            placeholder="maria@empresa.com.br"
           />
         </div>
         <div className="space-y-1.5">

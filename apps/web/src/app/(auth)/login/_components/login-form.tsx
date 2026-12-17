@@ -26,6 +26,7 @@ import {
   type AuthMethodDescriptor,
   type AuthMethodId,
 } from "../../_components/auth-methods";
+import { useErrorText } from "@/i18n/use-error-text";
 
 async function activateFirstOrganization(
   t: ReturnType<typeof useTranslations>,
@@ -33,7 +34,7 @@ async function activateFirstOrganization(
   const organizationsResult = await authClient.organization.list();
 
   if (organizationsResult.error) {
-    return organizationsResult.error.message ?? t("organizationListFailed");
+    return t("organizationListFailed");
   }
 
   const organizationId = organizationsResult.data?.[0]?.id;
@@ -44,7 +45,7 @@ async function activateFirstOrganization(
   });
 
   if (activeResult.error) {
-    return activeResult.error.message ?? t("organizationActivateFailed");
+    return t("organizationActivateFailed");
   }
 
   return null;
@@ -80,6 +81,7 @@ export function LoginForm({
   methods?: AvailableLoginMethods;
 }) {
   const t = useTranslations("accessLogin");
+  const errorText = useErrorText();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -291,7 +293,7 @@ export function LoginForm({
 
       if (!verifyRes.ok) {
         const data = await verifyRes.json();
-        setError(data.error ?? t("passkeyVerifyFailed"));
+        setError(data.error ? errorText(data.error) : t("passkeyVerifyFailed"));
         return;
       }
       window.location.href = callbackURL;

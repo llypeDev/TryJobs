@@ -10,9 +10,33 @@ import type {
   DocumentExtractionMethod,
   ParsedResumeDocument,
 } from "./parsing/document";
+import { UNKNOWN_COMPANY } from "./evaluation-text";
+import { foldText, isPortugueseText } from "./language";
+import {
+  classifyPortugueseEducation,
+  detectPortugueseSection,
+  expandPortugueseDates,
+  isEducationStatusLine,
+  isIncompleteEducation,
+  isPersonalDataLine,
+  labelledName,
+  looksLikeCompany,
+  looksLikeJobTitle,
+  looksLikeNameLine,
+  mayBeForeignHeading,
+  parsePortugueseDuration,
+  parseRoleLabels,
+  portugueseTenureMonths,
+  rankWhileStudying,
+  splitInlineHeading,
+  splitPortugueseRole,
+  withoutDateText,
+  withoutLeadingDate,
+  withoutStateCodes,
+} from "./portuguese-resume";
 
 /** Version of the deterministic resume fact parser (Audit doc §5.1). Bump on parsing-behavior changes. */
-export const RESUME_PARSER_VERSION = "parser-v3";
+export const RESUME_PARSER_VERSION = "parser-v4";
 export interface TextProvenance {
   sourceType: "resume" | "job_description" | "application_qa" | "candidate_profile";
   section?: "experience" | "education" | "skills" | "summary" | "certifications" | "languages" | "header" | "other";
@@ -154,7 +178,7 @@ const SECTION_PATTERNS = {
 
 /**
  * Month names (EN/ES/PT/FR/DE, short and long), lowercase and accent-free: the
- * matcher normalizes input with `foldDiacritics` before looking names up.
+ * matcher normalizes input with `foldText` before looking names up.
  */
 const MONTH_NAMES: Record<number, string[]> = {
   1: ["jan", "january", "ene", "enero", "janeiro", "janv", "janvier", "januar", "janner"],
@@ -176,15 +200,6 @@ for (const [num, names] of Object.entries(MONTH_NAMES)) {
   for (const name of names) MONTHS[name] = Number(num);
 }
 
-/** Lowercase, strip accents and unify apostrophes (length-preserving for Latin text). */
-function foldDiacritics(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[\u2018\u2019\u02bc`]/g, "'")
-    .toLowerCase();
-}
-
 const MONTH_ALT = Object.keys(MONTHS)
   .sort((x, y) => y.length - x.length)
   .join("|");
@@ -193,7 +208,8 @@ const MONTH_ALT = Object.keys(MONTHS)
 const PRESENT_ALT = [
   "present", "presente", "current", "currently", "now", "ongoing", "to date",
   "actualidad", "actualmente", "actual", "hoy", "al presente",
-  "atualmente", "atual", "atualidade", "hoje",
+  "atualmente", "atual", "atualidade", "hoje", "momento", "momento atual", "presente momento",
+  "dias atuais", "dias de hoje", "data atual", "presente data",
   "aujourd'hui", "aujourdhui", "actuellement", "en cours", "a ce jour",
   "heute", "aktuell", "gegenwart", "bis heute", "derzeit",
 ].join("|");
@@ -202,13 +218,15 @@ const SINCE_ALT = "since|desde|depuis|seit|a partir de|a partir do";
 
 function dateTokenSource(group: string): string {
   return (
-    `(?:(?:(?<m${group}>${MONTH_ALT})\\.?\\s*(?:,\\s*|del?\\s+)?` +
-    `|(?<n${group}>\\d{1,2})\\s*[/.\\-]\\s*)?` +
+    // A day may come first ("01/03/2020", "15 de maio de 2021"); only the month is kept.
+    `(?:(?:(?:\\d{1,2}[\u00ba\u00b0o]?\\s+(?:de\\s+)?)?(?<m${group}>${MONTH_ALT})\\.?\\s*(?:,\\s*|del?\\s+|[/\\-]\\s*)?` +
+    `|(?:\\d{1,2}[/.\\-])?(?<n${group}>\\d{1,2})\\s*[/.\\-]\\s*)?` +
     `(?<y${group}>(?:19|20)\\d{2}))`
   );
 }
 
-const RANGE_SEP = "\\s*(?:[-\\u2013\\u2014/]|\\b(?:to|until|till|a|al|ate|hasta|bis|au)\\b)\\s*";
+const RANGE_SEP =
+  "\\s*(?:[-\\u2013\\u2014/]|\\b(?:to|until|till|a|al|ate|hasta|bis|au)\\b)\\s*(?:\\bate\\b\\s*)?(?:\\b(?:o|a|os|aos)\\b\\s*)?";
 
 const DATE_RANGE_RE = new RegExp(
   `\\b${dateTokenSource("1")}${RANGE_SEP}(?:${dateTokenSource("2")}|(?<p>(?:${PRESENT_ALT}))(?![a-z]))`,
@@ -244,7 +262,7 @@ function endpointFrom(groups: Record<string, string | undefined>, key: string): 
  * a line. Handles EN/ES/PT/FR/DE month names and "present" words.
  */
 export function findDateRange(text: string): FoundDateRange | null {
-  const folded = foldDiacritics(text);
+  const folded = foldText(text);
   // Offsets are only trustworthy when folding preserved length.
   const sameLength = folded.length === text.length;
 
@@ -426,13 +444,20 @@ export function parseRoleHeader(
   }
 
   if (interval && textWithoutDate.length >= 3) {
-    return { title: textWithoutDate, company: "Experience", interval };
+    return { title: textWithoutDate, company: UNKNOWN_COMPANY, interval };
   }
 
   return null;
 }
 
-function detectSection(line: string): keyof typeof SECTION_PATTERNS | null {
+type ResumeSection = keyof typeof SECTION_PATTERNS | "header";
+
+function detectSection(line: string, portuguese: boolean): ResumeSection | null {
+  if (portuguese) {
+    const section = detectPortugueseSection(line);
+    if (section) return section;
+    if (!mayBeForeignHeading(line)) return null;
+  }
   const cleaned = cleanLine(line).replace(/^#+\s*/, "").replace(/[:\-_]+$/, "").trim();
   if (!cleaned || cleaned.length > 45) return null;
   for (const [key, regex] of Object.entries(SECTION_PATTERNS) as Array<[keyof typeof SECTION_PATTERNS, RegExp]>) {
@@ -547,6 +572,269 @@ export function parseDocumentFacts(
   });
 }
 
+type WorkInterval = NonNullable<ReturnType<typeof parseDateInterval>>;
+
+/**
+ * Reads the jobs of a Portuguese resume. Besides "title - company - dates" on
+ * one line, Brazilian resumes label each field ("Empresa:", "Cargo:",
+ * "Período:") or put employer, title and dates on lines of their own.
+ */
+class PortugueseJobReader {
+  private readonly jobs: ParsedWorkPosition[] = [];
+  private current: ParsedWorkPosition | null = null;
+  /** Plain lines since the last bullet or date: an employer or a title may turn out to be among them. */
+  private recent: Array<{ text: string; provenance: TextProvenance }> = [];
+  /** Dates that came before the job they belong to. */
+  private pendingDates: WorkInterval | null = null;
+
+  constructor(private readonly dateCtx: EvaluationDateContext) {}
+
+  get hasJobs(): boolean {
+    return this.current !== null;
+  }
+
+  finish(): ParsedWorkPosition[] {
+    this.close();
+    return this.jobs;
+  }
+
+  read(line: string, isBullet: boolean, provenance: TextProvenance): void {
+    const text = isBullet ? cleanBullet(line) : line;
+    const labels = parseRoleLabels(text);
+    if (labels) {
+      for (const { label, value } of labels) this.readLabel(label, value, provenance);
+      this.recent = [];
+      return;
+    }
+    if (isBullet) {
+      this.addTask(text, provenance);
+      this.recent = [];
+      return;
+    }
+
+    const dated = expandPortugueseDates(line);
+    const dates = this.datesIn(dated);
+    const rest = dates ? withoutDateText(dated, dates.text) : dated;
+    if (dates && rest.length < 2) {
+      this.placeDates(dates.interval);
+      this.recent = [];
+      return;
+    }
+    const role = splitPortugueseRole(rest, dates !== null);
+    if (role) {
+      this.openFromHeader(role, dates?.interval ?? null, provenance);
+      this.recent = [];
+      return;
+    }
+    this.readPlainLine(line, provenance);
+  }
+
+  private readLabel(
+    label: NonNullable<ReturnType<typeof parseRoleLabels>>[number]["label"],
+    value: string,
+    provenance: TextProvenance,
+  ): void {
+    const job = this.current;
+    switch (label) {
+      case "company":
+        if (!value) return;
+        if (job && job.company === UNKNOWN_COMPANY && job.achievements.length === 0) job.company = value;
+        else this.open({ title: "", company: value }, null, provenance);
+        return;
+      case "title":
+        if (!value) return;
+        if (job && !job.title) job.title = value;
+        else if (job && job.company === UNKNOWN_COMPANY && job.achievements.length === 0 && !looksLikeJobTitle(job.title)) {
+          // The line above was the employer: "Lojas Exemplo (2018 - 2021)".
+          job.company = job.title;
+          job.title = value;
+        } else {
+          const above = this.recent[this.recent.length - 1]?.text;
+          const employerAbove =
+            above && looksLikeNameLine(above) && !looksLikeJobTitle(above) &&
+            (!job || looksLikeCompany(above) || above === above.toUpperCase());
+          if (employerAbove) this.removeTask(above);
+          // Another title under the same employer is a promotion, not an unknown company.
+          const company = employerAbove ? above : job && job.company !== UNKNOWN_COMPANY ? job.company : null;
+          this.open({ title: value, company }, null, provenance);
+        }
+        return;
+      case "period": {
+        const dates = this.datesIn(expandPortugueseDates(value));
+        if (dates) this.placeDates(dates.interval);
+        else this.setDuration(value);
+        return;
+      }
+      case "duration":
+        this.setDuration(value);
+        return;
+      case "start": {
+        const start = this.datesIn(expandPortugueseDates(value), true)?.interval;
+        if (!start?.startYear) return;
+        // Still employed until an end date says otherwise.
+        const open = parseDateInterval(
+          `${start.startMonth ? `${start.startMonth}/` : ""}${start.startYear} - atual`,
+          this.dateCtx,
+        );
+        if (open) this.placeDates(open);
+        return;
+      }
+      case "end": {
+        const end = this.datesIn(expandPortugueseDates(value), true)?.interval;
+        if (!job?.startYear || !end?.endYear) return;
+        const month = end.startMonth ?? end.endMonth;
+        const closed = parseDateInterval(
+          `${job.startMonth ? `${job.startMonth}/` : ""}${job.startYear} - ${month ? `${month}/` : ""}${end.endYear}`,
+          this.dateCtx,
+        );
+        if (closed) this.setDates(job, closed);
+        return;
+      }
+      case "tasks":
+        this.addTask(value, provenance);
+        return;
+      case "ignore":
+        return;
+    }
+  }
+
+  /** A date range in the line, or a lone year written as a date rather than inside a sentence. */
+  private datesIn(line: string, single = false): { interval: WorkInterval; text: string } | null {
+    const cleaned = cleanLine(line);
+    const range = findDateRange(cleaned);
+    const interval = parseDateInterval(cleaned, this.dateCtx);
+    if (!interval) return null;
+    if (range) return { interval, text: cleaned.slice(range.index, range.index + range.length) };
+    const month = /\b(?:\d{1,2}\/)?(\d{1,2})\/((?:19|20)\d{2})\b/.exec(cleaned);
+    if (single) return { interval: month ? { ...interval, startMonth: Number(month[1]) } : interval, text: cleaned };
+    const year = /\(\s*(?:19|20)\d{2}\s*\)|(?:^|[-|,]\s*)(?:19|20)\d{2}$/.exec(cleaned);
+    return year ? { interval, text: year[0] } : null;
+  }
+
+  private open(
+    role: { title: string; company: string | null },
+    interval: WorkInterval | null,
+    provenance: TextProvenance,
+  ): void {
+    this.close();
+    this.current = {
+      id: "",
+      title: role.title,
+      company: role.company ?? UNKNOWN_COMPANY,
+      isCurrent: false,
+      durationMonths: null,
+      achievements: [],
+      provenance,
+    };
+    const dates = interval ?? this.pendingDates;
+    this.pendingDates = null;
+    if (dates) this.setDates(this.current, dates);
+  }
+
+  private openFromHeader(
+    role: { title: string; company: string | null },
+    interval: WorkInterval | null,
+    provenance: TextProvenance,
+  ): void {
+    let company = role.company;
+    const above = this.recent[this.recent.length - 1];
+    const job = this.current;
+    if (!company && looksLikeJobTitle(role.title)) {
+      if (above && looksLikeNameLine(above.text) && !looksLikeJobTitle(above.text)) {
+        // "Lojas Exemplo" on the line above "Vendedor - 03/2018 a 05/2021".
+        company = above.text;
+        this.removeTask(above.text);
+      } else if (job && !job.startYear && job.achievements.length === 0 && !looksLikeJobTitle(job.title)) {
+        // "Lojas Exemplo - Porto Alegre" was read as a job of its own.
+        company = job.title;
+        this.current = null;
+      }
+    }
+    this.open({ title: role.title, company }, interval, provenance);
+  }
+
+  private readPlainLine(line: string, provenance: TextProvenance): void {
+    const job = this.current;
+    if (job && job.company === UNKNOWN_COMPANY && job.achievements.length === 0 && looksLikeNameLine(line)) {
+      if (looksLikeJobTitle(line) && !looksLikeJobTitle(job.title)) {
+        job.company = job.title;
+        job.title = line;
+        return;
+      }
+      if (looksLikeCompany(line) && looksLikeJobTitle(job.title)) {
+        job.company = line;
+        return;
+      }
+    }
+    this.addTask(line, provenance);
+    this.recent.push({ text: line, provenance });
+  }
+
+  /** Dates on a line of their own: they belong to the job just opened, to the names above, or to the next job. */
+  private placeDates(interval: WorkInterval): void {
+    const job = this.current;
+    const names = this.recent.slice(-2).filter((item) => looksLikeNameLine(item.text));
+    const titleAbove = names.some((item) => looksLikeJobTitle(item.text));
+    if (job && !job.startYear && !titleAbove && job.achievements.length === this.recent.length) {
+      this.setDates(job, interval);
+      return;
+    }
+    if (names.length > 0) {
+      this.openFromNames(names, interval);
+      return;
+    }
+    if (job && !job.startYear) this.setDates(job, interval);
+    else this.pendingDates = interval;
+  }
+
+  private openFromNames(names: typeof this.recent, interval: WorkInterval | null): void {
+    const titleAt = names.findLastIndex((item) => looksLikeJobTitle(item.text));
+    const title = names[titleAt >= 0 ? titleAt : names.length - 1]!;
+    const employer = names.find((item) => item !== title && !looksLikeJobTitle(item.text));
+    for (const item of employer ? [title, employer] : [title]) this.removeTask(item.text);
+    this.open({ title: title.text, company: employer?.text ?? null }, interval, title.provenance);
+  }
+
+  private setDates(job: ParsedWorkPosition, interval: WorkInterval): void {
+    job.startYear = interval.startYear;
+    job.startMonth = interval.startMonth;
+    job.endYear = interval.endYear;
+    job.endMonth = interval.endMonth;
+    job.isCurrent = interval.isCurrent;
+    job.durationMonths = interval.durationMonths;
+  }
+
+  private setDuration(value: string): void {
+    const months = parsePortugueseDuration(value);
+    if (!months) return;
+    const names = this.recent.slice(-2).filter((item) => looksLikeNameLine(item.text));
+    if (names.some((item) => looksLikeJobTitle(item.text))) this.openFromNames(names, null);
+    if (this.current && !this.current.startYear) this.current.durationMonths = months;
+  }
+
+  private addTask(text: string, provenance: TextProvenance): void {
+    if (this.current && text.length > 5) this.current.achievements.push({ text, provenance });
+  }
+
+  private removeTask(text: string): void {
+    const tasks = this.current?.achievements;
+    if (tasks?.[tasks.length - 1]?.text === text) tasks.pop();
+    else if (tasks?.[tasks.length - 2]?.text === text) tasks.splice(tasks.length - 2, 1);
+  }
+
+  private close(): void {
+    const job = this.current;
+    this.current = null;
+    if (!job) return;
+    if (!job.title) {
+      job.title = job.company;
+      job.company = UNKNOWN_COMPANY;
+    }
+    job.id = `role:${this.jobs.length + 1}`;
+    this.jobs.push(job);
+  }
+}
+
 function parseSourceLines(
   sourceLines: SourceLine[],
   fullText: string,
@@ -557,7 +845,8 @@ function parseSourceLines(
     diagnostics: string[];
   },
 ): CandidateFactDocument {
-  let currentSection: keyof typeof SECTION_PATTERNS | "header" = "header";
+  const portuguese = isPortugueseText(fullText);
+  let currentSection = "header" as ResumeSection;
 
   let headerName: string | undefined;
   let headline: string | undefined;
@@ -565,6 +854,7 @@ function parseSourceLines(
 
   const workHistory: ParsedWorkPosition[] = [];
   let currentWork: ParsedWorkPosition | null = null;
+  const portugueseJobs = portuguese ? new PortugueseJobReader(dateCtx) : null;
 
   const education: ParsedEducationEntry[] = [];
   const declaredSkills: ParsedDeclaredSkill[] = [];
@@ -573,17 +863,21 @@ function parseSourceLines(
 
   for (let i = 0; i < sourceLines.length; i++) {
     const sourceLine = sourceLines[i]!;
-    const line = sourceLine.cleaned;
+    let line: string = sourceLine.cleaned;
     if (!line) continue;
 
-    const detected = detectSection(line);
+    const inline: ReturnType<typeof splitInlineHeading> = portuguese ? splitInlineHeading(line) : null;
+    const inlineHeading: typeof inline =
+      inline?.describesJob && currentSection === "experience" && portugueseJobs?.hasJobs ? null : inline;
+    const detected: ResumeSection | null = inlineHeading?.section ?? detectSection(line, portuguese);
     if (detected) {
       if (currentWork) {
         workHistory.push(currentWork);
         currentWork = null;
       }
       currentSection = detected;
-      continue;
+      if (!inlineHeading) continue;
+      line = inlineHeading.content;
     }
 
     const provenance: TextProvenance = {
@@ -596,6 +890,15 @@ function parseSourceLines(
     };
 
     if (currentSection === "header") {
+      const named = portuguese ? labelledName(line) : null;
+      if (named) {
+        headerName ??= named;
+        continue;
+      }
+      if (portuguese && isPersonalDataLine(line)) {
+        contactParts.push(line);
+        continue;
+      }
       if (!headerName && /^[a-zA-ZÀ-ÿ\s.'-]{3,50}$/.test(line)) {
         headerName = line;
       } else if (!headline && !/@|\.com|\d{4}/.test(line)) {
@@ -603,6 +906,11 @@ function parseSourceLines(
       } else if (/@|\.com|\+|http|\/|phone|tel/i.test(line)) {
         contactParts.push(line);
       }
+      continue;
+    }
+
+    if (currentSection === "experience" && portugueseJobs) {
+      portugueseJobs.read(line, isBulletLine(sourceLine.raw ?? line), provenance);
       continue;
     }
 
@@ -639,26 +947,47 @@ function parseSourceLines(
 
     if (currentSection === "education") {
       const cleanedEntry = cleanBullet(line);
+      const previous = education[education.length - 1];
+      if (portuguese && previous && isEducationStatusLine(cleanedEntry)) {
+        const lowered = rankWhileStudying(previous.levelRank);
+        previous.normalizedLevel = lowered.level;
+        previous.levelRank = lowered.rank;
+        continue;
+      }
       if (cleanedEntry.length > 5) {
         // Default unknown/0 until an explicit degree pattern matches (C1).
         // Never invent bachelor just because an education line exists.
         let level: ParsedEducationEntry["normalizedLevel"] = "unknown";
         let levelRank = 0;
 
-        for (const def of DEGREE_LEVEL_HIERARCHY) {
-          if (def.pattern.test(cleanedEntry)) {
-            level = def.level;
-            levelRank = def.rank;
-            break;
+        const dates = portuguese ? findDateRange(cleanedEntry) : null;
+        const inProgress =
+          dates !== null && (dates.end === "present" || dates.end.year > dateCtx.referenceYear);
+        const inPortuguese = portuguese ? classifyPortugueseEducation(cleanedEntry, { inProgress }) : null;
+        if (inPortuguese) {
+          level = inPortuguese.level;
+          levelRank = inPortuguese.rank;
+        } else {
+          const degreeText = portuguese ? withoutStateCodes(cleanedEntry) : cleanedEntry;
+          for (const def of DEGREE_LEVEL_HIERARCHY) {
+            if (def.pattern.test(degreeText)) {
+              const unfinished = portuguese && (inProgress || isIncompleteEducation(cleanedEntry));
+              const lowered = unfinished ? rankWhileStudying(def.rank) : null;
+              level = lowered?.level ?? def.level;
+              levelRank = lowered?.rank ?? def.rank;
+              break;
+            }
           }
         }
 
         const yearMatch = cleanedEntry.match(/\b(19\d{2}|20\d{2})\b/g);
         const gradYear = yearMatch ? Number(yearMatch[yearMatch.length - 1]) : undefined;
 
-        const parts = cleanedEntry
+        const parts = (portuguese ? withoutLeadingDate(cleanedEntry) : cleanedEntry)
           .replace(/\s*\([^)]*(?:19\d{2}|20\d{2})[^)]*\)/g, "")
-          .split(/\s*(?:—|–|-|,)\s*/);
+          // "Pós-graduação" is one word.
+          .replace(/\s*[·•]\s*$/, "")
+          .split(portuguese ? /\s+(?:—|–|-)\s+|\s*[,|;]\s*/ : /\s*(?:—|–|-|,)\s*/);
 
         const degreeName = parts[0]?.trim() || cleanedEntry;
         const institution = parts.slice(1).join(" — ").trim() || undefined;
@@ -711,6 +1040,7 @@ function parseSourceLines(
   }
 
   if (currentWork) workHistory.push(currentWork);
+  if (portugueseJobs) workHistory.push(...portugueseJobs.finish());
 
   // Union of non-overlapping intervals in months
   let totalWorkDurationMonths = 0;
@@ -718,6 +1048,12 @@ function parseSourceLines(
 
   if (workHistory.length > 0) {
     totalWorkDurationMonths = unionWorkIntervals(workHistory);
+    if (portuguese && workHistory.some((role) => role.startYear)) {
+      // "Período: 2 anos e 6 meses" has no dates to merge with the others.
+      for (const role of workHistory) {
+        if (!role.startYear) totalWorkDurationMonths += role.durationMonths ?? 0;
+      }
+    }
     if (totalWorkDurationMonths === 0) {
       workTimelineConfidence = "low";
       totalWorkDurationMonths = workHistory.reduce(
@@ -736,8 +1072,13 @@ function parseSourceLines(
     const explicitMatch = fullText.match(
       /(\d{1,2})\+?\s*(?:years|yrs|year|años|año)\s*(?:of\s+)?(?:experience|experiencia)\b/i,
     );
-    if (explicitMatch) {
-      totalWorkDurationMonths = Number(explicitMatch[1]) * 12;
+    const stated = explicitMatch
+      ? Number(explicitMatch[1]) * 12
+      : portuguese
+        ? portugueseTenureMonths(fullText)
+        : null;
+    if (stated) {
+      totalWorkDurationMonths = stated;
       workTimelineConfidence = "medium";
     }
   }

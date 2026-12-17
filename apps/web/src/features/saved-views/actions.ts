@@ -16,17 +16,18 @@ import {
   type SavedViewItem,
   type SavedViewSurface,
 } from "./shared";
+import { localizeErrorText } from "@/i18n/error-text";
 
 const log = createLogger("saved-views");
 
 type Result<T> = ({ success: true } & T) | { success: false; error: string };
 
-function failure(error: unknown, fallback: string): { success: false; error: string } {
+async function failure(error: unknown, fallback: string): Promise<{ success: false; error: string }> {
   if (error instanceof Error && !(error instanceof ApiError && error.status >= 500)) {
-    return { success: false, error: error.message };
+    return { success: false, error: await localizeErrorText(error.message) };
   }
   log.error(error, fallback);
-  return { success: false, error: fallback };
+  return { success: false, error: await localizeErrorText(fallback) };
 }
 
 const surfaceSchema = z.enum(SAVED_VIEW_SURFACES);
@@ -52,7 +53,7 @@ export async function saveViewAction(input: {
   const parsed = z
     .object({ surface: surfaceSchema, name: z.string().max(200), search: z.string().max(2000) })
     .safeParse(input);
-  if (!parsed.success) return { success: false, error: "Invalid request." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Invalid request.") };
   try {
     const owner = await requireSurface(parsed.data.surface);
     const view = await createSavedView(owner, parsed.data);
@@ -71,7 +72,7 @@ export async function renameViewAction(input: {
   const parsed = z
     .object({ surface: surfaceSchema, id: z.uuid(), name: z.string().max(200) })
     .safeParse(input);
-  if (!parsed.success) return { success: false, error: "Invalid request." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Invalid request.") };
   try {
     const owner = await requireSurface(parsed.data.surface);
     const view = await renameSavedView(owner, parsed.data);
@@ -87,7 +88,7 @@ export async function deleteViewAction(input: {
   id: string;
 }): Promise<Result<object>> {
   const parsed = z.object({ surface: surfaceSchema, id: z.uuid() }).safeParse(input);
-  if (!parsed.success) return { success: false, error: "Invalid request." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Invalid request.") };
   try {
     const owner = await requireSurface(parsed.data.surface);
     await deleteSavedView(owner, parsed.data);

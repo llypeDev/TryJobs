@@ -61,6 +61,7 @@ export function OutlookConnectPanel({
   description: string;
 }) {
   const t = useTranslations("features.workspaces.outlookConnectPanel");
+  const tHealth = useTranslations("features.integrations.integrationHealthNotice.states");
   const router = useRouter();
   const isConnected = status.hasToken;
   const [open, setOpen] = useState(isConnected || !status.hasCredentials);
@@ -72,7 +73,7 @@ export function OutlookConnectPanel({
     ? status.enabled
       ? t("statusConnected")
       : t("statusDisabled")
-    : t("statusNotConnected"));
+    : t("statusNotConnected"), tHealth);
 
   const installUrl = `/api/integrations/outlook/install?ws=${workspaceId}`;
 

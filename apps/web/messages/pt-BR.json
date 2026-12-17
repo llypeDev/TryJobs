@@ -12,14 +12,14 @@
     "emailLabel": "Endereço de e-mail",
     "sending": "Enviando…",
     "submit": "Enviar link",
-    "emailPlaceholder": "you@company.com"
+    "emailPlaceholder": "voce@empresa.com.br"
   },
   "language": {
-    "title": "Interface language",
-    "description": "Choose the language TryJobs uses for menus, pages and messages in this browser.",
+    "title": "Idioma da interface",
+    "description": "Escolha o idioma que o TryJobs usa nos menus, páginas e mensagens deste navegador.",
     "label": "Idioma",
-    "save": "Save language",
-    "saving": "Saving…",
+    "save": "Salvar idioma",
+    "saving": "Salvando…",
     "error": "Não foi possível salvar o idioma. Tente novamente."
   },
   "shell": {
@@ -536,7 +536,7 @@
       "done": "Concluída",
       "failed": "com falha",
       "unknown": "Desconhecido",
-      "pipeline": "Pipeline",
+      "pipeline": "Funil",
       "applications": "Candidaturas",
       "interviews": "Entrevistas",
       "hires": "Contratações",
@@ -871,7 +871,7 @@
     "subtitle": "Boas-vindas de volta. Informe suas credenciais para continuar.",
     "organizationListFailed": "Não foi possível carregar as organizações.",
     "organizationActivateFailed": "Não foi possível ativar a organização.",
-    "emailPlaceholder": "you@company.com",
+    "emailPlaceholder": "voce@empresa.com.br",
     "openPositions": "Procurando emprego? <link>Ver vagas abertas</link>"
   },
   "accessReset": {
@@ -896,7 +896,7 @@
     "signIn": "Entrar",
     "title": "Crie sua conta",
     "subtitle": "Configure seu ATS em minutos. Não é necessário cartão de crédito.",
-    "joinSubtitle": "Create your account to join {name}.",
+    "joinSubtitle": "Crie sua conta para entrar em {name}.",
     "already": "Já tem uma conta? <link>Entre</link>",
     "inviteOnly": "O cadastro é apenas por convite.",
     "inviteHelp": "Este espaço do TryJobs já está configurado. Peça um convite a um administrador; o link dará acesso à função correta.",
@@ -917,8 +917,8 @@
     "creating": "Criando conta…",
     "continue": "Continuar",
     "or": "ou",
-    "emailPlaceholder": "you@company.com",
-    "namePlaceholder": "Ada Lovelace",
+    "emailPlaceholder": "voce@empresa.com.br",
+    "namePlaceholder": "Maria Silva",
     "inviteOnlyTitle": "Peça um convite"
   },
   "portal": {
@@ -1177,7 +1177,7 @@
     "joinName": "Entrar em {name}",
     "joinRole": "Você entrará como <strong>{role}</strong>.",
     "signInJoin": "Entre para participar",
-    "createAccountJoin": "Create an account",
+    "createAccountJoin": "Criar uma conta",
     "signInJoinHelp": "Entre ou crie uma conta para participar deste espaço de trabalho.",
     "invitedRole": "Você foi convidado como <strong>{role}</strong> usando {email}.",
     "invitedBy": "Convite de <strong>{name}</strong>",
@@ -1197,7 +1197,7 @@
     "statusAccepted": "aceito",
     "statusRejected": "recusado",
     "statusCanceled": "cancelado",
-    "namePlaceholder": "Ada Lovelace",
+    "namePlaceholder": "Maria Silva",
     "socialFailed": "Não foi possível continuar com {provider}. Use a conta {email}.",
     "useInvitedEmail": "Use a conta {email}.",
     "orPassword": "ou crie uma senha",
@@ -1291,7 +1291,7 @@
     "workspace": "Seu espaço de trabalho",
     "readyHelp": "Você já pode começar a contratar. Veja o que foi feito e o que fazer a seguir.",
     "dashboard": "Ir para o painel",
-    "companyPlaceholder": "Acme Recruiting",
+    "companyPlaceholder": "Minha Empresa",
     "defaultWorkspaceName": "Espaço de trabalho de {name}"
   },
   "accessAuthErrors": {
@@ -2470,7 +2470,7 @@
       "emptyDescription": "Mudanças de etapa, comentários, mensagens e eventos de IA aparecem aqui."
     },
     "detailsPanel": {
-      "pipeline": "Pipeline",
+      "pipeline": "Funil",
       "answerCount": "{count, plural, one {# resposta} other {# respostas}}",
       "yearsExperience": "{count}+ anos de experiência",
       "profile": "Perfil",
@@ -3069,12 +3069,12 @@
     },
     "portalMagic": {
       "page": {
-        "metadataTitle": "Confirm sign-in",
-        "title": "Confirm sign-in",
-        "description": "Select the button to sign in to the candidate portal. This link works once.",
-        "missingToken": "This sign-in link is incomplete. Request a new one.",
-        "confirm": "Sign in",
-        "backToLogin": "Back to sign in"
+        "metadataTitle": "Confirmar acesso",
+        "title": "Confirmar acesso",
+        "description": "Clique no botão para entrar no portal do candidato. Este link só funciona uma vez.",
+        "missingToken": "Este link de acesso está incompleto. Solicite um novo.",
+        "confirm": "Entrar",
+        "backToLogin": "Voltar para entrar"
       }
     },
     "portalNotifications": {
@@ -3205,6 +3205,16 @@
       "page": {
         "metadataTitle": "Jurídico e privacidade · {workspaceName}"
       }
+    },
+    "unsubscribe": {
+      "invalidTitle": "Link inválido",
+      "invalidBody": "Este link de descadastro não é válido ou foi alterado.",
+      "title": "Cancelar inscrição",
+      "body": "Deixe de receber mensagens em massa e automáticas desta empresa. Você continuará recebendo mensagens sobre a sua própria candidatura.",
+      "button": "Cancelar inscrição",
+      "doneTitle": "Inscrição cancelada",
+      "doneBody": "Você não receberá mais mensagens em massa ou automáticas desta empresa.",
+      "unavailable": "Temporariamente indisponível."
     }
   },
   "ui": {
@@ -3274,7 +3284,7 @@
       "selectCountry": "Selecionar país",
       "searchPlaceholder": "Buscar país ou código",
       "noMatch": "Nenhum resultado.",
-      "placeholder": "9 1234 5678",
+      "placeholder": "11 91234-5678",
       "countries": {
         "AE": "Emirados Árabes Unidos",
         "AR": "Argentina",
@@ -3644,7 +3654,7 @@
           "firstName": "Nome",
           "lastName": "Sobrenome",
           "email": "E-mail",
-          "emailPlaceholder": "hello@example.com…",
+          "emailPlaceholder": "nome@exemplo.com.br…",
           "phone": "Telefone",
           "phoneHint": "A equipe de seleção pode usar este número para entrar em contato sobre esta vaga.",
           "address": "Endereço",
@@ -4035,7 +4045,7 @@
         "nameLabel": "Nome do signatário {index}",
         "namePlaceholder": "Nome completo",
         "emailLabel": "E-mail do signatário {index}",
-        "emailPlaceholder": "name@company.com",
+        "emailPlaceholder": "nome@empresa.com.br",
         "invalidDetails": "Informe o nome completo e um e-mail válido antes de publicar.",
         "duplicateEmail": "Cada signatário precisa de um e-mail diferente."
       },
@@ -4257,7 +4267,16 @@
         "lockPositions": "Travar posições"
       },
       "workflowCanvas": {
-        "label": "Tela do fluxo"
+        "label": "Tela do fluxo",
+        "a11y": {
+          "node": "Pressione Enter ou Espaço para selecionar um passo. Pressione Delete para removê-lo e Esc para cancelar.",
+          "nodeMove": "Pressione Enter ou Espaço para selecionar um passo. Depois, use as setas para movê-lo. Pressione Delete para removê-lo e Esc para cancelar.",
+          "edgeHelp": "Pressione Enter ou Espaço para selecionar uma conexão. Depois, pressione Delete para removê-la ou Esc para cancelar.",
+          "moved": "Passo movido. Nova posição: x {x}, y {y}.",
+          "edge": "Conexão de {from} para {to}",
+          "handle": "Ponto de conexão",
+          "minimap": "Minimapa"
+        }
       },
       "stepSelector": {
         "insertStep": "Inserir passo",
@@ -6533,9 +6552,9 @@
         "notConnected": "O DocuSeal não está conectado. Conclua a configuração em Configurações → Integrações antes de enviar para assinatura.",
         "missingWebhookSecret": "O DocuSeal está conectado, mas sem o segredo do webhook. Conclua a configuração em Configurações → Integrações antes de enviar para assinatura.",
         "recipientEmailLabel": "E-mail do destinatário",
-        "recipientEmailPlaceholder": "taylor@example.com",
+        "recipientEmailPlaceholder": "maria@exemplo.com.br",
         "recipientNameLabel": "Nome do destinatário",
-        "recipientNamePlaceholder": "Taylor Okafor",
+        "recipientNamePlaceholder": "Maria Silva",
         "subjectLabel": "Assunto do e-mail",
         "defaultSubject": "Por favor, assine: {name}",
         "messageLabel": "Mensagem (opcional)",
@@ -8962,7 +8981,7 @@
           "optionsFailed": "Não foi possível obter as opções de registro.",
           "registrationFailed": "Falha no registro.",
           "registerFailed": "Não foi possível registrar a chave de acesso.",
-          "removeFailed": "Could not remove the passkey."
+          "removeFailed": "Não foi possível remover a chave de acesso."
         }
       },
       "scimProvisioningCard": {
@@ -8992,7 +9011,7 @@
         }
       },
       "ssoCard": {
-        "title": "Single Sign-On",
+        "title": "Login único (SSO)",
         "description": "Permita que os membros da equipe façam login com provedores OAuth ou SSO corporativo.",
         "configuredBadge": "SSO configurado",
         "notConfiguredBadge": "Nenhum SSO configurado",
@@ -9956,12 +9975,12 @@
       "inviteTeammatesSheet": {
         "title": "Convidar colegas",
         "description": "Adicione pessoas por e-mail, com uma função para cada uma, ou compartilhe um link.",
-        "emailPlaceholder": "teammate@company.com",
+        "emailPlaceholder": "colega@empresa.com.br",
         "removeRow": "Remover linha",
         "addAnother": "Adicionar outro",
         "importCsv": "Importar CSV",
         "pasteList": "Colar lista",
-        "pasteListPlaceholder": "ana@co.com, luis@co.com…",
+        "pasteListPlaceholder": "ana@empresa.com.br, luis@empresa.com.br…",
         "pasteHelp": "Cole os e-mails separados por vírgulas, espaços ou quebras de linha. Eles recebem a função acima, que você pode mudar em cada linha depois.",
         "pending": "Pendentes ({count})",
         "sending": "Enviando…",
@@ -10071,7 +10090,7 @@
         "legalEntity": "Entidade jurídica",
         "legalEntityDescription": "Informações básicas sobre a organização responsável pelos dados dos candidatos.",
         "entityName": "Nome da entidade",
-        "entityNamePlaceholder": "Acme Corp S.A.",
+        "entityNamePlaceholder": "Minha Empresa Ltda.",
         "address": "Endereço",
         "addressPlaceholder": "Rua Exemplo, 123, São Paulo, Brasil",
         "contactEmail": "E-mail de contato",
@@ -10080,7 +10099,7 @@
         "jurisdiction": "Jurisdição",
         "selectJurisdiction": "Selecione a jurisdição",
         "dpoEmail": "E-mail do DPO (opcional)",
-        "dpoEmailPlaceholder": "dpo@acme.com",
+        "dpoEmailPlaceholder": "dpo@empresa.com.br",
         "dataRetention": "Retenção de dados",
         "dataRetentionDescription": "Por quanto tempo os dados dos candidatos são mantidos após o fim do processo seletivo.",
         "enforceTitle": "Aplicar automaticamente",
@@ -10166,7 +10185,7 @@
         "department": "Departamento",
         "departmentPlaceholder": "Engenharia",
         "region": "Região",
-        "regionPlaceholder": "LATAM",
+        "regionPlaceholder": "Sul",
         "team": "Equipe",
         "teamPlaceholder": "Pessoas e Cultura",
         "manager": "Gestor",
@@ -10471,7 +10490,7 @@
         "departments": "Departamentos",
         "departmentsPlaceholder": "Engenharia, Vendas",
         "regions": "Regiões",
-        "regionsPlaceholder": "LATAM, EMEA",
+        "regionsPlaceholder": "Sul, Sudeste",
         "allMatchingJobs": "Todas as vagas correspondentes",
         "assignedJobsOnly": "Somente vagas atribuídas"
       },
@@ -11432,17 +11451,11 @@
       }
     },
     "jobBoards": {
-      "groupTitle": "Sites de vagas",
       "cards": {
         "feed": "Um feed das suas vagas abertas, só para este site.",
         "linkedin": "Um feed das suas vagas abertas, lido depois da aprovação do LinkedIn.",
         "manual": "Publicação manual, com texto e link rastreado prontos.",
         "automatic": "Encontra suas vagas na página de carreiras sozinho."
-      },
-      "other": {
-        "name": "Outros sites de vagas",
-        "description": "Um feed para qualquer site de vagas fora desta lista.",
-        "detail": "Um feed público das suas vagas abertas, no formato que a maioria dos sites lê. Envie o endereço a um site que não aparece na lista."
       },
       "modes": {
         "feed": "Um feed das suas vagas abertas com endereço próprio, só para este site.",
@@ -11543,6 +11556,58 @@
       "sitemapTitle": "Endereço do sitemap",
       "sitemapCopied": "Endereço do sitemap copiado",
       "fieldRequired": "Preencha este campo para ligar o site."
+    },
+    "evaluationText": {
+      "heldRole": "Ocupou o cargo: {title}",
+      "declaredSkillDuration": "Declarado na seção de competências: \"{skill}\", com {years, plural, one {# ano} other {# anos}} informados.",
+      "declaredSkillShort": "Declarado na seção de competências: \"{skill}\" (a vaga pede no mínimo {required, plural, one {# ano} other {# anos}} de experiência comprovada).",
+      "declaredSkill": "Declarado na seção de competências: \"{skill}\"",
+      "profileSkill": "Competência no perfil do candidato: \"{skill}\"",
+      "applicationAnswer": "Resposta na candidatura a \"{question}\": \"{answer}\"",
+      "semanticMatch": "{evidence} — sentido equivalente a \"{target}\" (modelo {model}).",
+      "experienceMet": "{years, plural, one {# ano} other {# anos}} de experiência comprovados em {count, plural, one {# cargo} other {# cargos}} ({required, plural, =0 {sem mínimo exigido} one {atende ao mínimo de # ano} other {atende ao mínimo de # anos}}): {roles}.",
+      "experienceShort": "{years, plural, one {# ano} other {# anos}} de experiência em {count, plural, one {# cargo} other {# cargos}} (o mínimo é {required, plural, one {# ano} other {# anos}}): {roles}.",
+      "educationMet": "Formação encontrada: {education} (atende ao requisito).",
+      "educationBelow": "Formação encontrada: {education} (abaixo do nível exigido).",
+      "educationDetected": "Formação encontrada: {education}.",
+      "educationUnrecognized": "Há uma formação no currículo, mas o nível não foi reconhecido: {education}.",
+      "titleMatch": "{company} ({title}) — cargo equivalente a \"{target}\".",
+      "titleFamily": "{company} ({title}) — mesma área de \"{target}\" (correspondência parcial).",
+      "titleRelated": "{company} ({title}) — relacionado, mas não equivalente a \"{target}\".",
+      "skillYearsMet": "{years, plural, one {# ano} other {# anos}} de experiência com {skill} comprovados em {count, plural, one {# cargo} other {# cargos}} ({companies}) ({required, plural, =0 {sem mínimo exigido} one {atende ao mínimo de # ano} other {atende ao mínimo de # anos}}).",
+      "skillYearsAtLeast": "Pelo menos {years, plural, one {# ano} other {# anos}} de {skill} em {count, plural, one {# cargo} other {# cargos}} ({companies}) ({required, plural, =0 {sem mínimo exigido} one {atende ao mínimo de # ano} other {atende ao mínimo de # anos}}).",
+      "skillYearsShort": "{years, plural, one {# ano} other {# anos}} de {skill} comprovados em {count, plural, one {# cargo} other {# cargos}} ({companies}) (o mínimo é {required, plural, one {# ano} other {# anos}}).",
+      "skillYearsPossible": "{skill} aparece em cargos que somam até {years, plural, one {# ano} other {# anos}} ({companies}), mas o tempo contínuo de uso não está comprovado (o mínimo é {required, plural, one {# ano} other {# anos}}).",
+      "semanticOnlyRelated": "Tem relação, mas não é equivalente. Recomendamos uma revisão.",
+      "excludedSkillFound": "A competência excluída \"{skill}\" aparece nas evidências do candidato.",
+      "noTimeline": "Não foi possível determinar o tempo de experiência pelo currículo.",
+      "experienceMissing": "O mínimo é {required, plural, one {# ano} other {# anos}}, e o currículo comprova {years, plural, one {# ano} other {# anos}}.",
+      "noEducation": "Nenhuma formação encontrada no currículo.",
+      "educationLevelUnknown": "Há uma formação no currículo, mas não foi possível determinar o nível.",
+      "educationTooLow": "A maior formação encontrada está abaixo da exigida.",
+      "targetTitleUnknown": "O cargo \"{title}\" não corresponde a nenhuma ocupação conhecida.",
+      "noTitleMatch": "Nenhuma experiência corresponde ao cargo \"{target}\".",
+      "titlePartial": "A experiência corresponde só em parte ao cargo \"{target}\".",
+      "skillYearsUnproven": "Os cargos podem cobrir {required, plural, one {# ano} other {# anos}} de {skill}, mas o tempo contínuo não está comprovado. Confira no currículo.",
+      "skillYearsMissing": "O mínimo é {required, plural, one {# ano} other {# anos}} de {skill}, e as evidências cobrem no máximo {years, plural, one {# ano} other {# anos}}.",
+      "skillOnlyDeclared": "O mínimo é {required, plural, one {# ano} other {# anos}} de {skill}, mas a competência só foi declarada, sem tempo de trabalho comprovado.",
+      "relatedSkillInWork": "Há evidência de uma competência relacionada (\"{related}\"), mas não equivalente a {skill}.",
+      "relatedSkillDeclared": "Competência relacionada encontrada: \"{related}\". Não é equivalente a {skill}.",
+      "skillNotFound": "Nenhuma evidência de {skill} nas experiências nem nas competências.",
+      "requirementNotMet": "Não atende ao requisito.",
+      "notMentioned": "Não é citado no currículo.",
+      "noEvidenceReturned": "A avaliação não retornou evidências.",
+      "experienceStrength": "Experiência: {years, plural, one {# ano} other {# anos}} comprovados em {count, plural, one {# cargo} other {# cargos}} ({companies}).",
+      "unverified": "Não comprovado. {reason}",
+      "summaryNeedsReview": "A avaliação automática comprovou {verified} de {total} critérios (cobertura de {coverage}%). Recomendamos revisão humana, porque há informações exigidas sem comprovação ou incompletas.",
+      "summaryConfident": "A avaliação automática comprovou {verified} de {total} critérios com alta confiança (cobertura de {coverage}%, confiança de {confidence}%).",
+      "roleEvidence": "{company} ({title}): \"{evidence}\"",
+      "roleYears": "{years, plural, =0 {menos de 1 ano} one {# ano} other {# anos}}",
+      "labels": {
+        "experience": "Experiência",
+        "education": "Formação",
+        "unknownCompany": "Empresa não informada"
+      }
     }
   },
   "labels": {
@@ -12267,7 +12332,8 @@
         "items": {
           "notifySlackOnApply": {
             "name": "Notificar o chat sobre nova candidatura",
-            "description": "Publicar no canal do Slack ou do Discord sempre que um candidato se candidatar."
+            "description": "Publicar no canal do Slack ou do Discord sempre que um candidato se candidatar.",
+            "text": "Nova candidatura recebida para {job}: {candidate}."
           },
           "autoRejectJuniors": {
             "name": "Recusar automaticamente candidatos sem qualificação",
@@ -12275,23 +12341,28 @@
           },
           "screeningTaskOnStage": {
             "name": "Criar tarefa de triagem ao mudar de etapa",
-            "description": "Quando uma candidatura passa para Triagem por telefone, atribuir uma tarefa de triagem ao responsável."
+            "description": "Quando uma candidatura passa para Triagem por telefone, atribuir uma tarefa de triagem ao responsável.",
+            "text": "Fazer a triagem por telefone do candidato"
           },
           "tagVipCandidates": {
             "name": "Marcar candidatos de alta aderência",
-            "description": "Quando um candidato se candidata com pontuação de IA acima de 80, marcá-lo com a etiqueta vip."
+            "description": "Quando um candidato se candidata com pontuação de IA acima de 80, marcá-lo com a etiqueta vip.",
+            "text": "Candidato de alta aderência se candidatou: {candidate} para {job}."
           },
           "noteOnReject": {
             "name": "Registrar nota ao recusar",
-            "description": "Quando um candidato é recusado, adicionar uma nota interna para a equipe."
+            "description": "Quando um candidato é recusado, adicionar uma nota interna para a equipe.",
+            "text": "Candidatura rejeitada. Confira o histórico de etapas para entender o contexto."
           },
           "interviewPrepTask": {
             "name": "Tarefa de preparação ao agendar entrevista",
-            "description": "Quando uma entrevista é agendada, criar uma tarefa de preparação para o entrevistador."
+            "description": "Quando uma entrevista é agendada, criar uma tarefa de preparação para o entrevistador.",
+            "text": "Preparar a próxima entrevista"
           },
           "notifyHire": {
             "name": "Celebrar contratações no chat",
-            "description": "Quando um candidato é contratado, publicar uma mensagem no canal da equipe."
+            "description": "Quando um candidato é contratado, publicar uma mensagem no canal da equipe.",
+            "text": "{candidate} aceitou a proposta. Boas-vindas à equipe!"
           },
           "tagNewCandidate": {
             "name": "Marcar novos candidatos por origem",
@@ -12371,7 +12442,9 @@
             "description": "Precisa de revisão humana. Os efeitos não foram confirmados ou a verificação falhou."
           }
         }
-      }
+      },
+      "copyName": "{name} (cópia)",
+      "untitled": "Automação sem nome"
     },
     "workspaces": {
       "dsar": {
@@ -12385,6 +12458,11 @@
         "type": {
           "export": "Solicitação de exportação de dados",
           "erasure": "Solicitação de exclusão"
+        },
+        "notes": {
+          "erasureBlocked": "Exclusão bloqueada: {reason}",
+          "portalErasure": "Pedido feito pelo próprio candidato, conectado ao portal.",
+          "portalExport": "Exportação de dados feita pelo próprio candidato, conectado ao portal."
         }
       },
       "legal": {
@@ -12452,6 +12530,84 @@
           "evidence": "A TryJobs registra o horário, seu endereço IP e navegador, a impressão digital do documento e o que você preencheu, como prova da sua assinatura."
         },
         "statement": "Li a divulgação acima. Concordo em usar assinatura eletrônica e em receber este documento por meio eletrônico, e confirmo que a assinatura que adiciono é minha."
+      },
+      "notices": {
+        "recipientFallback": "tudo bem",
+        "expiresFallback": "a data indicada na página de assinatura",
+        "document": "Documento",
+        "aSigner": "Um signatário",
+        "priorSignatures": "As assinaturas já coletadas de {names} ficam guardadas no registro de auditoria. Elas não valem para uma nova solicitação, então todos precisarão assinar novamente se o documento for reenviado.",
+        "completed": {
+          "subject": "Assinado por todos: {document}",
+          "heading": "Todos assinaram",
+          "sender": "Todos os signatários concluíram {document}. O documento assinado e o certificado de conclusão estão anexados.",
+          "signer": "{document} foi assinado por todos. A sua cópia e o certificado de conclusão estão anexados para você guardar.",
+          "footnote": "O certificado mostra cada signatário, quando assinou, como foi verificado e a impressão digital do documento."
+        },
+        "receipt": {
+          "subject": "Você assinou {document}",
+          "heading": "Sua assinatura foi registrada",
+          "waiting": "Obrigado por assinar {document}. {count, plural, one {Falta # pessoa} other {Faltam # pessoas}} assinar. Enviaremos a cópia final por e-mail quando todos terminarem.",
+          "done": "Obrigado por assinar {document}.",
+          "attached": "Uma cópia do documento com a sua assinatura está anexada.",
+          "cta": "Ver sua cópia"
+        },
+        "voided": {
+          "subject": "Solicitação de assinatura cancelada: {document}",
+          "heading": "Esta solicitação de assinatura foi cancelada",
+          "body": "{company} cancelou a solicitação de assinatura de {document}. O seu link não funciona mais e você não precisa fazer nada.",
+          "bodyBy": "{actor}, de {company}, cancelou a solicitação de assinatura de {document}. O seu link não funciona mais e você não precisa fazer nada.",
+          "reason": "Motivo informado: {reason}",
+          "contact": "Se você acha que foi um engano, responda a este e-mail ou fale com o remetente."
+        },
+        "expired": {
+          "subject": "Link de assinatura expirado: {document}",
+          "headingSender": "Um link de assinatura expirou",
+          "headingSigner": "Seu link de assinatura expirou",
+          "sender": "{name} não assinou {document} antes de o link expirar. Envie o documento novamente para reiniciar a solicitação.",
+          "signer": "O link para assinar {document} expirou antes de ser usado. Peça a {company} uma nova solicitação se você ainda precisar assinar."
+        },
+        "declined": {
+          "subject": "{name} recusou assinar {document}",
+          "heading": "Um signatário recusou",
+          "body": "{name} recusou assinar {document}.",
+          "reason": "Motivo: {reason}",
+          "noReason": "Nenhum motivo foi informado.",
+          "cta": "Abrir documento"
+        },
+        "otp": {
+          "subject": "Seu código de verificação do TryJobs Signature",
+          "intro": "Use este código único para continuar a assinatura:",
+          "expiry": "Este código expira em 10 minutos e só pode ser usado uma vez."
+        }
+      },
+      "certificate": {
+        "title": "Certificado de Conclusão",
+        "version": "Versão do certificado",
+        "document": "DOCUMENTO",
+        "signedBy": "ASSINADO POR",
+        "email": "E-MAIL",
+        "allSigners": "TODOS OS SIGNATÁRIOS",
+        "signedAt": "ASSINADO EM (UTC)",
+        "consentAt": "TERMO DE ASSINATURA ELETRÔNICA ACEITO EM (UTC, HORA DO SERVIDOR)",
+        "verification": "MÉTODO DE VERIFICAÇÃO",
+        "documentHash": "SHA-256 DO DOCUMENTO",
+        "signedHash": "SHA-256 DO DOCUMENTO ASSINADO",
+        "previewHash": "SHA-256 DE {label}",
+        "preview": "Prévia {width}px",
+        "methods": {
+          "self_sign": "Assinado no espaço de trabalho, com a conta conectada",
+          "link_only": "Link pessoal de assinatura enviado por e-mail",
+          "email_otp": "Link pessoal de assinatura e código único enviados por e-mail"
+        },
+        "disclaimer": "Este certificado registra a intenção expressa do signatário, o ato da assinatura e a integridade dos arquivos resultantes. O efeito jurídico depende da lei aplicável e do contexto da transação."
+      },
+      "docuseal": {
+        "subject": "Assine: {document}",
+        "message": "Leia e assine o documento anexado.",
+        "offer": "Proposta",
+        "offerName": "Proposta — {title}",
+        "signedOfferName": "Proposta assinada — {title}"
       }
     },
     "documents": {
@@ -12494,6 +12650,12 @@
         "declined": "Recusado",
         "waived": "Dispensado",
         "cancelled": "Cancelada"
+      },
+      "generated": {
+        "attachment": "Anexo: {name}",
+        "footer": "Gerado pelo TryJobs · {page}/{total}",
+        "title": "Documento gerado",
+        "greeting": "Olá, {candidate},"
       }
     },
     "candidates": {
@@ -12571,7 +12733,7 @@
       },
       "origin": {
         "review": "Fila de revisão",
-        "pipeline": "Pipeline",
+        "pipeline": "Funil",
         "candidates": "Candidatos",
         "filteredCandidates": "Candidatos filtrados",
         "backToReview": "Voltar para a fila de revisão",
@@ -12581,6 +12743,13 @@
       "queue": {
         "next": "{action} · Próximo: {name}",
         "cleared": "{action} · Fila concluída"
+      },
+      "educationLevels": {
+        "phd": "Doutorado",
+        "masters": "Pós-graduação / mestrado",
+        "bachelors": "Ensino superior",
+        "associate": "Ensino técnico",
+        "highSchool": "Ensino médio"
       }
     },
     "portal": {
@@ -12674,7 +12843,8 @@
       },
       "fallbacks": {
         "viewJobs": "Ver vagas",
-        "getInTouch": "Fale conosco"
+        "getInTouch": "Fale conosco",
+        "careersAt": "Carreiras na {name}"
       },
       "widget": {
         "searchJobs": "Buscar vagas",
@@ -12738,6 +12908,10 @@
         "video": "Chamada de vídeo",
         "phone": "Chamada telefônica",
         "onsite": "Presencial"
+      },
+      "providerReasons": {
+        "canceled": "Cancelada pela equipe de contratação",
+        "rescheduled": "Reagendada pela equipe de contratação"
       }
     },
     "pipeline": {
@@ -12888,6 +13062,15 @@
         "confirmMany": "{count, plural, one {Rejeitar # candidatura} other {Rejeitar # candidaturas}}",
         "successOne": "{name} reprovado.",
         "successMany": "{count, plural, one {# candidatura rejeitada.} other {# candidaturas rejeitadas.}}"
+      },
+      "defaults": {
+        "not_enough_experience": "Experiência insuficiente",
+        "skills_mismatch": "Habilidades não compatíveis",
+        "salary_expectations": "Pretensão salarial",
+        "location_visa": "Localização/visto",
+        "position_filled": "Vaga preenchida",
+        "withdrew_interest": "Perdeu o interesse",
+        "other": "Outro"
       }
     },
     "mailbox": {
@@ -12978,7 +13161,7 @@
         "jobTitle": "Engenheiro(a) frontend sênior",
         "stageName": "Entrevista técnica",
         "interviewDate": "Terça-feira, 8 de julho",
-        "interviewTime": "10:00 AM PST",
+        "interviewTime": "10:00 (horário de Brasília)",
         "interviewLocation": "Chamada de vídeo",
         "offerSalary": "$140.000 / ano",
         "offerExpiry": "12 de julho de 2026",
@@ -13175,7 +13358,8 @@
       "reauth": {
         "registerPasskey": "Registre uma chave de acesso antes de alterar as configurações de segurança corporativa.",
         "failed": "Não foi possível reautenticar."
-      }
+      },
+      "defaultPasskeyName": "Chave de acesso"
     },
     "notifications": {
       "noteMentioned": {
@@ -13242,8 +13426,8 @@
         "body": "A TryJobs AI encontrou uma possível correspondência com {names}."
       },
       "scheduledReportFailing": {
-        "title": "Scheduled report keeps failing: {name}",
-        "body": "The last {failures} runs failed. TryJobs keeps retrying; check the schedule in Reports."
+        "title": "O relatório agendado continua falhando: {name}",
+        "body": "As últimas {failures} execuções falharam. O TryJobs continua tentando. Confira o agendamento em Relatórios."
       },
       "jobApprovalRequested": {
         "title": "Aprovação solicitada: {jobTitle}",
@@ -13643,6 +13827,304 @@
         "event": "Evento",
         "pandape_import": "Importação do Pandapé"
       }
+    },
+    "permissions": {
+      "groups": {
+        "jobs": "Vagas",
+        "requisitions": "Requisições",
+        "candidates": "Candidatos",
+        "privacy": "Privacidade",
+        "collaboration": "Colaboração",
+        "documents": "Documentos",
+        "analytics": "Análises",
+        "automations": "Automações",
+        "aiAgents": "Agentes de IA (MCP)",
+        "administration": "Administração"
+      },
+      "items": {
+        "jobs:create": {
+          "label": "Criar vagas"
+        },
+        "jobs:view": {
+          "label": "Ver vagas"
+        },
+        "jobs:edit": {
+          "label": "Editar vagas"
+        },
+        "jobs:delete": {
+          "label": "Excluir vagas",
+          "hint": "Mover vagas para a lixeira"
+        },
+        "jobs:publish": {
+          "label": "Publicar vagas"
+        },
+        "jobs:approve": {
+          "label": "Aprovar vagas",
+          "hint": "Aprovar vagas antes do início do recrutamento"
+        },
+        "hiring_team:manage": {
+          "label": "Gerenciar equipes de contratação"
+        },
+        "requisitions:view": {
+          "label": "Ver requisições"
+        },
+        "requisitions:request": {
+          "label": "Pedir contratações",
+          "hint": "Criar requisições e enviá-las para aprovação"
+        },
+        "requisitions:approve": {
+          "label": "Aprovar requisições",
+          "hint": "Aprovar ou reprovar as requisições atribuídas a você"
+        },
+        "candidates:edit": {
+          "label": "Editar candidatos"
+        },
+        "candidates:view": {
+          "label": "Ver candidatos"
+        },
+        "candidates:reject": {
+          "label": "Rejeitar candidatos",
+          "hint": "Rejeitar ou descartar candidatos no funil, um a um ou em lote"
+        },
+        "candidates:delete": {
+          "label": "Excluir candidatos",
+          "hint": "Mover candidatos para a lixeira, restaurá-los e apagar os dados deles"
+        },
+        "candidates:export": {
+          "label": "Exportar dados de candidatos",
+          "hint": "Baixar arquivos CSV com dados pessoais de candidatos"
+        },
+        "candidates:move": {
+          "label": "Mover no funil"
+        },
+        "dsar:manage": {
+          "label": "Analisar pedidos de privacidade",
+          "hint": "Aprovar ou negar pedidos de exportação e exclusão de dados de candidatos"
+        },
+        "collab:write": {
+          "label": "Notas, avaliações e agendamentos",
+          "hint": "Escrever notas, adicionar fichas de avaliação, agendar entrevistas e enviar e-mails a candidatos"
+        },
+        "interviews:manage": {
+          "label": "Gerenciar entrevistas"
+        },
+        "interviews:feedback": {
+          "label": "Enviar feedback de entrevistas"
+        },
+        "tasks:read": {
+          "label": "Ver tarefas"
+        },
+        "tasks:write": {
+          "label": "Criar e gerenciar tarefas",
+          "hint": "Criar, editar, atribuir, concluir e arquivar tarefas"
+        },
+        "offers:manage": {
+          "label": "Gerenciar propostas",
+          "hint": "Criar, enviar e decidir propostas de emprego"
+        },
+        "offers:approve": {
+          "label": "Aprovar propostas",
+          "hint": "Aprovação interna de uma proposta antes do envio"
+        },
+        "offers:decide": {
+          "label": "Registrar respostas de propostas",
+          "hint": "Marcar uma proposta como aceita, recusada ou retirada"
+        },
+        "templates:manage": {
+          "label": "Gerenciar modelos de e-mail"
+        },
+        "documents:read": {
+          "label": "Ver documentos"
+        },
+        "documents:manage": {
+          "label": "Enviar e gerenciar documentos"
+        },
+        "documents:share": {
+          "label": "Compartilhar documentos",
+          "hint": "Alterar o acesso aos documentos e as restrições por membro"
+        },
+        "reports:read": {
+          "label": "Ver relatórios",
+          "hint": "Ver métricas de recrutamento, funis, origens e tendências de contratação"
+        },
+        "automations:manage": {
+          "label": "Gerenciar automações",
+          "hint": "Criar, editar, ativar, desativar e excluir fluxos de recrutamento"
+        },
+        "mcp:use": {
+          "label": "Conectar agentes de IA",
+          "hint": "Conectar Claude, ChatGPT, Cursor e outros clientes MCP ao TryJobs. Eles agem com as suas próprias permissões, nunca mais que isso"
+        },
+        "mcp:manage": {
+          "label": "Gerenciar o acesso de agentes de IA",
+          "hint": "Ativar ou desativar o MCP no espaço de trabalho, escolher quais clientes podem se conectar e revogar a conexão de qualquer pessoa"
+        },
+        "members:read": {
+          "label": "Ver membros e convites"
+        },
+        "members:invite": {
+          "label": "Convidar membros",
+          "hint": "Enviar e cancelar convites e adicionar usuários existentes"
+        },
+        "members:edit": {
+          "label": "Alterar funções de membros"
+        },
+        "members:remove": {
+          "label": "Remover membros"
+        },
+        "invite_links:manage": {
+          "label": "Gerenciar links de convite"
+        },
+        "settings:edit": {
+          "label": "Editar configurações do espaço de trabalho"
+        },
+        "integrations:manage": {
+          "label": "Gerenciar integrações"
+        },
+        "roles:manage": {
+          "label": "Gerenciar funções e permissões"
+        },
+        "security:manage": {
+          "label": "Gerenciar a segurança do espaço de trabalho",
+          "hint": "Exigência de 2FA, SSO e configurações de segurança"
+        }
+      },
+      "roleDescriptions": {
+        "owner": "Controle total do espaço de trabalho. É a única função que pode tornar alguém proprietário.",
+        "admin": "Acesso total, exceto tornar alguém proprietário. Gerencia membros, funções e configurações.",
+        "recruiter": "Conduz a contratação do início ao fim: vagas, candidatos, entrevistas e propostas.",
+        "hiring_manager": "Analisa e avança candidatos, aprova vagas e registra feedback.",
+        "coordinator": "Agenda entrevistas, gerencia tarefas e move candidatos. Não faz propostas nem exclusões.",
+        "sourcer": "Adiciona e edita candidatos e o banco de talentos. Não muda etapas nem faz propostas.",
+        "interviewer": "Vê apenas candidatos das vagas em que participa e envia feedback de entrevistas.",
+        "viewer": "Acesso somente leitura a vagas, candidatos e relatórios."
+      }
+    },
+    "integrations": {
+      "categories": {
+        "calendar": "Agenda e agendamento",
+        "communication": "Comunicação",
+        "distribution": "Sites de vagas",
+        "automation": "Automação",
+        "signing": "Assinatura",
+        "security": "Segurança"
+      },
+      "items": {
+        "cal": {
+          "description": "Permita que candidatos agendem um horário com a sua equipe.",
+          "detail": "Conecte o Cal.com para que candidatos agendem as próprias entrevistas e os horários entrem direto no seu funil."
+        },
+        "google-calendar": {
+          "description": "Sincronize eventos e a disponibilidade dos entrevistadores.",
+          "detail": "Mantenha as entrevistas e a disponibilidade dos entrevistadores sincronizadas com o Google Calendar em toda a equipe."
+        },
+        "google-meet": {
+          "description": "Gere links de vídeo para todas as entrevistas por vídeo.",
+          "detail": "Conecte o Google para adicionar um link do Google Meet a cada entrevista por vídeo agendada. O Meet usa a mesma conexão do Google Calendar: conecte uma vez e os dois funcionam."
+        },
+        "zoom": {
+          "description": "Adicione links de vídeo às entrevistas agendadas.",
+          "detail": "Crie e gerencie automaticamente reuniões do Zoom para cada entrevista por vídeo agendada."
+        },
+        "outlook-calendar": {
+          "description": "Coordene entrevistas com o Microsoft 365.",
+          "detail": "Coordene entrevistas e disponibilidade com o Microsoft 365 e o Outlook Calendar."
+        },
+        "microsoft-teams": {
+          "description": "Gere links de vídeo para todas as entrevistas por vídeo.",
+          "detail": "Conecte a Microsoft para adicionar um link de reunião do Teams a cada entrevista por vídeo agendada. O Teams usa a mesma conexão do Outlook: conecte uma vez e os dois funcionam."
+        },
+        "jitsi": {
+          "description": "Links de vídeo em servidor próprio para entrevistas.",
+          "detail": "Gere um link exclusivo de sala do Jitsi Meet para cada entrevista por vídeo. Use a sua própria instância ou o meet.jit.si público. Não é preciso conta nem chave de API."
+        },
+        "slack": {
+          "description": "Compartilhe novidades das contratações com a sua equipe.",
+          "detail": "Envie eventos de recrutamento para um canal do Slack e a sua equipe vê novas candidaturas e mudanças de etapa em tempo real."
+        },
+        "outlook": {
+          "description": "Receba as respostas dos candidatos na sua caixa de entrada.",
+          "detail": "Envie e registre e-mails de candidatos pelo Microsoft Outlook e mantenha as respostas vinculadas ao candidato."
+        },
+        "discord": {
+          "description": "Publique novidades das contratações em um canal do Discord.",
+          "detail": "Envie novas candidaturas, mudanças de etapa, contratações e mais para um canal do Discord por um webhook de entrada. Não é preciso OAuth."
+        },
+        "telegram": {
+          "description": "Receba notificações de contratação em um chat do Telegram.",
+          "detail": "Envie eventos de recrutamento para um grupo ou canal do Telegram pelo seu próprio bot. Crie um com o @BotFather em um minuto."
+        },
+        "gmail": {
+          "description": "Envie e registre e-mails de candidatos pelo Gmail.",
+          "detail": "Envie e registre e-mails de candidatos direto do Gmail. Esta integração está a caminho."
+        },
+        "job-feeds": {
+          "name": "Outros sites de vagas",
+          "description": "Um feed para qualquer site de vagas fora desta lista.",
+          "detail": "Um feed público das suas vagas abertas, no formato que a maioria dos sites lê. Envie o endereço a um site que não aparece na lista."
+        },
+        "tryjobs-sign": {
+          "description": "Assinaturas eletrônicas integradas, sem configuração e sempre ativas.",
+          "detail": "O mecanismo de assinatura do próprio TryJobs: candidatos desenham ou digitam a assinatura e a posicionam em documentos e propostas dentro do portal. Sem conta externa e sem chaves de API: já vem no TryJobs e fica conectado por padrão. Escolha-o como canal de envio de propostas ou conecte o DocuSeal abaixo para usar assinatura de terceiros."
+        },
+        "docuseal": {
+          "description": "Envie propostas para assinatura com o DocuSeal em servidor próprio.",
+          "detail": "Conecte a sua instância do DocuSeal para que candidatos assinem a proposta dentro do portal. Ao enviar uma proposta, o TryJobs cria um envio no DocuSeal e o candidato assina na página hospedada pelo DocuSeal. O PDF assinado e o registro de auditoria voltam para a proposta e o status muda automaticamente. Use a URL e o token de API da sua instância: nenhum dado sai da sua infraestrutura."
+        },
+        "turnstile": {
+          "description": "Bloqueie robôs no seu formulário público de candidatura.",
+          "detail": "Adicione o Cloudflare Turnstile, uma alternativa ao CAPTCHA que respeita a privacidade, ao seu formulário público de candidatura. Use as suas próprias chaves do site e secreta; cada envio é verificado no servidor antes de criar o candidato. Não é preciso configurar variáveis de ambiente."
+        },
+        "recaptcha": {
+          "description": "Bloqueie robôs com o reCAPTCHA v2 do Google.",
+          "detail": "Adicione o Google reCAPTCHA v2 ao seu formulário público de candidatura. Use as suas próprias chaves do site e secreta, obtidas no console do reCAPTCHA; cada envio é verificado no servidor antes de criar o candidato. Ativar o reCAPTCHA desativa qualquer outro CAPTCHA em uso."
+        },
+        "hcaptcha": {
+          "description": "Proteção contra robôs com foco em privacidade para o seu formulário.",
+          "detail": "Adicione o hCaptcha, um CAPTCHA com foco em privacidade, ao seu formulário público de candidatura. Use as suas próprias chaves do site e secreta; cada envio é verificado no servidor antes de criar o candidato. Ativar o hCaptcha desativa qualquer outro CAPTCHA em uso."
+        },
+        "zapier": {
+          "name": "Zapier e Make",
+          "description": "Envie eventos do TryJobs para as suas outras ferramentas.",
+          "detail": "Inicie fluxos no Zapier ou no Make a partir de eventos de recrutamento e conecte o TryJobs a milhares de aplicativos."
+        },
+        "webhooks": {
+          "description": "Envie eventos estruturados para os seus próprios serviços.",
+          "detail": "Envie eventos de recrutamento estruturados para os seus próprios serviços com webhooks assinados."
+        }
+      }
+    },
+    "chatMessages": {
+      "open": "Abrir no TryJobs",
+      "jobLive": "“{role}” está no ar",
+      "poweredBy": "{name} · Tecnologia TryJobs",
+      "sentBy": "Enviado pelo TryJobs ATS",
+      "fields": {
+        "role": "Vaga",
+        "status": "Status",
+        "when": "Quando",
+        "scheduledFor": "Estava marcada para",
+        "format": "Formato",
+        "location": "Local"
+      }
+    },
+    "scheduledReport": {
+      "subject": "{name} · Relatório de contratações do TryJobs",
+      "scope": "Últimos {days} dias · dados de {when}",
+      "applications": "Candidaturas recebidas:",
+      "hires": "Contratações:",
+      "timeToHire": "Tempo médio de contratação:",
+      "offerAcceptance": "Aceitação de propostas:",
+      "funnel": "Funil (candidaturas recebidas no período)",
+      "stage": "Etapa",
+      "reached": "Chegaram",
+      "share": "Participação",
+      "stageSla": "Prazo por etapa",
+      "transitions": "Mudanças",
+      "average": "Média",
+      "breached": "Fora do prazo",
+      "noData": "Sem dados",
+      "days": "{count} d"
     }
   },
   "server": {
@@ -13824,7 +14306,7 @@
         "unableToUpdateBoardBranding": "Não foi possível atualizar a identidade visual do painel.",
         "inviteOwnerBlocked": "O papel de Proprietário não pode ser concedido por convite. Convide esta pessoa com outro papel e depois promova-a na lista de membros.",
         "alreadyPendingInvitation": "Este e-mail já tem um convite pendente.",
-        "alreadyMember": "This person is already a member of the workspace. Change their role from the members list.",
+        "alreadyMember": "Esta pessoa já é membro do espaço de trabalho. Altere a função dela na lista de membros.",
         "invalidInvitation": "Este convite não é válido.",
         "unknownRole": "Papel desconhecido.",
         "unableToInviteMember": "Não foi possível convidar o membro.",
@@ -14269,7 +14751,7 @@
           "job": "Vaga",
           "application": "Candidatura",
           "offer": "Proposta",
-          "workspace": "Workspace",
+          "workspace": "Espaço de trabalho",
           "other": "Registro vinculado"
         }
       }
@@ -14883,7 +15365,7 @@
         "onlySentDecide": "Só é possível decidir sobre propostas enviadas.",
         "expiredDecide": "Esta proposta expirou e não pode mais receber uma decisão.",
         "applicationNoLongerActive": "Esta candidatura não está mais ativa. Atualize a página e tente de novo.",
-        "offerChanged": "This offer was changed by another recruiter. Refresh and try again.",
+        "offerChanged": "Esta proposta foi alterada por outra pessoa da equipe. Atualize a página e tente novamente.",
         "cannotWithdraw": "Esta proposta não pode mais ser retirada.",
         "candidateFallback": "Candidato",
         "hiringTeamTitle": "Proposta {decision}: {title}",
@@ -15345,6 +15827,760 @@
         "companyIdRequired": "Preencha o ID da empresa antes de ligar este site.",
         "invalidInput": "Estes dados não são válidos."
       }
+    },
+    "errors": {
+      "the_interview_candidate_or_job_no_longer_exists": "A entrevista, o candidato ou a vaga não existe mais.",
+      "invalid_request": "Solicitação inválida.",
+      "invalid_input": "Dados inválidos.",
+      "check_the_details_and_try_again": "Confira os dados e tente novamente.",
+      "too_many_requests": "Muitas solicitações. Aguarde um momento.",
+      "too_many_requests_try_again_later": "Muitas solicitações. Tente novamente mais tarde.",
+      "too_many_attempts": "Muitas tentativas. Aguarde um momento.",
+      "too_many_attempts_please_try_again_in_a_minute": "Muitas tentativas. Tente novamente em um minuto.",
+      "too_many_attempts_please_try_again_later": "Muitas tentativas. Tente novamente mais tarde.",
+      "unauthorized": "Você precisa entrar para continuar.",
+      "forbidden": "Você não tem permissão para fazer isso.",
+      "not_authenticated": "Você precisa entrar para continuar.",
+      "not_signed_in": "Você precisa entrar para continuar.",
+      "you_do_not_have_permission_to_perform_this_action": "Você não tem permissão para realizar esta ação.",
+      "this_action_is_disabled_in_the_demo": "Esta ação está desativada na demonstração.",
+      "workspace_not_found": "Espaço de trabalho não encontrado.",
+      "workspace_changed_please_try_again": "O espaço de trabalho mudou. Tente novamente.",
+      "invalid_workspace": "Espaço de trabalho inválido.",
+      "workspace_could_not_be_resolved": "Não foi possível identificar o espaço de trabalho.",
+      "workspace_has_no_owner_to_attribute_this_to": "O espaço de trabalho não tem um proprietário a quem atribuir esta ação.",
+      "activity_entity_not_found": "Registro de atividade não encontrado.",
+      "application_not_found": "Candidatura não encontrada.",
+      "application_not_found_for_evaluation": "Candidatura não encontrada para avaliação.",
+      "application_could_not_be_created": "Não foi possível criar a candidatura.",
+      "the_application_could_not_be_created": "Não foi possível criar a candidatura.",
+      "could_not_create_application": "Não foi possível criar a candidatura.",
+      "application_changed_retry_request": "A candidatura foi alterada. Tente novamente.",
+      "application_does_not_belong_to_this_candidate": "A candidatura não pertence a este candidato.",
+      "application_does_not_belong_to_this_workspace": "A candidatura não pertence a este espaço de trabalho.",
+      "application_does_not_belong_to_this_workspace_or_candidate": "A candidatura não pertence a este espaço de trabalho ou candidato.",
+      "application_must_match_the_linked_candidate_and_job": "A candidatura precisa corresponder ao candidato e à vaga vinculados.",
+      "application_must_belong_to_the_candidate_in_this_workspace": "A candidatura precisa pertencer ao candidato neste espaço de trabalho.",
+      "one_or_more_applications_were_not_found": "Uma ou mais candidaturas não foram encontradas.",
+      "candidate_not_found": "Candidato não encontrado.",
+      "candidate_not_found_in_this_workspace": "Candidato não encontrado neste espaço de trabalho.",
+      "candidate_could_not_be_created": "Não foi possível criar o candidato.",
+      "failed_to_create_candidate": "Não foi possível criar o candidato.",
+      "candidate_evaluation_failed": "A avaliação do candidato falhou.",
+      "automatic_evaluation_failed": "A avaliação automática falhou.",
+      "candidate_is_not_assigned_to_a_job": "O candidato não está vinculado a nenhuma vaga.",
+      "candidate_is_not_in_the_talent_pool": "O candidato não está no banco de talentos.",
+      "candidate_does_not_belong_to_this_workspace": "O candidato não pertence a este espaço de trabalho.",
+      "candidate_was_already_anonymized_or_removed": "O candidato já foi anonimizado ou removido.",
+      "a_candidate_with_this_email_already_exists": "Já existe um candidato com este e-mail.",
+      "this_candidate_has_a_hired_application_and_cannot_be_deleted": "Este candidato tem uma candidatura contratada e não pode ser excluído.",
+      "this_candidate_has_already_applied_to_this_job": "Este candidato já se candidatou a esta vaga.",
+      "this_candidate_is_being_created_try_again": "Este candidato está sendo criado. Tente novamente.",
+      "could_not_change_the_owner": "Não foi possível alterar o responsável.",
+      "could_not_load_people": "Não foi possível carregar as pessoas.",
+      "assign_at_most_n_applications_at_a_time": "Atribua no máximo {n1} candidaturas por vez.",
+      "that_person_cannot_see_every_selected_application_so_they_cannot_own_them": "Essa pessoa não tem acesso a todas as candidaturas selecionadas, então não pode ser responsável por elas.",
+      "job_not_found": "Vaga não encontrada.",
+      "job_does_not_belong_to_this_workspace": "A vaga não pertence a este espaço de trabalho.",
+      "job_has_a_pending_approval_request": "A vaga tem um pedido de aprovação pendente.",
+      "this_job_is_not_open_for_applications_only_published_unexpired_jobs_accept_them": "Esta vaga não está aberta para candidaturas. Só vagas publicadas e dentro do prazo aceitam candidaturas.",
+      "this_job_has_no_open_pipeline_stage_to_receive_applications": "Esta vaga não tem uma etapa aberta no funil para receber candidaturas.",
+      "this_job_has_no_open_pipeline_stage_to_move_the_application_into": "Esta vaga não tem uma etapa aberta no funil para onde mover a candidatura.",
+      "this_workspace_requires_an_approved_requisition_before_a_job_is_first_published_create_the_job_f": "Este espaço de trabalho exige uma requisição aprovada antes de publicar uma vaga pela primeira vez. Crie a vaga a partir de uma requisição aprovada.",
+      "job_still_has_n_active_application_s_n_scheduled_interview_s_and_n_open_offer_s_close_the_job_an": "A vaga ainda tem {n1} candidatura(s) ativa(s), {n2} entrevista(s) agendada(s) e {n3} proposta(s) em aberto. Feche a vaga e resolva essas pendências antes de excluí-la.",
+      "you_do_not_have_access_to_this_job": "Você não tem acesso a esta vaga.",
+      "you_are_not_assigned_to_this_job": "Você não faz parte desta vaga.",
+      "you_do_not_have_access_to_this_candidate": "Você não tem acesso a este candidato.",
+      "you_do_not_have_permission_to_view_candidates": "Você não tem permissão para ver candidatos.",
+      "you_do_not_have_access_to_hiring_performance": "Você não tem acesso ao desempenho das contratações.",
+      "the_target_stage_does_not_belong_to_this_applications_job_or_it_is_archived": "A etapa de destino não pertence à vaga desta candidatura ou está arquivada.",
+      "the_target_stage_does_not_belong_to_this_applications_job_or_it_does_not_match_this_outcome": "A etapa de destino não pertence à vaga desta candidatura ou não corresponde a este resultado.",
+      "target_stage_not_found": "Etapa de destino não encontrada.",
+      "target_stage_not_found_for_this_job": "Etapa de destino não encontrada para esta vaga.",
+      "note_could_not_be_created": "Não foi possível criar a nota.",
+      "note_could_not_be_updated": "Não foi possível atualizar a nota.",
+      "note_body_must_be_between_n_and_n_characters": "A nota precisa ter entre {n1} e {n2} caracteres.",
+      "tag_label_must_be_between_n_and_n_characters": "A tag precisa ter entre {n1} e {n2} caracteres.",
+      "a_note_can_mention_up_to_n_workspace_members": "Uma nota pode mencionar até {n1} membros do espaço de trabalho.",
+      "tag_already_exists": "Esta tag já existe.",
+      "tag_not_found": "Tag não encontrada.",
+      "actor_is_not_a_member_of_this_workspace": "Quem realizou a ação não é membro deste espaço de trabalho.",
+      "actor_must_be_a_member_of_this_workspace": "Quem realiza a ação precisa ser membro deste espaço de trabalho.",
+      "task_owner_must_be_a_member_of_this_workspace": "O responsável pela tarefa precisa ser membro deste espaço de trabalho.",
+      "a_workspace_actor_is_required": "É necessário um membro do espaço de trabalho para realizar esta ação.",
+      "user_is_not_a_member_of_this_workspace": "Esta pessoa não é membro deste espaço de trabalho.",
+      "file_could_not_be_saved": "Não foi possível salvar o arquivo.",
+      "import_could_not_be_created": "Não foi possível criar a importação.",
+      "could_not_prepare_the_merge": "Não foi possível preparar a mesclagem.",
+      "could_not_merge_the_candidates": "Não foi possível mesclar os candidatos.",
+      "merging_candidates_needs_permission_to_edit_and_delete_candidates": "Para mesclar candidatos, é preciso ter permissão para editar e excluir candidatos.",
+      "choose_two_different_candidates": "Escolha dois candidatos diferentes.",
+      "image_url_must_use_http_s_or_a_local_path": "A URL da imagem precisa usar http(s) ou um caminho local.",
+      "use_a_valid_hex_color": "Use uma cor hexadecimal válida.",
+      "color_must_be_a_n_digit_hex_code_e_g_n_b": "A cor precisa ser um código hexadecimal de 6 dígitos, como #18181b.",
+      "use_a_full_http_s_link": "Use um link http(s) completo.",
+      "social_links_must_use_http_s": "Os links de redes sociais precisam usar http(s).",
+      "enter_a_valid_http_or_https_link": "Informe um link http ou https válido.",
+      "enter_a_valid_url": "Informe uma URL válida.",
+      "url_must_use_http_or_https": "A URL precisa usar http ou https.",
+      "url_must_use_https": "A URL precisa usar HTTPS.",
+      "this_key_does_not_belong_to_this_workspace": "Esta chave não pertence a este espaço de trabalho.",
+      "api_key_management_requires_a_secret_api_key": "Gerenciar chaves de API exige uma chave de API secreta.",
+      "you_do_not_have_permission_to_manage_developer_settings": "Você não tem permissão para gerenciar as configurações de desenvolvedor.",
+      "at_least_one_valid_scope_is_required": "Selecione pelo menos um escopo válido.",
+      "api_key_not_found": "Chave de API não encontrada.",
+      "subscribe_to_at_least_one_valid_event": "Assine pelo menos um evento válido.",
+      "webhook_delivery_not_found": "Envio de webhook não encontrado.",
+      "document_not_found": "Documento não encontrado.",
+      "document_could_not_be_saved": "Não foi possível salvar o documento.",
+      "legal_hold_could_not_be_created": "Não foi possível aplicar a retenção legal.",
+      "draw_or_choose_a_signature": "Desenhe ou escolha uma assinatura.",
+      "this_document_request_changed_while_it_was_being_reviewed": "Esta solicitação de documento foi alterada durante a análise.",
+      "document_package_could_not_be_created": "Não foi possível criar o pacote de documentos.",
+      "document_requests_could_not_be_created": "Não foi possível criar as solicitações de documentos.",
+      "document_request_not_found": "Solicitação de documento não encontrada.",
+      "invalid_document_upload": "Envio de documento inválido.",
+      "you_do_not_have_permission_to_upload_documents": "Você não tem permissão para enviar documentos.",
+      "evidence_export_could_not_be_created": "Não foi possível gerar a exportação de evidências.",
+      "artifact_not_found": "Arquivo não encontrado.",
+      "version_not_found": "Versão não encontrada.",
+      "generated_document_already_exists_but_could_not_be_read": "O documento gerado já existe, mas não pôde ser lido.",
+      "generated_document_version_could_not_be_saved": "Não foi possível salvar a versão do documento gerado.",
+      "invalid_signature_capture_dimensions": "As dimensões da assinatura capturada são inválidas.",
+      "a_signature_needs_at_least_one_stroke": "A assinatura precisa de pelo menos um traço.",
+      "a_signature_supports_at_most_n_strokes": "A assinatura aceita no máximo {n1} traços.",
+      "invalid_signature_stroke": "Traço de assinatura inválido.",
+      "a_signature_stroke_has_too_many_points": "Um traço da assinatura tem pontos demais.",
+      "type_a_name_to_preview_the_signature": "Digite um nome para visualizar a assinatura.",
+      "keep_the_signature_under_n_characters": "Use menos de {n1} caracteres na assinatura.",
+      "invalid_signature_image": "Imagem de assinatura inválida.",
+      "no_ink_found_in_that_image": "Não encontramos traços nessa imagem.",
+      "could_not_persist_candidate_evaluation": "Não foi possível salvar a avaliação do candidato.",
+      "could_not_enqueue_candidate_evaluation": "Não foi possível agendar a avaliação do candidato.",
+      "interview_not_found": "Entrevista não encontrada.",
+      "interview_could_not_be_created": "Não foi possível criar a entrevista.",
+      "interview_does_not_belong_to_this_application": "A entrevista não pertence a esta candidatura.",
+      "interview_does_not_belong_to_this_workspace": "A entrevista não pertence a este espaço de trabalho.",
+      "interview_must_match_the_linked_candidate_application_and_job": "A entrevista precisa corresponder ao candidato, à candidatura e à vaga vinculados.",
+      "the_application_is_rejected_hired_or_withdrawn_so_no_interview_can_be_scheduled": "A candidatura foi rejeitada, contratada ou retirada, então não é possível agendar entrevistas.",
+      "the_candidate_or_job_for_this_interview_is_no_longer_active": "O candidato ou a vaga desta entrevista não está mais ativo.",
+      "interview_time_must_be_in_the_future": "O horário da entrevista precisa estar no futuro.",
+      "this_interviewer_already_has_an_overlapping_interview": "Este entrevistador já tem outra entrevista nesse horário.",
+      "only_scheduled_interviews_can_be_changed": "Só é possível alterar entrevistas agendadas.",
+      "interview_changed_while_it_was_being_updated_retry_request": "A entrevista foi alterada durante a atualização. Tente novamente.",
+      "an_iana_timezone_is_required_for_a_timezone_less_interview_time": "Informe o fuso horário da entrevista, como America/Sao_Paulo.",
+      "agreement_questions_require_agreement_details": "Perguntas de concordância precisam do texto do termo.",
+      "information_blocks_require_a_description": "Blocos informativos precisam de uma descrição.",
+      "select_questions_require_at_least_one_option": "Perguntas de seleção precisam de pelo menos uma opção.",
+      "add_a_job_title_to_continue": "Informe o título da vaga para continuar.",
+      "maximum_salary_must_be_greater_than_or_equal_to_minimum_salary": "O salário máximo precisa ser maior ou igual ao mínimo.",
+      "the_maximum_salary_must_not_be_below_the_minimum": "O salário máximo não pode ser menor que o mínimo.",
+      "currency_is_required_when_a_salary_amount_is_specified": "Informe a moeda quando houver um valor de salário.",
+      "pay_period_is_required_when_a_salary_amount_is_specified": "Informe o período de pagamento quando houver um valor de salário.",
+      "add_a_readable_description_before_publishing_a_job": "Adicione uma descrição legível antes de publicar a vaga.",
+      "expected_a_non_negative_integer": "Informe um número inteiro igual ou maior que zero.",
+      "embedding_rate_limit_exceeded_try_again_shortly": "Limite de processamento de IA atingido. Tente novamente em instantes.",
+      "the_respond_by_date_cannot_be_in_the_past": "A data limite de resposta não pode estar no passado.",
+      "the_respond_by_date_must_be_on_or_before_the_start_date": "A data limite de resposta precisa ser igual ou anterior à data de início.",
+      "the_new_respond_by_date_must_be_later_than_the_current_one": "A nova data limite de resposta precisa ser posterior à atual.",
+      "currency_must_be_a_valid_iso_n_code_such_as_usd_or_eur": "A moeda precisa ser um código ISO 4217 válido, como BRL ou USD.",
+      "currency_and_salary_period_require_a_salary_amount": "Moeda e período de pagamento exigem um valor de salário.",
+      "you_dont_have_permission_to_view_offers": "Você não tem permissão para ver propostas.",
+      "offer_not_found": "Proposta não encontrada.",
+      "the_candidate_does_not_have_an_email_address": "O candidato não tem um endereço de e-mail.",
+      "only_draft_offers_can_be_sent": "Só é possível enviar propostas em rascunho.",
+      "only_sent_offers_can_be_decided": "Só é possível registrar a resposta de propostas enviadas.",
+      "this_offer_has_expired_and_can_no_longer_be_sent": "Esta proposta expirou e não pode mais ser enviada.",
+      "only_active_applications_can_receive_an_offer": "Só candidaturas ativas podem receber uma proposta.",
+      "could_not_create_the_signature_request_check_the_docuseal_connection_and_try_again": "Não foi possível criar a solicitação de assinatura. Verifique a conexão com o DocuSeal e tente novamente.",
+      "could_not_prepare_the_offer_letter_for_signing": "Não foi possível preparar a carta-proposta para assinatura.",
+      "place_at_least_one_required_signature_field_before_sending_the_offer": "Posicione pelo menos um campo de assinatura obrigatório antes de enviar a proposta.",
+      "this_workspace_requires_approval_for_the_current_terms_before_an_offer_can_be_sent": "Este espaço de trabalho exige a aprovação dos termos atuais antes do envio da proposta.",
+      "this_offer_is_waiting_for_approval": "Esta proposta está aguardando aprovação.",
+      "this_offer_can_no_longer_be_withdrawn": "Esta proposta não pode mais ser retirada.",
+      "offer_changed_refresh_and_try_again": "A proposta foi alterada. Atualize a página e tente novamente.",
+      "approving_offers_needs_the_offers_approve_permission": "Você não tem permissão para aprovar propostas.",
+      "you_cannot_approve_or_reject_your_own_approval_request": "Você não pode aprovar ou reprovar o seu próprio pedido de aprovação.",
+      "a_comment_is_required_to_reject_an_offer": "Escreva um comentário para reprovar a proposta.",
+      "this_workspace_does_not_require_offer_approval": "Este espaço de trabalho não exige aprovação de propostas.",
+      "this_offers_respond_by_date_has_passed": "A data limite de resposta desta proposta já passou.",
+      "only_draft_offers_can_be_sent_for_approval": "Só é possível enviar para aprovação propostas em rascunho.",
+      "this_offer_has_no_pending_approval_request": "Esta proposta não tem um pedido de aprovação pendente.",
+      "this_offer_is_waiting_for_approval_cancel_the_approval_request_before_editing_it": "Esta proposta está aguardando aprovação. Cancele o pedido de aprovação antes de editá-la.",
+      "only_draft_offers_can_be_edited": "Só é possível editar propostas em rascunho.",
+      "this_offer_is_being_sent_wait_for_delivery_before_editing_its_terms": "Esta proposta está sendo enviada. Aguarde o envio antes de editar os termos.",
+      "offer_changed_while_you_were_editing_it_refresh_and_try_again": "A proposta foi alterada enquanto você editava. Atualize a página e tente novamente.",
+      "this_offer_has_expired_and_can_no_longer_be_accepted": "Esta proposta expirou e não pode mais ser aceita.",
+      "this_application_is_no_longer_active_refresh_and_try_again": "Esta candidatura não está mais ativa. Atualize a página e tente novamente.",
+      "use_hh_mm_format": "Use o formato HH:mm.",
+      "start_must_be_before_end": "O início precisa ser antes do fim.",
+      "ranges_cannot_overlap": "Os intervalos não podem se sobrepor.",
+      "at_most_n_ranges_per_day": "No máximo {n1} intervalos por dia.",
+      "choose_one_of_the_supported_email_languages": "Escolha um dos idiomas de e-mail disponíveis.",
+      "an_active_stage_named_q_already_exists_on_this_job_stage_names_must_be_unique": "Já existe uma etapa ativa chamada \"{q1}\" nesta vaga. Os nomes das etapas precisam ser únicos.",
+      "failed_to_upload_file": "Não foi possível enviar o arquivo.",
+      "could_not_prepare_the_upload": "Não foi possível preparar o envio.",
+      "upload_failed": "O envio falhou.",
+      "upload_failed_try_again": "O envio falhou. Tente novamente.",
+      "name_the_reason": "Dê um nome ao motivo.",
+      "keep_it_under_n_characters": "Use menos de {n1} caracteres.",
+      "keep_the_note_under_n_n_characters": "Use menos de {n1}.{n2} caracteres na observação.",
+      "choose_a_delay_of_n_n_n_n_or_n_hours": "Escolha um atraso de {n1}, {n2}, {n3}, {n4} ou {n5} horas.",
+      "could_not_number_the_requisition": "Não foi possível numerar a requisição.",
+      "enter_a_whole_positive_amount": "Informe um valor inteiro e positivo.",
+      "use_a_three_letter_currency_code": "Use um código de moeda de três letras, como BRL.",
+      "use_a_yyyy_mm_dd_date": "Use uma data no formato AAAA-MM-DD.",
+      "feedback_request_not_found": "Solicitação de feedback não encontrada.",
+      "this_feedback_has_already_been_given_or_the_request_was_closed": "Este feedback já foi dado ou a solicitação foi encerrada.",
+      "this_feedback_is_not_overdue_yet": "Este feedback ainda não está atrasado.",
+      "you_cannot_remind_yourself": "Você não pode enviar um lembrete para si.",
+      "a_reminder_was_sent_recently_or_the_limit_of_reminders_was_reached": "Um lembrete foi enviado há pouco tempo ou o limite de lembretes foi atingido.",
+      "could_not_request_feedback": "Não foi possível solicitar o feedback.",
+      "could_not_load_the_request_form": "Não foi possível carregar o formulário de solicitação.",
+      "could_not_cancel_the_request": "Não foi possível cancelar a solicitação.",
+      "choose_at_least_one_teammate": "Escolha pelo menos uma pessoa da equipe.",
+      "ask_at_most_n_people_at_a_time": "Solicite feedback a no máximo {n1} pessoas por vez.",
+      "you_cannot_request_feedback_from_yourself": "Você não pode solicitar feedback a si.",
+      "the_note_is_too_long": "A observação é muito longa.",
+      "the_due_date_must_be_in_the_future": "O prazo precisa estar no futuro.",
+      "everyone_you_ask_needs_access_to_this_job_and_permission_to_give_feedback": "Todas as pessoas escolhidas precisam ter acesso a esta vaga e permissão para dar feedback.",
+      "request_not_found": "Solicitação não encontrada.",
+      "sample_data_was_not_loaded_a_candidate_already_uses_one_of_the_sample_email_addresses_such_as_am": "Os dados de exemplo não foram carregados: um candidato já usa um dos e-mails de exemplo, como amara.okafor@sample.invalid. Renomeie ou remova esse candidato e carregue novamente.",
+      "could_not_save_the_view": "Não foi possível salvar a visualização.",
+      "could_not_rename_the_view": "Não foi possível renomear a visualização.",
+      "could_not_delete_the_view": "Não foi possível excluir a visualização.",
+      "give_the_view_a_name": "Dê um nome à visualização.",
+      "you_can_keep_up_to_n_saved_views_here_delete_one_first": "Você pode manter até {n1} visualizações salvas aqui. Exclua uma antes.",
+      "you_already_have_a_view_with_that_name": "Você já tem uma visualização com esse nome.",
+      "view_not_found": "Visualização não encontrada.",
+      "a_stage_requires_an_application": "Para informar uma etapa, é preciso informar a candidatura.",
+      "an_interview_requires_an_application": "Para informar uma entrevista, é preciso informar a candidatura.",
+      "stage_is_archived_or_does_not_belong_to_the_application_job": "A etapa está arquivada ou não pertence à vaga da candidatura.",
+      "stage_name_does_not_match_stage_id": "O nome da etapa não corresponde à etapa informada.",
+      "unable_to_create_scorecard": "Não foi possível criar a ficha de avaliação.",
+      "you_do_not_have_permission_to_submit_interview_feedback": "Você não tem permissão para enviar feedback de entrevista.",
+      "only_the_interviewers_and_the_hiring_team_of_this_job_can_submit_feedback": "Só os entrevistadores e a equipe de contratação desta vaga podem enviar feedback.",
+      "failed_to_create_task": "Não foi possível criar a tarefa.",
+      "task_could_not_be_created": "Não foi possível criar a tarefa.",
+      "task_not_found": "Tarefa não encontrada.",
+      "waiting_for_the_updater_to_pick_this_up": "Aguardando o atualizador iniciar.",
+      "cancelled_by_an_owner": "Cancelada por um proprietário.",
+      "queued_by_the_automatic_update_window": "Agendada pela janela de atualização automática.",
+      "picked_up_by_the_updater": "Iniciada pelo atualizador.",
+      "the_release_manifest_is_not_valid": "O manifesto da versão não é válido.",
+      "could_not_reach_the_release_channel": "Não foi possível acessar o canal de versões.",
+      "the_google_calendar_was_changed": "A agenda do Google foi trocada.",
+      "google_calendar_was_disconnected": "O Google Calendar foi desconectado.",
+      "jitsi_was_disconnected": "O Jitsi foi desconectado.",
+      "microsoft_was_disconnected": "A Microsoft foi desconectada.",
+      "zoom_was_disconnected": "O Zoom foi desconectado.",
+      "jitsi_instance_returned_n": "A instância do Jitsi respondeu {n1}",
+      "slack_delivery_was_not_queued": "A mensagem do Slack não foi enfileirada.",
+      "no_slack_or_discord_integration_is_configured": "Nenhuma integração com Slack ou Discord está configurada.",
+      "no_telegram_integration_is_configured": "Nenhuma integração com o Telegram está configurada.",
+      "no_discord_integration_is_configured": "Nenhuma integração com o Discord está configurada.",
+      "zoom_is_not_installed": "O Zoom não está instalado.",
+      "zoom_credentials_are_not_configured": "As credenciais do Zoom não estão configuradas.",
+      "zoom_authorization_expired_reconnect_zoom": "A autorização do Zoom expirou. Reconecte o Zoom.",
+      "failed_to_obtain_google_access_token": "Não foi possível obter acesso à conta do Google.",
+      "this_action_is_already_being_processed_please_wait_a_moment": "Esta ação já está sendo processada. Aguarde um momento.",
+      "the_confirmation_worker_timed_out_before_completing_this_action_please_confirm_again": "A confirmação demorou demais e a ação não foi concluída. Confirme novamente.",
+      "could_not_reserve_the_action": "Não foi possível reservar a ação.",
+      "this_confirmation_id_was_already_used_for_a_different_action": "Esta confirmação já foi usada em outra ação.",
+      "this_automation_proposal_is_no_longer_available_to_apply": "Esta proposta de automação não está mais disponível para aplicar.",
+      "resolve_the_proposal_validation_issues_before_applying_it": "Resolva os problemas de validação da proposta antes de aplicá-la.",
+      "simulate_this_proposal_before_applying_it": "Simule esta proposta antes de aplicá-la.",
+      "fix_the_reported_branch_failures_and_simulate_again_before_applying": "Corrija as falhas indicadas nas ramificações e simule novamente antes de aplicar.",
+      "the_selected_application_is_no_longer_available": "A candidatura selecionada não está mais disponível.",
+      "the_candidate_and_application_do_not_match": "O candidato e a candidatura não correspondem.",
+      "the_offer_and_application_do_not_match": "A proposta e a candidatura não correspondem.",
+      "the_destination_stage_is_no_longer_available": "A etapa de destino não está mais disponível.",
+      "the_selected_job_is_no_longer_available": "A vaga selecionada não está mais disponível.",
+      "the_selected_candidate_is_no_longer_available": "O candidato selecionado não está mais disponível.",
+      "the_selected_offer_is_no_longer_available": "A proposta selecionada não está mais disponível.",
+      "only_a_sent_or_expired_offer_can_be_extended": "Só é possível estender propostas enviadas ou expiradas.",
+      "unknown_action": "Ação desconhecida.",
+      "the_action_details_are_invalid": "Os detalhes da ação são inválidos.",
+      "the_action_details_could_not_be_verified": "Não foi possível verificar os detalhes da ação.",
+      "stage_updated": "Etapa atualizada.",
+      "candidate_rejected": "Candidato rejeitado.",
+      "task_created": "Tarefa criada.",
+      "no_task_specified": "Nenhuma tarefa informada.",
+      "nothing_to_change": "Nada para alterar.",
+      "task_updated": "Tarefa atualizada.",
+      "completed_n_open_task_assigned_to_you": "Você concluiu {n1} tarefa aberta atribuída a você.",
+      "completed_n_open_tasks_assigned_to_you": "Você concluiu {n1} tarefas abertas atribuídas a você.",
+      "note_added": "Nota adicionada.",
+      "tag_added": "Tag adicionada.",
+      "offer_drafted": "Rascunho da proposta criado.",
+      "offer_sent": "Proposta enviada.",
+      "offer_marked_accepted": "Proposta marcada como aceita.",
+      "offer_marked_declined": "Proposta marcada como recusada.",
+      "offer_marked_withdrawn": "Proposta marcada como retirada.",
+      "added_to_talent_pool": "Adicionado ao banco de talentos.",
+      "assigned_to_job": "Vinculado à vaga.",
+      "scorecard_added": "Ficha de avaliação adicionada.",
+      "the_candidate_email_changed_review_the_action_again_before_sending": "O e-mail do candidato mudou. Revise a ação antes de enviar.",
+      "email_sent": "E-mail enviado.",
+      "ai_scoring_is_not_configured_for_this_workspace": "A avaliação com IA não está configurada neste espaço de trabalho.",
+      "evaluation_was_not_saved": "A avaliação não foi salva.",
+      "bulk_scoring_failed": "A avaliação em lote falhou.",
+      "automation_proposal_applied_to_a_draft_it_has_not_been_published": "Proposta de automação aplicada a um rascunho. Ela ainda não foi publicada.",
+      "the_failed_automation_run_was_queued_for_a_retryable_step": "A execução com falha voltou para a fila a partir do passo que pode ser repetido.",
+      "the_reconciliation_output_is_not_valid_json": "O resultado da reconciliação não é um JSON válido.",
+      "the_uncertain_automation_action_was_reconciled_as_succeeded": "A ação incerta foi reconciliada como concluída.",
+      "the_uncertain_automation_action_was_reconciled_as_failed": "A ação incerta foi reconciliada como falha.",
+      "the_automation_run_replay_was_queued_from_the_selected_step": "A nova execução foi agendada a partir do passo selecionado.",
+      "owner_assigned": "Responsável atribuído.",
+      "owner_removed": "Responsável removido.",
+      "offer_deadline_extended": "Prazo da proposta estendido.",
+      "the_action_failed_please_try_again": "A ação falhou. Tente novamente.",
+      "this_action_cannot_be_undone": "Esta ação não pode ser desfeita.",
+      "action_undone": "Ação desfeita.",
+      "the_undo_action_failed_please_try_again": "Não foi possível desfazer a ação. Tente novamente.",
+      "the_ai_assistant_is_unavailable_for_scoped_roles": "O assistente de IA não está disponível para funções com acesso restrito.",
+      "chat_request_is_too_large": "A mensagem é grande demais.",
+      "at_least_one_chat_message_is_required": "Escreva uma mensagem.",
+      "chat_history_is_too_large": "O histórico da conversa é grande demais. Inicie uma nova conversa.",
+      "invalid_request_body": "Solicitação inválida.",
+      "youve_reached_the_tryjobs_ai_limit_for_the_demo_try_again_later": "Você atingiu o limite do TryJobs AI na demonstração. Tente novamente mais tarde.",
+      "tryjobs_ai_isnt_available_in_this_demo_right_now": "O TryJobs AI não está disponível nesta demonstração no momento.",
+      "ai_is_not_configured_for_this_workspace": "A IA não está configurada neste espaço de trabalho.",
+      "invalid_chat_messages": "As mensagens da conversa são inválidas.",
+      "rate_limit_exceeded_slow_down_and_try_again_shortly": "Limite de uso atingido. Aguarde e tente novamente em instantes.",
+      "tryjobs_ai_has_reached_todays_demo_limit_try_again_tomorrow": "O TryJobs AI atingiu o limite diário da demonstração. Tente novamente amanhã.",
+      "not_sent_the_application_no_longer_exists": "Não enviado: a candidatura não existe mais.",
+      "not_sent_the_application_is_no_longer_rejected": "Não enviado: a candidatura não está mais rejeitada.",
+      "not_sent_the_application_is_no_longer_active_so_the_stage_update_is_out_of_date": "Não enviado: a candidatura não está mais ativa, então o aviso de etapa ficou desatualizado.",
+      "not_sent_the_candidate_has_since_moved_to_another_stage": "Não enviado: o candidato já foi movido para outra etapa.",
+      "not_sent_this_workspace_does_not_show_application_status_to_candidates": "Não enviado: este espaço de trabalho não mostra o status da candidatura aos candidatos.",
+      "cancelled_the_application_is_no_longer_rejected": "Cancelado: a candidatura não está mais rejeitada.",
+      "automation_email_payload_is_incomplete": "Faltam dados no e-mail da automação.",
+      "the_candidate_is_no_longer_active": "O candidato não está mais ativo.",
+      "email_was_not_sent": "O e-mail não foi enviado.",
+      "missing_candidateemail_in_payload": "Falta o e-mail do candidato.",
+      "missing_owneremail_in_payload": "Falta o e-mail do responsável.",
+      "missing_offerid_in_payload": "Falta a identificação da proposta.",
+      "missing_applicationid_in_payload": "Falta a identificação da candidatura.",
+      "bulk_email_payload_is_incomplete": "Faltam dados no e-mail em massa.",
+      "invalid_native_signature_invitation_payload": "Os dados do convite de assinatura são inválidos.",
+      "invalid_native_signature_notice_payload": "Os dados do aviso de assinatura são inválidos.",
+      "invalid_native_signature_otp_payload": "Os dados do código de assinatura são inválidos.",
+      "email_provider_did_not_accept_the_privacy_request_acknowledgement": "O provedor de e-mail não aceitou a confirmação do pedido de privacidade.",
+      "email_provider_did_not_accept_the_native_signature_invitation": "O provedor de e-mail não aceitou o convite de assinatura.",
+      "email_provider_did_not_accept_the_native_signature_notice": "O provedor de e-mail não aceitou o aviso de assinatura.",
+      "email_provider_did_not_accept_the_native_signature_otp": "O provedor de e-mail não aceitou o código de assinatura.",
+      "email_provider_did_not_accept_the_offer": "O provedor de e-mail não aceitou a proposta.",
+      "email_provider_did_not_accept_the_offer_reminder": "O provedor de e-mail não aceitou o lembrete da proposta.",
+      "email_provider_did_not_accept_the_application_confirmation": "O provedor de e-mail não aceitou a confirmação da candidatura.",
+      "email_provider_did_not_accept_the_recruiter_notification": "O provedor de e-mail não aceitou a notificação ao recrutador.",
+      "email_provider_did_not_accept_the_pipeline_email": "O provedor de e-mail não aceitou o e-mail do funil.",
+      "email_provider_did_not_accept_the_interview_email": "O provedor de e-mail não aceitou o e-mail da entrevista.",
+      "email_provider_did_not_accept_the_interviewer_email": "O provedor de e-mail não aceitou o e-mail ao entrevistador.",
+      "email_provider_did_not_accept_the_withdrawn_offer_email": "O provedor de e-mail não aceitou o e-mail de proposta retirada.",
+      "the_application_is_no_longer_active": "A candidatura não está mais ativa.",
+      "offer_attachments_exceed_the_email_providers_n_mb_limit": "Os anexos da proposta passam do limite de {n1} MB do provedor de e-mail.",
+      "missing_interview_email_recipient_or_context": "Faltam o destinatário ou os dados do e-mail da entrevista.",
+      "missing_interviewer_email_recipient_or_context": "Faltam o destinatário ou os dados do e-mail ao entrevistador.",
+      "missing_withdrawn_offer_email_recipient_or_context": "Faltam o destinatário ou os dados do e-mail de proposta retirada.",
+      "missing_or_invalid_interview_schedule": "O horário da entrevista está ausente ou é inválido.",
+      "the_interview_is_no_longer_scheduled": "A entrevista não está mais agendada.",
+      "mail_delivery_failed": "O envio do e-mail falhou.",
+      "delivery_timed_out_before_the_provider_outcome_was_confirmed_operator_reconciliation_required": "O envio demorou demais e o provedor não confirmou o resultado. É preciso verificar manualmente.",
+      "email_sending_is_not_configured": "O envio de e-mails não está configurado.",
+      "email_delivery_is_not_configured": "O envio de e-mails não está configurado.",
+      "failed_to_send_authentication_email": "Não foi possível enviar o e-mail de autenticação.",
+      "failed_to_send_magic_link_email": "Não foi possível enviar o e-mail com o link de acesso.",
+      "mail_server_host_is_not_allowed_private_and_internal_addresses_are_blocked_unless_tryjobs_allow": "O servidor de e-mail não é permitido. Endereços privados e internos ficam bloqueados, a menos que TRYJOBS_ALLOW_PRIVATE_MAIL_HOSTS=true esteja definido no servidor.",
+      "imap_source_folder_could_not_be_opened": "Não foi possível abrir a pasta de origem no IMAP.",
+      "mail_thread_does_not_belong_to_this_workspace": "A conversa de e-mail não pertence a este espaço de trabalho.",
+      "docuseal_connection_is_unavailable": "A conexão com o DocuSeal não está disponível.",
+      "docuseal_returned_no_submission_id": "O DocuSeal não retornou a identificação do envio.",
+      "docuseal_returned_no_offer_signer": "O DocuSeal não retornou um signatário para a proposta.",
+      "docuseal_returned_no_signed_document_url": "O DocuSeal não retornou o endereço do documento assinado.",
+      "signed_document_could_not_be_saved": "Não foi possível salvar o documento assinado.",
+      "signed_document_version_could_not_be_saved": "Não foi possível salvar a versão do documento assinado.",
+      "signature_envelope_could_not_be_saved": "Não foi possível salvar a solicitação de assinatura.",
+      "invalid_field_placement_page": "A página do campo é inválida.",
+      "field_placement_must_have_a_visible_size": "O campo precisa ter um tamanho visível.",
+      "field_placement_must_stay_inside_the_page": "O campo precisa ficar dentro da página.",
+      "field_text_must_be_between_n_and_n_characters": "O texto do campo precisa ter entre {n1} e {n2} caracteres.",
+      "field_text_contains_unsupported_control_characters": "O texto do campo contém caracteres não aceitos.",
+      "the_source_pdf_is_empty_or_exceeds_the_n_mb_limit": "O PDF está vazio ou passa do limite de {n1} MB.",
+      "the_pdf_has_no_pages": "O PDF não tem páginas.",
+      "signing_rotated_pdf_pages_isnt_supported_yet_re_export_the_file_without_rotation_and_try_again": "Ainda não é possível assinar páginas de PDF giradas. Exporte o arquivo sem rotação e tente novamente.",
+      "signing_rotated_pdf_pages_isnt_supported_yet": "Ainda não é possível assinar páginas de PDF giradas.",
+      "a_document_must_contain_between_n_and_n_field_placements": "O documento precisa ter entre {n1} e {n2} campos.",
+      "the_signature_image_is_empty_or_exceeds_the_n_kb_limit": "A imagem da assinatura está vazia ou passa do limite de {n1} KB.",
+      "the_selected_pdf_page_does_not_exist": "A página selecionada do PDF não existe.",
+      "the_vector_signature_is_invalid": "A assinatura é inválida.",
+      "the_offer_does_not_have_a_frozen_signature_field_layout": "A proposta não tem os campos de assinatura definidos.",
+      "no_signature_placement_was_provided": "Nenhum campo de assinatura foi informado.",
+      "a_submitted_field_does_not_belong_to_this_document": "Um dos campos enviados não pertence a este documento.",
+      "a_submitted_value_targets_a_non_text_field": "Um dos valores enviados é para um campo que não é de texto.",
+      "a_required_signature_field_is_missing_its_signature": "Falta a assinatura em um campo obrigatório.",
+      "the_q_field_is_required": "O campo \"{q1}\" é obrigatório.",
+      "this_signing_request_is_no_longer_awaiting_your_signature": "Esta solicitação não está mais aguardando a sua assinatura.",
+      "this_document_is_no_longer_available_for_signing": "Este documento não está mais disponível para assinatura.",
+      "the_previous_signature_could_not_be_loaded": "Não foi possível carregar a assinatura anterior.",
+      "the_offer_could_not_be_resolved": "Não foi possível localizar a proposta.",
+      "this_offer_or_application_is_no_longer_available_for_signing": "Esta proposta ou candidatura não está mais disponível para assinatura.",
+      "the_document_changed_while_it_was_being_signed": "O documento foi alterado durante a assinatura.",
+      "signing_recipient_could_not_be_resolved": "Não foi possível localizar o signatário.",
+      "the_next_signing_recipient_could_not_be_resolved": "Não foi possível localizar o próximo signatário.",
+      "native_signing_recipient_could_not_be_resolved": "Não foi possível localizar o signatário.",
+      "native_signing_recipient_could_not_be_created": "Não foi possível criar o signatário.",
+      "native_signature_envelope_could_not_be_created": "Não foi possível criar a solicitação de assinatura.",
+      "the_previous_signer_has_not_completed_this_document_yet": "O signatário anterior ainda não concluiu este documento.",
+      "the_signing_order_state_is_invalid_a_later_signer_is_already_marked_complete": "A ordem de assinatura é inválida: um signatário posterior já concluiu.",
+      "invalid_signature_fit": "O ajuste da assinatura é inválido.",
+      "offer_letter_document_could_not_be_created": "Não foi possível criar a carta-proposta.",
+      "this_offer_letter_is_no_longer_available_for_signing": "Esta carta-proposta não está mais disponível para assinatura.",
+      "could_not_create_signing_envelope": "Não foi possível criar a solicitação de assinatura.",
+      "could_not_create_signing_recipient": "Não foi possível criar o signatário.",
+      "could_not_queue_signing_invitation": "Não foi possível enviar o convite de assinatura.",
+      "signing_recipient_changed_while_issuing_reminder": "O signatário mudou durante o envio do lembrete.",
+      "could_not_queue_native_signature_reminder": "Não foi possível enviar o lembrete de assinatura.",
+      "one_or_more_attached_documents_already_has_an_active_signature_request": "Um ou mais documentos anexados já têm uma solicitação de assinatura ativa.",
+      "offer_changed_while_its_signature_request_was_being_created": "A proposta foi alterada enquanto a solicitação de assinatura era criada.",
+      "the_svg_has_invalid_dimensions_or_exceeds_the_allowed_pixel_count": "O SVG tem dimensões inválidas ou passa do tamanho permitido.",
+      "image_conversion_failed": "Não foi possível converter a imagem.",
+      "provider_did_not_complete_the_requested_interview_sync": "O provedor não concluiu a sincronização da entrevista.",
+      "logo_is_too_large": "O logotipo é grande demais.",
+      "logo_must_be_one_of_this_workspaces_uploaded_images": "O logotipo precisa ser uma das imagens enviadas neste espaço de trabalho.",
+      "failed_to_fetch_logo": "Não foi possível carregar o logotipo.",
+      "failed_to_convert_logo": "Não foi possível converter o logotipo.",
+      "forced_on_because_no_other_sign_in_method_is_usable": "Ativado obrigatoriamente porque nenhum outro método de acesso está disponível",
+      "candidate_portal_access_is_unavailable": "O acesso ao portal do candidato não está disponível.",
+      "google_oauth_not_configured": "O acesso com Google não está configurado.",
+      "github_oauth_not_configured": "O acesso com GitHub não está configurado.",
+      "linkedin_oauth_not_configured": "O acesso com LinkedIn não está configurado.",
+      "no_verified_email_on_google_account": "A conta do Google não tem um e-mail verificado.",
+      "no_verified_email_on_github_account": "A conta do GitHub não tem um e-mail verificado.",
+      "no_verified_email_on_linkedin_account": "A conta do LinkedIn não tem um e-mail verificado.",
+      "too_many_upload_requests_try_again_shortly": "Muitos envios em pouco tempo. Tente novamente em instantes.",
+      "invalid_upload_request": "Envio inválido.",
+      "too_many_answers": "Respostas demais.",
+      "could_not_start_the_demo": "Não foi possível iniciar a demonstração.",
+      "could_not_start_the_demo_session": "Não foi possível iniciar a sessão de demonstração.",
+      "missing_ws_parameter": "Falta a identificação do espaço de trabalho.",
+      "google_oauth_credentials_not_configured": "As credenciais OAuth do Google não estão configuradas.",
+      "no_workspace_available_for_this_account": "Nenhum espaço de trabalho disponível para esta conta.",
+      "microsoft_outlook_credentials_not_configured_for_this_workspace": "As credenciais do Microsoft Outlook não estão configuradas neste espaço de trabalho.",
+      "slack_credentials_not_configured_for_this_workspace": "As credenciais do Slack não estão configuradas neste espaço de trabalho.",
+      "no_signed_copy_is_available_for_this_link": "Não há uma cópia assinada disponível neste link.",
+      "verify_the_email_code_to_download_your_copy": "Confirme o código enviado por e-mail para baixar a sua cópia.",
+      "your_copy_is_not_available": "A sua cópia não está disponível.",
+      "signing_link_is_invalid_or_expired": "O link de assinatura é inválido ou expirou.",
+      "the_reason_is_too_long": "O motivo é muito longo.",
+      "verify_the_email_code_before_viewing_this_document": "Confirme o código enviado por e-mail antes de ver este documento.",
+      "verify_the_email_code_before_signing": "Confirme o código enviado por e-mail antes de assinar.",
+      "unsupported_signing_action": "Ação de assinatura não aceita.",
+      "confirm_the_e_sign_disclosure_and_add_your_signature": "Aceite o termo de assinatura eletrônica e adicione a sua assinatura.",
+      "offer_letter_is_not_available": "A carta-proposta não está disponível.",
+      "could_not_prepare_the_offer_letter": "Não foi possível preparar a carta-proposta.",
+      "offer_letter_not_found": "Carta-proposta não encontrada.",
+      "no_passkeys_registered": "Nenhuma chave de acesso cadastrada.",
+      "challenge_expired_or_not_found": "A verificação expirou. Tente novamente.",
+      "passkey_not_found": "Chave de acesso não encontrada.",
+      "verification_failed": "A verificação falhou.",
+      "failed_to_create_session": "Não foi possível iniciar a sessão.",
+      "user_not_found": "Usuário não encontrado.",
+      "confirm_your_identity_with_a_registered_passkey_then_try_again": "Confirme a sua identidade com uma chave de acesso cadastrada e tente novamente.",
+      "portal_not_enabled": "O portal não está ativado.",
+      "unknown_provider": "Provedor desconhecido.",
+      "this_sign_in_method_is_unavailable": "Este método de acesso não está disponível.",
+      "signature_evidence_not_found": "Evidências da assinatura não encontradas.",
+      "offer_is_not_available_for_signing": "A proposta não está disponível para assinatura.",
+      "offer_signature_fields_are_not_available": "Os campos de assinatura da proposta não estão disponíveis.",
+      "could_not_load_signature_fields": "Não foi possível carregar os campos de assinatura.",
+      "could_not_load_offer_letter": "Não foi possível carregar a carta-proposta.",
+      "passkeys_are_not_enabled": "As chaves de acesso não estão ativadas.",
+      "passkey_limit_reached": "Limite de chaves de acesso atingido.",
+      "reports_are_not_available_for_roles_limited_to_specific_jobs": "Relatórios não estão disponíveis para funções limitadas a vagas específicas.",
+      "only_workspace_owners_and_admins_can_manage_scheduled_reports": "Só proprietários e administradores podem gerenciar relatórios agendados.",
+      "request_body_must_be_valid_json": "Solicitação inválida.",
+      "invalid_scheduled_report": "Relatório agendado inválido.",
+      "at_least_one_report_recipient_is_required": "Informe pelo menos um destinatário para o relatório.",
+      "exporting_the_audit_log_requires_an_unrestricted_role_scope": "Para exportar o registro de auditoria, é preciso ter uma função sem restrição de acesso.",
+      "invalid_format": "Formato inválido.",
+      "invalid_severity": "Severidade inválida.",
+      "invalid_filters": "Filtros inválidos.",
+      "the_from_date_must_be_before_the_to_date": "A data inicial precisa ser anterior à data final.",
+      "unable_to_export_audit_logs": "Não foi possível exportar os registros de auditoria.",
+      "setup_is_temporarily_unavailable": "A configuração inicial está temporariamente indisponível.",
+      "invalid_workspace_details": "Os dados do espaço de trabalho são inválidos.",
+      "the_setup_claim_is_missing_or_expired": "A sessão de configuração não existe ou expirou.",
+      "workspace_setup_failed": "A configuração do espaço de trabalho falhou.",
+      "local_uploads_are_disabled": "O envio local de arquivos está desativado.",
+      "invalid_key": "Arquivo inválido.",
+      "unsupported_file_type": "Tipo de arquivo não aceito.",
+      "file_too_large": "O arquivo é grande demais.",
+      "file_is_required": "Selecione um arquivo.",
+      "canvas_not_supported": "O navegador não permite editar a imagem.",
+      "crop_failed": "Não foi possível recortar a imagem.",
+      "signups_are_invite_only_ask_a_workspace_admin_to_invite_you": "O cadastro é só por convite. Peça a um administrador do espaço de trabalho para convidar você.",
+      "this_deployment_already_has_a_workspace": "Esta instalação já tem um espaço de trabalho.",
+      "complete_the_initial_workspace_through_the_protected_setup_flow": "Conclua o espaço de trabalho inicial pelo fluxo de configuração protegido.",
+      "too_many_failed_sign_in_attempts_try_again_in_a_few_minutes_or_reset_your_password": "Muitas tentativas de acesso sem sucesso. Tente novamente em alguns minutos ou redefina a sua senha.",
+      "saml_metadata_must_be_smaller_than_n_kb": "Os metadados SAML precisam ter menos de {n1} KB.",
+      "saml_metadata_must_be_xml_without_a_doctype_declaration": "Os metadados SAML precisam ser um XML sem declaração DOCTYPE.",
+      "saml_metadata_is_not_valid_xml": "Os metadados SAML não são um XML válido.",
+      "saml_metadata_must_include_entityid_a_singlesignonservice_and_a_signing_certificate": "Os metadados SAML precisam incluir entityID, SingleSignOnService e um certificado de assinatura.",
+      "provider_id_must_be_n_n_characters_using_lowercase_letters_numbers_dots_hyphens_or_underscores": "O ID do provedor precisa ter de {n1} a {n2} caracteres, com letras minúsculas, números, pontos, hifens ou sublinhados.",
+      "email_domain_must_be_a_valid_dns_name": "O domínio de e-mail precisa ser um nome DNS válido.",
+      "saml_certificate_must_be_a_valid_pem_encoded_x_n_certificate": "O certificado SAML precisa ser um certificado X.{n1} válido em formato PEM.",
+      "saml_certificate_is_expired_or_not_yet_valid": "O certificado SAML expirou ou ainda não é válido.",
+      "sp_private_key_must_be_a_pem_encoded_private_key": "A chave privada do SP precisa estar em formato PEM.",
+      "sp_private_key_must_be_a_valid_pem_encoded_private_key": "A chave privada do SP precisa ser uma chave válida em formato PEM.",
+      "this_identity_provider_requires_signed_authnrequests_configure_an_sp_private_key": "Este provedor de identidade exige AuthnRequests assinadas. Configure uma chave privada do SP.",
+      "setup_is_not_configured": "A configuração inicial não está habilitada.",
+      "invalid_setup_token": "Token de configuração inválido.",
+      "setup_state_is_unavailable": "O estado da configuração inicial não está disponível.",
+      "setup_has_already_been_completed": "A configuração inicial já foi concluída.",
+      "the_configured_initial_administrator_does_not_match_the_reserved_deployment": "O administrador inicial configurado não corresponde ao desta instalação.",
+      "setup_is_already_reserved_by_another_session": "A configuração inicial já está reservada por outra sessão.",
+      "complete_setup_with_the_initial_administrator_email_before_signing_up": "Conclua a página /setup com o e-mail do administrador inicial antes de se cadastrar.",
+      "setup_has_not_been_claimed": "A configuração inicial ainda não foi iniciada.",
+      "the_setup_claim_is_invalid": "A sessão de configuração é inválida.",
+      "the_setup_claim_has_expired": "A sessão de configuração expirou.",
+      "the_signed_in_account_does_not_match_the_initial_administrator": "A conta conectada não corresponde ao administrador inicial.",
+      "the_authenticated_account_could_not_be_verified": "Não foi possível verificar a conta conectada.",
+      "a_workspace_already_exists": "Já existe um espaço de trabalho.",
+      "unknown_ai_provider": "Provedor de IA desconhecido.",
+      "invalid_endpoint_enter_a_full_url_such_as_https_llm_example_com_v_n": "Endpoint inválido. Informe uma URL completa, como https://llm.example.com/v1.",
+      "endpoint_must_start_with_https": "O endpoint precisa começar com https://.",
+      "remove_the_username_and_password_from_the_endpoint_url": "Remova o usuário e a senha da URL do endpoint.",
+      "local_endpoints_are_disabled_set_tryjobs_allow_local_llm_n_on_the_server_to_use_localhost": "Endpoints locais estão desativados. Defina TRYJOBS_ALLOW_LOCAL_LLM=1 no servidor para usar localhost.",
+      "private_network_endpoints_are_disabled_set_tryjobs_allow_local_llm_n_on_the_server_to_use_a_lan": "Endpoints de rede privada estão desativados. Defina TRYJOBS_ALLOW_LOCAL_LLM=1 no servidor para usar um endereço da rede local.",
+      "endpoint_must_use_https_plain_http_is_only_allowed_for_local_servers": "O endpoint precisa usar https:// (http só é permitido para servidores locais).",
+      "azure_openai_needs_your_resource_endpoint": "O Azure OpenAI precisa do endpoint do seu recurso.",
+      "url_points_to_a_blocked_host": "A URL aponta para um endereço bloqueado.",
+      "hostname_resolves_to_a_blocked_network": "O endereço pertence a uma rede bloqueada.",
+      "custom_outbound_urls_require_the_node_js_deployment": "URLs externas personalizadas exigem a instalação em Node.js.",
+      "invalid_outbound_url": "A URL externa é inválida.",
+      "only_http_s_urls_are_allowed": "Só são permitidas URLs http(s).",
+      "outbound_urls_cannot_contain_credentials": "As URLs externas não podem conter credenciais.",
+      "invalid_logo_url": "A URL do logotipo é inválida.",
+      "only_http_s_logo_urls_are_allowed": "A URL do logotipo precisa usar http(s).",
+      "logo_redirect_limit_exceeded": "A URL do logotipo redireciona vezes demais.",
+      "invalid_webhook_url": "A URL do webhook é inválida.",
+      "webhook_urls_must_use_https": "As URLs de webhook precisam usar HTTPS.",
+      "webhook_urls_cannot_contain_credentials": "As URLs de webhook não podem conter credenciais.",
+      "webhook_redirect_limit_exceeded": "O webhook redireciona vezes demais.",
+      "webhook_redirects_must_stay_on_the_configured_origin": "Os redirecionamentos do webhook precisam ficar no domínio configurado.",
+      "invalid_password": "Senha incorreta.",
+      "invalid_code": "Código inválido.",
+      "email_is_the_same": "O novo e-mail é igual ao atual.",
+      "password_too_short": "A senha é curta demais.",
+      "password_too_long": "A senha é longa demais.",
+      "automation_preview_signing_secret_is_not_configured": "O segredo de assinatura das prévias de automação não está configurado.",
+      "an_existing_automation_proposal_requires_its_current_revision_and_content_hash": "Para alterar uma automação existente, é preciso informar a revisão atual dela.",
+      "this_automation_changed_before_the_proposal_was_prepared_reload_its_draft_and_prepare_a_new_prop": "Esta automação mudou antes de a proposta ficar pronta. Recarregue o rascunho e prepare uma nova proposta.",
+      "automation_proposal_could_not_be_saved": "Não foi possível salvar a proposta de automação.",
+      "automation_proposal_not_found": "Proposta de automação não encontrada.",
+      "only_a_prepared_proposal_can_be_simulated": "Só é possível simular uma proposta preparada.",
+      "a_simulation_trigger_must_be_a_json_object": "O gatilho da simulação precisa ser um objeto JSON.",
+      "simulate_this_automation_proposal_before_applying_it_run_simulateautomationproposal_with_a_repre": "Simule esta proposta de automação com um gatilho representativo antes de aplicá-la.",
+      "this_proposals_graph_changed_since_it_was_last_simulated_simulate_it_again_before_applying": "O fluxo desta proposta mudou desde a última simulação. Simule novamente antes de aplicar.",
+      "the_automation_proposals_simulation_failed_fix_the_reported_branch_failures_and_simulate_again_b": "A simulação da proposta falhou. Corrija as falhas indicadas nas ramificações e simule novamente antes de aplicar.",
+      "a_fresh_server_preview_is_required_before_applying_this_automation_proposal": "É preciso gerar uma nova prévia antes de aplicar esta proposta de automação.",
+      "this_proposal_has_already_been_applied": "Esta proposta já foi aplicada.",
+      "this_proposal_is_no_longer_available_to_apply": "Esta proposta não está mais disponível para aplicar.",
+      "fix_the_proposal_validation_issues_before_applying_it": "Corrija os problemas de validação da proposta antes de aplicá-la.",
+      "another_confirmation_is_already_applying_this_proposal": "Outra confirmação já está aplicando esta proposta.",
+      "proposal_apply_receipt_could_not_be_finalized": "Não foi possível concluir a aplicação da proposta.",
+      "node_ids_must_be_alphanumeric": "Os identificadores dos passos precisam ser alfanuméricos.",
+      "erase_candidate_data_requires_an_approval_step_on_every_path_to_this_action_or_set_executionmode": "Apagar dados do candidato exige um passo de aprovação em todos os caminhos até esta ação, ou o modo automático com a retenção de dados ativada no espaço de trabalho.",
+      "automatic_erasure_requires_a_literal_executionmode_of_automatic": "Para apagar dados automaticamente, o modo de execução precisa estar definido como automático.",
+      "name_this_recipe_before_publishing": "Dê um nome à automação antes de publicar.",
+      "add_at_least_one_action_before_publishing": "Adicione pelo menos uma ação antes de publicar.",
+      "a_workflow_must_have_at_least_one_action": "O fluxo precisa ter pelo menos uma ação.",
+      "a_workflow_can_have_at_most_n_actions": "O fluxo pode ter no máximo {n1} ações.",
+      "workflow_run_not_found": "Execução não encontrada.",
+      "the_action_input_is_invalid": "Os dados da ação são inválidos.",
+      "invalid_action_config": "A configuração da ação é inválida.",
+      "the_workflow_actor_no_longer_has_the_required_permission": "Quem criou o fluxo não tem mais a permissão necessária.",
+      "the_action_returned_a_non_json_output": "A ação retornou um resultado que não é JSON.",
+      "the_action_output_did_not_satisfy_its_versioned_contract": "O resultado da ação não tem o formato esperado.",
+      "choose_between_one_and_fifty_assignees": "Escolha entre uma e cinquenta pessoas.",
+      "this_approval_is_no_longer_waiting": "Esta aprovação não está mais pendente.",
+      "this_approval_has_expired": "Esta aprovação expirou.",
+      "approval_definition_could_not_be_resolved": "Não foi possível localizar a definição da aprovação.",
+      "this_approval_is_being_updated_by_another_worker": "Esta aprovação está sendo atualizada por outro processo.",
+      "every_assignee_must_be_an_active_workspace_member": "Todas as pessoas precisam ser membros ativos do espaço de trabalho.",
+      "the_approval_changed_before_it_could_be_reassigned": "A aprovação mudou antes de ser reatribuída.",
+      "add_a_reconciliation_note_between_n_and_n_n_characters": "Escreva uma observação de {n1} a {n2}.{n3} caracteres.",
+      "the_provider_reference_cannot_exceed_n_characters": "A referência do provedor não pode passar de {n1} caracteres.",
+      "the_reconciliation_output_must_be_valid_json": "O resultado da reconciliação precisa ser um JSON válido.",
+      "the_reconciliation_output_is_too_large": "O resultado da reconciliação é grande demais.",
+      "this_uncertain_run_is_no_longer_awaiting_reconciliation": "Esta execução incerta não está mais aguardando reconciliação.",
+      "only_uncertain_external_action_nodes_can_be_reconciled_here": "Aqui só é possível reconciliar ações externas com resultado incerto.",
+      "the_uncertain_attempt_evidence_is_missing": "Faltam as evidências da tentativa incerta.",
+      "the_uncertain_attempt_changed_before_reconciliation_completed": "A tentativa incerta mudou antes do fim da reconciliação.",
+      "the_uncertain_node_changed_before_reconciliation_completed": "O passo incerto mudou antes do fim da reconciliação.",
+      "the_run_changed_before_it_could_be_resumed": "A execução mudou antes de ser retomada.",
+      "workflow_creator_no_longer_has_access_to_this_workspace": "Quem criou o fluxo não tem mais acesso a este espaço de trabalho.",
+      "workflow_creator_no_longer_has_workspace_access": "Quem criou o fluxo não tem mais acesso ao espaço de trabalho.",
+      "workflow_creator_lacks_the_q_permission": "Quem criou o fluxo não tem a permissão {q1}.",
+      "the_payload_schema_must_be_a_json_object": "O esquema do payload precisa ser um objeto JSON.",
+      "the_root_payload_schema_must_accept_a_json_object": "O esquema principal do payload precisa aceitar um objeto JSON.",
+      "the_payload_schema_is_too_complex_reduce_its_nesting_or_number_of_rules": "O esquema do payload é complexo demais. Reduza os níveis ou o número de regras.",
+      "the_payload_schema_must_contain_valid_json_values_only": "O esquema do payload só pode conter valores JSON válidos.",
+      "the_payload_schema_must_be_n_kb_or_smaller": "O esquema do payload pode ter no máximo {n1} KB.",
+      "webhook_payload_must_be_n_kb_or_smaller_and_contain_bounded_json_values": "O payload do webhook pode ter no máximo {n1} KB e valores JSON de tamanho limitado.",
+      "webhook_payload_must_be_a_json_object": "O payload do webhook precisa ser um objeto JSON.",
+      "webhook_payload_must_be_a_valid_json_object": "O payload do webhook precisa ser um objeto JSON válido.",
+      "enter_valid_json_for_the_webhook_payload": "Informe um JSON válido para o payload do webhook.",
+      "run_exhausted_its_retry_budget_after_becoming_stale": "A execução ficou parada e esgotou as novas tentativas.",
+      "run_lease_expired_queued_for_retry": "A execução expirou e voltou para a fila.",
+      "workspace_automation_policy_deferred_this_action": "A política de automação do espaço de trabalho adiou esta ação.",
+      "external_action_rate_limit_exceeded_retrying_later": "Limite de ações externas atingido. Haverá uma nova tentativa mais tarde.",
+      "workspace_automations_are_paused": "As automações do espaço de trabalho estão pausadas.",
+      "action_failed_unexpectedly": "A ação falhou inesperadamente.",
+      "retryable_action_failed": "A ação falhou e pode ser repetida.",
+      "ai_job_failed": "A tarefa de IA falhou.",
+      "the_durable_automation_job_expired_before_completion": "A tarefa da automação expirou antes de terminar.",
+      "the_selected_interview_is_not_available_in_this_workspace": "A entrevista selecionada não está disponível neste espaço de trabalho.",
+      "the_selected_interview_does_not_match_the_effective_application_target": "A entrevista selecionada não corresponde à candidatura da automação.",
+      "the_selected_offer_is_not_available_in_this_workspace": "A proposta selecionada não está disponível neste espaço de trabalho.",
+      "the_selected_offer_does_not_match_the_effective_application_target": "A proposta selecionada não corresponde à candidatura da automação.",
+      "the_selected_application_is_not_available_in_this_workspace": "A candidatura selecionada não está disponível neste espaço de trabalho.",
+      "the_selected_candidate_does_not_belong_to_the_selected_application": "O candidato selecionado não pertence à candidatura selecionada.",
+      "the_selected_job_does_not_match_the_selected_application": "A vaga selecionada não corresponde à candidatura selecionada.",
+      "the_selected_candidate_is_not_available_in_this_workspace": "O candidato selecionado não está disponível neste espaço de trabalho.",
+      "provide_tostageid_tostagekind_or_tostagename": "Informe a etapa de destino.",
+      "no_application_in_trigger_payload": "O gatilho não informou uma candidatura.",
+      "no_application_in_trigger_payload_or_target": "Nem o gatilho nem o destino informaram uma candidatura.",
+      "no_candidate_in_trigger_payload": "O gatilho não informou um candidato.",
+      "no_candidate_in_trigger_payload_or_target": "Nem o gatilho nem o destino informaram um candidato.",
+      "failed_to_score_candidate_with_ai": "Não foi possível avaliar o candidato com IA.",
+      "automatic_candidate_erasure_requires_workspace_data_retention_to_be_enabled_in_settings": "Para apagar candidatos automaticamente, ative a retenção de dados nas configurações do espaço de trabalho.",
+      "invalid_task_references": "As referências da tarefa são inválidas.",
+      "the_document_template_snapshot_does_not_match_its_template_id": "A cópia do modelo de documento não corresponde ao modelo.",
+      "choose_a_reusable_document_template_or_provide_a_title_and_content": "Escolha um modelo de documento ou informe um título e um conteúdo.",
+      "document_template_not_found": "Modelo de documento não encontrado.",
+      "a_document_template_or_title_and_content_are_required": "É preciso um modelo de documento, ou um título e um conteúdo.",
+      "choose_a_document_or_bind_an_uploaded_document_request_but_not_both": "Escolha um documento ou vincule uma solicitação de documento enviada, mas não os dois.",
+      "no_candidate_recipient_found_for_signature": "Nenhum candidato encontrado para assinar.",
+      "signature_documents_must_target_an_application_and_candidate": "Documentos para assinatura precisam de uma candidatura e de um candidato.",
+      "the_workflow_target_application_does_not_belong_to_its_candidate": "A candidatura da automação não pertence ao candidato dela.",
+      "the_document_request_belongs_to_a_different_workflow_target": "A solicitação de documento pertence a outra candidatura.",
+      "the_requested_document_has_not_been_uploaded_yet_or_was_declined": "O documento solicitado ainda não foi enviado ou foi recusado.",
+      "a_document_is_required_for_signature": "É preciso um documento para a assinatura.",
+      "the_document_is_not_associated_with_the_workflow_application": "O documento não está associado à candidatura da automação.",
+      "signature_invitation_failed": "O convite de assinatura falhou.",
+      "choose_a_video_interview_to_select_a_meeting_provider": "Escolha uma entrevista por vídeo para selecionar um provedor de reunião.",
+      "enter_the_external_meeting_url": "Informe a URL da reunião externa.",
+      "an_application_and_candidate_are_required": "É preciso uma candidatura e um candidato.",
+      "interview_could_not_be_scheduled": "Não foi possível agendar a entrevista.",
+      "an_interview_is_required": "É preciso uma entrevista.",
+      "interview_could_not_be_rescheduled": "Não foi possível reagendar a entrevista.",
+      "interview_could_not_be_canceled": "Não foi possível cancelar a entrevista.",
+      "offer_could_not_be_created": "Não foi possível criar a proposta.",
+      "an_offer_is_required": "É preciso uma proposta.",
+      "offer_could_not_be_sent": "Não foi possível enviar a proposta.",
+      "chat_notification_failed": "A notificação no chat falhou.",
+      "telegram_delivery_failed": "O envio pelo Telegram falhou.",
+      "discord_delivery_failed": "O envio pelo Discord falhou.",
+      "alert_links_must_be_internal_tryjobs_paths_or_workflow_templates": "Os links do alerta precisam ser caminhos internos do TryJobs ou variáveis do fluxo.",
+      "alert_recipient_is_not_a_member_of_this_workspace": "O destinatário do alerta não é membro deste espaço de trabalho.",
+      "alert_recipient_cannot_access_this_candidate": "O destinatário do alerta não tem acesso a este candidato.",
+      "alert_links_must_resolve_to_an_internal_tryjobs_path": "Os links do alerta precisam levar a um caminho interno do TryJobs.",
+      "no_recipient_email_found_for_candidate": "O candidato não tem um e-mail de destino.",
+      "emails_can_only_be_sent_to_the_candidate_or_to_a_member_of_this_workspace": "Os e-mails só podem ser enviados ao candidato ou a um membro deste espaço de trabalho.",
+      "choose_an_email_template_or_write_a_subject_and_body": "Escolha um modelo de e-mail ou escreva um assunto e um texto.",
+      "referenced_email_template_not_found": "Modelo de e-mail não encontrado.",
+      "email_subject_and_body_are_required": "Informe o assunto e o texto do e-mail.",
+      "cal_com_is_not_configured_add_and_enable_a_booking_url_in_settings_integrations": "O Cal.com não está configurado. Adicione e ative uma URL de agendamento em Configurações → Integrações.",
+      "the_configured_cal_com_booking_url_is_invalid": "A URL de agendamento do Cal.com é inválida.",
+      "the_cal_com_booking_url_must_use_https": "A URL de agendamento do Cal.com precisa usar HTTPS.",
+      "http_response_exceeded_the_n_byte_limit": "A resposta HTTP passou do limite de {n1} bytes.",
+      "the_schedule_has_no_creator_on_record_recreate_it_as_a_workspace_owner_or_admin": "O agendamento não tem um criador registrado. Recrie-o como proprietário ou administrador.",
+      "the_schedules_creator_is_no_longer_a_member_of_this_workspace": "Quem criou o agendamento não é mais membro deste espaço de trabalho.",
+      "the_schedules_creator_no_longer_has_report_access": "Quem criou o agendamento não tem mais acesso aos relatórios.",
+      "the_schedules_creator_is_limited_to_specific_jobs_reports_are_only_sent_for_unrestricted_roles": "Quem criou o agendamento só tem acesso a vagas específicas. Os relatórios só são enviados para funções sem restrição.",
+      "a_candidate_whose_data_was_already_anonymized_cannot_be_merged": "Não é possível mesclar um candidato cujos dados já foram anonimizados.",
+      "one_of_these_candidates_has_an_open_privacy_request_finish_it_before_merging": "Um destes candidatos tem um pedido de privacidade em aberto. Conclua-o antes de mesclar.",
+      "both_candidates_have_an_application_in_progress_for_q_reject_or_withdraw_one_of_them_first": "Os dois candidatos têm uma candidatura em andamento para \"{q1}\". Rejeite ou retire uma delas antes.",
+      "one_of_these_candidates_has_applications_on_jobs_you_cannot_access_so_you_cannot_merge_them": "Um destes candidatos tem candidaturas em vagas às quais você não tem acesso, então você não pode mesclá-los.",
+      "feedback_for_this_interview_opens_once_the_interview_has_ended": "O feedback desta entrevista será liberado quando ela terminar.",
+      "this_interview_was_canceled_or_the_candidate_did_not_show_up_so_it_takes_no_feedback": "Esta entrevista foi cancelada ou o candidato não compareceu, então ela não recebe feedback.",
+      "offers_can_only_be_created_once_the_application_is_at_an_offer_stage_move_it_to_the_offer_stage": "Só é possível criar propostas quando a candidatura está em uma etapa de proposta. Mova a candidatura para essa etapa antes.",
+      "an_active_offer_draft_already_exists_for_this_application": "Já existe um rascunho de proposta para esta candidatura.",
+      "an_active_offer_sent_already_exists_for_this_application": "Já existe uma proposta enviada para esta candidatura.",
+      "the_signature_request_for_an_open_offer_could_not_be_revoked_so_the_offer_is_still_active_try_ag": "Não foi possível revogar a solicitação de assinatura de uma proposta em aberto, então ela continua ativa. Tente novamente ou retire a proposta antes.",
+      "hiring_needs_an_accepted_offer_on_this_application_to_hire_without_an_offer_give_a_reason_withou": "Para contratar, esta candidatura precisa de uma proposta aceita. Para contratar sem proposta, informe um motivo.",
+      "hire_a_candidate_through_one_application_at_a_time_the_selection_contains_more_than_one_applicat": "Contrate cada candidato por uma única candidatura: a seleção tem mais de uma candidatura da mesma pessoa, e contratar por uma retira as outras.",
+      "feedback_can_only_be_requested_while_the_application_is_active": "Só é possível solicitar feedback enquanto a candidatura está ativa.",
+      "application_changed_by_another_recruiter_refresh_and_try_again": "A candidatura foi alterada por outra pessoa da equipe. Atualize a página e tente novamente.",
+      "candidate_is_already_in_the_pool": "O candidato já está no banco de talentos.",
+      "not_sent_this_address_bounced_earlier_so_the_workspace_stopped_emailing_it": "Não enviado: este endereço já devolveu um e-mail, então o espaço de trabalho parou de enviar para ele.",
+      "not_sent_this_recipient_marked_an_earlier_email_as_spam_so_the_workspace_stopped_emailing_it": "Não enviado: este destinatário marcou um e-mail anterior como spam, então o espaço de trabalho parou de enviar para ele.",
+      "not_sent_this_recipient_unsubscribed_from_bulk_and_automated_email": "Não enviado: este destinatário cancelou o recebimento de e-mails em massa e automáticos.",
+      "not_sent_this_address_is_on_the_workspace_suppression_list": "Não enviado: este endereço está na lista de supressão do espaço de trabalho.",
+      "not_sent_the_recipient_is_sample_data_sample_data_never_receives_email": "Não enviado: o destinatário é um dado de exemplo. Dados de exemplo nunca recebem e-mails.",
+      "this_recipient_is_sample_data_sample_candidates_cannot_receive_email": "Este destinatário é um dado de exemplo. Candidatos de exemplo não recebem e-mails.",
+      "the_provider_accepted_this_email_but_its_delivery_record_could_not_be_saved_so_the_row_is_held_a": "O provedor aceitou este e-mail, mas não foi possível salvar o registro do envio. Ele ficou retido e não foi enviado novamente.",
+      "delivery_outcome_unknown_the_mail_server_stopped_responding_after_the_message_was_handed_over_it": "Resultado do envio desconhecido: o servidor de e-mail parou de responder depois de receber a mensagem. Ela não foi enviada novamente. Confira a pasta de enviados antes de tentar de novo pelo registro de envios.",
+      "offer_terms_changed_after_the_send_request_no_email_was_delivered": "Os termos da proposta mudaram depois do pedido de envio. Nenhum e-mail foi enviado.",
+      "the_offer_is_no_longer_waiting_for_an_answer": "A proposta não está mais aguardando resposta.",
+      "the_interview_was_moved_after_this_email_was_queued": "A entrevista foi reagendada depois que este e-mail entrou na fila.",
+      "cancelled_the_application_changed_before_this_email_was_sent": "Cancelado: a candidatura mudou antes do envio deste e-mail.",
+      "the_recipients_mail_server_rejected_the_message": "O servidor de e-mail do destinatário recusou a mensagem.",
+      "the_recipient_marked_the_message_as_spam": "O destinatário marcou a mensagem como spam.",
+      "recipient_is_on_the_suppression_list_bounce": "O destinatário está na lista de supressão porque um e-mail anterior foi devolvido.",
+      "recipient_is_on_the_suppression_list_complaint": "O destinatário está na lista de supressão porque marcou um e-mail como spam.",
+      "recipient_is_on_the_suppression_list_unsubscribe": "O destinatário está na lista de supressão porque cancelou a inscrição.",
+      "recipient_is_on_the_suppression_list_manual": "O destinatário está na lista de supressão do espaço de trabalho.",
+      "tryjobs_is_now_running_n_n_n": "O TryJobs agora está na versão {n1}.{n2}.{n3}.",
+      "the_updater_stopped_reporting_check_q_on_the_host": "O atualizador parou de responder. Verifique com {q1} no servidor.",
+      "no_updater_picked_this_request_up_within_a_day": "Nenhum atualizador iniciou este pedido em um dia.",
+      "could_not_prepare_the_document_upload": "Não foi possível preparar o envio do documento.",
+      "could_not_upload_the_document": "Não foi possível enviar o documento.",
+      "workflow_definition_was_deleted": "O fluxo foi excluído.",
+      "trigger_filter_did_not_match": "O filtro do gatilho não correspondeu.",
+      "conditions_did_not_match": "As condições não foram atendidas.",
+      "automated_evaluations_cannot_reject_applicants_human_review_is_required": "Avaliações automáticas não podem rejeitar candidatos. É preciso uma revisão humana.",
+      "workflow_has_no_creator_cannot_run_as_anyone": "O fluxo não tem um criador, então não pode ser executado.",
+      "stored_credentials_cannot_be_decrypted_check_the_encryption_key": "Não foi possível ler as credenciais salvas. Verifique a chave de criptografia.",
+      "the_interview_time_has_already_passed": "O horário da entrevista já passou.",
+      "the_provider_is_no_longer_connected": "O provedor não está mais conectado.",
+      "one_or_more_interview_provider_effects_are_still_pending": "Uma ou mais sincronizações da entrevista ainda estão pendentes.",
+      "zoom_refresh_token_is_missing_reconnect_zoom": "Falta a autorização do Zoom. Reconecte o Zoom.",
+      "the_uploaded_file_is_not_a_supported_image": "O arquivo enviado não é uma imagem aceita.",
+      "image_not_found": "Imagem não encontrada.",
+      "could_not_complete_the_signature": "Não foi possível concluir a assinatura.",
+      "oauth_unavailable": "Este método de acesso não está disponível.",
+      "mailbox_synchronization_failed": "A sincronização da caixa de e-mail falhou.",
+      "attachment_sync_failed": "A sincronização dos anexos falhou.",
+      "too_many_authentication_requests_please_try_again_later": "Muitas tentativas de acesso. Tente novamente mais tarde.",
+      "exporting_audit_logs_requires_the_review_privacy_requests_and_manage_security_permissions": "Para exportar registros de auditoria, é preciso ter as permissões de analisar pedidos de privacidade e de gerenciar a segurança.",
+      "exporting_consent_records_requires_the_review_privacy_requests_permission": "Para exportar registros de consentimento, é preciso ter a permissão de analisar pedidos de privacidade.",
+      "unauthorized_please_log_in_first": "Você precisa entrar para continuar.",
+      "google_did_not_grant_access_please_try_again": "O Google não concedeu o acesso. Tente novamente.",
+      "microsoft_did_not_grant_access_please_try_again": "A Microsoft não concedeu o acesso. Tente novamente.",
+      "slack_did_not_grant_access_please_try_again": "O Slack não concedeu o acesso. Tente novamente.",
+      "zoom_did_not_grant_access_please_try_again": "O Zoom não concedeu o acesso. Tente novamente.",
+      "missing_code_or_state_from_google": "O Google não enviou os dados da autorização.",
+      "missing_code_or_state_from_microsoft": "A Microsoft não enviou os dados da autorização.",
+      "missing_code_or_state_from_slack": "O Slack não enviou os dados da autorização.",
+      "missing_code_or_state_from_zoom": "O Zoom não enviou os dados da autorização.",
+      "you_do_not_have_permission_to_manage_integrations": "Você não tem permissão para gerenciar integrações.",
+      "invalid_state_please_try_again": "A autorização é inválida. Tente novamente.",
+      "unknown_or_already_used_state_please_try_again": "Esta autorização já foi usada ou não é conhecida. Tente novamente.",
+      "state_provider_mismatch_please_try_again": "A autorização não corresponde ao provedor. Tente novamente.",
+      "state_actor_mismatch_please_try_again": "A autorização foi iniciada por outra conta. Tente novamente.",
+      "state_already_used_please_try_again": "Esta autorização já foi usada. Tente novamente.",
+      "state_expired_please_try_again": "A autorização expirou. Tente novamente.",
+      "no_refresh_token_received_please_revoke_access_at_myaccount_google_com_permissions_and_try_again": "O Google não enviou a autorização permanente. Revogue o acesso em myaccount.google.com/permissions e tente novamente.",
+      "microsoft_credentials_not_found_for_this_workspace": "As credenciais da Microsoft não foram encontradas neste espaço de trabalho.",
+      "slack_credentials_not_found_for_this_workspace": "As credenciais do Slack não foram encontradas neste espaço de trabalho.",
+      "zoom_credentials_not_found_for_this_workspace": "As credenciais do Zoom não foram encontradas neste espaço de trabalho.",
+      "zoom_credentials_not_configured_for_this_workspace": "As credenciais do Zoom não estão configuradas neste espaço de trabalho.",
+      "slack_token_exchange_timed_out_please_try_again": "O Slack demorou demais para responder. Tente novamente.",
+      "token_exchange_failed_please_try_again": "Não foi possível concluir a autorização. Tente novamente.",
+      "failed_to_fetch_zoom_account_info": "Não foi possível carregar os dados da conta do Zoom."
     }
   },
   "careerPagePresets": {

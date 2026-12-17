@@ -20,29 +20,17 @@ describe("locale request configuration", () => {
     getHeader.mockReset();
     careerLocale.mockReset();
     careerLocale.mockResolvedValue(null);
-    vi.stubEnv("DEMO_MODE", "");
   });
-  it("uses English for missing or invalid preferences", async () => {
-    expect((await configure()).locale).toBe("en");
+  it("uses Portuguese for missing or invalid preferences", async () => {
+    expect((await configure()).locale).toBe("pt-BR");
     getCookie.mockReturnValue({ value: "../../es" });
-    expect((await configure()).locale).toBe("en");
+    expect((await configure()).locale).toBe("pt-BR");
   });
-  it("falls back to Accept-Language when no cookie is set", async () => {
-    getHeader.mockReturnValue("de-DE,de;q=0.9");
-    expect((await configure()).locale).toBe("de");
+  it("ignores the browser's language until the person picks one", async () => {
+    getHeader.mockReturnValue("en-US,en;q=0.9");
+    expect((await configure()).locale).toBe("pt-BR");
     getCookie.mockReturnValue({ value: "fr" });
     expect((await configure()).locale).toBe("fr");
-  });
-  it("ignores Accept-Language in demo mode unless a language was picked", async () => {
-    vi.stubEnv("DEMO_MODE", "true");
-    try {
-      getHeader.mockReturnValue("es-ES,es;q=0.9");
-      expect((await configure()).locale).toBe("en");
-      getCookie.mockReturnValue({ value: "es" });
-      expect((await configure()).locale).toBe("es");
-    } finally {
-      vi.unstubAllEnvs();
-    }
   });
   it.each(["en", "es", "pt-BR", "de", "fr", "nl-NL"])("loads %s", async (locale) => {
     getCookie.mockReturnValue({ value: locale });
@@ -72,8 +60,9 @@ describe("locale request configuration", () => {
   });
   it("keeps the visitor's language outside career pages", async () => {
     getHeader.mockImplementation((name: string) =>
-      name === "x-tryjobs-pathname" ? "/portal/login" : "es-ES,es;q=0.9",
+      name === "x-tryjobs-pathname" ? "/portal/login" : null,
     );
+    getCookie.mockReturnValue({ value: "es" });
     expect((await configure()).locale).toBe("es");
   });
 });

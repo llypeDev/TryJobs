@@ -17,6 +17,7 @@ import { requireApplicationPermission, requirePermission } from "@/features/work
 import { createLogger } from "@/lib/logger";
 
 import { assignApplicationOwners, MAX_OWNER_BULK } from "./ownership";
+import { errorText, localizeErrorText } from "@/i18n/error-text";
 
 const log = createLogger("application-owner");
 
@@ -35,7 +36,7 @@ export async function setApplicationOwnerAction(input: {
   ownerId: string | null;
 }): Promise<OwnerActionResult> {
   const parsed = assignSchema.safeParse(input);
-  if (!parsed.success) return { success: false, error: "Invalid request." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Invalid request.") };
   try {
     const { organization: workspace, user } = await requirePermission("candidates:edit");
     const result = await assignApplicationOwners({
@@ -51,10 +52,10 @@ export async function setApplicationOwnerAction(input: {
   } catch (error) {
     // Permission guards and the service carry user-facing messages.
     if (error instanceof Error && !(error instanceof ApiError && error.status >= 500)) {
-      return { success: false, error: error.message };
+      return { success: false, error: await localizeErrorText(error.message) };
     }
     log.error(error, "setApplicationOwner failed");
-    return { success: false, error: "Could not change the owner." };
+    return { success: false, error: await localizeErrorText("Could not change the owner.") };
   }
 }
 
@@ -66,7 +67,7 @@ export async function listOwnerOptionsAction(
   applicationIds: string[],
 ): Promise<{ success: true; members: EligibleMember[] } | { success: false; error: string }> {
   const parsed = z.array(z.uuid()).min(1).max(MAX_OWNER_BULK).safeParse(applicationIds);
-  if (!parsed.success) return { success: false, error: "Invalid request." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Invalid request.") };
   try {
     const { organization: workspace, user } = await requirePermission("candidates:edit");
     if (parsed.data.length === 1) {
@@ -93,7 +94,7 @@ export async function listOwnerOptionsAction(
       targets,
     });
     if (rows.length !== parsed.data.length || targets.some((job) => !reachable.has(job.id))) {
-      return { success: false, error: "Application not found." };
+      return { success: false, error: await localizeErrorText("Application not found.") };
     }
     const perJob = await Promise.all(
       targets.map((job) =>
@@ -107,6 +108,6 @@ export async function listOwnerOptionsAction(
     return { success: true, members: common };
   } catch (error) {
     log.error(error, "listOwnerOptions failed");
-    return { success: false, error: error instanceof Error ? error.message : "Could not load people." };
+    return { success: false, error: await errorText(error, await localizeErrorText("Could not load people.")) };
   }
 }

@@ -37,3 +37,12 @@ test("account language selection persists across reloads", async ({ page, contex
     expect((await context.cookies()).find((cookie) => cookie.name === "tryjobs_locale")?.value).toBe(locale);
   }
 });
+
+test.describe("without a saved language", () => {
+  test.use({ storageState: { cookies: [], origins: [] }, locale: "en-US" });
+
+  test("opens in Portuguese even for an English browser", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  });
+});

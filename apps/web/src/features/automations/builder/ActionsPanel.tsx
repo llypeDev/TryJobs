@@ -11,6 +11,8 @@ import { BuilderSelect } from "./inspector/BuilderSelect";
 import { builderFieldClass } from "./field-styles";
 import { DocumentItemsEditor } from "./DocumentItemsEditor";
 import { SignatureRecipientsEditor } from "./SignatureRecipientsEditor";
+import { useStageLabel } from "@/features/pipeline/use-labels";
+import { useDocumentDefaults } from "./use-document-defaults";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -45,6 +47,7 @@ export function ActionsPanel({
   startWithPicker?: boolean;
 }) {
   const t = useTranslations("features.automations.ActionsPanel");
+  const documentDefaults = useDocumentDefaults();
   const tl = useTranslations("labels.automations");
   const [pickerOpen, setPickerOpen] = useState(startWithPicker && value.length === 0);
 
@@ -83,8 +86,8 @@ export function ActionsPanel({
       initialConfig.items = [{ title: "", instructions: "" }];
     }
     if (type === "generate_document") {
-      initialConfig.title = "Generated document";
-      initialConfig.body = "Dear {{candidate_full_name}},\n\n";
+      initialConfig.title = documentDefaults.title;
+      initialConfig.body = documentDefaults.body;
     }
     if (type === "schedule_interview") {
       initialConfig.type = "screening";
@@ -324,6 +327,7 @@ function ConfigEditor({
 }) {
   const base = builderFieldClass();
   const t = useTranslations("features.automations.ActionsPanel");
+  const stageLabel = useStageLabel();
 
   if (field.kind === "datetime") {
     const parsedValue = typeof value === "string" && value ? new Date(value) : null;
@@ -505,7 +509,7 @@ function ConfigEditor({
           ) : (
             stageNames.map((name) => (
               <option key={name} value={name}>
-                {name}
+                {stageLabel(name)}
               </option>
             ))
           )}

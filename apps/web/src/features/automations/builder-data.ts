@@ -19,6 +19,7 @@ import {
   workflowDocumentTemplates,
 } from "@tryjobs/db";
 
+import { getWorkspaceTimeZone } from "@/features/reports/canonical";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import { createLogger } from "@/lib/logger";
 import type { WorkflowDocumentTemplateSnapshot } from "@/features/document-templates/shared";
@@ -371,7 +372,7 @@ export async function getBuilderData(workflowId?: string) {
     })),
     defaultTimeZone: validTimeZone(actorProfile[0]?.timezone)
       ? actorProfile[0]!.timezone!.trim()
-      : "UTC",
+      : await getWorkspaceTimeZone(workspaceId),
     candidates: [] as Array<{ id: string; name: string; email: string }>,
     userName: context.user.name || "Recruiter",
   };

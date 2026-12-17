@@ -214,6 +214,27 @@ export function templateCopy(template: WorkflowTemplate, t: BuilderT): {
   };
 }
 
+/** A template ready to save: its name, description and message texts in the reader's language. */
+export function localizedTemplate(template: WorkflowTemplate, t: BuilderT): WorkflowDefinitionInput {
+  const definition = template.build();
+  const { name, description } = templateCopy(template, t);
+  const text = () =>
+    t(`templates.items.${templateKey(template.id)}.text`, {
+      candidate: "{{candidate_full_name}}",
+      job: "{{job_title}}",
+    });
+  return {
+    ...definition,
+    name,
+    description,
+    actions: definition.actions.map((action) => {
+      const config: Record<string, unknown> = { ...action.config };
+      for (const field of ["message", "title", "body"]) if (field in config) config[field] = text();
+      return { ...action, config } as typeof action;
+    }),
+  };
+}
+
 export function getTemplate(id: string): WorkflowTemplate | undefined {
   return WORKFLOW_TEMPLATES.find((t) => t.id === id);
 }

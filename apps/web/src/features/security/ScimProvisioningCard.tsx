@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "@/lib/notification-island/toast";
 import {
   Copy,
@@ -25,6 +25,7 @@ import { copyText } from "@/lib/utils";
 export function ScimProvisioningCard({ tokens, workspaceId, isOwner }: { tokens: ScimTokenSummary[]; workspaceId: string; isOwner: boolean }) {
   const router = useRouter();
   const t = useTranslations("features.security.scimProvisioningCard");
+  const locale = useLocale();
   const tReauth = useTranslations("labels.security.reauth");
   const [name, setName] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -66,7 +67,7 @@ export function ScimProvisioningCard({ tokens, workspaceId, isOwner }: { tokens:
         <Button type="button" onClick={create} disabled={pending || !name.trim()}><Plus className="size-4" />{t("createToken")}</Button>
       </div> : null}
       <div className="divide-y rounded-xl border border-border/70">
-      {tokens.map((token) => <div key={token.id} className="flex items-center gap-3 px-4 py-3 text-sm"><span className="min-w-0 flex-1"><span className="font-medium">{token.name}</span><span className="ml-2 font-mono text-xs text-muted-foreground">{token.tokenPrefix}…</span><span className="block text-xs text-muted-foreground">{token.revokedAt ? t("revoked") : token.lastUsedAt ? t("lastUsed", { date: token.lastUsedAt.toLocaleString() }) : t("neverUsed")}</span></span>{isOwner && !token.revokedAt ? <Button type="button" size="icon" variant="ghost" className="text-destructive" aria-label={t("revokeLabel", { name: token.name })} onClick={() => startTransition(async () => { const result = await revokeScimTokenAction(token.id); if (!result.ok) { toast.error(result.error); return; } toast.success(t("toasts.revoked")); router.refresh(); })}><Trash2 className="size-4" /></Button> : null}</div>)}
+      {tokens.map((token) => <div key={token.id} className="flex items-center gap-3 px-4 py-3 text-sm"><span className="min-w-0 flex-1"><span className="font-medium">{token.name}</span><span className="ml-2 font-mono text-xs text-muted-foreground">{token.tokenPrefix}…</span><span className="block text-xs text-muted-foreground">{token.revokedAt ? t("revoked") : token.lastUsedAt ? t("lastUsed", { date: token.lastUsedAt.toLocaleString(locale) }) : t("neverUsed")}</span></span>{isOwner && !token.revokedAt ? <Button type="button" size="icon" variant="ghost" className="text-destructive" aria-label={t("revokeLabel", { name: token.name })} onClick={() => startTransition(async () => { const result = await revokeScimTokenAction(token.id); if (!result.ok) { toast.error(result.error); return; } toast.success(t("toasts.revoked")); router.refresh(); })}><Trash2 className="size-4" /></Button> : null}</div>)}
         {tokens.length === 0 ? <p className="px-4 py-5 text-sm text-muted-foreground">{t("emptyState")}</p> : null}
       </div>
     </Card>

@@ -33,6 +33,12 @@ import {
   updateWorkflowWebhookEndpointPayloadSchemaAction,
 } from "../../actions";
 import { WebhookSchemaEditor } from "./WebhookSchemaEditor";
+import { useStageLabel } from "@/features/pipeline/use-labels";
+
+/** The stored name of a picked stage. The list shows it translated, but a filter compares the stored one. */
+function storedStageName(id: string, label: string | undefined, stageNames: readonly string[]): string {
+  return stageNames.includes(id) ? id : (label ?? id);
+}
 
 export type InspectorBuilderData = {
   toolManifests: {
@@ -452,6 +458,7 @@ function TriggerFields({
 }) {
   const t = useTranslations("features.automations.NodeInspector.trigger");
   const tl = useTranslations("labels.automations");
+  const stageLabel = useStageLabel();
   const [createdEndpoints, setCreatedEndpoints] = useState<typeof builderData.webhookEndpoints>([]);
   const [endpointEnabledOverrides, setEndpointEnabledOverrides] = useState<Record<string, boolean>>({});
   const [endpointSchemaOverrides, setEndpointSchemaOverrides] = useState<Record<string, Record<string, unknown>>>({});
@@ -594,8 +601,8 @@ function TriggerFields({
             emptyLabel={t("anyStage")}
             initialItems={
               jobId
-                ? jobStages.map((stage) => ({ id: stage.id, label: stage.name }))
-                : builderData.stageNames.map((name) => ({ id: name, label: name }))
+                ? jobStages.map((stage) => ({ id: stage.id, label: stageLabel(stage.name) }))
+                : builderData.stageNames.map((name) => ({ id: name, label: stageLabel(name) }))
             }
             onChange={(id, item) => {
               const stage = jobStages.find((entry) => entry.id === id);
@@ -603,7 +610,7 @@ function TriggerFields({
                 ...node,
                 filter: patchTriggerFilter(node.filter, {
                   toStageId: jobId ? id : "",
-                  toStageName: stage?.name ?? item?.label ?? id,
+                  toStageName: stage?.name ?? storedStageName(id, item?.label, builderData.stageNames),
                   stageName: "",
                 }),
               });
@@ -904,6 +911,7 @@ function ConfigFieldEditor({
   onChange: (binding: Binding | undefined) => void;
 }) {
   const t = useTranslations("features.automations.NodeInspector.configField");
+  const stageLabel = useStageLabel();
   const tVars = useTranslations("labels.emailTemplates");
   const current = String(literalValue(binding) ?? "");
   const pickLiteral = (value: string) => onChange(value ? asLiteral(value) : undefined);
@@ -919,8 +927,8 @@ function ConfigFieldEditor({
           placeholder={t("selectStage")}
           emptyLabel={t("selectStage")}
           allowEmpty={!field.required}
-          initialItems={builderData.stageNames.map((name) => ({ id: name, label: name }))}
-          onChange={(id, item) => pickLiteral(item?.label ?? id)}
+          initialItems={builderData.stageNames.map((name) => ({ id: name, label: stageLabel(name) }))}
+          onChange={(id, item) => pickLiteral(storedStageName(id, item?.label, builderData.stageNames))}
           disabled={usingData}
         />
         <div className="mt-1.5">

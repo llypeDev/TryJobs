@@ -48,6 +48,7 @@ export function ZoomConnectPanel({
   description: string;
 }) {
   const t = useTranslations("features.workspaces.zoomConnectPanel");
+  const tHealth = useTranslations("features.integrations.integrationHealthNotice.states");
   const router = useRouter();
   const isConnected = health
     ? health.connected
@@ -60,7 +61,7 @@ export function ZoomConnectPanel({
   const installUrl = `/api/integrations/zoom/install?ws=${workspaceId}`;
 
   const statusTone = providerStatusTone(health, isConnected ? "success" : "neutral");
-  const statusLabel = providerStatusLabel(health, isConnected ? t("connected") : t("notConnected"));
+  const statusLabel = providerStatusLabel(health, isConnected ? t("connected") : t("notConnected"), tHealth);
 
   function disconnect() {
     startDisconnect(async () => {

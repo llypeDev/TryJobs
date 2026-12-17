@@ -24,6 +24,7 @@ import {
 import { associationTargetsInScope } from "./scope-access";
 import { reconcileDocumentRequestPackage } from "./requests-service";
 import { resumeWorkflowDocumentWaits } from "@/features/automations/runtime/worker";
+import { issueText } from "@/i18n/error-text";
 
 const log = createLogger("document-requests");
 
@@ -121,7 +122,7 @@ export async function requestDocuments(input: {
 
   const parsed = buildRequestSchema(t).safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalidRequest") };
+    return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidRequest")) };
   }
 
   const [application] = await db
@@ -203,7 +204,7 @@ export async function reviewDocumentRequest(input: {
 
   const parsed = reviewSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalidReview") };
+    return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidReview")) };
   }
 
   const [request] = await db

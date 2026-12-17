@@ -285,6 +285,7 @@ export async function provisionE2EFixture() {
       .insert(workspaceSettings)
       .values({
         organizationId: FIXTURE.workspaceId,
+        careerPageConfig: { language: "en" },
         legalEntityName: "TryJobs E2E SpA",
         legalEntityEmail: "privacy@tryjobs-e2e.test",
         legalJurisdiction: "cl",
@@ -312,6 +313,7 @@ export async function provisionE2EFixture() {
       .onConflictDoUpdate({
         target: workspaceSettings.organizationId,
         set: {
+          careerPageConfig: { language: "en" },
           legalEntityName: "TryJobs E2E SpA",
           legalEntityEmail: "privacy@tryjobs-e2e.test",
           legalJurisdiction: "cl",

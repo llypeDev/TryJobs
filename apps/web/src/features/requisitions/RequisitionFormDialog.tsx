@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { defaultCurrency } from "@tryjobs/config/regional-defaults";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -258,7 +259,7 @@ export function RequisitionFormDialog({
               <Input
                 id={field("currency")}
                 maxLength={3}
-                placeholder="EUR"
+                placeholder={defaultCurrency}
                 value={values.currency}
                 onChange={(event) => set("currency", event.target.value.toUpperCase())}
               />

@@ -9,6 +9,12 @@ export const supportedEmailLocales = [
 
 export type EmailLocale = (typeof supportedEmailLocales)[number];
 
+/**
+ * The language of the product: pages, emails and background work use it until a
+ * person picks another one. The single place to change it.
+ */
+export const defaultEmailLocale: EmailLocale = "pt-BR";
+
 /** Normalize a saved or externally supplied locale without guessing. */
 export function normalizeEmailLocale(value: unknown): EmailLocale | null {
   if (typeof value !== "string") return null;
@@ -20,9 +26,9 @@ export function normalizeEmailLocale(value: unknown): EmailLocale | null {
   );
 }
 
-/** Legacy rows and unsupported preferences use English until the recipient chooses a supported locale. */
+/** Missing and unsupported preferences use the product's default language until the recipient chooses one. */
 export function resolveEmailLocale(value: unknown): EmailLocale {
-  return normalizeEmailLocale(value) ?? "en";
+  return normalizeEmailLocale(value) ?? defaultEmailLocale;
 }
 
 /** Check canonical tags when validating values written to persistent storage. */

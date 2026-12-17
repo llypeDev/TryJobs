@@ -19,6 +19,7 @@ import type {
   TextProvenance,
 } from "./ats-parser";
 import { unionWorkIntervals } from "./ats-parser";
+import { foldText, hasNegationCue, isPortugueseText } from "./language";
 import {
   matchSkillConceptsInText,
   resolveSkillConcept,
@@ -62,27 +63,19 @@ function toMonthsAbsolute(year: number, month?: number): number {
 
 /**
  * Detects negated skill mentions such as "no Python", "sin experiencia en Java",
- * "not familiar with React". Conservative: only explicit negation cues in the
- * immediate window before the term count as negation.
+ * "não tenho vivência com React". Conservative: only explicit negation cues in
+ * the immediate window before the first mention count as negation.
  */
 function isNegatedMention(
   fragmentText: string,
   canonicalName: string,
   searchTokens: string[],
+  portuguese: boolean,
 ): boolean {
-  const lowered = fragmentText.toLowerCase();
-  const terms = [canonicalName, ...searchTokens].map((t) => t.toLowerCase());
-  for (const term of terms) {
-    const idx = lowered.indexOf(term);
-    if (idx < 0) continue;
-    const windowBefore = lowered.slice(Math.max(0, idx - 30), idx);
-    if (
-      /\b(no|not|never|without|sin|sin\s+experiencia\s+en|nunca|except|excluding|lack(?:ing)?)\b/.test(
-        windowBefore,
-      )
-    ) {
-      return true;
-    }
+  const folded = foldText(fragmentText);
+  for (const term of [canonicalName, ...searchTokens].map(foldText)) {
+    const idx = folded.indexOf(term);
+    if (idx >= 0 && hasNegationCue(folded.slice(Math.max(0, idx - 30), idx), portuguese)) return true;
   }
   return false;
 }
@@ -128,20 +121,21 @@ function explicitDurationMonths(
   canonicalName: string,
   searchTokens: string[],
 ): number | undefined {
+  const folded = foldText(text);
   const tokens = [canonicalName, ...searchTokens]
     .filter(Boolean)
+    .map(foldText)
     .sort((a, b) => b.length - a.length);
   for (const token of tokens) {
     const escaped = escapeRegExp(token);
     const before = new RegExp(
-      `(\\d{1,2})\\s*\\+?\\s*(?:years?|yrs?|años?|año)\\s*(?:of\\s+)?(?:experience\\s+(?:in|with)\\s+)?${escaped}`,
-      "i",
+      `(\\d{1,2})\\s*\\+?\\s*(?:years?|yrs?|anos?)\\s*(?:(?:of|de|con|com)\\s+)?` +
+        `(?:(?:experience|experiencia|atuacao|vivencia|uso)\\s+(?:in|with|en|con|em|com|de|no|na)\\s+)?${escaped}`,
     );
     const after = new RegExp(
-      `${escaped}[^\\n]{0,24}?(?:for|during|por|durante)\\s+(\\d{1,2})\\s*(?:years?|yrs?|años?|año)`,
-      "i",
+      `${escaped}[^\\n]{0,24}?(?:for|during|por|durante|ha)\\s+(?:mais\\s+de\\s+)?(\\d{1,2})\\s*(?:years?|yrs?|anos?)`,
     );
-    const match = text.match(before) ?? text.match(after);
+    const match = folded.match(before) ?? folded.match(after);
     if (!match) continue;
     const years = Number(match[1]);
     if (Number.isFinite(years) && years > 0) return years * 12;
@@ -296,6 +290,7 @@ export function extractSkillEvidenceOccurrences(
   },
 ): SkillEvidenceOccurrence[] {
   const occurrences: SkillEvidenceOccurrence[] = [];
+  const portuguese = isPortugueseText(facts.rawText);
   const refAbs = toMonthsAbsolute(
     Number(facts.referenceDate.slice(0, 4)),
     Number(facts.referenceDate.slice(5, 7)),
@@ -347,7 +342,7 @@ export function extractSkillEvidenceOccurrences(
       const matched = matchSkillConceptsInText(fragment.text, options?.recruiterAliases);
       for (const resolved of matched) {
         if (!resolved.conceptId) continue;
-        if (isNegatedMention(fragment.text, resolved.canonicalName, resolved.searchTokens)) {
+        if (isNegatedMention(fragment.text, resolved.canonicalName, resolved.searchTokens, portuguese)) {
           continue;
         }
         const dedupeKey = `${resolved.conceptId}:${fragment.text}`;

@@ -15,6 +15,7 @@ import {
   summaryOf,
   type OutboxFilter,
 } from "@/features/email-outbox/describe";
+import { stageLabel } from "@/features/pipeline/stage-label";
 
 export const DELIVERY_LOG_PAGE_SIZE = 25;
 
@@ -56,6 +57,7 @@ export async function listDeliveryLog(input: {
   const page = Math.max(1, Math.floor(input.page));
   const statuses = statusesForFilter(input.filter);
   const t = await getTranslations("labels.emailOutbox");
+  const tStages = await getTranslations("labels.pipeline.stages");
   const locale = await getLocale();
   const rows = await db
     .select({
@@ -100,7 +102,7 @@ export async function listDeliveryLog(input: {
         kind: row.kind,
         kindLabel: kindLabelOf(row.kind, t),
         recipient: recipientOf(payload),
-        summary: summaryOf(row.kind, payload, t, locale),
+        summary: summaryOf(row.kind, payload, t, locale, (name) => stageLabel(name, tStages)),
         status: row.status,
         attempts: row.attempts,
         lastError: row.lastError,

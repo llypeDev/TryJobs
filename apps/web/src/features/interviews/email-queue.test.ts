@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { defaultTimeZone } from "@tryjobs/config/regional-defaults";
 
 const mocks = vi.hoisted(() => ({
   enqueue: vi.fn(),
@@ -183,13 +184,19 @@ describe("resolveInterviewZone", () => {
     ).resolves.toBe("Asia/Tokyo");
   });
 
-  it("falls back to the workspace zone, then UTC", async () => {
+  it("falls back to the workspace zone, then the product default", async () => {
     mocks.reads = [[{ timezone: null }], [{ timezone: "America/Santiago" }]];
     await expect(
       resolveInterviewZone({ ...base, requested: null, actorId: "u1" }),
     ).resolves.toBe("America/Santiago");
 
     mocks.reads = [[{ timezone: null }], [{ timezone: null }]];
+    await expect(
+      resolveInterviewZone({ ...base, requested: null, actorId: "u1" }),
+    ).resolves.toBe(defaultTimeZone);
+
+    // A zone the workspace chose is kept, UTC included.
+    mocks.reads = [[{ timezone: null }], [{ timezone: "UTC" }]];
     await expect(
       resolveInterviewZone({ ...base, requested: null, actorId: "u1" }),
     ).resolves.toBe("UTC");

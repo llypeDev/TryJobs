@@ -1,5 +1,6 @@
 import type { Job } from "@tryjobs/db";
 import { useTranslations } from "next-intl";
+import { defaultCurrency } from "@tryjobs/config/regional-defaults";
 
 import { FieldBox, fieldBoxControlClassName, fieldBoxSelectTriggerClassName } from "@/components/ui/field-box";
 import { Input } from "@/components/ui/input";
@@ -10,8 +11,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { initialSalaryPeriod } from "@/lib/salary-period";
 
-const currencies = ["USD", "EUR", "GBP", "CLP", "MXN", "ARS", "BRL", "COP"];
+const currencies = ["BRL", "USD", "EUR", "GBP", "CLP", "MXN", "ARS", "COP"];
 
 export function CompensationSection({ job }: { job?: Job }) {
   const t = useTranslations("jobs.compensation");
@@ -39,7 +41,7 @@ export function CompensationSection({ job }: { job?: Job }) {
           />
         </FieldBox>
         <FieldBox label={t("currency")} htmlFor="currency">
-          <Select name="currency" defaultValue={job?.currency ?? "USD"}>
+          <Select name="currency" defaultValue={job?.currency ?? defaultCurrency}>
             <SelectTrigger id="currency" className={fieldBoxSelectTriggerClassName}>
               <SelectValue />
             </SelectTrigger>
@@ -53,13 +55,16 @@ export function CompensationSection({ job }: { job?: Job }) {
           </Select>
         </FieldBox>
         <FieldBox label={t("period")} htmlFor="salaryPeriod">
-          <Select name="salaryPeriod" defaultValue={job?.salaryPeriod ?? "annual"}>
+          <Select
+            name="salaryPeriod"
+            defaultValue={initialSalaryPeriod(job?.salaryPeriod, job?.salaryMin != null || job?.salaryMax != null)}
+          >
             <SelectTrigger id="salaryPeriod" className={fieldBoxSelectTriggerClassName}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="annual">{t("perYear")}</SelectItem>
               <SelectItem value="monthly">{t("perMonth")}</SelectItem>
+              <SelectItem value="annual">{t("perYear")}</SelectItem>
               <SelectItem value="hourly">{t("perHour")}</SelectItem>
             </SelectContent>
           </Select>

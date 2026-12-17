@@ -17,6 +17,7 @@ import {
   verifyVectorPayload,
 } from "./signature-vector";
 import { serverVectorExtractor } from "./signature-vector-server";
+import { errorText } from "@/i18n/error-text";
 
 const MAX_SIGNATURE_BYTES = 500 * 1024;
 const PNG_HEADER = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -78,7 +79,7 @@ export async function saveSignature(input: unknown) {
     if (!saved) throw new Error(t("couldNotSave"));
     return { ok: true, id: saved.id };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : t("couldNotSave") };
+    return { ok: false, error: await errorText(error, t("couldNotSave")) };
   }
 }
 
@@ -147,7 +148,7 @@ export async function saveVectorSignature(input: unknown) {
     if (!saved) throw new Error(t("vectorCouldNotSave"));
     return { ok: true, id: saved.id };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : t("vectorCouldNotSave") };
+    return { ok: false, error: await errorText(error, t("vectorCouldNotSave")) };
   }
 }
 

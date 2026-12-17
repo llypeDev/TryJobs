@@ -4,7 +4,8 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./email-locale": "./src/email-locale.ts"
+    "./email-locale": "./src/email-locale.ts",
+    "./regional-defaults": "./src/regional-defaults.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

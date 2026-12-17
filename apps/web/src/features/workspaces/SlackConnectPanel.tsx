@@ -65,6 +65,7 @@ export function SlackConnectPanel({
   description: string;
 }) {
   const t = useTranslations("features.workspaces.slackConnectPanel");
+  const tHealth = useTranslations("features.integrations.integrationHealthNotice.states");
   const router = useRouter();
   const isConnected = status.hasToken;
   const [open, setOpen] = useState(isConnected || !status.hasCredentials);
@@ -76,7 +77,7 @@ export function SlackConnectPanel({
     ? status.enabled
       ? t("connected")
       : t("disabled")
-    : t("notConnected"));
+    : t("notConnected"), tHealth);
 
   const installUrl = `/api/integrations/slack/install?ws=${workspaceId}`;
 

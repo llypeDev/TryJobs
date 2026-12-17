@@ -1,11 +1,13 @@
 import {
+  defaultEmailLocale,
   isEmailLocale,
   supportedEmailLocales,
 } from "@tryjobs/config/email-locale";
 
 export const locales = supportedEmailLocales;
 export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "en";
+/** Shown until someone picks another language. English is only the source catalog. */
+export const defaultLocale: Locale = defaultEmailLocale;
 
 export function isLocale(value: string): value is Locale {
   return isEmailLocale(value);

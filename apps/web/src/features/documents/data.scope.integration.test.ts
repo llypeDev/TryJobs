@@ -162,7 +162,7 @@ describe.skipIf(!runPipelineIntegration)("documents respect candidate and job sc
     actAs("scoped");
     const hub = await getDocumentHubData();
     const workspaceDoc = hub.documents.find((doc) => doc.id === ids.workspace);
-    expect(workspaceDoc?.associationLabels).toEqual(["Workspace"]);
+    expect(workspaceDoc?.associationLabels).toEqual(["Espaço de trabalho"]);
   });
 
   it("keeps an explicit ACL grant authoritative over association scope", async () => {

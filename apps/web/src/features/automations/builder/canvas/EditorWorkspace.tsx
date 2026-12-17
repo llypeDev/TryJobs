@@ -27,6 +27,7 @@ import {
   type InspectorBuilderData,
 } from "../inspector/NodeInspector";
 import { WorkflowCanvas } from "./WorkflowCanvas";
+import { useDocumentDefaults } from "../use-document-defaults";
 
 const PREFS_KEY = "tryjobs.automations.canvas";
 
@@ -73,6 +74,7 @@ export function EditorWorkspace({
 }) {
   const t = useTranslations("features.automations.editorWorkspace");
   const tl = useTranslations("labels.automations");
+  const documentDefaults = useDocumentDefaults();
   const [internalState, internalDispatch] = useReducer(editorReducer, undefined, () =>
     initialEditorState(graph, layout),
   );
@@ -198,7 +200,7 @@ export function EditorWorkspace({
       const node = createBlock(
         kind,
         actionType
-          ? { actionType: actionType as ActionType, toolVersion }
+          ? { actionType: actionType as ActionType, toolVersion, documentDefaults }
           : {},
       );
       dispatch({
@@ -216,7 +218,7 @@ export function EditorWorkspace({
       setLibraryOpen(false);
       setInspectorOpen(true);
     },
-    [dispatch, state.graph, state.layout.positions, state.selection.nodeIds],
+    [dispatch, state.graph, state.layout.positions, state.selection.nodeIds, documentDefaults],
   );
 
   const autoLayout = useCallback(async () => {

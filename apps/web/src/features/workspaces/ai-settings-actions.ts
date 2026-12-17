@@ -33,6 +33,7 @@ import {
 } from "@/lib/ai/model-options";
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { errorText, issueText } from "@/i18n/error-text";
 
 export type AiSettingsActionResult = { ok: boolean; error?: string };
 
@@ -72,7 +73,7 @@ export async function saveAiSettingsAction(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidSettings"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidSettings")),
     };
   }
 
@@ -84,7 +85,7 @@ export async function saveAiSettingsAction(input: {
   try {
     assertSafeAiBaseUrl(provider, resolveBaseUrl({ provider, baseUrl }));
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : t("invalidEndpointUrl") };
+    return { ok: false, error: await errorText(error, t("invalidEndpointUrl")) };
   }
 
   const info = getProvider(provider)!;
@@ -181,7 +182,7 @@ export async function testAiConnectionAction(input: {
   try {
     assertSafeAiBaseUrl(input.provider, input.baseUrl?.trim() || undefined);
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : t("invalidEndpointUrl") };
+    return { ok: false, error: await errorText(error, t("invalidEndpointUrl")) };
   }
 
   const info = getProvider(input.provider)!;
@@ -342,7 +343,7 @@ export async function saveAssistantBrandingAction(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidAssistantSettings"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidAssistantSettings")),
     };
   }
 

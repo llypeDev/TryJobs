@@ -11,6 +11,7 @@ import {
   user as authUsers,
   workspaceSettings,
 } from "@tryjobs/db";
+import { defaultTimeZone } from "@tryjobs/config/regional-defaults";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import { getWorkspaceEmailStatus } from "@/lib/email/config";
 import {
@@ -59,8 +60,8 @@ export type WorkspaceBranding = {
   useResumePhoto: boolean;
   /** Interviewers see others' scorecards only after submitting their own. */
   blindFeedbackEnabled: boolean;
-  /** IANA reporting time zone; null means UTC. */
-  timezone: string | null;
+  /** IANA reporting time zone; the product default until the workspace chooses one. */
+  timezone: string;
 };
 
 export type SidebarBranding = {
@@ -168,7 +169,7 @@ async function getWorkspaceBranding(
     gravatarEnabled: settings?.gravatarEnabled ?? true,
     useResumePhoto: settings?.useResumePhoto ?? true,
     blindFeedbackEnabled: settings?.blindFeedbackEnabled ?? true,
-    timezone: settings?.timezone ?? null,
+    timezone: settings?.timezone ?? defaultTimeZone,
   };
 }
 

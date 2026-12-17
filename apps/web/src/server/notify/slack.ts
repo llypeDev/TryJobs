@@ -22,7 +22,8 @@ import { getWorkspaceSlackConfig } from "@/lib/slack/config";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { createLogger } from "@/lib/logger";
 import { recordSlackDelivery } from "@/server/observability/metrics";
-import { WEBHOOK_EVENT_LABELS, type WebhookEvent } from "@/server/webhooks/events";
+import { chatText, eventTitle } from "@/server/notify/chat-text";
+import type { WebhookEvent } from "@/server/webhooks/events";
 
 const log = createLogger("slack-notifications");
 const APP_URL = getTryJobsPublicOrigin();
@@ -83,9 +84,9 @@ export function buildSlackPayload(event: WebhookEvent, data: Record<string, unkn
   const rawRole = (job?.title as string) || (application?.jobTitle as string) || null;
   const who = rawWho ? escapeSlackText(rawWho) : null;
   const role = rawRole ? escapeSlackText(rawRole) : null;
-  const title = WEBHOOK_EVENT_LABELS[event] ?? event;
+  const title = eventTitle(event);
   const detail = event === "job.published"
-    ? role ? `“${role}” is now live` : null
+    ? role ? chatText("jobLive", { role }) : null
     : who && role ? `${who} → ${role}` : who ?? role;
   const emoji = EVENT_EMOJI[event] ?? "🔔";
   const workflowMessage = typeof data.workflowMessage === "string" && data.workflowMessage.trim()
@@ -101,7 +102,7 @@ export function buildSlackPayload(event: WebhookEvent, data: Record<string, unkn
       ...(workflowMessage
         ? [{ type: "section", text: { type: "mrkdwn", text: workflowMessage } }]
         : []),
-      { type: "context", elements: [{ type: "mrkdwn", text: `<${APP_URL}/dashboard|Open TryJobs>` }] },
+      { type: "context", elements: [{ type: "mrkdwn", text: `<${APP_URL}/dashboard|${chatText("open")}>` }] },
     ],
   };
 }

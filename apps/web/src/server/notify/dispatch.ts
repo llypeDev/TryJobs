@@ -10,7 +10,8 @@ import { sendTelegramMessage } from "@/lib/telegram/client";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { isDemoMode } from "@tryjobs/config";
 
-import { WEBHOOK_EVENT_LABELS, type WebhookEvent } from "@/server/webhooks/events";
+import { applicationStatusText, chatText, eventTitle } from "@/server/notify/chat-text";
+import type { WebhookEvent } from "@/server/webhooks/events";
 
 /**
  * Chat notifications (Slack / Discord). Fire-and-forget: a broken or slow chat
@@ -83,7 +84,7 @@ function describe(event: WebhookEvent, data: Record<string, unknown>): string | 
     (application?.jobTitle as string) ||
     null;
 
-  if (event === "job.published") return role ? `“${role}” is now live` : null;
+  if (event === "job.published") return role ? chatText("jobLive", { role }) : null;
   if (event === "task.completed") return task?.title ? String(task.title) : null;
   if (interview?.title) return String(interview.title);
   if (who && role) return `${who} → ${role}`;
@@ -113,28 +114,28 @@ function buildFields(event: WebhookEvent, data: Record<string, unknown>): ChatFi
   const fields: ChatField[] = [];
 
   const jobTitle = (job?.title ?? application?.jobTitle) as string | undefined;
-  if (jobTitle) fields.push({ name: "Role", value: jobTitle, inline: true });
+  if (jobTitle) fields.push({ name: chatText("fields.role"), value: jobTitle, inline: true });
   if (application?.status) {
-    fields.push({ name: "Status", value: String(application.status), inline: true });
+    fields.push({ name: chatText("fields.status"), value: applicationStatusText(String(application.status)), inline: true });
   }
 
   if (interview) {
     if (interview.scheduledAt) {
       fields.push({
-        name: event === "interview.canceled" ? "Scheduled for" : "When",
+        name: chatText(event === "interview.canceled" ? "fields.scheduledFor" : "fields.when"),
         value: String(interview.scheduledAt),
         inline: true,
       });
     }
     if (interview.mode || interview.type) {
       fields.push({
-        name: "Format",
+        name: chatText("fields.format"),
         value: [interview.type, interview.mode].filter(Boolean).join(" · "),
         inline: true,
       });
     }
     if (interview.location) {
-      fields.push({ name: "Location", value: String(interview.location), inline: true });
+      fields.push({ name: chatText("fields.location"), value: String(interview.location), inline: true });
     }
   }
 
@@ -239,7 +240,7 @@ function normalize(
 
   return {
     emoji: EVENT_EMOJI[event] ?? "🔔",
-    title: WEBHOOK_EVENT_LABELS[event] ?? event,
+    title: eventTitle(event),
     detail: describe(event, data),
     message: customMessage,
     href: buildHref(event, data),
@@ -258,7 +259,7 @@ function slackPayload(n: Normalized): unknown {
   }
   blocks.push({
     type: "context",
-    elements: [{ type: "mrkdwn", text: `<${n.href}|Open in TryJobs>` }],
+    elements: [{ type: "mrkdwn", text: `<${n.href}|${chatText("open")}>` }],
   });
   return {
     text: `${n.title}${n.detail ? ` · ${n.detail}` : ""}${n.message ? `: ${n.message}` : ""}`,
@@ -269,7 +270,7 @@ function slackPayload(n: Normalized): unknown {
 function discordPayload(n: Normalized): unknown {
   const brandingFooter = n.branding.hideTryJobsBranding
     ? n.branding.name
-    : `${n.branding.name} · Powered by TryJobs`;
+    : chatText("poweredBy", { name: n.branding.name });
   const description = [n.detail, n.message ? `> ${n.message}` : null]
     .filter(Boolean)
     .join("\n\n");
@@ -290,7 +291,7 @@ function discordPayload(n: Normalized): unknown {
     components: [
       {
         type: 1,
-        components: [{ type: 2, style: 5, label: "Open in TryJobs", url: n.href }],
+        components: [{ type: 2, style: 5, label: chatText("open"), url: n.href }],
       },
     ],
   };
@@ -460,7 +461,7 @@ export function telegramText(event: WebhookEvent, data: Record<string, unknown>)
   const n = normalize(event, data);
   const detail = n.detail ? ` , ${escapeHtml(n.detail)}` : "";
   const message = n.message ? `\n\n${escapeHtml(n.message)}` : "";
-  return `${n.emoji} <b>${escapeHtml(n.title)}</b>${detail}${message}\n<a href="${n.href}">Open in TryJobs</a>`;
+  return `${n.emoji} <b>${escapeHtml(n.title)}</b>${detail}${message}\n<a href="${n.href}">${escapeHtml(chatText("open"))}</a>`;
 }
 
 export async function sendWorkflowTelegramMessage(
