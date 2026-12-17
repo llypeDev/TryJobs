@@ -13,6 +13,12 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Fixed
+
+- Uploaded logos and images show up whatever their file name says. A WebP or JPEG saved as `.png`, a `.jfif` photo or an SVG exported from Illustrator uploaded and reported "saved", but with local storage the image then answered `404` and nothing appeared. The type is now read from the file itself, both on upload and when serving `/uploads`, so images already uploaded this way appear without uploading them again. A file that is not a PNG, JPG, SVG or WEBP is refused with a message instead of being saved. Files that are not images are still never served from `/uploads`.
+- **Settings → Company & brand** shows the accepted logo formats and size and has visible upload, replace and remove buttons. The sidebar logo fields no longer cut off their text or cover the logo, preview each logo on its own light or dark background, and adapt to narrow screens. On phones, a wide logo in the header no longer pushes the account menu off screen.
+- **Adjust photo** saves exactly the area inside the circle; portrait photos were cropped in a different place than shown. The photo always fills the circle, the dialog fits short and narrow screens with its controls in view, and transparent images get a white background instead of black.
+
 ## [0.7.0] - 2026-12-16
 
 This release adds job requisitions with approval, custom fields on candidates and jobs, XML job feeds for Indeed, LinkedIn and job aggregators, candidate imports you review before anything is written, a migration from Pandapé, and a brief of what needs you on Home. Six additive database migrations (`0172` to `0177`) run automatically on start; take a backup first (`tryjobs backup`). If you run your own scheduler, add `POST /api/cron/candidate-imports` (every minute) and `POST /api/cron/brief-digests` (every 15 minutes). The CLI is `@tryjobs/cli` 0.9.0.

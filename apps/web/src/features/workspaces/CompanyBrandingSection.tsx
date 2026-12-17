@@ -17,6 +17,7 @@ import type { WorkspaceBranding } from "@/features/workspaces/data";
 import type { WorkspaceRole } from "@/features/workspaces/roles";
 import { SectionHeader } from "@/features/workspaces/settings-ui";
 import { FileDropzone } from "@/components/ui/FileDropzone";
+import { LogoUpload } from "@/components/ui/LogoUpload";
 import {
   ArrowUpRightIcon,
   Building2Icon,
@@ -77,7 +78,7 @@ function Segmented<T extends string>({
           disabled={disabled}
           onClick={() => onChange(option.value)}
           className={cn(
-            "rounded-[var(--radius-sm)] px-3.5 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+            "rounded-[var(--radius-sm)] px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors sm:px-3.5 disabled:cursor-not-allowed disabled:opacity-60",
             value === option.value
               ? "bg-pure-snow text-near-ink shadow-[var(--shadow-card)]"
               : "text-muted-foreground hover:text-foreground",
@@ -156,6 +157,8 @@ export function CompanyBrandingSection({
   // disabled until something in the group changed.
   const identityDirty =
     name !== workspace.name ||
+    // Saved on upload; still dirty here only if that save failed.
+    logoUrl !== (workspace.logoUrl ?? "") ||
     timezone !== (workspace.timezone ?? "UTC") ||
     sidebarLogoStyle !== workspace.sidebarLogoStyle ||
     sidebarLogoUrl !== (workspace.sidebarLogoUrl ?? "") ||
@@ -169,6 +172,7 @@ export function CompanyBrandingSection({
 
   function discardIdentity() {
     setName(workspace.name);
+    setLogoUrl(workspace.logoUrl ?? "");
     setTimezone(workspace.timezone ?? "UTC");
     setSidebarLogoStyle(workspace.sidebarLogoStyle);
     setSidebarLogoUrl(workspace.sidebarLogoUrl ?? "");
@@ -211,31 +215,26 @@ export function CompanyBrandingSection({
             value={sidebarLogoDarkUrl}
           />
 
-          {/* Logo + name */}
-          <div className="flex items-center gap-5">
-            <FileDropzone
-              value={logoUrl || null}
-              onChange={(url) => {
-                shouldAutoSaveLogo.current = true;
-                setLogoUrl(url ?? "");
-              }}
-              variant="avatar"
+          <LogoUpload
+            value={logoUrl || null}
+            onChange={(url) => {
+              shouldAutoSaveLogo.current = true;
+              setLogoUrl(url ?? "");
+            }}
+            label={t("companyLogo")}
+            description={t("companyLogoHelp")}
+            disabled={!canEdit || savingProfile}
+          />
+
+          <div className="space-y-2">
+            <Label htmlFor="ws-name">{t("companyName")}</Label>
+            <Input
+              id="ws-name"
+              name="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
               disabled={!canEdit || savingProfile}
-              hint={t("logoHint")}
             />
-            <div className="flex-1 space-y-2">
-              <Label htmlFor="ws-name">{t("companyName")}</Label>
-              <Input
-                id="ws-name"
-                name="name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                disabled={!canEdit || savingProfile}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("companyNameHelp")}
-              </p>
-            </div>
           </div>
 
           {/* Reporting time zone */}
@@ -282,32 +281,28 @@ export function CompanyBrandingSection({
             />
 
             {sidebarLogoStyle === "full" ? (
-              <div className="grid gap-4 pt-1 lg:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">
-                    {t("lightMode")}
-                  </Label>
-                  <FileDropzone
+              // Columns follow the card, not the screen: the card is half the
+              // page on a wide screen and narrower than on a tablet.
+              <div className="@container pt-1">
+                <div className="grid gap-5 @lg:grid-cols-2">
+                  <LogoUpload
+                    shape="wide"
+                    surface="light"
                     value={sidebarLogoUrl || null}
                     onChange={(url) => setSidebarLogoUrl(url ?? "")}
-                    aspect="banner"
-                    disabled={!canEdit}
+                    label={t("lightMode")}
                     hint={t("wideLogoHint")}
+                    disabled={!canEdit || savingProfile}
                   />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">
-                    {t("darkMode")}
-                  </Label>
-                  <div className="rounded-2xl bg-zinc-950 p-2">
-                    <FileDropzone
-                      value={sidebarLogoDarkUrl || null}
-                      onChange={(url) => setSidebarLogoDarkUrl(url ?? "")}
-                      aspect="banner"
-                      disabled={!canEdit}
-                      hint={t("darkLogoHint")}
-                    />
-                  </div>
+                  <LogoUpload
+                    shape="wide"
+                    surface="dark"
+                    value={sidebarLogoDarkUrl || null}
+                    onChange={(url) => setSidebarLogoDarkUrl(url ?? "")}
+                    label={t("darkMode")}
+                    hint={t("darkLogoHint")}
+                    disabled={!canEdit || savingProfile}
+                  />
                 </div>
               </div>
             ) : null}
