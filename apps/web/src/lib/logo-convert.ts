@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, organization as organizationTable } from "@tryjobs/db";
 import { safeFetchImage } from "@/lib/ssrf";
 import { isWorkspaceStorageKey } from "@/lib/storage-validation";
+import { sniffImageType } from "@/lib/upload-content";
 
 import type { ImageFormat } from "./image-processing-types";
 import { convertEmailLogo as convertLogoForEmail } from "./image-processor-node";
@@ -90,7 +91,7 @@ export async function convertAndStoreLogo(input: {
       throw new Error("Logo must be one of this workspace's uploaded images.");
     }
     buffer = await storage.read(key);
-    contentType = guessMimeTypeFromExtension(logoUrl);
+    contentType = sniffImageType(buffer) ?? guessMimeTypeFromExtension(logoUrl);
   } else {
     const response = await safeFetchImage(logoUrl);
     if (!response.ok) {

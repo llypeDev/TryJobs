@@ -119,7 +119,10 @@ export const imageUploadRequestSchema = z.object({
 
 export type ImageUploadRequest = z.infer<typeof imageUploadRequestSchema>;
 
-export function getImageFileValidationError(file: File, t: StorageValidationTranslate) {
+export function getImageFileValidationError(
+  file: Pick<File, "type" | "size">,
+  t: StorageValidationTranslate,
+) {
   if (
     !allowedImageContentTypes.includes(
       file.type as (typeof allowedImageContentTypes)[number],

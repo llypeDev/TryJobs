@@ -1,8 +1,9 @@
 /**
- * Content checks for files served from `/uploads/*`. The storage key's
- * extension is attacker-chosen (public presign endpoints accept any filename),
- * so the bytes must agree with the type we are about to claim in
- * `Content-Type`.
+ * Content checks for uploaded images. The storage key's extension is
+ * attacker-chosen (public presign endpoints accept any filename) and is often
+ * wrong in good faith too (a WebP saved as `logo.png`, a `.jfif` photo), so the
+ * type always comes from the bytes. Shared by `/uploads/*` and the browser
+ * upload controls: keep it free of Node-only APIs.
  */
 
 export type ServedImageType =
@@ -21,6 +22,9 @@ export const EXTENSION_CONTENT_TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
 };
+
+/** Enough for every signature below and for the preamble of an SVG. */
+const SNIFF_BYTES = 4096;
 
 /** Detect an allowed image type from magic bytes, or null. */
 export function sniffImageType(buffer: Uint8Array): ServedImageType | null {
@@ -50,13 +54,20 @@ export function sniffImageType(buffer: Uint8Array): ServedImageType | null {
     return "image/webp";
   }
   // SVG is text: the first element (after BOM, whitespace, an XML prolog,
-  // comments or a doctype) must be <svg.
-  const head = Buffer.from(b.subarray(0, 4096)).toString("utf8").replace(/^﻿/, "");
+  // comments or a doctype) must be <svg. Illustrator exports declare entities
+  // inside the doctype, so its [...] subset is skipped as a whole.
+  // TextDecoder drops a leading BOM.
+  const head = new TextDecoder().decode(b.subarray(0, SNIFF_BYTES));
   const stripped = head
     .replace(/^\s+/, "")
-    .replace(/^(?:<\?xml[^>]*\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE[^>]*>\s*)+/i, "");
+    .replace(/^(?:<\?xml[^>]*\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE[^>[]*(?:\[[^\]]*\]\s*)?>\s*)+/i, "");
   if (/^<svg[\s>]/i.test(stripped)) return "image/svg+xml";
   return null;
+}
+
+/** `sniffImageType` for a file picked in the browser. */
+export async function sniffImageFile(file: Blob): Promise<ServedImageType | null> {
+  return sniffImageType(new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer()));
 }
 
 /** True when `contentType` is one of the types the route serves inline as an image. */

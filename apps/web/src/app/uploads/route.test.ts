@@ -122,6 +122,30 @@ describe("local upload serving", () => {
     expect(bad.status).toBe(404);
   });
 
+  it("serves an image under its real type when the extension is wrong", async () => {
+    mocks.readFile.mockResolvedValue(new TextEncoder().encode("RIFF0000WEBPVP8 "));
+    const webp = await GET(new Request("http://tryjobs.test/uploads/x.png"), {
+      params: Promise.resolve({ key: ["workspaces", "ws-1", "images", "x", "logo.png"] }),
+    });
+    expect(webp.status).toBe(200);
+    expect(webp.headers.get("Content-Type")).toBe("image/webp");
+
+    mocks.readFile.mockResolvedValue(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]));
+    const jfif = await GET(new Request("http://tryjobs.test/uploads/x.jfif"), {
+      params: Promise.resolve({ key: ["workspaces", "ws-1", "images", "x", "logo.jfif"] }),
+    });
+    expect(jfif.headers.get("Content-Type")).toBe("image/jpeg");
+  });
+
+  it("sandboxes an SVG even when it is named .png", async () => {
+    mocks.readFile.mockResolvedValue(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>'));
+    const response = await GET(new Request("http://tryjobs.test/uploads/x.png"), {
+      params: Promise.resolve({ key: ["workspaces", "ws-1", "images", "x", "logo.png"] }),
+    });
+    expect(response.headers.get("Content-Type")).toBe("image/svg+xml");
+    expect(response.headers.get("Content-Security-Policy")).toContain("sandbox");
+  });
+
   it("serves non-image resumes as attachments", async () => {
     mocks.getWorkspaceContextOrNull.mockResolvedValue({ organization: { id: "ws-1" } });
     mocks.select.mockReturnValue(

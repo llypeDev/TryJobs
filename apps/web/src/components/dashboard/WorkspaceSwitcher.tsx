@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Check, ChevronDown } from "lucide-react";
 
+import { useImageFallback } from "@/hooks/use-image-fallback";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -27,15 +28,15 @@ export function WorkspaceMark({
   className?: string;
   priority?: boolean;
 }) {
-  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
+  const { failed, imageProps } = useImageFallback(logoUrl);
 
-  if (logoUrl && logoUrl !== failedLogoUrl) {
+  if (logoUrl && !failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={logoUrl}
         alt={name}
-        onError={() => setFailedLogoUrl(logoUrl)}
+        {...imageProps}
         className={cn(
           "aspect-square size-8 shrink-0 rounded-lg object-cover",
           className,
@@ -85,6 +86,10 @@ export function WorkspaceSwitcher({
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
+  // A wordmark that does not load would leave the corner empty (its alt text is
+  // blank because the name follows), so fall back to the mark and the name.
+  const wordmarkLight = useImageFallback(wordmark?.lightUrl);
+
   const switchable = workspaceOptions.length > 1;
 
   function switchTo(organizationId: string) {
@@ -104,23 +109,26 @@ export function WorkspaceSwitcher({
     });
   }
 
-  const content = wordmark ? (
+  // On a phone the wordmark takes what the four header actions leave (13.5rem is
+  // them plus the gutters); at a fixed width it pushed the account menu off.
+  const wordmarkClass =
+    "h-8 w-auto max-w-[min(180px,calc(100vw-13.5rem))] object-contain object-left";
+
+  const content = wordmark && !wordmarkLight.failed ? (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- tenant upload, arbitrary aspect ratio */}
       <img
         src={wordmark.lightUrl}
         alt=""
-        className={cn(
-          "h-8 w-auto max-w-[180px] object-contain object-left",
-          wordmark.darkUrl && "dark:hidden",
-        )}
+        {...wordmarkLight.imageProps}
+        className={cn(wordmarkClass, wordmark.darkUrl && "dark:hidden")}
       />
       {wordmark.darkUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- tenant upload, arbitrary aspect ratio
         <img
           src={wordmark.darkUrl}
           alt=""
-          className="hidden h-8 w-auto max-w-[180px] object-contain object-left dark:block"
+          className={cn(wordmarkClass, "hidden dark:block")}
         />
       ) : null}
       <span className="sr-only">{workspace.name}</span>
