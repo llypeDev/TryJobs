@@ -1,26 +1,33 @@
 import sanitizeHtml from "sanitize-html";
 
+import { MIN_DESCRIPTION_LENGTH } from "./limits";
+
 /**
  * Public XML job feeds, pure (no database, no request): turning a workspace's
- * open jobs into the two de facto feed formats job sites pull.
+ * open jobs into the feed formats job sites pull. Each site documents its own:
  *
- * - `indeed`: the Indeed-style XML (`<source><publisher>…<job>…`) that Indeed
- *   and most job aggregators (Jooble, Adzuna, Talent.com, Careerjet,
- *   Jobrapido…) read.
+ * - `generic`: the Indeed-style XML (`<source><publisher>…<job>…`) most job
+ *   aggregators without a published format of their own accept.
+ * - `indeed`: Indeed's Job Sync XML for a direct employer: no publisher
+ *   elements, ISO 8601 dates and every element in every job, blank or not.
  * - `linkedin`: LinkedIn's job XML feed (partnerJobId, applyUrl,
  *   workplaceTypes…), per the LinkedIn "XML feeds development guide".
+ * - `jooble`: Jooble's "XML Feed Specifications" (`<jobs><job id>`, link, name,
+ *   region, DD.MM.YYYY dates).
+ * - `talent`: Talent.com's employer feed (dateposted, isremote, nested salary).
  *
  * Every text value goes into CDATA, so job content can never break the XML.
  * Only what the public career page already shows reaches a feed.
  */
 
-export type JobFeedFormat = "indeed" | "linkedin";
+export type JobFeedFormat = "generic" | "indeed" | "linkedin" | "jooble" | "talent";
 
-export const JOB_FEED_FORMATS: readonly JobFeedFormat[] = ["indeed", "linkedin"];
-
-/** Path of a feed under a board base (`""` for the root site, `/board/<slug>` otherwise). */
-export function jobFeedPath(boardBase: string, format: JobFeedFormat): string {
-  return `${boardBase}/feeds/${format === "linkedin" ? "linkedin" : "jobs"}.xml`;
+/**
+ * Path of a feed under a board base (`""` for the root site, `/board/<slug>`
+ * otherwise). `name` is `jobs` for the generic feed or a job board id.
+ */
+export function jobFeedPath(boardBase: string, name: string): string {
+  return `${boardBase}/feeds/${name}.xml`;
 }
 
 /** Why a job open on the career page is not in a feed. */
@@ -53,6 +60,7 @@ export type FeedJob = {
   remoteEligibleCountries: string[];
   publishedAt: Date | null;
   createdAt: Date;
+  updatedAt: Date;
   validThrough: Date | null;
   includeInJobFeeds: boolean;
   /** REQ-0001 when the job was created from a requisition. */
@@ -79,8 +87,6 @@ export type JobFeedContext = {
   now: Date;
 };
 
-/** LinkedIn rejects descriptions shorter than this (readable characters). */
-export const LINKEDIN_MIN_DESCRIPTION_LENGTH = 100;
 /** LinkedIn's limit for `partnerJobId`. */
 const LINKEDIN_MAX_PARTNER_JOB_ID = 40;
 const LINKEDIN_MAX_SKILLS = 10;
@@ -120,11 +126,19 @@ export function feedSourceParam(raw: string | null | undefined): string | null {
   return /^[a-z0-9_-]{1,40}$/.test(value) ? value : null;
 }
 
-/** The job URL with `utm_source`, so TryJobs attributes the applications. */
-export function trackedJobUrl(url: string, utmSource: string | null): string {
-  if (!utmSource) return url;
+/**
+ * The job URL with `utm_source`, so TryJobs attributes the applications, and
+ * any parameter the site itself asks for (Indeed's `source=Indeed`).
+ */
+export function trackedJobUrl(
+  url: string,
+  utmSource: string | null,
+  siteParams: Record<string, string> = {},
+): string {
+  if (!utmSource && Object.keys(siteParams).length === 0) return url;
   const parsed = new URL(url);
-  parsed.searchParams.set("utm_source", utmSource);
+  if (utmSource) parsed.searchParams.set("utm_source", utmSource);
+  for (const [name, value] of Object.entries(siteParams)) parsed.searchParams.set(name, value);
   return parsed.toString();
 }
 
@@ -293,16 +307,20 @@ export function linkedinDate(date: Date): string {
 /** Why a job is left out of a feed, or null when it is in. */
 export function jobFeedExclusion(job: FeedJob, format: JobFeedFormat, labels: JobFeedContext["labels"]): JobFeedExclusion | null {
   if (!job.includeInJobFeeds) return "optedOut";
-  if (format === "linkedin") {
-    if (readableLength(composeFeedDescription(job, labels)) < LINKEDIN_MIN_DESCRIPTION_LENGTH) {
-      return "descriptionTooShort";
-    }
+  const minDescription = MIN_DESCRIPTION_LENGTH[format];
+  if (minDescription && readableLength(composeFeedDescription(job, labels)) < minDescription) {
+    return "descriptionTooShort";
+  }
+  if (format === "linkedin" || format === "talent") {
     const location = feedLocation(job);
     if (job.workplaceType === "remote") {
       if (!location.country && !location.state) return "missingLocation";
     } else if (!location.city || !location.country) {
       return "missingLocation";
     }
+  }
+  if (format === "jooble" && job.workplaceType !== "remote" && !job.location?.trim()) {
+    return "missingLocation";
   }
   return null;
 }
@@ -311,7 +329,7 @@ export function jobFeedExclusion(job: FeedJob, format: JobFeedFormat, labels: Jo
 
 const XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>\n';
 
-function indeedJob(job: FeedJob, ctx: JobFeedContext): string {
+function genericJob(job: FeedJob, ctx: JobFeedContext): string {
   const location = feedLocation(job);
   const url = trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource);
   const description = sanitizeForIndeed(composeFeedDescription(job, ctx.labels));
@@ -339,16 +357,164 @@ function indeedJob(job: FeedJob, ctx: JobFeedContext): string {
   ].join("");
 }
 
-/** Indeed-style XML: Indeed and most job aggregators read this format. */
-export function buildIndeedFeed(jobs: FeedJob[], ctx: JobFeedContext): string {
-  const included = jobs.filter((job) => !jobFeedExclusion(job, "indeed", ctx.labels));
+/** Indeed-style XML, for job sites without a format of their own. */
+export function buildGenericFeed(jobs: FeedJob[], ctx: JobFeedContext): string {
+  const included = jobs.filter((job) => !jobFeedExclusion(job, "generic", ctx.labels));
   return (
     XML_HEADER +
     "<source>" +
     element("publisher", ctx.companyName) +
     element("publisherurl", ctx.boardUrl) +
     element("lastBuildDate", ctx.now.toUTCString()) +
-    included.map((job) => indeedJob(job, ctx)).join("") +
+    included.map((job) => genericJob(job, ctx)).join("") +
+    "</source>\n"
+  );
+}
+
+/** `<name><![CDATA[value]]></name>`, kept blank when there is no value. */
+function requiredElement(name: string, value: string | number | null | undefined): string {
+  return element(name, value) || `<${name}></${name}>`;
+}
+
+/** ISO 8601 in UTC without milliseconds: `2026-12-17T12:00:00Z`. */
+function isoSeconds(date: Date): string {
+  return `${date.toISOString().slice(0, 19)}Z`;
+}
+
+const INDEED_REMOTE_TYPE: Record<FeedJob["workplaceType"], string | null> = {
+  remote: "Fully remote",
+  hybrid: "Hybrid remote",
+  onsite: null,
+};
+
+function indeedJob(job: FeedJob, ctx: JobFeedContext): string {
+  const location = feedLocation(job);
+  return [
+    "<job>",
+    requiredElement("title", job.title),
+    requiredElement("date", isoSeconds(job.publishedAt ?? job.createdAt)),
+    requiredElement("referencenumber", job.id),
+    requiredElement("requisitionid", job.requisitionReference ?? job.id),
+    requiredElement("url", trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource, { source: "Indeed" })),
+    requiredElement("company", ctx.companyName),
+    requiredElement("city", location.city),
+    requiredElement("state", location.state),
+    requiredElement("country", location.country),
+    requiredElement("email", ctx.contactEmail),
+    requiredElement("description", sanitizeForIndeed(composeFeedDescription(job, ctx.labels))),
+    requiredElement("salary", ctx.compensation(job)),
+    requiredElement("education", job.education),
+    requiredElement("jobtype", INDEED_JOB_TYPE[job.employmentType]),
+    requiredElement("category", job.department ?? job.sector),
+    requiredElement("experience", job.experienceLevel),
+    requiredElement("expirationdate", job.validThrough?.toISOString().slice(0, 10)),
+    requiredElement("remotetype", INDEED_REMOTE_TYPE[job.workplaceType]),
+    "</job>",
+  ].join("");
+}
+
+/** Indeed Job Sync XML for a direct employer (docs.indeed.com/job-sync-xml/xml-feed). */
+export function buildIndeedFeed(jobs: FeedJob[], ctx: JobFeedContext): string {
+  const included = jobs.filter((job) => !jobFeedExclusion(job, "indeed", ctx.labels));
+  return `${XML_HEADER}<source>${included.map((job) => indeedJob(job, ctx)).join("")}</source>\n`;
+}
+
+/** DD.MM.YYYY in UTC, the date format of Jooble feeds. */
+export function joobleDate(date: Date): string {
+  const dd = String(date.getUTCDate()).padStart(2, "0");
+  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+  return `${dd}.${mm}.${date.getUTCFullYear()}`;
+}
+
+const JOOBLE_JOB_TYPE: Record<FeedJob["employmentType"], string> = {
+  full_time: "full-time",
+  part_time: "part-time",
+  contract: "contract",
+  internship: "internship",
+};
+
+function joobleJob(job: FeedJob, ctx: JobFeedContext): string {
+  const location = feedLocation(job);
+  return [
+    `<job id="${job.id.replace(/[^A-Za-z0-9_-]/g, "")}">`,
+    element("link", trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource)),
+    element("name", job.title),
+    element("region", location.display ?? location.state ?? location.country ?? "Remote"),
+    element("salary", ctx.compensation(job)),
+    element("description", sanitizeForIndeed(composeFeedDescription(job, ctx.labels))),
+    element("company", ctx.companyName),
+    plain("pubdate", joobleDate(job.publishedAt ?? job.createdAt)),
+    plain("updated", joobleDate(job.updatedAt)),
+    job.validThrough ? plain("expire", joobleDate(job.validThrough)) : "",
+    plain("jobtype", JOOBLE_JOB_TYPE[job.employmentType]),
+    element("email", ctx.contactEmail),
+    "</job>",
+  ].join("");
+}
+
+/** Jooble XML (jooble.org/files/xml_feed_specifications.pdf). */
+export function buildJoobleFeed(jobs: FeedJob[], ctx: JobFeedContext): string {
+  const included = jobs.filter((job) => !jobFeedExclusion(job, "jooble", ctx.labels));
+  return `${XML_HEADER}<jobs>${included.map((job) => joobleJob(job, ctx)).join("")}</jobs>\n`;
+}
+
+const TALENT_JOB_TYPE: Record<FeedJob["employmentType"], string> = {
+  full_time: "Full time",
+  part_time: "Part time",
+  contract: "Contract",
+  internship: "Internship",
+};
+
+const TALENT_SALARY_PERIOD: Record<string, string> = {
+  annual: "year",
+  monthly: "month",
+  hourly: "hour",
+};
+
+/** `MM-dd-yyyyTHH:mm:ssZ`, the format Talent.com asks for expiry dates only. */
+function talentExpiry(date: Date): string {
+  const iso = isoSeconds(date);
+  return `${iso.slice(5, 7)}-${iso.slice(8, 10)}-${iso.slice(0, 4)}${iso.slice(10)}`;
+}
+
+function talentSalary(job: FeedJob): string {
+  const period = job.salaryPeriod ? TALENT_SALARY_PERIOD[job.salaryPeriod] : undefined;
+  const currency = job.currency?.trim().toUpperCase();
+  if (job.salaryMin == null || job.salaryMax == null || !period || !currency || !/^[A-Z]{3}$/.test(currency)) {
+    return "";
+  }
+  return `<salary>${element("salary_max", job.salaryMax)}${element("salary_min", job.salaryMin)}${element("salary_currency", currency)}${element("period", period)}${element("type", "BASE_SALARY")}</salary>`;
+}
+
+function talentJob(job: FeedJob, ctx: JobFeedContext): string {
+  const location = feedLocation(job);
+  return [
+    "<job>",
+    element("title", job.title),
+    element("company", ctx.companyName),
+    requiredElement("city", location.city),
+    requiredElement("state", location.state),
+    requiredElement("country", location.country),
+    element("dateposted", isoSeconds(job.publishedAt ?? job.createdAt)),
+    job.validThrough ? element("expirationdate", talentExpiry(job.validThrough)) : "",
+    element("referencenumber", job.id),
+    element("url", trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource, { source: "talent" })),
+    element("description", sanitizeForIndeed(composeFeedDescription(job, ctx.labels))),
+    talentSalary(job),
+    element("jobtype", TALENT_JOB_TYPE[job.employmentType]),
+    element("isremote", job.workplaceType === "remote" ? "yes" : "no"),
+    "</job>",
+  ].join("");
+}
+
+/** Talent.com XML (talent.com/integrations). */
+export function buildTalentFeed(jobs: FeedJob[], ctx: JobFeedContext): string {
+  const included = jobs.filter((job) => !jobFeedExclusion(job, "talent", ctx.labels));
+  return (
+    XML_HEADER +
+    "<source>" +
+    element("lastbuilddate", isoSeconds(ctx.now)) +
+    included.map((job) => talentJob(job, ctx)).join("") +
     "</source>\n"
   );
 }
@@ -408,17 +574,23 @@ export function buildLinkedInFeed(jobs: FeedJob[], ctx: JobFeedContext): string 
   );
 }
 
+const BUILDERS: Record<JobFeedFormat, (jobs: FeedJob[], ctx: JobFeedContext) => string> = {
+  generic: buildGenericFeed,
+  indeed: buildIndeedFeed,
+  linkedin: buildLinkedInFeed,
+  jooble: buildJoobleFeed,
+  talent: buildTalentFeed,
+};
+
 export function buildJobFeed(format: JobFeedFormat, jobs: FeedJob[], ctx: JobFeedContext): string {
-  return format === "linkedin" ? buildLinkedInFeed(jobs, ctx) : buildIndeedFeed(jobs, ctx);
+  return BUILDERS[format](jobs, ctx);
 }
 
-/** Per-format counts and the jobs left out, for the settings panel. */
-export function summarizeJobFeeds(jobs: FeedJob[], labels: JobFeedContext["labels"]) {
-  return JOB_FEED_FORMATS.map((format) => {
-    const excluded = jobs.flatMap((job) => {
-      const reason = jobFeedExclusion(job, format, labels);
-      return reason ? [{ id: job.id, title: job.title, reason }] : [];
-    });
-    return { format, included: jobs.length - excluded.length, excluded };
+/** How many jobs a feed lists and which are left out, for the settings panels. */
+export function summarizeJobFeed(format: JobFeedFormat, jobs: FeedJob[], labels: JobFeedContext["labels"]) {
+  const excluded = jobs.flatMap((job) => {
+    const reason = jobFeedExclusion(job, format, labels);
+    return reason ? [{ id: job.id, title: job.title, reason }] : [];
   });
+  return { included: jobs.length - excluded.length, excluded };
 }

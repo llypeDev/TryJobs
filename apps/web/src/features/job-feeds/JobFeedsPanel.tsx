@@ -17,41 +17,32 @@ import { toast } from "@/lib/notification-island/toast";
 import { copyText } from "@/lib/utils";
 
 import { saveJobFeedSettingsAction } from "./actions";
-import type { JobFeedExclusion, JobFeedFormat } from "./build";
-
-export type JobFeedsPanelSummary = {
-  format: JobFeedFormat;
-  url: string;
-  included: number;
-  excluded: { id: string; title: string; reason: JobFeedExclusion }[];
-};
+import type { JobFeedExclusion } from "./build";
 
 type Settings = {
   enabled: boolean;
   contactEmail: string | null;
-  linkedinCompanyId: string | null;
 };
 
 function FeedLogo({ className }: { className?: string }) {
   return <RssIcon className={className} />;
 }
 
-const EXCLUSION_KEY: Record<JobFeedExclusion, string> = {
-  optedOut: "reasonOptedOut",
-  descriptionTooShort: "reasonDescriptionTooShort",
-  missingLocation: "reasonMissingLocation",
-};
-
+/** The generic feed, for job sites that have no entry of their own. */
 export function JobFeedsPanel({
   settings,
-  feeds,
+  url,
+  included,
+  excluded,
   exampleSourceUrl,
   openJobs,
   canEdit,
   description,
 }: {
   settings: Settings;
-  feeds: JobFeedsPanelSummary[];
+  url: string;
+  included: number;
+  excluded: { id: string; title: string; reason: JobFeedExclusion }[];
   exampleSourceUrl: string;
   openJobs: number;
   canEdit: boolean;
@@ -60,12 +51,11 @@ export function JobFeedsPanel({
   const t = useTranslations("features.jobFeeds.panel");
   const router = useRouter();
   const [contactEmail, setContactEmail] = useState(settings.contactEmail ?? "");
-  const [linkedinCompanyId, setLinkedinCompanyId] = useState(settings.linkedinCompanyId ?? "");
   const [pending, startTransition] = useTransition();
 
   function save(enabled: boolean) {
     startTransition(async () => {
-      const result = await saveJobFeedSettingsAction({ enabled, contactEmail, linkedinCompanyId });
+      const result = await saveJobFeedSettingsAction({ enabled, contactEmail });
       if (!result.ok) {
         toast.error(result.error ?? t("saveFailed"));
         return;
@@ -110,59 +100,41 @@ export function JobFeedsPanel({
         </p>
       ) : null}
 
-      <Card className="divide-y divide-hairline overflow-hidden p-0">
-        {feeds.map((feed) => (
-          <div key={feed.format} className="space-y-2 px-5 py-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-sm font-semibold text-near-ink">
-                  {feed.format === "linkedin" ? t("linkedinTitle") : t("indeedTitle")}
-                </p>
-                <p className="text-sm text-soft-ink">
-                  {feed.format === "linkedin" ? t("linkedinHint") : t("indeedHint")}
-                </p>
-              </div>
-              <span className="text-sm text-soft-ink">
-                {t("jobsIncluded", { included: feed.included, total: openJobs })}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-md border border-hairline bg-card-inset px-3 py-2 font-mono text-xs">
-                {feed.url}
-              </code>
-              <Button type="button" variant="outline" size="sm" onClick={() => void copy(feed.url)} aria-label={t("copyUrl")}>
-                <CopyIcon className="size-4" />
-                {t("copy")}
-              </Button>
-            </div>
-            {feed.format === "indeed" ? (
-              <p className="text-xs text-soft-ink">
-                {t("sourceHint")}{" "}
-                <code className="break-all font-mono">{exampleSourceUrl}</code>
-              </p>
-            ) : null}
-            {feed.excluded.length > 0 ? (
-              <div className="pt-1">
-                <p className="text-xs font-medium text-soft-ink">
-                  {t("leftOut", { count: feed.excluded.length })}
-                </p>
-                <ul className="mt-1 space-y-0.5 text-xs text-soft-ink">
-                  {feed.excluded.map((job) => (
-                    <li key={job.id}>
-                      <Link
-                        href={`/dashboard/jobs/${job.id}/edit` as Route}
-                        className="font-medium text-near-ink underline-offset-2 hover:underline"
-                      >
-                        {job.title}
-                      </Link>{" "}
-                      · {t(EXCLUSION_KEY[job.reason])}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+      <Card className="gap-3 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-title font-semibold text-near-ink">{t("feedTitle")}</h2>
+          <span className="text-sm text-soft-ink">{t("jobsIncluded", { included, total: openJobs })}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <code className="min-w-0 flex-1 truncate rounded-md border border-hairline bg-card-inset px-3 py-2 font-mono text-xs">
+            {url}
+          </code>
+          <Button type="button" variant="outline" size="sm" onClick={() => void copy(url)} aria-label={t("copyUrl")}>
+            <CopyIcon className="size-4" />
+            {t("copy")}
+          </Button>
+        </div>
+        <p className="text-xs text-soft-ink">
+          {t("sourceHint")} <code className="break-all font-mono">{exampleSourceUrl}</code>
+        </p>
+        {excluded.length > 0 ? (
+          <div className="pt-1">
+            <p className="text-xs font-medium text-soft-ink">{t("leftOut", { count: excluded.length })}</p>
+            <ul className="mt-1 space-y-0.5 text-xs text-soft-ink">
+              {excluded.map((job) => (
+                <li key={job.id}>
+                  <Link
+                    href={`/dashboard/jobs/${job.id}/edit` as Route}
+                    className="font-medium text-near-ink underline-offset-2 hover:underline"
+                  >
+                    {job.title}
+                  </Link>{" "}
+                  · {t("reasonOptedOut")}
+                </li>
+              ))}
+            </ul>
           </div>
-        ))}
+        ) : null}
       </Card>
 
       {canEdit ? (
@@ -171,7 +143,7 @@ export function JobFeedsPanel({
             <h2 className="font-display text-base font-semibold tracking-tight">{t("settingsTitle")}</h2>
             <p className="text-sm text-muted-foreground">{t("settingsIntro")}</p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="max-w-md">
             <div className="space-y-1.5">
               <Label htmlFor="job-feed-contact-email">{t("contactEmail")}</Label>
               <Input
@@ -183,18 +155,6 @@ export function JobFeedsPanel({
                 autoComplete="off"
               />
               <p className="text-xs text-soft-ink">{t("contactEmailHint")}</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="job-feed-linkedin-company">{t("linkedinCompanyId")}</Label>
-              <Input
-                id="job-feed-linkedin-company"
-                inputMode="numeric"
-                value={linkedinCompanyId}
-                onChange={(event) => setLinkedinCompanyId(event.target.value)}
-                placeholder="1234567"
-                autoComplete="off"
-              />
-              <p className="text-xs text-soft-ink">{t("linkedinCompanyIdHint")}</p>
             </div>
           </div>
           <div className="mt-5 flex justify-end">

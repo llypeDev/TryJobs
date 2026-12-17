@@ -29,6 +29,9 @@ import {
   type IntegrationSlug,
 } from "@/features/workspaces/integrations-registry";
 import { integrationHealthKeyForSlug } from "@/features/integrations/health/registry-mapping";
+import { JOB_BOARDS, jobBoardStatus } from "@/features/job-boards/catalog";
+import { getJobBoardSettings } from "@/features/job-boards/data";
+import { jobBoardLogo } from "@/features/job-boards/JobBoardLogo";
 import { requirePagePermission } from "@/features/workspaces/permissions-server";
 import { SectionHeader } from "@/features/workspaces/settings-ui";
 import { Card } from "@/components/ui/card";
@@ -64,7 +67,6 @@ const INTEGRATION_LOGOS: Record<IntegrationSlug, Logo> = {
   discord: svgBrand("discord", "Discord"),
   telegram: svgBrand("telegram", "Telegram"),
   gmail: svgBrand("gmail", "Gmail"),
-  linkedin: svgBrand("linkedin", "LinkedIn"),
   // House feature: a feed glyph.
   "job-feeds": RssIcon,
   zapier: svgBrand("zapier", "Zapier"),
@@ -140,14 +142,34 @@ export default async function IntegrationsSettingsPage() {
   const t = await getTranslations("pages.settingsIntegrations.page");
   await requirePagePermission("integrations:manage");
   const { organization } = await getWorkspaceContext();
-  const statuses = await getIntegrationStatuses(organization.id);
+  const [statuses, boardSettings, tBoards] = await Promise.all([
+    getIntegrationStatuses(organization.id),
+    getJobBoardSettings(organization.id),
+    getTranslations("features.jobBoards"),
+  ]);
   const integrationsConfigured = INTEGRATIONS.some(
     (i) => !i.comingSoon && isConnected(i.slug, statuses),
   );
 
+  // Job sites come one by one, each with its own logo and settings, then the
+  // feed for every other site (the registry's only "distribution" entry).
+  const jobSites: MarketplaceIntegration[] = JOB_BOARDS.map((board) => {
+    const status = jobBoardStatus(board, boardSettings[board.id]);
+    return {
+      id: board.id,
+      name: board.name,
+      description: tBoards(board.id === "linkedin" ? "cards.linkedin" : `cards.${board.mode}`),
+      logo: jobBoardLogo(board.id),
+      logoClassName: "size-6",
+      href: `/settings/integrations/${board.id}`,
+      status: status === "off" ? "available" : status === "waiting" ? "attention" : "connected",
+      stateLabel: status === "off" ? undefined : tBoards(`status.${status}`),
+    };
+  });
+
   const marketplaceGroups: MarketplaceGroup[] = CATEGORY_ORDER.map(
     (category) => ({
-      label: CATEGORY_LABELS[category],
+      label: category === "distribution" ? tBoards("groupTitle") : CATEGORY_LABELS[category],
       integrations: INTEGRATIONS.filter(
         (i) => i.category === category,
       ).map<MarketplaceIntegration>((i) => {
@@ -156,8 +178,8 @@ export default async function IntegrationsSettingsPage() {
         const health = healthKey ? statuses.health[healthKey] : null;
         return {
           id: i.slug,
-          name: i.name,
-          description: i.description,
+          name: i.slug === "job-feeds" ? tBoards("other.name") : i.name,
+          description: i.slug === "job-feeds" ? tBoards("other.description") : i.description,
           logo: INTEGRATION_LOGOS[i.slug],
           logoClassName: i.logoClassName,
           tileSurface: i.tileSurface,
@@ -174,7 +196,13 @@ export default async function IntegrationsSettingsPage() {
         };
       }),
     }),
-  ).filter((g) => g.integrations.length > 0);
+  )
+    .map((group, index) =>
+      CATEGORY_ORDER[index] === "distribution"
+        ? { ...group, integrations: [...jobSites, ...group.integrations] }
+        : group,
+    )
+    .filter((g) => g.integrations.length > 0);
 
   const importAction = t("importAction");
 

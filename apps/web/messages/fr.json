@@ -1687,7 +1687,7 @@
       "officePhotoAlt": "Bureau",
       "removePhoto": "Supprimer la photo",
       "includeInJobFeeds": "Inclure dans les flux d'offres",
-      "includeInJobFeedsHint": "Lister cette offre dans les flux XML publics pour Indeed, LinkedIn et les agrégateurs d'offres lorsqu'ils sont activés dans Paramètres → Intégrations → Flux d'offres."
+      "includeInJobFeedsHint": "Inclure cette offre dans les flux des sites d’emploi activés dans Paramètres → Intégrations."
     },
     "published": {
       "publishedTitle": "Emploi publié",
@@ -2800,7 +2800,7 @@
         "title": "Intégrations",
         "configured": "Configurée",
         "notConfigured": "Non configurée",
-        "description": "Connectez vos agendas, outils de communication et automatisations à votre espace de travail. Sélectionnez une intégration pour la configurer.",
+        "description": "Connectez vos sites d’emploi, agendas, outils de communication et automatisations à votre espace de travail. Sélectionnez une intégration pour la configurer.",
         "importAction": "Importer",
         "groups": {
           "sources": "Sources",
@@ -11332,38 +11332,31 @@
     },
     "jobFeeds": {
       "panel": {
-        "name": "Flux d'offres",
+        "name": "Autres sites d’emploi",
         "statusOn": "Activés",
         "statusOff": "Désactivés",
         "enableSwitchLabel": "Activer ou désactiver les flux d'offres",
         "on": "Oui",
         "off": "Non",
-        "offNotice": "Les flux d'offres sont désactivés : ces adresses répondent « introuvable » tant que vous ne les activez pas. Seules les offres ouvertes et publiées sont listées.",
-        "indeedTitle": "Indeed et agrégateurs d'offres",
-        "indeedHint": "XML au format Indeed, lu par Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido et la plupart des agrégateurs.",
-        "linkedinTitle": "LinkedIn",
-        "linkedinHint": "XML d'offres LinkedIn. LinkedIn le lit une fois votre entreprise configurée pour les flux XML d'offres.",
+        "offNotice": "Ce flux est désactivé : son adresse répond « introuvable » tant que vous ne l’activez pas. Seules les offres ouvertes et publiées y figurent.",
         "jobsIncluded": "{included} sur {total} offres ouvertes",
         "copyUrl": "Copier l'adresse du flux",
         "copy": "Copier",
         "copied": "Adresse du flux copiée",
         "sourceHint": "Donnez à chaque site sa propre adresse avec ?source= pour savoir d'où viennent les candidatures, par exemple :",
         "leftOut": "{count, plural, one {# offre exclue} other {# offres exclues}}",
-        "reasonOptedOut": "désactivé dans l'offre",
-        "reasonDescriptionTooShort": "description de moins de 100 caractères",
-        "reasonMissingLocation": "ville et pays requis (ou pays pour une offre en télétravail)",
+        "reasonOptedOut": "les flux sont désactivés dans l’offre",
         "settingsTitle": "Détails du flux",
         "settingsIntro": "Informations facultatives demandées par certains sites d'emploi.",
         "contactEmail": "E-mail de contact",
         "contactEmailPlaceholder": "emplois@exemple.fr",
-        "contactEmailHint": "Envoyé comme e-mail Indeed et comme e-mail de l'auteur sur LinkedIn. Utilisez une adresse d'équipe, pas celle d'une personne.",
-        "linkedinCompanyId": "ID de l'entreprise sur LinkedIn",
-        "linkedinCompanyIdHint": "Le numéro dans l'URL d'administration de votre page entreprise LinkedIn. LinkedIn en a besoin pour relier les offres à votre page.",
+        "contactEmailHint": "Envoyé avec chaque offre. Utilisez une adresse d’équipe au domaine de l’entreprise, pas celle d’une personne.",
         "save": "Enregistrer",
         "saved": "Paramètres des flux enregistrés",
         "saveFailed": "Impossible d'enregistrer les paramètres des flux.",
         "turnedOn": "Flux d'offres activés",
-        "turnedOff": "Flux d'offres désactivés"
+        "turnedOff": "Flux d'offres désactivés",
+        "feedTitle": "Adresse du flux"
       }
     },
     "pandape": {
@@ -11437,6 +11430,119 @@
         "expired": "Expiré",
         "unknown": "Inconnu"
       }
+    },
+    "jobBoards": {
+      "groupTitle": "Sites d’emploi",
+      "cards": {
+        "feed": "Un flux de vos offres ouvertes, réservé à ce site.",
+        "linkedin": "Un flux de vos offres ouvertes, lu après accord de LinkedIn.",
+        "manual": "Publication manuelle, avec texte et lien suivi prêts.",
+        "automatic": "Trouve vos offres sur votre page carrière sans intervention."
+      },
+      "other": {
+        "name": "Autres sites d’emploi",
+        "description": "Un flux pour tout site d’emploi absent de cette liste.",
+        "detail": "Un flux public de vos offres ouvertes, au format lu par la plupart des sites. Donnez son adresse à un site absent de la liste."
+      },
+      "modes": {
+        "feed": "Un flux de vos offres ouvertes avec sa propre adresse, réservé à ce site.",
+        "manual": "Publiez chaque offre sur ce site avec le texte et le lien préparés ici.",
+        "automatic": "Google trouve vos offres sur votre page carrière. Il n’y a rien à connecter."
+      },
+      "status": {
+        "off": "Désactivé",
+        "waiting": "En attente de première lecture",
+        "reading": "Lecture en cours",
+        "manual": "Publication manuelle",
+        "automatic": "Automatique"
+      },
+      "on": "Activé",
+      "off": "Désactivé",
+      "enableSwitchLabel": "Activer ou désactiver {name}",
+      "howTitle": "Comment ça marche",
+      "notes": {
+        "linkedin": "LinkedIn ne lit que les flux des entreprises et partenaires qu’il approuve. Si votre entreprise a LinkedIn Recruiter ou des Job Slots, demandez à votre gestionnaire de compte de configurer le flux. Sinon, écrivez à LL-BD@linkedin.com avec votre nombre moyen d’offres ouvertes, vos pays et l’adresse du flux. Les annonces de base sont gratuites, mais LinkedIn peut ne pas toutes les afficher sans promotion.",
+        "indeed": "Demandez à Indeed de lire le flux via son formulaire d’assistance, avec votre compte employeur. Indeed examine chaque flux et peut le refuser. Depuis mars 2026, il n’affiche gratuitement les offres d’un flux que si l’outil de recrutement n’a pas d’intégration Indeed Apply. TryJobs n’en a pas.",
+        "google": "Gratuit. TryJobs publie déjà chaque offre ouverte avec les données structurées demandées par Google.",
+        "jooble": "Jooble lit le flux au moins une fois par jour et n’affiche que les offres publiées ou mises à jour au cours des 45 derniers jours. Ses formules sont payantes, et la publication gratuite n’existe que dans certains pays.",
+        "adzuna": "Adzuna reçoit les flux via son formulaire de contact : choisissez l’option d’envoi d’un flux. Il ne publie ni son format ni ses prix pour tous les pays, confirmez-les dans la réponse.",
+        "talentcom": "Talent.com lit le flux dès qu’il en a l’adresse. Son site n’indique ni où l’envoyer ni le prix : demandez à son équipe commerciale.",
+        "careerjet": "Les formules publiées par Careerjet sont payantes au clic ou à la candidature. Demandez pour le flux en les contactant.",
+        "onRequest": "Ce site ne publie pas ses conditions pour les flux d’entreprise. Envoyez l’adresse et confirmez s’il accepte le flux et à quel prix.",
+        "manual": "Ce site ne publie aucun moyen pour d’autres outils d’envoyer des offres : chaque offre est donc publiée à la main dans votre compte.",
+        "university": "Ce portail touche les étudiants. L’accès se convient avec l’établissement, et chaque offre y est publiée à la main."
+      },
+      "steps": {
+        "feed": {
+          "1": "Remplissez les informations ci-dessous, s’il y en a, et activez le site en haut.",
+          "2": "Copiez l’adresse du flux.",
+          "3": "Envoyez l’adresse au site.",
+          "4": "Quand le site lira le flux pour la première fois, la date s’affichera sur cette page."
+        },
+        "manual": {
+          "1": "Activez le site en haut, pour que l’équipe sache que vous y publiez.",
+          "2": "Ouvrez le site et créez l’offre dans votre compte en collant le texte de la liste ci-dessous.",
+          "3": "Utilisez le lien suivi pour les candidatures. Les candidats qui passent par lui ont {name} comme source."
+        },
+        "automatic": {
+          "1": "Ajoutez votre site carrière à Google Search Console.",
+          "2": "Envoyez l’adresse du sitemap ci-dessous, pour que Google trouve plus vite les nouvelles offres."
+        }
+      },
+      "action": {
+        "feed": "Contacter {name}",
+        "manual": "Ouvrir {name}",
+        "automatic": "Ouvrir Google Search Console",
+        "linkedin": "Comment demander l’accès"
+      },
+      "docs": "Instructions techniques",
+      "settingsTitle": "Informations",
+      "required": "(obligatoire)",
+      "fields": {
+        "contactEmail": {
+          "label": "E-mail de contact",
+          "hint": "Envoyé avec chaque offre. Utilisez une adresse d’équipe au domaine de l’entreprise, pas celle d’une personne.",
+          "hintIndeed": "Envoyé avec chaque offre. Ce doit être l’e-mail du compte Indeed de votre entreprise."
+        },
+        "companyId": {
+          "label": "ID de l’entreprise sur {name}",
+          "hint": "Le numéro dans l’adresse de votre page {name} en mode administrateur."
+        },
+        "accountUrl": {
+          "label": "Votre page sur ce site",
+          "hint": "Facultatif. Le bouton ci-dessus ouvrira cette adresse."
+        }
+      },
+      "save": "Enregistrer",
+      "saved": "Informations enregistrées",
+      "saveFailed": "Impossible d’enregistrer les informations.",
+      "turnedOn": "{name} activé",
+      "turnedOff": "{name} désactivé",
+      "feedTitle": "Adresse du flux",
+      "jobsIncluded": "{included} offres ouvertes sur {total}",
+      "openJobs": "{count, plural, one {# offre ouverte} other {# offres ouvertes}}",
+      "copy": "Copier",
+      "copyFeed": "Copier l’adresse du flux pour {name}",
+      "feedCopied": "Adresse du flux copiée",
+      "feedOff": "Cette adresse répond « introuvable » tant que le site n’est pas activé.",
+      "neverRead": "Le site n’a pas encore lu ce flux.",
+      "lastRead": "Dernière lecture le {date} par {reader}.",
+      "leftOut": "{count, plural, one {# offre exclue} other {# offres exclues}}",
+      "reasonOptedOut": "les flux sont désactivés dans l’offre",
+      "reasonDescriptionTooShort": "la description compte moins de {min} caractères",
+      "reasonMissingLocation": "il manque la ville et le pays de l’offre",
+      "postsTitle": "Offres ouvertes à publier",
+      "postsHint": "Le texte et le lien de chaque offre, prêts à coller.",
+      "noOpenJobs": "Aucune offre ouverte pour le moment.",
+      "copyText": "Copier le texte",
+      "copyTextOf": "Copier le texte de {title}",
+      "copyLink": "Copier le lien",
+      "copyLinkOf": "Copier le lien suivi de {title}",
+      "textCopied": "Texte de l’offre copié",
+      "linkCopied": "Lien suivi copié",
+      "sitemapTitle": "Adresse du sitemap",
+      "sitemapCopied": "Adresse du sitemap copiée",
+      "fieldRequired": "Remplissez ce champ pour activer le site."
     }
   },
   "labels": {
@@ -15215,7 +15321,6 @@
     "jobFeeds": {
       "actions": {
         "invalidEmail": "Saisissez un e-mail de contact valide.",
-        "invalidLinkedinCompanyId": "L'ID de l'entreprise sur LinkedIn est un nombre.",
         "invalidInput": "Les paramètres des flux d'offres ne sont pas valides."
       }
     },
@@ -15229,6 +15334,16 @@
         "rateLimited": "La limite Pandapé de 1 000 requêtes toutes les 5 minutes est atteinte. Patientez quelques minutes puis réessayez.",
         "unavailable": "Impossible de joindre Pandapé. Réessayez dans un instant.",
         "unexpectedResponse": "Pandapé a répondu dans un format inattendu. Réessayez, ou contactez le support si cela se reproduit."
+      }
+    },
+    "jobBoards": {
+      "actions": {
+        "invalidEmail": "Saisissez un e-mail de contact valide.",
+        "invalidCompanyId": "L’ID de l’entreprise est un nombre.",
+        "invalidAccountUrl": "Saisissez une adresse commençant par https://.",
+        "contactEmailRequired": "Ajoutez l’e-mail de contact avant d’activer ce site.",
+        "companyIdRequired": "Ajoutez l’ID de l’entreprise avant d’activer ce site.",
+        "invalidInput": "Ces informations ne sont pas valides."
       }
     }
   },

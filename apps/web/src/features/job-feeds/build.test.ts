@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildGenericFeed,
   buildIndeedFeed,
+  buildJoobleFeed,
   buildLinkedInFeed,
+  buildTalentFeed,
   cdata,
   composeFeedDescription,
   feedLocation,
@@ -12,7 +15,7 @@ import {
   linkedinDate,
   linkedinExperienceLevel,
   sanitizeForLinkedIn,
-  summarizeJobFeeds,
+  summarizeJobFeed,
   trackedJobUrl,
   type FeedJob,
   type JobFeedContext,
@@ -47,6 +50,7 @@ function job(overrides: Partial<FeedJob> = {}): FeedJob {
     remoteEligibleCountries: [],
     publishedAt: new Date("2026-12-01T12:00:00Z"),
     createdAt: new Date("2026-11-30T12:00:00Z"),
+    updatedAt: new Date("2026-12-05T12:00:00Z"),
     validThrough: new Date("2027-01-15T23:59:59Z"),
     includeInJobFeeds: true,
     requisitionReference: "REQ-0007",
@@ -85,10 +89,13 @@ describe("xml primitives", () => {
     expect(trackedJobUrl("https://careers.example.test/jobs/a", "linkedin")).toBe(
       "https://careers.example.test/jobs/a?utm_source=linkedin",
     );
+    expect(trackedJobUrl("https://careers.example.test/jobs/a", "indeed", { source: "Indeed" })).toBe(
+      "https://careers.example.test/jobs/a?utm_source=indeed&source=Indeed",
+    );
   });
 
   it("builds feed paths under the board base", () => {
-    expect(jobFeedPath("", "indeed")).toBe("/feeds/jobs.xml");
+    expect(jobFeedPath("", "jobs")).toBe("/feeds/jobs.xml");
     expect(jobFeedPath("/board/acme", "linkedin")).toBe("/board/acme/feeds/linkedin.xml");
   });
 });
@@ -128,32 +135,93 @@ describe("field mapping", () => {
 });
 
 describe("exclusions", () => {
-  it("leaves out opted-out jobs from both feeds", () => {
-    expect(jobFeedExclusion(job({ includeInJobFeeds: false }), "indeed", ctx.labels)).toBe("optedOut");
-    expect(jobFeedExclusion(job({ includeInJobFeeds: false }), "linkedin", ctx.labels)).toBe("optedOut");
+  it("leaves out opted-out jobs from every feed", () => {
+    for (const format of ["generic", "indeed", "linkedin", "jooble", "talent"] as const) {
+      expect(jobFeedExclusion(job({ includeInJobFeeds: false }), format, ctx.labels)).toBe("optedOut");
+    }
   });
 
-  it("applies LinkedIn's description and location rules only to LinkedIn", () => {
+  it("applies each site's own description and location rules", () => {
     const short = job({ description: "<p>Short.</p>" });
     expect(jobFeedExclusion(short, "linkedin", ctx.labels)).toBe("descriptionTooShort");
     expect(jobFeedExclusion(short, "indeed", ctx.labels)).toBeNull();
     const noCountry = job({ jobLocationCountry: null });
     expect(jobFeedExclusion(noCountry, "linkedin", ctx.labels)).toBe("missingLocation");
     expect(jobFeedExclusion(noCountry, "indeed", ctx.labels)).toBeNull();
+    // Between Talent.com's 50 characters and LinkedIn's 100.
+    const medium = job({ description: `<p>${"a".repeat(70)}</p>` });
+    expect(jobFeedExclusion(medium, "talent", ctx.labels)).toBeNull();
+    expect(jobFeedExclusion(medium, "linkedin", ctx.labels)).toBe("descriptionTooShort");
+    expect(jobFeedExclusion(noCountry, "talent", ctx.labels)).toBe("missingLocation");
+    expect(jobFeedExclusion(job({ location: null }), "jooble", ctx.labels)).toBe("missingLocation");
+    expect(jobFeedExclusion(job({ location: null, workplaceType: "remote" }), "jooble", ctx.labels)).toBeNull();
   });
 
-  it("summarises counts per feed", () => {
-    const summary = summarizeJobFeeds([job(), job({ id: "b", title: "B", includeInJobFeeds: false })], ctx.labels);
-    expect(summary).toEqual([
-      { format: "indeed", included: 1, excluded: [{ id: "b", title: "B", reason: "optedOut" }] },
-      { format: "linkedin", included: 1, excluded: [{ id: "b", title: "B", reason: "optedOut" }] },
-    ]);
+  it("summarises what a feed lists and leaves out", () => {
+    const jobs = [job(), job({ id: "b", title: "B", includeInJobFeeds: false })];
+    expect(summarizeJobFeed("generic", jobs, ctx.labels)).toEqual({
+      included: 1,
+      excluded: [{ id: "b", title: "B", reason: "optedOut" }],
+    });
   });
 });
 
 describe("buildIndeedFeed", () => {
-  it("writes the Indeed elements for each listed job", () => {
-    const xml = buildIndeedFeed([job(), job({ id: "x", slug: "hidden", includeInJobFeeds: false })], { ...ctx, utmSource: "jooble" });
+  it("follows Indeed's Job Sync rules for a direct employer", () => {
+    const xml = buildIndeedFeed(
+      [job(), job({ id: "x", education: null, validThrough: null, workplaceType: "hybrid" })],
+      { ...ctx, utmSource: "indeed", compensation: () => null },
+    );
+    expect(xml).toContain("<date><![CDATA[2026-12-01T12:00:00Z]]></date>");
+    expect(xml).toContain("<expirationdate><![CDATA[2027-01-15]]></expirationdate>");
+    expect(xml).toContain(
+      "<url><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=indeed&source=Indeed]]></url>",
+    );
+    expect(xml).toContain("<remotetype><![CDATA[Hybrid remote]]></remotetype>");
+    // Publisher elements are for ATS vendors, not for the employer.
+    expect(xml).not.toContain("<publisher");
+    expect(xml).not.toContain("<sourcename>");
+    // Every element used must be in every job, blank when it has no value.
+    const names = xml
+      .split("<job>")
+      .slice(1)
+      .map((block) => [...block.split("</job>")[0]!.matchAll(/<([a-z]+)>/g)].map((match) => match[1]).filter((name) => !["p"].includes(name!)));
+    expect(names[0]).toEqual(names[1]);
+    expect(xml).toContain("<education></education>");
+    expect(xml).toContain("<salary></salary>");
+  });
+});
+
+describe("buildJoobleFeed", () => {
+  it("writes Jooble's own elements and dates", () => {
+    const xml = buildJoobleFeed([job()], { ...ctx, utmSource: "jooble" });
+    expect(xml).toContain('<jobs><job id="11111111-2222-4333-8444-555555555555">');
+    expect(xml).toContain("<link><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=jooble]]></link>");
+    expect(xml).toContain("<name><![CDATA[Stock coordinator]]></name>");
+    expect(xml).toContain("<region><![CDATA[Porto Alegre, RS]]></region>");
+    expect(xml).toContain("<company><![CDATA[Acme Stores]]></company>");
+    expect(xml).toContain("<pubdate>01.12.2026</pubdate><updated>05.12.2026</updated><expire>15.01.2027</expire>");
+    expect(xml).toContain("<jobtype>full-time</jobtype>");
+    expect(xml.trimEnd().endsWith("</job></jobs>")).toBe(true);
+  });
+});
+
+describe("buildTalentFeed", () => {
+  it("writes Talent.com's own elements, dates and salary", () => {
+    const xml = buildTalentFeed([job()], { ...ctx, utmSource: "talentcom" });
+    expect(xml).toContain("<dateposted><![CDATA[2026-12-01T12:00:00Z]]></dateposted>");
+    expect(xml).toContain("<expirationdate><![CDATA[01-15-2027T23:59:59Z]]></expirationdate>");
+    expect(xml).toContain("?utm_source=talentcom&source=talent]]></url>");
+    expect(xml).toContain("<jobtype><![CDATA[Full time]]></jobtype><isremote><![CDATA[no]]></isremote>");
+    expect(xml).toContain(
+      "<salary><salary_max><![CDATA[4000]]></salary_max><salary_min><![CDATA[3000]]></salary_min><salary_currency><![CDATA[BRL]]></salary_currency><period><![CDATA[month]]></period><type><![CDATA[BASE_SALARY]]></type></salary>",
+    );
+  });
+});
+
+describe("buildGenericFeed", () => {
+  it("writes the Indeed-style elements for each listed job", () => {
+    const xml = buildGenericFeed([job(), job({ id: "x", slug: "hidden", includeInJobFeeds: false })], { ...ctx, utmSource: "jooble" });
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<source>')).toBe(true);
     expect(xml).toContain("<publisher><![CDATA[Acme Stores]]></publisher>");
     expect(xml).toContain("<publisherurl><![CDATA[https://careers.example.test/]]></publisherurl>");
@@ -172,7 +240,7 @@ describe("buildIndeedFeed", () => {
   });
 
   it("omits optional elements that have no value", () => {
-    const xml = buildIndeedFeed([job({ requisitionReference: null, validThrough: null })], { ...ctx, contactEmail: null, compensation: () => null });
+    const xml = buildGenericFeed([job({ requisitionReference: null, validThrough: null })], { ...ctx, contactEmail: null, compensation: () => null });
     expect(xml).toContain("<requisitionid><![CDATA[11111111-2222-4333-8444-555555555555]]></requisitionid>");
     expect(xml).not.toContain("<email>");
     expect(xml).not.toContain("<salary>");
@@ -180,7 +248,7 @@ describe("buildIndeedFeed", () => {
   });
 
   it("stays valid XML when job content contains markup and CDATA terminators", () => {
-    const xml = buildIndeedFeed([job({ title: "Lead ]]> <b>&", description: `${LONG_DESCRIPTION}<script>alert(1)</script>` })], ctx);
+    const xml = buildGenericFeed([job({ title: "Lead ]]> <b>&", description: `${LONG_DESCRIPTION}<script>alert(1)</script>` })], ctx);
     expect(xml).toContain("<title><![CDATA[Lead ]]]]><![CDATA[> <b>&]]></title>");
     expect(xml).not.toContain("<script>");
   });

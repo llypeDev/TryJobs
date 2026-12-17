@@ -1687,7 +1687,7 @@
       "officePhotoAlt": "Kantoor",
       "removePhoto": "Foto verwijderen",
       "includeInJobFeeds": "Opnemen in vacaturefeeds",
-      "includeInJobFeedsHint": "Deze vacature opnemen in de openbare XML-feeds voor Indeed, LinkedIn en vacatureaggregators wanneer ze aanstaan in Instellingen → Integraties → Vacaturefeeds."
+      "includeInJobFeedsHint": "Deze vacature opnemen in de feeds van de vacaturesites die aanstaan in Instellingen → Integraties."
     },
     "published": {
       "publishedTitle": "Vacature gepubliceerd",
@@ -2800,7 +2800,7 @@
         "title": "Integraties",
         "configured": "Ingesteld",
         "notConfigured": "Niet ingesteld",
-        "description": "Verbind agenda’s, communicatietools en automatisering met je werkruimte. Selecteer een integratie om die in te stellen.",
+        "description": "Verbind vacaturesites, agenda’s, communicatietools en automatisering met je werkruimte. Selecteer een integratie om die in te stellen.",
         "importAction": "Importeren",
         "groups": {
           "sources": "Bronnen",
@@ -11332,38 +11332,31 @@
     },
     "jobFeeds": {
       "panel": {
-        "name": "Vacaturefeeds",
+        "name": "Andere vacaturesites",
         "statusOn": "Aan",
         "statusOff": "Uit",
         "enableSwitchLabel": "Vacaturefeeds aan- of uitzetten",
         "on": "Aan",
         "off": "Uit",
-        "offNotice": "De vacaturefeeds staan uit: deze adressen antwoorden met \"niet gevonden\" tot je ze aanzet. Alleen open, gepubliceerde vacatures worden vermeld.",
-        "indeedTitle": "Indeed en vacatureaggregators",
-        "indeedHint": "XML in het Indeed-formaat, gelezen door Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido en de meeste andere aggregators.",
-        "linkedinTitle": "LinkedIn",
-        "linkedinHint": "LinkedIn-vacature-XML. LinkedIn leest het zodra je bedrijf is ingesteld voor XML-vacaturefeeds.",
+        "offNotice": "Deze feed staat uit: het adres geeft “niet gevonden” totdat je hem aanzet. Alleen openstaande, gepubliceerde vacatures staan erin.",
         "jobsIncluded": "{included} van {total} open vacatures",
         "copyUrl": "Feedadres kopiëren",
         "copy": "Kopiëren",
         "copied": "Feedadres gekopieerd",
         "sourceHint": "Geef elke site een eigen adres met ?source= zodat sollicitaties laten zien waar ze vandaan komen, bijvoorbeeld:",
         "leftOut": "{count, plural, one {# vacature niet opgenomen} other {# vacatures niet opgenomen}}",
-        "reasonOptedOut": "uitgezet in de vacature",
-        "reasonDescriptionTooShort": "beschrijving korter dan 100 tekens",
-        "reasonMissingLocation": "heeft een plaats en land nodig (of een land bij remote vacatures)",
+        "reasonOptedOut": "feeds staan uit in de vacature",
         "settingsTitle": "Feedgegevens",
         "settingsIntro": "Optionele gegevens waar sommige vacaturesites om vragen.",
         "contactEmail": "Contact-e-mail",
         "contactEmailPlaceholder": "vacatures@voorbeeld.nl",
-        "contactEmailHint": "Verzonden als e-mail bij Indeed en als e-mail van de plaatser bij LinkedIn. Gebruik een teamadres, geen persoonlijk adres.",
-        "linkedinCompanyId": "LinkedIn-bedrijfs-ID",
-        "linkedinCompanyIdHint": "Het nummer in de beheer-URL van je LinkedIn-bedrijfspagina. LinkedIn heeft het nodig om vacatures aan je pagina te koppelen.",
+        "contactEmailHint": "Wordt met elke vacature meegestuurd. Gebruik een teamadres op het bedrijfsdomein, niet dat van een persoon.",
         "save": "Opslaan",
         "saved": "Feedinstellingen opgeslagen",
         "saveFailed": "De feedinstellingen konden niet worden opgeslagen.",
         "turnedOn": "Vacaturefeeds aangezet",
-        "turnedOff": "Vacaturefeeds uitgezet"
+        "turnedOff": "Vacaturefeeds uitgezet",
+        "feedTitle": "Feedadres"
       }
     },
     "pandape": {
@@ -11437,6 +11430,119 @@
         "expired": "Verlopen",
         "unknown": "Onbekend"
       }
+    },
+    "jobBoards": {
+      "groupTitle": "Vacaturesites",
+      "cards": {
+        "feed": "Een feed met je openstaande vacatures, alleen voor deze site.",
+        "linkedin": "Een feed met je openstaande vacatures, gelezen na goedkeuring door LinkedIn.",
+        "manual": "Handmatig plaatsen, met tekst en gevolgde link klaar.",
+        "automatic": "Vindt je vacatures vanzelf op je carrièrepagina."
+      },
+      "other": {
+        "name": "Andere vacaturesites",
+        "description": "Eén feed voor elke vacaturesite die hier niet staat.",
+        "detail": "Een openbare feed van je openstaande vacatures, in het formaat dat de meeste sites lezen. Geef het adres aan een site die niet in de lijst staat."
+      },
+      "modes": {
+        "feed": "Een feed met je openstaande vacatures en een eigen adres, alleen voor deze site.",
+        "manual": "Plaats elke vacature op deze site met de tekst en link die hier klaarstaan.",
+        "automatic": "Google vindt je vacatures op je carrièrepagina. Je hoeft niets te verbinden."
+      },
+      "status": {
+        "off": "Uit",
+        "waiting": "Wacht op eerste keer lezen",
+        "reading": "Leest vacatures",
+        "manual": "Handmatig",
+        "automatic": "Automatisch"
+      },
+      "on": "Aan",
+      "off": "Uit",
+      "enableSwitchLabel": "{name} in- of uitschakelen",
+      "howTitle": "Zo werkt het",
+      "notes": {
+        "linkedin": "LinkedIn leest alleen feeds van bedrijven en partners die het goedkeurt. Heeft je bedrijf LinkedIn Recruiter of Job Slots, vraag dan je accountmanager om de feed in te stellen. Zo niet, mail dan naar LL-BD@linkedin.com met je gemiddelde aantal openstaande vacatures, je landen en het feedadres. Basisvacatures zijn gratis, maar LinkedIn toont ze zonder promotie mogelijk niet allemaal.",
+        "indeed": "Vraag Indeed via het supportformulier om de feed te lezen, ingelogd met je werkgeversaccount. Indeed beoordeelt elke feed en kan die weigeren. Sinds maart 2026 toont Indeed vacatures uit een feed alleen gratis als het wervingssysteem geen Indeed Apply-koppeling heeft. TryJobs heeft die niet.",
+        "google": "Gratis. TryJobs publiceert elke openstaande vacature al met de gestructureerde gegevens die Google vraagt.",
+        "jooble": "Jooble leest de feed minstens één keer per dag en toont alleen vacatures die in de laatste 45 dagen zijn geplaatst of bijgewerkt. De abonnementen zijn betaald en gratis plaatsen kan maar in enkele landen.",
+        "adzuna": "Adzuna neemt feeds aan via het contactformulier: kies de optie om een feed te sturen. Het formaat en de prijzen zijn niet voor elk land openbaar, dus laat beide bevestigen in het antwoord.",
+        "talentcom": "Talent.com leest de feed zodra het adres bekend is. Op de site staat niet waar je het naartoe stuurt of wat het kost, dus vraag het aan het verkoopteam.",
+        "careerjet": "De gepubliceerde tarieven van Careerjet zijn per klik of per sollicitatie. Vraag naar de feed als je contact opneemt.",
+        "onRequest": "Deze site publiceert geen voorwaarden voor bedrijfsfeeds. Stuur het adres en laat bevestigen of de feed wordt geaccepteerd en wat het kost.",
+        "manual": "Deze site publiceert geen manier waarop andere systemen vacatures kunnen sturen, dus elke vacature plaats je daar handmatig in je account.",
+        "university": "Dit portaal bereikt studenten. Toegang spreek je af met de instelling, en elke vacature plaats je daar handmatig."
+      },
+      "steps": {
+        "feed": {
+          "1": "Vul de gegevens hieronder in, als die er zijn, en zet de site bovenaan aan.",
+          "2": "Kopieer het feedadres.",
+          "3": "Stuur het adres naar de site.",
+          "4": "Zodra de site de feed voor het eerst leest, verschijnt de datum op deze pagina."
+        },
+        "manual": {
+          "1": "Zet de site bovenaan aan, zodat je team weet dat jullie daar plaatsen.",
+          "2": "Open de site en maak de vacature aan in je account, met de tekst uit de lijst hieronder.",
+          "3": "Gebruik de gevolgde link voor sollicitaties. Wie daarmee solliciteert, krijgt {name} als bron."
+        },
+        "automatic": {
+          "1": "Voeg je carrièresite toe aan Google Search Console.",
+          "2": "Dien het sitemapadres hieronder in, zodat Google nieuwe vacatures sneller vindt."
+        }
+      },
+      "action": {
+        "feed": "Contact opnemen met {name}",
+        "manual": "{name} openen",
+        "automatic": "Google Search Console openen",
+        "linkedin": "Zo vraag je toegang aan"
+      },
+      "docs": "Technische instructies",
+      "settingsTitle": "Gegevens",
+      "required": "(verplicht)",
+      "fields": {
+        "contactEmail": {
+          "label": "Contact-e-mail",
+          "hint": "Wordt met elke vacature meegestuurd. Gebruik een teamadres op het bedrijfsdomein, niet dat van een persoon.",
+          "hintIndeed": "Wordt met elke vacature meegestuurd. Dit moet het e-mailadres van het Indeed-account van je bedrijf zijn."
+        },
+        "companyId": {
+          "label": "Bedrijfs-ID op {name}",
+          "hint": "Het nummer in het adres van je {name}-pagina in de beheerweergave."
+        },
+        "accountUrl": {
+          "label": "Je pagina op deze site",
+          "hint": "Optioneel. De knop hierboven opent dan dit adres."
+        }
+      },
+      "save": "Opslaan",
+      "saved": "Gegevens opgeslagen",
+      "saveFailed": "De gegevens konden niet worden opgeslagen.",
+      "turnedOn": "{name} ingeschakeld",
+      "turnedOff": "{name} uitgeschakeld",
+      "feedTitle": "Feedadres",
+      "jobsIncluded": "{included} van {total} openstaande vacatures",
+      "openJobs": "{count, plural, one {# openstaande vacature} other {# openstaande vacatures}}",
+      "copy": "Kopiëren",
+      "copyFeed": "Feedadres voor {name} kopiëren",
+      "feedCopied": "Feedadres gekopieerd",
+      "feedOff": "Dit adres geeft “niet gevonden” totdat je de site aanzet.",
+      "neverRead": "De site heeft deze feed nog niet gelezen.",
+      "lastRead": "Laatst gelezen op {date} door {reader}.",
+      "leftOut": "{count, plural, one {# vacature weggelaten} other {# vacatures weggelaten}}",
+      "reasonOptedOut": "feeds staan uit in de vacature",
+      "reasonDescriptionTooShort": "de beschrijving heeft minder dan {min} tekens",
+      "reasonMissingLocation": "plaats en land van de vacature ontbreken",
+      "postsTitle": "Openstaande vacatures om te plaatsen",
+      "postsHint": "De tekst en link van elke vacature, klaar om te plakken.",
+      "noOpenJobs": "Op dit moment geen openstaande vacatures.",
+      "copyText": "Tekst kopiëren",
+      "copyTextOf": "Tekst van {title} kopiëren",
+      "copyLink": "Link kopiëren",
+      "copyLinkOf": "Gevolgde link van {title} kopiëren",
+      "textCopied": "Vacaturetekst gekopieerd",
+      "linkCopied": "Gevolgde link gekopieerd",
+      "sitemapTitle": "Sitemapadres",
+      "sitemapCopied": "Sitemapadres gekopieerd",
+      "fieldRequired": "Vul dit in om de site aan te zetten."
     }
   },
   "labels": {
@@ -15215,7 +15321,6 @@
     "jobFeeds": {
       "actions": {
         "invalidEmail": "Vul een geldig contact-e-mailadres in.",
-        "invalidLinkedinCompanyId": "De LinkedIn-bedrijfs-ID is een getal.",
         "invalidInput": "De vacaturefeedinstellingen zijn ongeldig."
       }
     },
@@ -15229,6 +15334,16 @@
         "rateLimited": "De Pandapé-limiet van 1.000 verzoeken per 5 minuten is bereikt. Wacht een paar minuten en probeer het opnieuw.",
         "unavailable": "Pandapé is niet bereikbaar. Probeer het zo opnieuw.",
         "unexpectedResponse": "Pandapé antwoordde in een onverwacht formaat. Probeer het opnieuw of neem contact op met support als het blijft gebeuren."
+      }
+    },
+    "jobBoards": {
+      "actions": {
+        "invalidEmail": "Voer een geldig contact-e-mailadres in.",
+        "invalidCompanyId": "De bedrijfs-ID is een getal.",
+        "invalidAccountUrl": "Voer een adres in dat begint met https://.",
+        "contactEmailRequired": "Vul het contact-e-mailadres in voordat je deze site aanzet.",
+        "companyIdRequired": "Vul de bedrijfs-ID in voordat je deze site aanzet.",
+        "invalidInput": "Deze gegevens zijn niet geldig."
       }
     }
   },

@@ -1687,7 +1687,7 @@
       "officePhotoAlt": "Office",
       "removePhoto": "Remove photo",
       "includeInJobFeeds": "Include in job feeds",
-      "includeInJobFeedsHint": "List this job in the public XML feeds for Indeed, LinkedIn and job aggregators when they are turned on in Settings → Integrations → Job feeds."
+      "includeInJobFeedsHint": "List this job in the feeds of the job sites turned on in Settings → Integrations."
     },
     "published": {
       "publishedTitle": "Job published",
@@ -2800,7 +2800,7 @@
         "title": "Integrations",
         "configured": "Configured",
         "notConfigured": "Not configured",
-        "description": "Connect calendars, communication tools, and automation to your workspace. Select an integration to set it up.",
+        "description": "Connect job sites, calendars, communication tools, and automation to your workspace. Select an integration to set it up.",
         "importAction": "Import",
         "groups": {
           "sources": "Sources",
@@ -11332,38 +11332,31 @@
     },
     "jobFeeds": {
       "panel": {
-        "name": "Job feeds",
+        "name": "Other job sites",
         "statusOn": "On",
         "statusOff": "Off",
         "enableSwitchLabel": "Turn job feeds on or off",
         "on": "On",
         "off": "Off",
-        "offNotice": "Job feeds are off: these addresses answer \"not found\" until you turn them on. Only open, published jobs are ever listed.",
-        "indeedTitle": "Indeed and job aggregators",
-        "indeedHint": "Indeed-format XML, read by Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido and most other aggregators.",
-        "linkedinTitle": "LinkedIn",
-        "linkedinHint": "LinkedIn job XML. LinkedIn reads it once your company is set up for XML job feeds.",
+        "offNotice": "This feed is off: its address answers “not found” until you turn it on. Only open, published jobs are ever listed.",
         "jobsIncluded": "{included} of {total} open jobs",
         "copyUrl": "Copy the feed address",
         "copy": "Copy",
         "copied": "Feed address copied",
         "sourceHint": "Give each site its own address with ?source= so applications show where they came from, for example:",
         "leftOut": "{count, plural, one {# job left out} other {# jobs left out}}",
-        "reasonOptedOut": "turned off in the job",
-        "reasonDescriptionTooShort": "description under 100 characters",
-        "reasonMissingLocation": "needs a city and a country (or a country for remote jobs)",
+        "reasonOptedOut": "job feeds are turned off in the job",
         "settingsTitle": "Feed details",
         "settingsIntro": "Optional details some job sites ask for.",
         "contactEmail": "Contact email",
         "contactEmailPlaceholder": "jobs@example.com",
-        "contactEmailHint": "Sent as Indeed's email and LinkedIn's poster email. Use a team address, not a person's.",
-        "linkedinCompanyId": "LinkedIn company ID",
-        "linkedinCompanyIdHint": "The number in your LinkedIn company page's admin URL. LinkedIn needs it to link jobs to your page.",
+        "contactEmailHint": "Sent with each job. Use a team address on your company’s domain, not a person’s.",
         "save": "Save",
         "saved": "Job feed settings saved",
         "saveFailed": "Couldn't save the job feed settings.",
         "turnedOn": "Job feeds turned on",
-        "turnedOff": "Job feeds turned off"
+        "turnedOff": "Job feeds turned off",
+        "feedTitle": "Feed address"
       }
     },
     "pandape": {
@@ -11437,6 +11430,119 @@
         "expired": "Expired",
         "unknown": "Unknown"
       }
+    },
+    "jobBoards": {
+      "groupTitle": "Job sites",
+      "cards": {
+        "feed": "A feed of your open jobs, just for this site.",
+        "linkedin": "A feed of your open jobs, read after LinkedIn approves it.",
+        "manual": "Post by hand, with the text and tracked link ready.",
+        "automatic": "Finds your jobs on your career page by itself."
+      },
+      "other": {
+        "name": "Other job sites",
+        "description": "One feed for any job site not listed here.",
+        "detail": "A public feed of your open jobs, in the format most job sites read. Give its address to a site that isn’t listed on its own."
+      },
+      "modes": {
+        "feed": "A feed of your open jobs with its own address, just for this site.",
+        "manual": "Post each job on this site with the text and link prepared here.",
+        "automatic": "Google finds your jobs on your career page. There is nothing to connect."
+      },
+      "status": {
+        "off": "Off",
+        "waiting": "Waiting for first read",
+        "reading": "Reading",
+        "manual": "Posting by hand",
+        "automatic": "Automatic"
+      },
+      "on": "On",
+      "off": "Off",
+      "enableSwitchLabel": "Turn {name} on or off",
+      "howTitle": "How it works",
+      "notes": {
+        "linkedin": "LinkedIn only reads feeds from companies and partners it approves. If your company has LinkedIn Recruiter or Job Slots, ask your account manager to set up the feed. Otherwise, write to LL-BD@linkedin.com with your average number of open jobs, your countries and the feed address. Basic listings are free, but LinkedIn may not show all of them without promotion.",
+        "indeed": "Ask Indeed to read the feed through its support form, signed in with your employer account. Indeed reviews each feed and can refuse it. Since March 2026, Indeed only shows feed jobs for free when the recruiting system has no Indeed Apply integration. TryJobs has none.",
+        "google": "Free. TryJobs already publishes each open job with the structured data Google asks for.",
+        "jooble": "Jooble reads the feed at least once a day and only lists jobs published or updated in the last 45 days. Its plans are paid, and free listings exist only in some countries.",
+        "adzuna": "Adzuna takes feeds through its contact form: choose the option to send a feed. It doesn’t publish its format or prices for every country, so confirm both in the reply.",
+        "talentcom": "Talent.com reads the feed once it has the address. It doesn’t say on its site where to send it or what it costs, so ask its sales team.",
+        "careerjet": "Careerjet’s published plans are paid per click or per application. Ask about the feed when you contact it.",
+        "onRequest": "This site doesn’t publish its conditions for company feeds. Send it the address and confirm whether it accepts the feed and what it costs.",
+        "manual": "This site doesn’t publish a way for other recruiting systems to send jobs, so each job is posted by hand in your account there.",
+        "university": "This site reaches university students. Access is agreed with the institution, and each job is posted by hand there."
+      },
+      "steps": {
+        "feed": {
+          "1": "Fill in the details below, if there are any, and turn the site on at the top.",
+          "2": "Copy the feed address.",
+          "3": "Send the address to the site.",
+          "4": "When the site reads the feed for the first time, the date appears on this page."
+        },
+        "manual": {
+          "1": "Turn the site on at the top, so your team knows you post there.",
+          "2": "Open the site and create the job in your account, pasting the text from the list below.",
+          "3": "Use the tracked link for applications. Candidates who apply through it show {name} as their source."
+        },
+        "automatic": {
+          "1": "Add your career site to Google Search Console.",
+          "2": "Submit the sitemap address below, so Google finds new jobs sooner."
+        }
+      },
+      "action": {
+        "feed": "Contact {name}",
+        "manual": "Open {name}",
+        "automatic": "Open Google Search Console",
+        "linkedin": "How to ask for access"
+      },
+      "docs": "Technical instructions",
+      "settingsTitle": "Details",
+      "required": "(required)",
+      "fields": {
+        "contactEmail": {
+          "label": "Contact email",
+          "hint": "Sent with each job. Use a team address on your company’s domain, not a person’s.",
+          "hintIndeed": "Sent with each job. It must be the email of your company’s Indeed account."
+        },
+        "companyId": {
+          "label": "{name} company ID",
+          "hint": "The number in the address of your {name} page’s admin view."
+        },
+        "accountUrl": {
+          "label": "Your page on this site",
+          "hint": "Optional. The button above opens this address."
+        }
+      },
+      "save": "Save",
+      "saved": "Details saved",
+      "saveFailed": "Couldn’t save the details.",
+      "turnedOn": "{name} turned on",
+      "turnedOff": "{name} turned off",
+      "feedTitle": "Feed address",
+      "jobsIncluded": "{included} of {total} open jobs",
+      "openJobs": "{count, plural, one {# open job} other {# open jobs}}",
+      "copy": "Copy",
+      "copyFeed": "Copy the {name} feed address",
+      "feedCopied": "Feed address copied",
+      "feedOff": "This address answers “not found” until you turn the site on.",
+      "neverRead": "The site hasn’t read this feed yet.",
+      "lastRead": "Last read on {date} by {reader}.",
+      "leftOut": "{count, plural, one {# job left out} other {# jobs left out}}",
+      "reasonOptedOut": "job feeds are turned off in the job",
+      "reasonDescriptionTooShort": "the description has fewer than {min} characters",
+      "reasonMissingLocation": "the job needs a city and a country",
+      "postsTitle": "Open jobs to post",
+      "postsHint": "The text and the link of each job, ready to paste.",
+      "noOpenJobs": "No open jobs right now.",
+      "copyText": "Copy text",
+      "copyTextOf": "Copy the text of {title}",
+      "copyLink": "Copy link",
+      "copyLinkOf": "Copy the tracked link of {title}",
+      "textCopied": "Job text copied",
+      "linkCopied": "Tracked link copied",
+      "sitemapTitle": "Sitemap address",
+      "sitemapCopied": "Sitemap address copied",
+      "fieldRequired": "Fill this in to turn the site on."
     }
   },
   "labels": {
@@ -15215,7 +15321,6 @@
     "jobFeeds": {
       "actions": {
         "invalidEmail": "Enter a valid contact email.",
-        "invalidLinkedinCompanyId": "The LinkedIn company ID is a number.",
         "invalidInput": "The job feed settings aren't valid."
       }
     },
@@ -15229,6 +15334,16 @@
         "rateLimited": "Pandapé's limit of 1,000 requests every 5 minutes was reached. Wait a few minutes and try again.",
         "unavailable": "Pandapé could not be reached. Try again in a moment.",
         "unexpectedResponse": "Pandapé answered in an unexpected format. Try again, or contact support if it keeps happening."
+      }
+    },
+    "jobBoards": {
+      "actions": {
+        "invalidEmail": "Enter a valid contact email.",
+        "invalidCompanyId": "The company ID is a number.",
+        "invalidAccountUrl": "Enter an address that starts with https://.",
+        "contactEmailRequired": "Add the contact email before turning this site on.",
+        "companyIdRequired": "Add the company ID before turning this site on.",
+        "invalidInput": "These details aren’t valid."
       }
     }
   },

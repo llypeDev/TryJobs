@@ -1687,7 +1687,7 @@
       "officePhotoAlt": "Escritório",
       "removePhoto": "Remover foto",
       "includeInJobFeeds": "Incluir nos feeds de vagas",
-      "includeInJobFeedsHint": "Listar esta vaga nos feeds XML públicos para Indeed, LinkedIn e agregadores de vagas quando estiverem ligados em Configurações → Integrações → Feeds de vagas."
+      "includeInJobFeedsHint": "Incluir esta vaga nos feeds dos sites de vagas ligados em Configurações → Integrações."
     },
     "published": {
       "publishedTitle": "Vaga publicada",
@@ -2800,7 +2800,7 @@
         "title": "Integrações",
         "configured": "Configurada",
         "notConfigured": "Não configurada",
-        "description": "Conecte calendários, ferramentas de comunicação e automações ao seu espaço de trabalho. Selecione uma integração para configurá-la.",
+        "description": "Conecte sites de vagas, calendários, ferramentas de comunicação e automações ao seu espaço de trabalho. Selecione uma integração para configurá-la.",
         "importAction": "Importar",
         "groups": {
           "sources": "Fontes",
@@ -11332,38 +11332,31 @@
     },
     "jobFeeds": {
       "panel": {
-        "name": "Feeds de vagas",
+        "name": "Outros sites de vagas",
         "statusOn": "Ligado",
         "statusOff": "Desligado",
         "enableSwitchLabel": "Ligar ou desligar os feeds de vagas",
         "on": "Ligado",
         "off": "Desligado",
-        "offNotice": "Os feeds de vagas estão desligados: estes endereços respondem \"não encontrado\" até você ligá-los. Só vagas abertas e publicadas são listadas.",
-        "indeedTitle": "Indeed e agregadores de vagas",
-        "indeedHint": "XML no formato do Indeed, lido pelo Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido e pela maioria dos agregadores.",
-        "linkedinTitle": "LinkedIn",
-        "linkedinHint": "XML de vagas do LinkedIn. O LinkedIn lê o feed depois que sua empresa for configurada para feeds XML de vagas.",
+        "offNotice": "Este feed está desligado: o endereço responde “não encontrado” até você ligar. Só vagas abertas e publicadas aparecem nele.",
         "jobsIncluded": "{included} de {total} vagas abertas",
         "copyUrl": "Copiar o endereço do feed",
         "copy": "Copiar",
         "copied": "Endereço do feed copiado",
         "sourceHint": "Dê a cada site seu próprio endereço com ?source= para que as candidaturas mostrem de onde vieram, por exemplo:",
         "leftOut": "{count, plural, one {# vaga fora} other {# vagas fora}}",
-        "reasonOptedOut": "desligado na vaga",
-        "reasonDescriptionTooShort": "descrição com menos de 100 caracteres",
-        "reasonMissingLocation": "precisa de cidade e país (ou país, em vaga remota)",
+        "reasonOptedOut": "os feeds estão desligados na vaga",
         "settingsTitle": "Detalhes do feed",
         "settingsIntro": "Dados opcionais que alguns sites de vagas pedem.",
         "contactEmail": "E-mail de contato",
         "contactEmailPlaceholder": "vagas@exemplo.com",
-        "contactEmailHint": "Enviado como e-mail no Indeed e como e-mail de quem publica no LinkedIn. Use um endereço da equipe, não de uma pessoa.",
-        "linkedinCompanyId": "ID da empresa no LinkedIn",
-        "linkedinCompanyIdHint": "O número na URL de administração da página da empresa no LinkedIn. O LinkedIn precisa dele para ligar as vagas à sua página.",
+        "contactEmailHint": "Enviado com cada vaga. Use um e-mail da equipe no domínio da empresa, não o de uma pessoa.",
         "save": "Salvar",
         "saved": "Configurações dos feeds salvas",
         "saveFailed": "Não foi possível salvar as configurações dos feeds.",
         "turnedOn": "Feeds de vagas ligados",
-        "turnedOff": "Feeds de vagas desligados"
+        "turnedOff": "Feeds de vagas desligados",
+        "feedTitle": "Endereço do feed"
       }
     },
     "pandape": {
@@ -11437,6 +11430,119 @@
         "expired": "Expirado",
         "unknown": "Desconhecido"
       }
+    },
+    "jobBoards": {
+      "groupTitle": "Sites de vagas",
+      "cards": {
+        "feed": "Um feed das suas vagas abertas, só para este site.",
+        "linkedin": "Um feed das suas vagas abertas, lido depois da aprovação do LinkedIn.",
+        "manual": "Publicação manual, com texto e link rastreado prontos.",
+        "automatic": "Encontra suas vagas na página de carreiras sozinho."
+      },
+      "other": {
+        "name": "Outros sites de vagas",
+        "description": "Um feed para qualquer site de vagas fora desta lista.",
+        "detail": "Um feed público das suas vagas abertas, no formato que a maioria dos sites lê. Envie o endereço a um site que não aparece na lista."
+      },
+      "modes": {
+        "feed": "Um feed das suas vagas abertas com endereço próprio, só para este site.",
+        "manual": "Publique cada vaga neste site com o texto e o link preparados aqui.",
+        "automatic": "O Google encontra suas vagas na página de carreiras. Não há nada para conectar."
+      },
+      "status": {
+        "off": "Desligado",
+        "waiting": "Aguardando primeira leitura",
+        "reading": "Lendo as vagas",
+        "manual": "Publicação manual",
+        "automatic": "Automático"
+      },
+      "on": "Ligado",
+      "off": "Desligado",
+      "enableSwitchLabel": "Ligar ou desligar {name}",
+      "howTitle": "Como funciona",
+      "notes": {
+        "linkedin": "O LinkedIn só lê feeds de empresas e parceiros que ele aprova. Se a sua empresa tem LinkedIn Recruiter ou Job Slots, peça ao gerente da conta para configurar o feed. Se não tem, escreva para LL-BD@linkedin.com com a média de vagas abertas, os países e o endereço do feed. Os anúncios básicos são gratuitos, mas o LinkedIn pode não mostrar todos sem promoção.",
+        "indeed": "Peça ao Indeed para ler o feed pelo formulário de suporte, com a conta da sua empresa. O Indeed analisa cada feed e pode recusar. Desde março de 2026, ele só mostra vagas de feed de graça quando o sistema de recrutamento não tem integração com o Indeed Apply. O TryJobs não tem.",
+        "google": "Gratuito. O TryJobs já publica cada vaga aberta com os dados estruturados que o Google pede.",
+        "jooble": "O Jooble lê o feed pelo menos uma vez por dia e só lista vagas publicadas ou atualizadas nos últimos 45 dias. Os planos são pagos, e a publicação gratuita existe só em alguns países.",
+        "adzuna": "A Adzuna recebe feeds pelo formulário de contato: escolha a opção “Enviar um feed”. Ela não publica o formato nem os preços para todos os países, então confirme os dois na resposta.",
+        "talentcom": "O Talent.com lê o feed depois de receber o endereço. O site não informa para onde enviar nem quanto custa, então pergunte à equipe comercial.",
+        "careerjet": "Os planos divulgados pelo Careerjet são pagos por clique ou por candidatura. Pergunte sobre o feed ao entrar em contato.",
+        "onRequest": "Este site não publica as condições para feeds de empresas. Envie o endereço e confirme se ele aceita o feed e quanto custa.",
+        "manual": "Este site não divulga uma forma de outros sistemas enviarem vagas, então cada vaga é publicada à mão na sua conta lá.",
+        "university": "Este portal alcança estudantes universitários. O acesso é combinado com a instituição, e cada vaga é publicada à mão lá."
+      },
+      "steps": {
+        "feed": {
+          "1": "Preencha os dados abaixo, se houver, e ligue o site no topo da página.",
+          "2": "Copie o endereço do feed.",
+          "3": "Envie o endereço ao site.",
+          "4": "Quando o site ler o feed pela primeira vez, a data aparece nesta página."
+        },
+        "manual": {
+          "1": "Ligue o site no topo da página, para a equipe saber que vocês publicam lá.",
+          "2": "Abra o site e crie a vaga na sua conta, colando o texto da lista abaixo.",
+          "3": "Use o link rastreado para as candidaturas. Quem se candidata por ele aparece com a origem {name}."
+        },
+        "automatic": {
+          "1": "Adicione sua página de carreiras ao Google Search Console.",
+          "2": "Envie o endereço do sitemap abaixo, para o Google encontrar as vagas novas mais cedo."
+        }
+      },
+      "action": {
+        "feed": "Falar com {name}",
+        "manual": "Abrir {name}",
+        "automatic": "Abrir o Google Search Console",
+        "linkedin": "Como pedir acesso"
+      },
+      "docs": "Instruções técnicas",
+      "settingsTitle": "Dados",
+      "required": "(obrigatório)",
+      "fields": {
+        "contactEmail": {
+          "label": "E-mail de contato",
+          "hint": "Enviado com cada vaga. Use um e-mail da equipe no domínio da empresa, não o de uma pessoa.",
+          "hintIndeed": "Enviado com cada vaga. Precisa ser o e-mail da conta da sua empresa no Indeed."
+        },
+        "companyId": {
+          "label": "ID da empresa no {name}",
+          "hint": "O número que aparece no endereço da sua página do {name} no modo administrador."
+        },
+        "accountUrl": {
+          "label": "Sua página neste site",
+          "hint": "Opcional. O botão acima passa a abrir este endereço."
+        }
+      },
+      "save": "Salvar",
+      "saved": "Dados salvos",
+      "saveFailed": "Não foi possível salvar os dados.",
+      "turnedOn": "{name} ligado",
+      "turnedOff": "{name} desligado",
+      "feedTitle": "Endereço do feed",
+      "jobsIncluded": "{included} de {total} vagas abertas",
+      "openJobs": "{count, plural, one {# vaga aberta} other {# vagas abertas}}",
+      "copy": "Copiar",
+      "copyFeed": "Copiar o endereço do feed para {name}",
+      "feedCopied": "Endereço do feed copiado",
+      "feedOff": "Este endereço responde “não encontrado” até você ligar o site.",
+      "neverRead": "O site ainda não leu este feed.",
+      "lastRead": "Última leitura em {date}, por {reader}.",
+      "leftOut": "{count, plural, one {# vaga de fora} other {# vagas de fora}}",
+      "reasonOptedOut": "os feeds estão desligados na vaga",
+      "reasonDescriptionTooShort": "a descrição tem menos de {min} caracteres",
+      "reasonMissingLocation": "faltam a cidade e o país da vaga",
+      "postsTitle": "Vagas abertas para publicar",
+      "postsHint": "O texto e o link de cada vaga, prontos para colar.",
+      "noOpenJobs": "Nenhuma vaga aberta no momento.",
+      "copyText": "Copiar texto",
+      "copyTextOf": "Copiar o texto de {title}",
+      "copyLink": "Copiar link",
+      "copyLinkOf": "Copiar o link rastreado de {title}",
+      "textCopied": "Texto da vaga copiado",
+      "linkCopied": "Link rastreado copiado",
+      "sitemapTitle": "Endereço do sitemap",
+      "sitemapCopied": "Endereço do sitemap copiado",
+      "fieldRequired": "Preencha este campo para ligar o site."
     }
   },
   "labels": {
@@ -15215,7 +15321,6 @@
     "jobFeeds": {
       "actions": {
         "invalidEmail": "Informe um e-mail de contato válido.",
-        "invalidLinkedinCompanyId": "O ID da empresa no LinkedIn é um número.",
         "invalidInput": "As configurações dos feeds de vagas não são válidas."
       }
     },
@@ -15229,6 +15334,16 @@
         "rateLimited": "O limite do Pandapé de 1.000 requisições a cada 5 minutos foi atingido. Aguarde alguns minutos e tente de novo.",
         "unavailable": "Não foi possível falar com o Pandapé. Tente de novo em instantes.",
         "unexpectedResponse": "O Pandapé respondeu em um formato inesperado. Tente de novo ou fale com o suporte se continuar."
+      }
+    },
+    "jobBoards": {
+      "actions": {
+        "invalidEmail": "Informe um e-mail de contato válido.",
+        "invalidCompanyId": "O ID da empresa é um número.",
+        "invalidAccountUrl": "Informe um endereço que comece com https://.",
+        "contactEmailRequired": "Preencha o e-mail de contato antes de ligar este site.",
+        "companyIdRequired": "Preencha o ID da empresa antes de ligar este site.",
+        "invalidInput": "Estes dados não são válidos."
       }
     }
   },

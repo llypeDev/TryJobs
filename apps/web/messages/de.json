@@ -1687,7 +1687,7 @@
       "officePhotoAlt": "Büro",
       "removePhoto": "Foto entfernen",
       "includeInJobFeeds": "In Job-Feeds aufnehmen",
-      "includeInJobFeedsHint": "Diese Stelle in den öffentlichen XML-Feeds für Indeed, LinkedIn und Jobsuchmaschinen listen, wenn sie unter Einstellungen → Integrationen → Job-Feeds aktiviert sind."
+      "includeInJobFeedsHint": "Diese Stelle in den Feeds der Jobbörsen aufführen, die unter Einstellungen → Integrationen aktiviert sind."
     },
     "published": {
       "publishedTitle": "Job veröffentlicht",
@@ -2800,7 +2800,7 @@
         "title": "Integrationen",
         "configured": "Konfiguriert",
         "notConfigured": "Nicht konfiguriert",
-        "description": "Verbinde Kalender, Kommunikationstools und Automatisierung mit deinem Arbeitsbereich. Wähle eine Integration aus, um sie einzurichten.",
+        "description": "Verbinde Jobbörsen, Kalender, Kommunikationstools und Automatisierung mit deinem Arbeitsbereich. Wähle eine Integration aus, um sie einzurichten.",
         "importAction": "Importieren",
         "groups": {
           "sources": "Quellen",
@@ -11332,38 +11332,31 @@
     },
     "jobFeeds": {
       "panel": {
-        "name": "Job-Feeds",
+        "name": "Andere Jobbörsen",
         "statusOn": "An",
         "statusOff": "Aus",
         "enableSwitchLabel": "Job-Feeds ein- oder ausschalten",
         "on": "An",
         "off": "Aus",
-        "offNotice": "Die Job-Feeds sind aus: Diese Adressen antworten mit \"nicht gefunden\", bis du sie einschaltest. Es werden nur offene, veröffentlichte Stellen gelistet.",
-        "indeedTitle": "Indeed und Jobsuchmaschinen",
-        "indeedHint": "XML im Indeed-Format, das Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido und die meisten anderen Jobsuchmaschinen lesen.",
-        "linkedinTitle": "LinkedIn",
-        "linkedinHint": "LinkedIn-Job-XML. LinkedIn liest es, sobald dein Unternehmen für XML-Job-Feeds eingerichtet ist.",
+        "offNotice": "Dieser Feed ist aus: Seine Adresse antwortet mit „nicht gefunden“, bis er eingeschaltet wird. Er enthält nur offene, veröffentlichte Stellen.",
         "jobsIncluded": "{included} von {total} offenen Stellen",
         "copyUrl": "Feed-Adresse kopieren",
         "copy": "Kopieren",
         "copied": "Feed-Adresse kopiert",
         "sourceHint": "Gib jeder Seite eine eigene Adresse mit ?source=, damit Bewerbungen zeigen, woher sie kommen, zum Beispiel:",
         "leftOut": "{count, plural, one {# Stelle nicht enthalten} other {# Stellen nicht enthalten}}",
-        "reasonOptedOut": "in der Stelle ausgeschaltet",
-        "reasonDescriptionTooShort": "Beschreibung unter 100 Zeichen",
-        "reasonMissingLocation": "braucht Stadt und Land (bei Remote-Stellen ein Land)",
+        "reasonOptedOut": "Feeds sind in der Stelle ausgeschaltet",
         "settingsTitle": "Feed-Angaben",
         "settingsIntro": "Optionale Angaben, die manche Jobseiten verlangen.",
         "contactEmail": "Kontakt-E-Mail",
         "contactEmailPlaceholder": "jobs@beispiel.de",
-        "contactEmailHint": "Wird als E-Mail bei Indeed und als E-Mail der veröffentlichenden Person bei LinkedIn gesendet. Nutze eine Team-Adresse, keine persönliche.",
-        "linkedinCompanyId": "LinkedIn-Unternehmens-ID",
-        "linkedinCompanyIdHint": "Die Zahl in der Admin-URL deiner LinkedIn-Unternehmensseite. LinkedIn braucht sie, um Stellen mit deiner Seite zu verknüpfen.",
+        "contactEmailHint": "Wird mit jeder Stelle gesendet. Am besten eine Teamadresse der Unternehmensdomain, keine persönliche.",
         "save": "Speichern",
         "saved": "Job-Feed-Einstellungen gespeichert",
         "saveFailed": "Die Job-Feed-Einstellungen konnten nicht gespeichert werden.",
         "turnedOn": "Job-Feeds eingeschaltet",
-        "turnedOff": "Job-Feeds ausgeschaltet"
+        "turnedOff": "Job-Feeds ausgeschaltet",
+        "feedTitle": "Feed-Adresse"
       }
     },
     "pandape": {
@@ -11437,6 +11430,119 @@
         "expired": "Abgelaufen",
         "unknown": "Unbekannt"
       }
+    },
+    "jobBoards": {
+      "groupTitle": "Jobbörsen",
+      "cards": {
+        "feed": "Ein eigener Feed mit offenen Stellen für diese Jobbörse.",
+        "linkedin": "Ein Feed mit offenen Stellen, gelesen nach Freigabe durch LinkedIn.",
+        "manual": "Von Hand veröffentlichen, Text und Tracking-Link liegen bereit.",
+        "automatic": "Findet Stellen auf der Karriereseite von selbst."
+      },
+      "other": {
+        "name": "Andere Jobbörsen",
+        "description": "Ein Feed für jede Jobbörse, die hier fehlt.",
+        "detail": "Ein öffentlicher Feed mit offenen Stellen im Format, das die meisten Jobbörsen lesen. Die Adresse ist für Jobbörsen gedacht, die nicht einzeln aufgeführt sind."
+      },
+      "modes": {
+        "feed": "Ein Feed mit offenen Stellen und eigener Adresse, nur für diese Jobbörse.",
+        "manual": "Jede Stelle auf dieser Jobbörse mit dem hier vorbereiteten Text und Link veröffentlichen.",
+        "automatic": "Google findet Stellen auf der Karriereseite. Es muss nichts verbunden werden."
+      },
+      "status": {
+        "off": "Aus",
+        "waiting": "Wartet auf ersten Abruf",
+        "reading": "Wird gelesen",
+        "manual": "Manuell",
+        "automatic": "Automatisch"
+      },
+      "on": "Ein",
+      "off": "Aus",
+      "enableSwitchLabel": "{name} ein- oder ausschalten",
+      "howTitle": "So funktioniert es",
+      "notes": {
+        "linkedin": "LinkedIn liest nur Feeds von Unternehmen und Partnern, die es freigibt. Mit LinkedIn Recruiter oder Job Slots richtet die Kundenbetreuung den Feed ein. Ohne Vertrag genügt eine E-Mail an LL-BD@linkedin.com mit der durchschnittlichen Zahl offener Stellen, den Ländern und der Feed-Adresse. Einfache Anzeigen sind kostenlos, aber LinkedIn zeigt ohne Bewerbung eventuell nicht alle an.",
+        "indeed": "Der Feed wird über das Support-Formular von Indeed mit dem Arbeitgeberkonto angemeldet. Indeed prüft jeden Feed und kann ihn ablehnen. Seit März 2026 zeigt Indeed Stellen aus Feeds nur kostenlos an, wenn das Recruiting-System keine Indeed-Apply-Integration hat. TryJobs hat keine.",
+        "google": "Kostenlos. TryJobs veröffentlicht jede offene Stelle bereits mit den strukturierten Daten, die Google verlangt.",
+        "jooble": "Jooble ruft den Feed mindestens einmal täglich ab und zeigt nur Stellen, die in den letzten 45 Tagen veröffentlicht oder aktualisiert wurden. Die Tarife sind kostenpflichtig, kostenlose Anzeigen gibt es nur in einigen Ländern.",
+        "adzuna": "Adzuna nimmt Feeds über das Kontaktformular an, mit der Option zum Senden eines Feeds. Format und Preise sind nicht für jedes Land veröffentlicht und sollten in der Antwort bestätigt werden.",
+        "talentcom": "Talent.com liest den Feed, sobald die Adresse vorliegt. Wohin sie geschickt wird und was es kostet, steht nicht auf der Website und ist beim Vertrieb zu erfragen.",
+        "careerjet": "Die veröffentlichten Tarife von Careerjet werden pro Klick oder pro Bewerbung abgerechnet. Der Feed ist bei der Kontaktaufnahme anzusprechen.",
+        "onRequest": "Diese Jobbörse veröffentlicht keine Bedingungen für Unternehmensfeeds. Ob der Feed angenommen wird und was es kostet, ist mit der Adresse direkt anzufragen.",
+        "manual": "Diese Jobbörse veröffentlicht keinen Weg, über den andere Systeme Stellen senden können. Jede Stelle wird deshalb dort von Hand im eigenen Konto veröffentlicht.",
+        "university": "Dieses Portal erreicht Studierende. Der Zugang wird mit der Hochschule vereinbart, und jede Stelle wird dort von Hand veröffentlicht."
+      },
+      "steps": {
+        "feed": {
+          "1": "Die Angaben unten ausfüllen, falls vorhanden, und die Jobbörse oben einschalten.",
+          "2": "Die Feed-Adresse kopieren.",
+          "3": "Die Adresse an die Jobbörse senden.",
+          "4": "Sobald die Jobbörse den Feed zum ersten Mal abruft, erscheint das Datum auf dieser Seite."
+        },
+        "manual": {
+          "1": "Die Jobbörse oben einschalten, damit das Team weiß, dass dort veröffentlicht wird.",
+          "2": "Die Jobbörse öffnen und die Stelle im eigenen Konto anlegen, mit dem Text aus der Liste unten.",
+          "3": "Den Tracking-Link für Bewerbungen verwenden. Bewerbungen darüber erscheinen mit der Quelle {name}."
+        },
+        "automatic": {
+          "1": "Die Karriereseite zur Google Search Console hinzufügen.",
+          "2": "Die Sitemap-Adresse unten einreichen, damit Google neue Stellen schneller findet."
+        }
+      },
+      "action": {
+        "feed": "{name} kontaktieren",
+        "manual": "{name} öffnen",
+        "automatic": "Google Search Console öffnen",
+        "linkedin": "So wird der Zugang beantragt"
+      },
+      "docs": "Technische Anleitung",
+      "settingsTitle": "Angaben",
+      "required": "(Pflichtfeld)",
+      "fields": {
+        "contactEmail": {
+          "label": "Kontakt-E-Mail",
+          "hint": "Wird mit jeder Stelle gesendet. Am besten eine Teamadresse der Unternehmensdomain, keine persönliche.",
+          "hintIndeed": "Wird mit jeder Stelle gesendet. Es muss die E-Mail-Adresse des Indeed-Kontos des Unternehmens sein."
+        },
+        "companyId": {
+          "label": "{name}-Unternehmens-ID",
+          "hint": "Die Nummer in der Adresse der {name}-Seite in der Admin-Ansicht."
+        },
+        "accountUrl": {
+          "label": "Eigene Seite auf dieser Jobbörse",
+          "hint": "Optional. Die Schaltfläche oben öffnet dann diese Adresse."
+        }
+      },
+      "save": "Speichern",
+      "saved": "Angaben gespeichert",
+      "saveFailed": "Die Angaben konnten nicht gespeichert werden.",
+      "turnedOn": "{name} eingeschaltet",
+      "turnedOff": "{name} ausgeschaltet",
+      "feedTitle": "Feed-Adresse",
+      "jobsIncluded": "{included} von {total} offenen Stellen",
+      "openJobs": "{count, plural, one {# offene Stelle} other {# offene Stellen}}",
+      "copy": "Kopieren",
+      "copyFeed": "Feed-Adresse für {name} kopieren",
+      "feedCopied": "Feed-Adresse kopiert",
+      "feedOff": "Diese Adresse antwortet mit „nicht gefunden“, bis die Jobbörse eingeschaltet ist.",
+      "neverRead": "Die Jobbörse hat diesen Feed noch nicht abgerufen.",
+      "lastRead": "Zuletzt abgerufen am {date} von {reader}.",
+      "leftOut": "{count, plural, one {# Stelle nicht enthalten} other {# Stellen nicht enthalten}}",
+      "reasonOptedOut": "Feeds sind in der Stelle ausgeschaltet",
+      "reasonDescriptionTooShort": "die Beschreibung hat weniger als {min} Zeichen",
+      "reasonMissingLocation": "Stadt und Land der Stelle fehlen",
+      "postsTitle": "Offene Stellen zum Veröffentlichen",
+      "postsHint": "Text und Link jeder Stelle, bereit zum Einfügen.",
+      "noOpenJobs": "Derzeit keine offenen Stellen.",
+      "copyText": "Text kopieren",
+      "copyTextOf": "Text von {title} kopieren",
+      "copyLink": "Link kopieren",
+      "copyLinkOf": "Tracking-Link von {title} kopieren",
+      "textCopied": "Stellentext kopiert",
+      "linkCopied": "Tracking-Link kopiert",
+      "sitemapTitle": "Sitemap-Adresse",
+      "sitemapCopied": "Sitemap-Adresse kopiert",
+      "fieldRequired": "Dieses Feld zum Einschalten bitte ausfüllen."
     }
   },
   "labels": {
@@ -15215,7 +15321,6 @@
     "jobFeeds": {
       "actions": {
         "invalidEmail": "Gib eine gültige Kontakt-E-Mail ein.",
-        "invalidLinkedinCompanyId": "Die LinkedIn-Unternehmens-ID ist eine Zahl.",
         "invalidInput": "Die Job-Feed-Einstellungen sind ungültig."
       }
     },
@@ -15229,6 +15334,16 @@
         "rateLimited": "Das Pandapé-Limit von 1.000 Anfragen alle 5 Minuten ist erreicht. Warte ein paar Minuten und versuche es erneut.",
         "unavailable": "Pandapé ist nicht erreichbar. Versuche es gleich noch einmal.",
         "unexpectedResponse": "Pandapé hat in einem unerwarteten Format geantwortet. Versuche es erneut oder wende dich an den Support, wenn es wieder passiert."
+      }
+    },
+    "jobBoards": {
+      "actions": {
+        "invalidEmail": "Bitte eine gültige Kontakt-E-Mail eingeben.",
+        "invalidCompanyId": "Die Unternehmens-ID ist eine Zahl.",
+        "invalidAccountUrl": "Bitte eine Adresse eingeben, die mit https:// beginnt.",
+        "contactEmailRequired": "Vor dem Einschalten bitte die Kontakt-E-Mail ergänzen.",
+        "companyIdRequired": "Vor dem Einschalten bitte die Unternehmens-ID ergänzen.",
+        "invalidInput": "Diese Angaben sind ungültig."
       }
     }
   },
