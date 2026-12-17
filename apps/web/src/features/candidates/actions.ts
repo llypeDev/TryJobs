@@ -123,6 +123,7 @@ import {
 } from "@/features/custom-fields/shared";
 import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { validateEntityCustomFields } from "@/features/custom-fields/server";
+import { errorText, issueText, localizeErrorText } from "@/i18n/error-text";
 
 export type CandidateActionState = {
   success: boolean;
@@ -132,8 +133,7 @@ export type CandidateActionState = {
 /** Zod messages are i18n ids; anything else (another area's English message) passes through. */
 async function issueMessage(message: string | undefined, fallbackId: string) {
   const t = await getTranslations("server.candidates.validation");
-  if (!message) return t(fallbackId);
-  return t.has(message) ? t(message) : message;
+  return message && t.has(message) ? t(message) : issueText(message, t(fallbackId));
 }
 
 const bulkStatusSchema = z.object({
@@ -1601,7 +1601,7 @@ export async function createScorecard(input: {
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : t("unableToSaveEvaluation"),
+      error: await errorText(error, t("unableToSaveEvaluation")),
     };
   }
   try {
@@ -1630,7 +1630,7 @@ export async function createScorecard(input: {
       if (code === "interview_not_held") {
         return { success: false, error: t("interviewFeedbackNotHeld") };
       }
-      return { success: false, error: error.message };
+      return { success: false, error: await localizeErrorText(error.message) };
     }
     emailLog.error({ err: error }, "Unable to save scorecard");
     return {
@@ -2157,7 +2157,7 @@ export async function generateEmailDraftAction(input: {
     return { ok: true, subject: draft.subject, body: draft.body };
   } catch (error) {
     if (isAiAnonymizationBlockedError(error)) {
-      return { ok: false, error: error.message };
+      return { ok: false, error: await localizeErrorText(error.message) };
     }
     console.error("Email draft AI failed", error);
     return {
@@ -2542,7 +2542,7 @@ export async function refineScorecardTextAction(input: {
     return { ok: true, refined: result.refined };
   } catch (error) {
     if (isAiAnonymizationBlockedError(error)) {
-      return { ok: false, error: error.message };
+      return { ok: false, error: await localizeErrorText(error.message) };
     }
     console.error("Scorecard refine AI failed", error);
     return { ok: false, error: t("refinementFailed") };

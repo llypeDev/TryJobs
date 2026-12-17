@@ -63,6 +63,7 @@ import {
 } from "@/features/compliance/self-id-form";
 import { SelfIdentificationFields } from "@/features/applications/SelfIdentificationFields";
 import { AttributionFields } from "@/features/applications/AttributionFields";
+import { educationLevelLabel } from "@/features/applications/education-level";
 
 const initialState: ApplyJobActionState = {
   status: "idle",
@@ -719,6 +720,7 @@ export function ApplyForm({
   notices = [],
 }: ApplyFormProps) {
   const t = useTranslations("features.applications.applyForm");
+  const tEducation = useTranslations("labels.candidates.educationLevels");
   const tStorage = useTranslations("labels.storageValidation");
   const isAshby = variant === "ashby";
   const isJoin = variant === "join";
@@ -1458,7 +1460,7 @@ export function ApplyForm({
           ) : null}
           {detected.education ? (
             <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-              {detected.education}
+              {educationLevelLabel(detected.education, tEducation)}
             </span>
           ) : null}
           {detected.skills.slice(0, 8).map((skill) => (

@@ -9,7 +9,8 @@ const integration =
 
 import { activityEvents, aiEvaluationRevisions, aiEvaluations, db } from "@tryjobs/db";
 import { and, asc, eq, like } from "drizzle-orm";
-import { persistCandidateEvaluation } from "./service";
+import { findReusableCandidateFacts, persistCandidateEvaluation } from "./service";
+import { RESUME_PARSER_VERSION } from "@/lib/evaluation/ats-parser";
 import type { EvaluationMetadata, RulesRubric } from "@/lib/evaluation/rules";
 import {
   createPipelineFixture,
@@ -168,6 +169,30 @@ integration("evaluation persistence round trip", () => {
     expect(revisions).toHaveLength(revisionsAfterFirst.length + 1);
     expect(revisions.at(-1)?.revision).toBe((revisionsAfterFirst.at(-1)?.revision ?? 0) + 1);
     expect((revisions.at(-1)?.snapshot as { score?: number }).score).toBe(77);
+  });
+
+  it("reads the resume again after a parser upgrade instead of reusing the older facts", async () => {
+    fixture ??= await createPipelineFixture();
+    const stage = Object.values(fixture.stages)[0];
+    const { applicationId, candidateId } = await fixture.addApplication({ stageId: stage!.id });
+    const { base } = evaluationInput({
+      id: applicationId,
+      workspaceId: fixture.workspaceId,
+      candidateId,
+      jobId: fixture.jobId,
+    });
+    const lookup = { workspaceId: fixture.workspaceId, applicationId, resumeText: "Python" };
+
+    await persistCandidateEvaluation(base);
+    expect(await findReusableCandidateFacts(lookup)).toBeNull();
+
+    await persistCandidateEvaluation({
+      ...base,
+      engineVersion: "rules-current",
+      evaluationMetadataSnapshot: { ...base.evaluationMetadataSnapshot, parserVersion: RESUME_PARSER_VERSION },
+    });
+    expect(await findReusableCandidateFacts(lookup)).toEqual(base.candidateFactsSnapshot);
+    expect(await findReusableCandidateFacts({ ...lookup, resumeText: "Java" })).toBeNull();
   });
 
   it("records one timeline entry per distinct evaluation, with the stored score", async () => {

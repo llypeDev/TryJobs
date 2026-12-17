@@ -66,6 +66,8 @@ import {
   interviewModeTitle,
   interviewTypeTitle,
 } from "./shared";
+import { defaultLocale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/translator";
 
 const log = createLogger("interview-delivery");
 
@@ -644,12 +646,12 @@ async function syncCalBooking(
   if (!config) return;
   try {
     if (input.action === "canceled") {
-      const ok = await cancelCalBooking(config, uid, "Canceled by the hiring team");
+      const ok = await cancelCalBooking(config, uid, translatorFor(defaultLocale, "labels.interviews.providerReasons")("canceled"));
       if (!ok) shared.warnings.push(shared.t("calSyncFailed"));
     } else if (input.change.time) {
       const result = await rescheduleCalBooking(config, uid, {
         start: row.scheduledAt,
-        reason: "Rescheduled by the hiring team",
+        reason: translatorFor(defaultLocale, "labels.interviews.providerReasons")("rescheduled"),
       });
       if (!result) {
         shared.warnings.push(shared.t("calSyncFailed"));

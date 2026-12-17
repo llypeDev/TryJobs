@@ -16,6 +16,7 @@ import {
   portalProfileSchema,
   type PortalProfileInput,
 } from "./profile-validation";
+import { dsarNote } from "@/features/privacy/dsar-note";
 
 const log = createLogger("portal-profile");
 
@@ -242,7 +243,7 @@ export async function requestPortalErasureAction(): Promise<{
         type: "erasure",
         status: "pending",
         requestedBy: session.email,
-        notes: "Self-service request from an authenticated candidate portal session.",
+        notes: dsarNote("portalErasure"),
       })
       .returning({ id: dsarRequests.id });
     // The request is recorded; telling the team and the candidate must never undo that.

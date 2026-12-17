@@ -9,8 +9,10 @@
  * - Strict preservation of technical symbols (+, #, .)
  */
 
+import { mentionsSearchMarketing } from "../language";
+
 /** Version of the built-in skill taxonomy (Audit doc §5.1, §8.5). Bump when concepts/aliases change. */
-export const SKILL_TAXONOMY_VERSION = "skill-taxonomy-v2";
+export const SKILL_TAXONOMY_VERSION = "skill-taxonomy-v3";
 
 export type SkillCategory =
   | "frontend"
@@ -300,7 +302,7 @@ export const BUILT_IN_SKILL_CONCEPTS: SkillConcept[] = [
   {
     id: "skill:sql",
     canonicalName: "SQL",
-    aliases: ["Relational Database", "RDBMS", "T-SQL", "PL/SQL"],
+    aliases: ["Relational Database", "RDBMS", "T-SQL", "PL/SQL", "Banco de Dados Relacional", "Bancos de Dados Relacionais", "Banco Relacional"],
     category: "data",
   },
   {
@@ -326,7 +328,7 @@ export const BUILT_IN_SKILL_CONCEPTS: SkillConcept[] = [
   {
     id: "skill:docker",
     canonicalName: "Docker",
-    aliases: ["Containerization", "Containers"],
+    aliases: ["Containerization", "Containers", "Conteinerização"],
     category: "devops_cloud",
     relatedSkills: ["Kubernetes"],
   },
@@ -380,13 +382,13 @@ export const BUILT_IN_SKILL_CONCEPTS: SkillConcept[] = [
   {
     id: "skill:terraform",
     canonicalName: "Terraform",
-    aliases: ["IaC", "Infrastructure as Code"],
+    aliases: ["IaC", "Infrastructure as Code", "Infraestrutura como Código"],
     category: "devops_cloud",
   },
   {
     id: "skill:ci-cd",
     canonicalName: "CI/CD",
-    aliases: ["Continuous Integration", "GitHub Actions", "GitLab CI", "CircleCI", "Jenkins"],
+    aliases: ["Continuous Integration", "GitHub Actions", "GitLab CI", "CircleCI", "Jenkins", "Integração Contínua", "Entrega Contínua"],
     category: "devops_cloud",
   },
   {
@@ -400,13 +402,13 @@ export const BUILT_IN_SKILL_CONCEPTS: SkillConcept[] = [
   {
     id: "skill:seo",
     canonicalName: "SEO",
-    aliases: ["Search Engine Optimization", "Posicionamiento SEO", "Organic Search"],
+    aliases: ["Search Engine Optimization", "Posicionamiento SEO", "Organic Search", "Otimização para Buscadores", "Busca Orgânica"],
     category: "marketing",
   },
   {
     id: "skill:sem",
     canonicalName: "SEM",
-    aliases: ["Search Engine Marketing", "Google Ads", "Paid Search"],
+    aliases: ["Search Engine Marketing", "Google Ads", "Paid Search", "Marketing de Busca", "Links Patrocinados", "Busca Paga"],
     category: "marketing",
   },
   {
@@ -419,19 +421,23 @@ export const BUILT_IN_SKILL_CONCEPTS: SkillConcept[] = [
       "Meta Ads",
       "Facebook Ads",
       "CAC",
+      "Tráfego Pago",
+      "Mídia Paga",
+      "Anúncios Pagos",
+      "Marketing de Performance",
     ],
     category: "marketing",
   },
   {
     id: "skill:product-management",
     canonicalName: "Product Management",
-    aliases: ["Product Strategy", "Roadmapping", "Product Lifecycle"],
+    aliases: ["Product Strategy", "Roadmapping", "Product Lifecycle", "Gestão de Produto", "Estratégia de Produto"],
     category: "product",
   },
   {
     id: "skill:ui-ux",
     canonicalName: "UI/UX",
-    aliases: ["UI Design", "UX Design", "Figma", "User Experience", "User Interface"],
+    aliases: ["UI Design", "UX Design", "Figma", "User Experience", "User Interface", "Experiência do Usuário", "Interface do Usuário", "Design de Interface"],
     category: "design",
   },
   {
@@ -443,7 +449,7 @@ export const BUILT_IN_SKILL_CONCEPTS: SkillConcept[] = [
   {
     id: "skill:agile",
     canonicalName: "Agile",
-    aliases: ["Scrum", "Kanban", "Sprint Planning"],
+    aliases: ["Scrum", "Kanban", "Sprint Planning", "Metodologias Ágeis", "Metodologia Ágil", "Métodos Ágeis"],
     category: "management",
   },
 ];
@@ -563,6 +569,8 @@ export function relatedSkillLabels(targetSkill: string): string[] {
   return concept?.relatedSkills ? [...concept.relatedSkills] : [];
 }
 
+/** Word characters of any alphabet, so "gestão" stays one word. */
+const WORD_CHAR = /[\p{L}\p{N}]/u;
 const SUPPORTED_SYMBOL_CHARS = new Set(["+", "#", "."]);
 
 /** Multi-word n-gram window used when scanning free text for known concepts. */
@@ -583,8 +591,8 @@ export function tokenizeSkillText(text: string): string[] {
     if (cleaned.length >= 2) tokens.push(cleaned);
   };
 
-  for (const char of text) {
-    if (/[a-zA-Z0-9]/.test(char) || SUPPORTED_SYMBOL_CHARS.has(char)) {
+  for (const char of text.normalize("NFC")) {
+    if (WORD_CHAR.test(char) || SUPPORTED_SYMBOL_CHARS.has(char)) {
       current += char;
     } else {
       flush();
@@ -617,6 +625,9 @@ export function matchSkillConceptsInText(
       return;
     }
     if (/^(go|next|node|js|ts|py)$/i.test(compact)) {
+      return;
+    }
+    if (/^sem$/i.test(compact) && !mentionsSearchMarketing(text)) {
       return;
     }
     const resolved = resolveSkillConcept(trimmed, recruiterAliases);

@@ -67,7 +67,7 @@ describe("career page SEO", () => {
     expect(metadata.alternates?.canonical).toBe("https://careers.example.test/");
     expect(metadata.title).toBe("Careers at Syntrix");
     expect(metadata.description).toBe("Build the grid with us.");
-    expect(metadata.openGraph).toMatchObject({ url: "https://careers.example.test/", title: "Careers at Syntrix", locale: "en_US" });
+    expect(metadata.openGraph).toMatchObject({ url: "https://careers.example.test/", title: "Careers at Syntrix", locale: "pt_BR" });
     expect(metadata.robots).toEqual({ index: true, follow: true });
   });
 

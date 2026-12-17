@@ -17,6 +17,7 @@ import {
   readChecklistPreferences,
   writeChecklistPreferences,
 } from "./checklist-state";
+import { errorText } from "@/i18n/error-text";
 
 const log = createLogger("setup-checklist");
 
@@ -50,7 +51,7 @@ async function runChecklistAction(
     return { ok: true };
   } catch (error) {
     log.error(error, "setup checklist action failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("failed") };
+    return { ok: false, error: await errorText(error, t("failed")) };
   }
 }
 

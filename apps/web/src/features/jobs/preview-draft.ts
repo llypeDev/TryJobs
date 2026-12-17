@@ -4,6 +4,7 @@ import {
   type JobApplicationQuestion,
   type ApplicationFieldVisibility,
 } from "./config";
+import { defaultCurrency, defaultSalaryPeriod } from "@tryjobs/config/regional-defaults";
 
 /**
  * Form values the step preview mirrors that are not already lifted into React
@@ -101,8 +102,8 @@ export function readFormPreviewFields(
     education: str(fd, "education"),
     salaryMin: num(fd, "salaryMin"),
     salaryMax: num(fd, "salaryMax"),
-    currency: str(fd, "currency", "USD"),
-    salaryPeriod: str(fd, "salaryPeriod", "annual"),
+    currency: str(fd, "currency", defaultCurrency),
+    salaryPeriod: str(fd, "salaryPeriod", defaultSalaryPeriod),
     officeAddress: str(fd, "officeAddress"),
     jobLocationCountry: str(fd, "jobLocationCountry"),
     jobLocationRegion: str(fd, "jobLocationRegion"),

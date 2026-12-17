@@ -547,7 +547,7 @@ integration("permanent candidate deletion", () => {
       permanentlyDeleteCandidate(candidateId, "integration"),
     ).resolves.toMatchObject({
       ok: false,
-      error: expect.stringMatching(/legal hold/i),
+      error: expect.stringMatching(/retenção legal/i),
     });
     expect(
       await db
@@ -770,7 +770,7 @@ integration("permanent candidate deletion", () => {
       }),
     ).resolves.toMatchObject({
       ok: false,
-      error: expect.stringMatching(/legal hold/i),
+      error: expect.stringMatching(/retenção legal/i),
     });
     const [blocked] = await db
       .select({
@@ -785,7 +785,7 @@ integration("permanent candidate deletion", () => {
       status: "blocked",
       blockedBy: "deleter@example.test",
     });
-    expect(blocked.blockedReason).toMatch(/legal hold/i);
+    expect(blocked.blockedReason).toMatch(/retenção legal/i);
     expect(blocked.reviewDueAt).toBeInstanceOf(Date);
 
     await db

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
+import { issueText } from "@/i18n/error-text";
 import { getTranslations } from "@/i18n/server";
 
 import { db, candidateReferrals, candidates, member as authMembers } from "@tryjobs/db";
@@ -49,8 +50,7 @@ async function assertActiveWorkspaceMember(workspaceId: string, userId: string) 
 /** Zod messages are i18n ids; anything else passes through unchanged. */
 async function issueMessage(message: string | undefined, fallbackId: string) {
   const t = await getTranslations("server.candidates.validation");
-  if (!message) return t(fallbackId);
-  return t.has(message) ? t(message) : message;
+  return message && t.has(message) ? t(message) : issueText(message, t(fallbackId));
 }
 
 /**

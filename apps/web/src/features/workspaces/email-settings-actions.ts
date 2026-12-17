@@ -25,6 +25,7 @@ import {
 const log = createLogger("workspace-email-settings");
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { errorText, issueText } from "@/i18n/error-text";
 
 export type EmailSettingsActionResult = { ok: boolean; error?: string };
 
@@ -127,7 +128,7 @@ export async function saveEmailSettingsAction(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidSettings"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidSettings")),
     };
   }
 
@@ -140,7 +141,7 @@ export async function saveEmailSettingsAction(input: {
     } catch (error) {
       return {
         ok: false,
-        error: error instanceof Error ? error.message : t("invalidSettings"),
+        error: await errorText(error, t("invalidSettings")),
       };
     }
   }
@@ -214,7 +215,7 @@ export async function saveInboundEmailSettingsAction(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidSettings"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidSettings")),
     };
   }
 
@@ -324,7 +325,7 @@ export async function sendTestEmailAction(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidSettings"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidSettings")),
     };
   }
 

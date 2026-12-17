@@ -16,6 +16,7 @@ import {
 } from "@/lib/captcha";
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { issueText } from "@/i18n/error-text";
 
 export type CaptchaSettingsActionResult = { ok: boolean; error?: string };
 
@@ -77,7 +78,7 @@ export async function saveCaptchaSettingsAction(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidSettings"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidSettings")),
     };
   }
 

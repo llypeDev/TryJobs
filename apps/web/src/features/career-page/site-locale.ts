@@ -12,7 +12,7 @@ import { normalizeCareerPageConfig } from "./config";
 
 /**
  * The language a workspace's career site renders in (CareerPageConfig.language,
- * English when never set), or null when the workspace does not exist.
+ * the default one when never set), or null when the workspace does not exist.
  */
 export const getCareerSiteLocale = cache(async function getCareerSiteLocale(
   workspaceSlug: string,

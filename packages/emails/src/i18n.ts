@@ -45,7 +45,7 @@ const messages = Object.fromEntries(
   ]),
 ) as Record<keyof typeof catalogs, Catalog>;
 
-/** Locale must belong to the recipient. Unset or unsupported preferences fall back to English. */
+/** Locale must belong to the recipient. Unset or unsupported preferences use the product's default language. */
 export function resolveEmailLocale(
   recipientLocale?: string | null,
 ): EmailLocale {

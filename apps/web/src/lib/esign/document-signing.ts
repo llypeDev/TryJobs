@@ -23,6 +23,8 @@ import { getWorkspaceEsignConfig } from "@/lib/esign/config";
 import { storage } from "@/lib/storage";
 import { persistDomainEvent, publishPersistedDomainEvents } from "@/server/events/emit";
 import { documentAutomationContext } from "@/lib/esign/document-automation-context";
+import { defaultLocale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/translator";
 
 const log = createLogger("esign-document-signing");
 
@@ -141,9 +143,11 @@ export async function sendDocumentForEnvelope(
 
   const recipientEmail = input.recipientEmail.trim().toLowerCase();
   const recipientName = input.recipientName.trim() || recipientEmail;
-  const subject = input.subject.trim() || `Please sign: ${document.name}`;
+  // The signer's language is unknown: the request uses the default one.
+  const tDocuseal = translatorFor(defaultLocale, "labels.esign.docuseal");
+  const subject = input.subject.trim() || tDocuseal("subject", { document: document.name });
   const body =
-    input.message?.trim() || "Please review and sign the attached document.";
+    input.message?.trim() || tDocuseal("message");
 
   const submissionInput: CreateSubmissionFromPdfInput = {
     name: subject,

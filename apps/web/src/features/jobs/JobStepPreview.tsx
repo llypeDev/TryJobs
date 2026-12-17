@@ -4,6 +4,7 @@ import { memo, useEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Pencil } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { defaultCurrency } from "@tryjobs/config/regional-defaults";
 import { useEnumLabels } from "@/lib/enum-labels";
 
 import { RichBody } from "@/features/career-page/RichBody";
@@ -226,7 +227,7 @@ function CompensationStep({ d, focus }: { d: StepDraft; focus: string | null }) 
   const t = useTranslations("jobs.stepPreview");
   const format = useFormatter();
   const f = d.fields;
-  const currency = f.currency || "USD";
+  const currency = f.currency || defaultCurrency;
   const formatAmount = (amount: number) => {
     try {
       return format.number(amount, {

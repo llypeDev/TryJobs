@@ -11,6 +11,7 @@ import { requirePermission } from "@/features/workspaces/permissions-server";
 import { findUnknownVariables } from "@/features/email-templates/interpolate";
 import { sanitizeTemplateHtml } from "@/features/email-templates/template-html.server";
 import { logAuditEvent } from "@/lib/audit-log";
+import { issueText } from "@/i18n/error-text";
 
 type ServerTranslator = Awaited<ReturnType<typeof getTranslations>>;
 
@@ -60,7 +61,7 @@ export async function createWorkflowDocumentTemplate(input: {
 }): Promise<ActionResult> {
   const t = await getTranslations("server.documents.templates");
   const parsed = buildTemplateSchema(t).safeParse(input);
-  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? t("invalidTemplate") };
+  if (!parsed.success) return { success: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidTemplate")) };
   const cleaned = cleanContent(parsed.data.title, parsed.data.body);
   const variableError = validateVariables(cleaned.title, cleaned.body, t);
   if (variableError) return { success: false, error: variableError };
@@ -107,7 +108,7 @@ export async function updateWorkflowDocumentTemplate(input: {
 }): Promise<ActionResult> {
   const t = await getTranslations("server.documents.templates");
   const parsed = buildTemplateSchema(t).extend({ templateId: z.uuid() }).safeParse(input);
-  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? t("invalidTemplate") };
+  if (!parsed.success) return { success: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidTemplate")) };
   const cleaned = cleanContent(parsed.data.title, parsed.data.body);
   const variableError = validateVariables(cleaned.title, cleaned.body, t);
   if (variableError) return { success: false, error: variableError };

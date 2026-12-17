@@ -285,9 +285,8 @@ When it is `true`, send `consentGiven: true` after showing
 show `consentText` as a short notice, because applying counts as agreeing to it
 and TryJobs records that agreement with the same text.
 
-To send the candidate's first email in their language, set the browser's
-`Accept-Language` header (browsers do this automatically) or pass a `locale`
-such as `"es"` or `"pt-BR"` in the body. If CAPTCHA is configured for the workspace, the
+The candidate's first email uses the career site's language. To use another
+one, pass a `locale` such as `"en"` or `"es"` in the body. If CAPTCHA is configured for the workspace, the
 application request must include a valid token in `captchaToken` (the legacy
 `turnstileToken` name is also accepted).
 

@@ -13,6 +13,7 @@ import {
 import type { DeliveryLogPage, DeliveryLogRow } from "@/features/email-outbox/service";
 import { OUTBOX_FILTERS, type OutboxFilter } from "@/features/email-outbox/describe";
 import { cn } from "@/lib/utils";
+import { useErrorText } from "@/i18n/use-error-text";
 
 const STATUS_KEYS = ["pending", "processing", "sent", "failed", "cancelled", "bounced", "complained"] as const;
 type StatusKey = (typeof STATUS_KEYS)[number];
@@ -31,6 +32,7 @@ function formatTime(value: string | null, locale: string): string {
 
 export function DeliveryLog({ initial }: { initial: DeliveryLogPage }) {
   const t = useTranslations("features.emailOutbox.deliveryLog");
+  const errorText = useErrorText();
   const locale = useLocale();
   const [data, setData] = useState<DeliveryLogPage>(initial);
   const [filter, setFilter] = useState<OutboxFilter>("all");
@@ -132,7 +134,7 @@ export function DeliveryLog({ initial }: { initial: DeliveryLogPage }) {
                   </td>
                   <td className="py-2 pr-3">{row.attempts}</td>
                   <td className="py-2 pr-3 max-w-[220px] break-words text-muted-foreground">
-                    {row.lastError ?? "—"}
+                    {row.lastError ? errorText(row.lastError) : "—"}
                   </td>
                   <td className="py-2 pr-3 whitespace-nowrap">{formatTime(row.nextRetryAt ?? row.sendAt, locale)}</td>
                   <td className="py-2 pr-3 whitespace-nowrap">{formatTime(row.sentAt, locale)}</td>

@@ -18,18 +18,19 @@ import {
   requestApplicationFeedback,
   type PendingFeedbackRequest,
 } from "./feedback-requests";
+import { localizeErrorText } from "@/i18n/error-text";
 
 const log = createLogger("feedback-requests");
 
 type Failure = { success: false; error: string };
 
-function failure(error: unknown, fallback: string): Failure {
+async function failure(error: unknown, fallback: string): Promise<Failure> {
   // Permission guards and the service carry user-facing messages.
   if (error instanceof Error && !(error instanceof ApiError && error.status >= 500)) {
-    return { success: false, error: error.message };
+    return { success: false, error: await localizeErrorText(error.message) };
   }
   log.error(error, fallback);
-  return { success: false, error: fallback };
+  return { success: false, error: await localizeErrorText(fallback) };
 }
 
 const requestSchema = z.object({
@@ -47,7 +48,7 @@ export async function requestFeedbackAction(input: {
   dueAt?: string | null;
 }): Promise<{ success: true; requested: number } | Failure> {
   const parsed = requestSchema.safeParse(input);
-  if (!parsed.success) return { success: false, error: "Check the details and try again." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Check the details and try again.") };
   try {
     const { organization: workspace, user } = await requirePermission("collab:write");
     const result = await requestApplicationFeedback({
@@ -72,7 +73,7 @@ export async function loadFeedbackRequestDialogAction(
   { success: true; reviewers: EligibleMember[]; pending: PendingFeedbackRequest[] } | Failure
 > {
   const parsed = z.uuid().safeParse(applicationId);
-  if (!parsed.success) return { success: false, error: "Invalid request." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Invalid request.") };
   try {
     const { organization: workspace, user } = await requirePermission("collab:write");
     const [reviewers, pending] = await Promise.all([
@@ -97,7 +98,7 @@ export async function cancelFeedbackRequestAction(
   requestId: string,
 ): Promise<{ success: true } | Failure> {
   const parsed = z.uuid().safeParse(requestId);
-  if (!parsed.success) return { success: false, error: "Invalid request." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Invalid request.") };
   try {
     const { organization: workspace, user } = await requirePermission("collab:write");
     await cancelFeedbackRequest({

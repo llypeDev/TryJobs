@@ -20,6 +20,7 @@ import { getWorkspaceEsignConfig, getWorkspaceEsignStatus } from "@/lib/esign/co
 import { sealWebhookSecret } from "@/lib/webhook-secrets";
 import { resolveSafeAddress, safeFetchHttp } from "@/lib/ssrf";
 import { getTranslations } from "@/i18n/server";
+import { errorText, issueText } from "@/i18n/error-text";
 
 export type EsignSettingsActionResult = { ok: boolean; error?: string };
 
@@ -76,7 +77,7 @@ export async function saveEsignSettingsAction(input: {
 
   const parsed = saveSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalidUrl") };
+    return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidUrl")) };
   }
 
   let docusealUrl: string;
@@ -85,7 +86,7 @@ export async function saveEsignSettingsAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: error instanceof Error ? error.message : t("safeUrl"),
+      error: await errorText(error, t("safeUrl")),
     };
   }
 

@@ -13,6 +13,7 @@ import {
 } from "@/features/candidates/deletion-jobs";
 import { authorizeCron } from "@/server/cron-auth";
 import { startCronRun } from "@/server/cron-runs";
+import { dsarNote } from "@/features/privacy/dsar-note";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
               blockedBy: job.requestedBy ?? "system",
               blockedAt: new Date(),
               reviewDueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-              notes: `Erasure blocked: ${result.error}`,
+              notes: dsarNote("erasureBlocked", { reason: result.error }),
               updatedAt: new Date(),
             })
             .where(

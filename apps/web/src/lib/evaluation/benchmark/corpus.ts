@@ -8,6 +8,7 @@
  */
 
 import type { BenchmarkFixture, BenchmarkJobInput } from "./types";
+import { portugueseFixtures } from "./corpus-pt";
 
 export const BENCHMARK_REFERENCE_DATE = "2026-09-19";
 
@@ -510,6 +511,7 @@ export const BENCHMARK_CORPUS: BenchmarkFixture[] = [
   relatedNotEquivalent,
   missingDates,
   ...additionalGoldFixtures,
+  ...portugueseFixtures,
 ];
 
 /**

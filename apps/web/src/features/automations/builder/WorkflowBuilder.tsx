@@ -1006,7 +1006,7 @@ export function WorkflowBuilder({
             const result = await createWorkflowAction(
               {
                 ...payload,
-                name: `${payload.name || "Untitled recipe"} (copy)`,
+                name: tl("copyName", { name: payload.name || tl("untitled") }),
               },
               { graph: canvas.graph, layout: canvas.layout },
             );

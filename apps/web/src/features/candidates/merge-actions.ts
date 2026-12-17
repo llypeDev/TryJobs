@@ -15,17 +15,18 @@ import {
   previewCandidateMerge,
   type MergePreview,
 } from "./merge";
+import { localizeErrorText } from "@/i18n/error-text";
 
 const log = createLogger("candidate-merge");
 
 type Failure = { success: false; error: string };
 
-function failure(error: unknown, fallback: string): Failure {
+async function failure(error: unknown, fallback: string): Promise<Failure> {
   if (error instanceof Error && !(error instanceof ApiError && error.status >= 500)) {
-    return { success: false, error: error.message };
+    return { success: false, error: await localizeErrorText(error.message) };
   }
   log.error(error, fallback);
-  return { success: false, error: fallback };
+  return { success: false, error: await localizeErrorText(fallback) };
 }
 
 const pairSchema = z.object({ survivorId: z.uuid(), duplicateId: z.uuid() });
@@ -36,7 +37,7 @@ export async function previewCandidateMergeAction(input: {
   duplicateId: string;
 }): Promise<{ success: true; preview: MergePreview; blockerMessages: string[] } | Failure> {
   const parsed = pairSchema.safeParse(input);
-  if (!parsed.success) return { success: false, error: "Invalid request." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Invalid request.") };
   try {
     const { organization: workspace, user } = await requirePermission("candidates:delete");
     const preview = await previewCandidateMerge({
@@ -44,7 +45,7 @@ export async function previewCandidateMergeAction(input: {
       actorUserId: user.id,
       ...parsed.data,
     });
-    return { success: true, preview, blockerMessages: preview.blockers.map(blockerMessage) };
+    return { success: true, preview, blockerMessages: await Promise.all(preview.blockers.map((blocker) => localizeErrorText(blockerMessage(blocker)))) };
   } catch (error) {
     return failure(error, "Could not prepare the merge.");
   }
@@ -58,7 +59,7 @@ export async function mergeCandidatesAction(input: {
   const parsed = pairSchema
     .extend({ fieldChoices: z.partialRecord(z.enum(MERGE_FIELDS), z.enum(["keep", "merge"])) })
     .safeParse(input);
-  if (!parsed.success) return { success: false, error: "Invalid request." };
+  if (!parsed.success) return { success: false, error: await localizeErrorText("Invalid request.") };
   try {
     const { organization: workspace, user } = await requirePermission("candidates:delete");
     const result = await mergeCandidates({

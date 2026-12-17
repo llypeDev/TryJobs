@@ -27,6 +27,9 @@ import { SlackConnectPanel } from "@/features/workspaces/SlackConnectPanel";
 import { TelegramConnectPanel } from "@/features/workspaces/TelegramConnectPanel";
 import { CaptchaConnectPanel } from "@/features/workspaces/CaptchaConnectPanel";
 import { ZoomConnectPanel } from "@/features/workspaces/ZoomConnectPanel";
+import { getJobBoard } from "@/features/job-boards/catalog";
+import { getJobBoardPanelData } from "@/features/job-boards/data";
+import { JobBoardPanel } from "@/features/job-boards/JobBoardPanel";
 import { JobFeedsPanel } from "@/features/job-feeds/JobFeedsPanel";
 import { getJobFeedsPanelData } from "@/features/job-feeds/data";
 import {
@@ -36,6 +39,7 @@ import {
   type IntegrationDefinition,
   type IntegrationSlug,
 } from "@/features/workspaces/integrations-registry";
+import { localizeIntegration } from "@/features/workspaces/integration-copy";
 import { requirePagePermission } from "@/features/workspaces/permissions-server";
 import { getWorkspaceCalStatus } from "@/lib/cal/config";
 import { getWorkspaceEsignStatus } from "@/lib/esign/config";
@@ -86,7 +90,6 @@ const DETAIL_LOGOS: Record<IntegrationSlug, Logo> = {
   discord: svgBrand("discord", "Discord"),
   telegram: svgBrand("telegram", "Telegram"),
   gmail: svgBrand("gmail", "Gmail"),
-  linkedin: svgBrand("linkedin", "LinkedIn"),
   "job-feeds": RssIcon,
   zapier: svgBrand("zapier", "Zapier"),
   webhooks: svgBrand("zapier", "Webhooks"),
@@ -105,10 +108,13 @@ export async function generateMetadata({
   params,
 }: DetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const integration = getIntegration(slug);
-  if (!integration) return {};
+  const entry = getIntegration(slug);
+  const name =
+    getJobBoard(slug)?.name ??
+    (entry && localizeIntegration(entry, await getTranslations("labels.integrations")).name);
+  if (!name) return {};
   const t = await getTranslations("pages.settingsIntegrationsSlug.page");
-  return { title: t("metaTitle", { name: integration.name }) };
+  return { title: t("metaTitle", { name }) };
 }
 
 export default async function IntegrationDetailPage({
@@ -117,11 +123,31 @@ export default async function IntegrationDetailPage({
   await requirePagePermission("integrations:manage");
   const { slug } = await params;
 
-  const integration = getIntegration(slug);
-  if (!integration) notFound();
+  const board = getJobBoard(slug);
+  if (board) {
+    const { organization, role } = await getWorkspaceContext();
+    const data = await getJobBoardPanelData(organization.id, board);
+    if (!data) notFound();
+    const demoLocked = isDemoMode();
+    const t = await getTranslations("pages.settingsIntegrationsSlug.page");
+    return (
+      <div className="space-y-6">
+        {demoLocked ? <DemoLockedNotice>{t("demoLocked")}</DemoLockedNotice> : null}
+        <JobBoardPanel
+          boardId={board.id}
+          data={data}
+          canEdit={(role === "owner" || role === "admin") && !demoLocked}
+        />
+      </div>
+    );
+  }
+
+  const entry = getIntegration(slug);
+  if (!entry) notFound();
 
   // Automation entries live in the developers surface, not here.
-  if (integration.externalHref) redirect(integration.externalHref as Route);
+  if (entry.externalHref) redirect(entry.externalHref as Route);
+  const integration = localizeIntegration(entry, await getTranslations("labels.integrations"));
 
   const { organization, role } = await getWorkspaceContext();
   const demoLocked = isDemoMode();
@@ -217,16 +243,7 @@ async function renderPanel(
     case "job-feeds": {
       const data = await getJobFeedsPanelData(ctx.organizationId);
       if (!data) return null;
-      return (
-        <JobFeedsPanel
-          settings={data.settings}
-          feeds={data.feeds}
-          exampleSourceUrl={data.exampleSourceUrl}
-          openJobs={data.openJobs}
-          canEdit={ctx.canEdit}
-          description={integration.detail}
-        />
-      );
+      return <JobFeedsPanel {...data} canEdit={ctx.canEdit} description={integration.detail} />;
     }
     case "cal": {
       const status = await getWorkspaceCalStatus(ctx.organizationId);

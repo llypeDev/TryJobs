@@ -6,10 +6,16 @@ const m = vi.hoisted(() => ({
   loadJobFeed: vi.fn(),
   rootSlug: vi.fn(),
   rateLimit: vi.fn(),
+  boardSettings: vi.fn(),
+  recordRead: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("./data", () => ({ loadJobFeed: m.loadJobFeed }));
+vi.mock("@/features/job-boards/data", () => ({
+  getJobBoardSettings: m.boardSettings,
+  recordJobBoardRead: m.recordRead,
+}));
 vi.mock("@/lib/public-workspace", () => ({ getPublicWorkspaceSlug: m.rootSlug }));
 vi.mock("@/server/api/ratelimit", () => ({
   clientIp: () => "203.0.113.7",
@@ -22,7 +28,7 @@ import { serveJobFeed } from "./serve";
 function loaded(enabled: boolean) {
   return {
     workspace: { id: "ws1", slug: "acme", name: "Acme" },
-    settings: { enabled, contactEmail: null, linkedinCompanyId: null },
+    settings: { enabled, contactEmail: null },
     jobs: [],
     lastModified: new Date("2026-12-01T00:00:00Z"),
     context: {
@@ -37,6 +43,15 @@ function loaded(enabled: boolean) {
   };
 }
 
+const BOARD_ON = {
+  enabled: true,
+  contactEmail: "jobs@example.test",
+  companyId: "1234567",
+  accountUrl: null,
+  lastReadAt: null,
+  lastReadBy: null,
+};
+
 describe("serveJobFeed", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -46,21 +61,54 @@ describe("serveJobFeed", () => {
 
   it("is a public path (no staff session needed)", () => {
     expect(requiresSession("/feeds/jobs.xml")).toBe(false);
+    expect(requiresSession("/feeds/jooble.xml")).toBe(false);
     expect(requiresSession("/board/acme/feeds/linkedin.xml")).toBe(false);
   });
 
   it("answers 404 when feeds are off or the workspace is unknown", async () => {
     m.loadJobFeed.mockResolvedValueOnce(loaded(false));
-    expect((await serveJobFeed(new Request("https://h.test/feeds/jobs.xml"), "indeed", null)).status).toBe(404);
+    expect((await serveJobFeed(new Request("https://h.test/feeds/jobs.xml"), "jobs.xml", null)).status).toBe(404);
     m.loadJobFeed.mockResolvedValueOnce(null);
-    expect((await serveJobFeed(new Request("https://h.test/board/x/feeds/jobs.xml"), "indeed", "x")).status).toBe(404);
+    expect((await serveJobFeed(new Request("https://h.test/board/x/feeds/jobs.xml"), "jobs.xml", "x")).status).toBe(404);
     m.rootSlug.mockResolvedValueOnce(null);
-    expect((await serveJobFeed(new Request("https://h.test/feeds/jobs.xml"), "indeed", null)).status).toBe(404);
+    expect((await serveJobFeed(new Request("https://h.test/feeds/jobs.xml"), "jobs.xml", null)).status).toBe(404);
+  });
+
+  it("answers 404 for unknown files, sites without a feed and sites turned off", async () => {
+    m.loadJobFeed.mockResolvedValue(loaded(true));
+    m.boardSettings.mockResolvedValue({ jooble: { ...BOARD_ON, enabled: false } });
+    for (const file of ["nope.xml", "infojobs.xml", "google.xml", "jooble", "jooble.xml"]) {
+      expect((await serveJobFeed(new Request(`https://h.test/feeds/${file}`), file, null)).status, file).toBe(404);
+    }
+    expect(m.recordRead).not.toHaveBeenCalled();
+  });
+
+  it("serves a site's own feed even when the generic one is off, and remembers who read it", async () => {
+    m.loadJobFeed.mockResolvedValue(loaded(false));
+    m.boardSettings.mockResolvedValue({ jooble: BOARD_ON });
+    const request = new Request("https://h.test/feeds/jooble.xml", {
+      headers: { "user-agent": "HTTP/1.1 JoobleBot (compatible; https://jooble.org/jooble-bot)" },
+    });
+    const response = await serveJobFeed(request, "jooble.xml", null);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("<jobs></jobs>");
+    expect(m.recordRead).toHaveBeenCalledWith("ws1", "jooble", BOARD_ON, "JoobleBot");
+  });
+
+  it("does not count a person opening the address as a read", async () => {
+    m.loadJobFeed.mockResolvedValue(loaded(false));
+    m.boardSettings.mockResolvedValue({ jooble: BOARD_ON });
+    const request = new Request("https://h.test/feeds/jooble.xml", {
+      headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/131 Safari/537.36" },
+    });
+    expect((await serveJobFeed(request, "jooble.xml", null)).status).toBe(200);
+    expect(m.recordRead).not.toHaveBeenCalled();
   });
 
   it("serves XML with caching headers and honours If-None-Match", async () => {
     m.loadJobFeed.mockResolvedValue(loaded(true));
-    const response = await serveJobFeed(new Request("https://h.test/feeds/linkedin.xml"), "linkedin", null);
+    m.boardSettings.mockResolvedValue({ linkedin: BOARD_ON });
+    const response = await serveJobFeed(new Request("https://h.test/feeds/linkedin.xml"), "linkedin.xml", null);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8");
     expect(response.headers.get("cache-control")).toBe("public, max-age=900");
@@ -71,7 +119,7 @@ describe("serveJobFeed", () => {
     const etag = response.headers.get("etag")!;
     const again = await serveJobFeed(
       new Request("https://h.test/feeds/linkedin.xml", { headers: { "if-none-match": etag } }),
-      "linkedin",
+      "linkedin.xml",
       null,
     );
     expect(again.status).toBe(304);

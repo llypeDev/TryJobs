@@ -62,6 +62,7 @@ import {
 } from "./events";
 import { operationPermission } from "@/features/workspaces/operation-permissions";
 import { offerCreationBlockInTx } from "./creation-gate";
+import { issueText } from "@/i18n/error-text";
 
 const log = createLogger("offers");
 
@@ -180,7 +181,7 @@ export async function createOffer(input: {
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidOffer"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidOffer")),
     };
   }
 
@@ -379,7 +380,7 @@ export async function updateOffer(input: {
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidOffer"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidOffer")),
     };
   }
 

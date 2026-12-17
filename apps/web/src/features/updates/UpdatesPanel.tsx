@@ -25,6 +25,7 @@ import {
   isActiveUpdateStatus,
   type UpdateStatus,
 } from "./update-request-state";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export type UpdateRequestView = {
   id: string;
@@ -75,6 +76,7 @@ export function formatWhen(iso: string, timeZone: string, locale: string): strin
 export function UpdatesPanel({ view }: { view: UpdatesView }) {
   const t = useTranslations("features.updates.updatesPanel");
   const tStatus = useTranslations("labels.updates.status");
+  const errorText = useErrorText();
   const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -157,7 +159,7 @@ export function UpdatesPanel({ view }: { view: UpdatesView }) {
         </Callout>
       ) : view.checkError ? (
         <Callout tone="warning" title={t("checkErrorTitle")}>
-          {t("checkError", { error: view.checkError })}
+          {t("checkError", { error: errorText(view.checkError) })}
         </Callout>
       ) : null}
 
@@ -229,7 +231,7 @@ export function UpdatesPanel({ view }: { view: UpdatesView }) {
                 </div>
                 <p className="text-[12.5px] text-soft-ink">
                   {formatWhen(request.finishedAt ?? request.createdAt, view.timezone, locale)}
-                  {request.message ? ` · ${request.message}` : ""}
+                  {request.message ? ` · ${errorText(request.message)}` : ""}
                 </p>
                 {request.logTail && request.status !== "succeeded" ? (
                   <details className="text-[12.5px] text-soft-ink">
@@ -280,8 +282,9 @@ function ActiveRequest({
 }) {
   const t = useTranslations("features.updates.updatesPanel");
   const tStatus = useTranslations("labels.updates.status");
+  const errorText = useErrorText();
   const locale = useLocale();
-  const message = request.message ?? t("waitingForUpdater");
+  const message = request.message ? errorText(request.message) : t("waitingForUpdater");
   const when = formatWhen(request.createdAt, timezone, locale);
 
   return (

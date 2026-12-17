@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -78,6 +78,7 @@ function RequestForm({
   onClose: () => void;
 }) {
   const t = useTranslations("features.candidates.requestFeedback");
+  const locale = useLocale();
   const router = useRouter();
   const id = useId();
   const [reviewers, setReviewers] = useState<Reviewer[] | null>(null);
@@ -163,7 +164,7 @@ function RequestForm({
                 <span className="min-w-0 truncate">
                   {request.name}
                   <span className="ml-2 text-xs text-soft-ink">
-                    {t("dueOn", { date: new Date(request.dueAt).toLocaleDateString() })}
+                    {t("dueOn", { date: new Date(request.dueAt).toLocaleDateString(locale) })}
                   </span>
                 </span>
                 <Button

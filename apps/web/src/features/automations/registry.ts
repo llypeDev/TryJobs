@@ -84,6 +84,8 @@ import { createOfferForApi, sendOfferForApi } from "@/features/offers/service";
 import { getWorkspaceCalStatus } from "@/lib/cal/config";
 import { buildCalBookingLink } from "@/lib/cal/link";
 import type { WorkflowDocumentTemplateSnapshot } from "@/features/document-templates/shared";
+import { stageLabel } from "@/features/pipeline/stage-label";
+import { translatorFor } from "@/i18n/translator";
 
 /**
  * The workflow action registry (§2.5). Each entry maps an ActionType to:
@@ -594,7 +596,7 @@ async function loadTemplateValues(
       .limit(1);
     if (stage) stageName = candidateFacingStageName(stage);
   }
-  if (!stageName) stageName = namedStage;
+  stageName = stageLabel(stageName || namedStage, translatorFor(dateLocale, "labels.pipeline.stages"));
 
   if (ctx.actorUserId) {
     const [actor] = await database

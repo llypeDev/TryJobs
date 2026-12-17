@@ -24,6 +24,7 @@ import {
   MAX_VECTOR_COMPRESSED_CHARS,
   validateVectorSaveInput,
 } from "./signature-vector";
+import { errorText } from "@/i18n/error-text";
 
 const log = createLogger("native-sign-actions");
 type ServerTranslator = Awaited<ReturnType<typeof getTranslations>>;
@@ -162,7 +163,7 @@ export async function signDocumentNatively(input: unknown): Promise<NativeSignRe
     };
   } catch (error) {
     log.error({ error, documentId: parsed.data.documentId }, "native signature failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("couldNotSign") };
+    return { ok: false, error: await errorText(error, t("couldNotSign")) };
   }
 }
 
@@ -310,7 +311,7 @@ export async function saveDocumentSignatureFieldsAndSend(input: unknown) {
     });
   } catch (error) {
     log.error({ error, documentId: parsed.data.documentId }, "saveDocumentSignatureFieldsAndSend: failed to save fields");
-    return { ok: false, error: error instanceof Error ? error.message : t("couldNotSaveFields") };
+    return { ok: false, error: await errorText(error, t("couldNotSaveFields")) };
   }
 
   return createNativeSigningLink({ workspaceId: context.organization.id, documentId: parsed.data.documentId, actorId: context.user.id, recipients, subject: parsed.data.subject, message: parsed.data.message, expirationDays: parsed.data.expirationDays });

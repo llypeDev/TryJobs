@@ -1687,7 +1687,7 @@
       "officePhotoAlt": "Büro",
       "removePhoto": "Foto entfernen",
       "includeInJobFeeds": "In Job-Feeds aufnehmen",
-      "includeInJobFeedsHint": "Diese Stelle in den öffentlichen XML-Feeds für Indeed, LinkedIn und Jobsuchmaschinen listen, wenn sie unter Einstellungen → Integrationen → Job-Feeds aktiviert sind."
+      "includeInJobFeedsHint": "Diese Stelle in den Feeds der Jobbörsen aufführen, die unter Einstellungen → Integrationen aktiviert sind."
     },
     "published": {
       "publishedTitle": "Job veröffentlicht",
@@ -2800,7 +2800,7 @@
         "title": "Integrationen",
         "configured": "Konfiguriert",
         "notConfigured": "Nicht konfiguriert",
-        "description": "Verbinde Kalender, Kommunikationstools und Automatisierung mit deinem Arbeitsbereich. Wähle eine Integration aus, um sie einzurichten.",
+        "description": "Verbinde Jobbörsen, Kalender, Kommunikationstools und Automatisierung mit deinem Arbeitsbereich. Wähle eine Integration aus, um sie einzurichten.",
         "importAction": "Importieren",
         "groups": {
           "sources": "Quellen",
@@ -3205,6 +3205,16 @@
       "page": {
         "metadataTitle": "Rechtliches und Datenschutz · {workspaceName}"
       }
+    },
+    "unsubscribe": {
+      "invalidTitle": "Link not valid",
+      "invalidBody": "This unsubscribe link is not valid or has been altered.",
+      "title": "Unsubscribe",
+      "body": "Stop receiving bulk and automated messages from this company. You will still receive messages about your own application.",
+      "button": "Unsubscribe",
+      "doneTitle": "You are unsubscribed",
+      "doneBody": "You will no longer receive bulk or automated messages from this company.",
+      "unavailable": "Temporarily unavailable."
     }
   },
   "ui": {
@@ -3256,6 +3266,7 @@
     "fileDropzone": {
       "defaultHint": "PNG, JPG, SVG oder WEBP · bis 5 MB",
       "uploadFailed": "Hochladen fehlgeschlagen.",
+      "previewFailed": "Dieses Bild konnte nicht geladen werden. Lade es erneut hoch.",
       "logoPreviewAlt": "Vorschau des hochgeladenen Logos",
       "imagePreviewAlt": "Vorschau des hochgeladenen Bildes",
       "replaceImage": "Bild ersetzen",
@@ -4256,7 +4267,16 @@
         "lockPositions": "Positionen sperren"
       },
       "workflowCanvas": {
-        "label": "Workflow-Canvas"
+        "label": "Workflow-Canvas",
+        "a11y": {
+          "node": "Press Enter or Space to select a step. Press Delete to remove it and Escape to cancel.",
+          "nodeMove": "Press Enter or Space to select a step. You can then use the arrow keys to move it. Press Delete to remove it and Escape to cancel.",
+          "edgeHelp": "Press Enter or Space to select a connection. You can then press Delete to remove it or Escape to cancel.",
+          "moved": "Step moved. New position: x {x}, y {y}.",
+          "edge": "Connection from {from} to {to}",
+          "handle": "Connection point",
+          "minimap": "Mini map"
+        }
       },
       "stepSelector": {
         "insertStep": "Schritt einfügen",
@@ -9673,16 +9693,16 @@
         "fullLogo": "Vollständiges Logo",
         "identityTitle": "Identität",
         "identityDescription": "Logo und Name, die in TryJobs und auf deiner Karriereseite angezeigt werden.",
-        "logoHint": "Quadratisches Logo · PNG, JPG, SVG oder WEBP",
+        "companyLogo": "Firmenlogo",
         "companyName": "Firmenname",
-        "companyNameHelp": "Quadratisches Logo, wird als App-Icon und Avatar verwendet.",
+        "companyLogoHelp": "Quadratisches Logo, wird als App-Icon und Avatar verwendet.",
         "timeZone": "Zeitzone für Berichte",
         "timeZoneHelp": "Einstellungsberichte sowie Tage und Monate im Dashboard werden in dieser Zeitzone gezählt.",
         "sidebarLogo": "Logo in der Seitenleiste",
         "sidebarLogoHelp": "Ersetzt den Namen des Arbeitsbereichs in der Dashboard-Seitenleiste durch ein breites Wortmarken-Logo.",
         "lightMode": "Heller Modus",
         "darkMode": "Dunkler Modus",
-        "wideLogoHint": "Breites Logo · transparentes PNG/SVG",
+        "wideLogoHint": "Breites Logo, am besten mit transparentem Hintergrund · PNG, SVG, WEBP oder JPG · bis 5 MB",
         "darkLogoHint": "Optional · greift auf das helle Logo zurück",
         "saving": "Wird gespeichert…",
         "saveIdentity": "Identität speichern",
@@ -11331,38 +11351,31 @@
     },
     "jobFeeds": {
       "panel": {
-        "name": "Job-Feeds",
+        "name": "Andere Jobbörsen",
         "statusOn": "An",
         "statusOff": "Aus",
         "enableSwitchLabel": "Job-Feeds ein- oder ausschalten",
         "on": "An",
         "off": "Aus",
-        "offNotice": "Die Job-Feeds sind aus: Diese Adressen antworten mit \"nicht gefunden\", bis du sie einschaltest. Es werden nur offene, veröffentlichte Stellen gelistet.",
-        "indeedTitle": "Indeed und Jobsuchmaschinen",
-        "indeedHint": "XML im Indeed-Format, das Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido und die meisten anderen Jobsuchmaschinen lesen.",
-        "linkedinTitle": "LinkedIn",
-        "linkedinHint": "LinkedIn-Job-XML. LinkedIn liest es, sobald dein Unternehmen für XML-Job-Feeds eingerichtet ist.",
+        "offNotice": "Dieser Feed ist aus: Seine Adresse antwortet mit „nicht gefunden“, bis er eingeschaltet wird. Er enthält nur offene, veröffentlichte Stellen.",
         "jobsIncluded": "{included} von {total} offenen Stellen",
         "copyUrl": "Feed-Adresse kopieren",
         "copy": "Kopieren",
         "copied": "Feed-Adresse kopiert",
         "sourceHint": "Gib jeder Seite eine eigene Adresse mit ?source=, damit Bewerbungen zeigen, woher sie kommen, zum Beispiel:",
         "leftOut": "{count, plural, one {# Stelle nicht enthalten} other {# Stellen nicht enthalten}}",
-        "reasonOptedOut": "in der Stelle ausgeschaltet",
-        "reasonDescriptionTooShort": "Beschreibung unter 100 Zeichen",
-        "reasonMissingLocation": "braucht Stadt und Land (bei Remote-Stellen ein Land)",
+        "reasonOptedOut": "Feeds sind in der Stelle ausgeschaltet",
         "settingsTitle": "Feed-Angaben",
         "settingsIntro": "Optionale Angaben, die manche Jobseiten verlangen.",
         "contactEmail": "Kontakt-E-Mail",
         "contactEmailPlaceholder": "jobs@beispiel.de",
-        "contactEmailHint": "Wird als E-Mail bei Indeed und als E-Mail der veröffentlichenden Person bei LinkedIn gesendet. Nutze eine Team-Adresse, keine persönliche.",
-        "linkedinCompanyId": "LinkedIn-Unternehmens-ID",
-        "linkedinCompanyIdHint": "Die Zahl in der Admin-URL deiner LinkedIn-Unternehmensseite. LinkedIn braucht sie, um Stellen mit deiner Seite zu verknüpfen.",
+        "contactEmailHint": "Wird mit jeder Stelle gesendet. Am besten eine Teamadresse der Unternehmensdomain, keine persönliche.",
         "save": "Speichern",
         "saved": "Job-Feed-Einstellungen gespeichert",
         "saveFailed": "Die Job-Feed-Einstellungen konnten nicht gespeichert werden.",
         "turnedOn": "Job-Feeds eingeschaltet",
-        "turnedOff": "Job-Feeds ausgeschaltet"
+        "turnedOff": "Job-Feeds ausgeschaltet",
+        "feedTitle": "Feed-Adresse"
       }
     },
     "pandape": {
@@ -11435,6 +11448,165 @@
         "assigned": "Zugewiesen",
         "expired": "Abgelaufen",
         "unknown": "Unbekannt"
+      }
+    },
+    "jobBoards": {
+      "cards": {
+        "feed": "Ein eigener Feed mit offenen Stellen für diese Jobbörse.",
+        "linkedin": "Ein Feed mit offenen Stellen, gelesen nach Freigabe durch LinkedIn.",
+        "manual": "Von Hand veröffentlichen, Text und Tracking-Link liegen bereit.",
+        "automatic": "Findet Stellen auf der Karriereseite von selbst."
+      },
+      "modes": {
+        "feed": "Ein Feed mit offenen Stellen und eigener Adresse, nur für diese Jobbörse.",
+        "manual": "Jede Stelle auf dieser Jobbörse mit dem hier vorbereiteten Text und Link veröffentlichen.",
+        "automatic": "Google findet Stellen auf der Karriereseite. Es muss nichts verbunden werden."
+      },
+      "status": {
+        "off": "Aus",
+        "waiting": "Wartet auf ersten Abruf",
+        "reading": "Wird gelesen",
+        "manual": "Manuell",
+        "automatic": "Automatisch"
+      },
+      "on": "Ein",
+      "off": "Aus",
+      "enableSwitchLabel": "{name} ein- oder ausschalten",
+      "howTitle": "So funktioniert es",
+      "notes": {
+        "linkedin": "LinkedIn liest nur Feeds von Unternehmen und Partnern, die es freigibt. Mit LinkedIn Recruiter oder Job Slots richtet die Kundenbetreuung den Feed ein. Ohne Vertrag genügt eine E-Mail an LL-BD@linkedin.com mit der durchschnittlichen Zahl offener Stellen, den Ländern und der Feed-Adresse. Einfache Anzeigen sind kostenlos, aber LinkedIn zeigt ohne Bewerbung eventuell nicht alle an.",
+        "indeed": "Der Feed wird über das Support-Formular von Indeed mit dem Arbeitgeberkonto angemeldet. Indeed prüft jeden Feed und kann ihn ablehnen. Seit März 2026 zeigt Indeed Stellen aus Feeds nur kostenlos an, wenn das Recruiting-System keine Indeed-Apply-Integration hat. TryJobs hat keine.",
+        "google": "Kostenlos. TryJobs veröffentlicht jede offene Stelle bereits mit den strukturierten Daten, die Google verlangt.",
+        "jooble": "Jooble ruft den Feed mindestens einmal täglich ab und zeigt nur Stellen, die in den letzten 45 Tagen veröffentlicht oder aktualisiert wurden. Die Tarife sind kostenpflichtig, kostenlose Anzeigen gibt es nur in einigen Ländern.",
+        "adzuna": "Adzuna nimmt Feeds über das Kontaktformular an, mit der Option zum Senden eines Feeds. Format und Preise sind nicht für jedes Land veröffentlicht und sollten in der Antwort bestätigt werden.",
+        "talentcom": "Talent.com liest den Feed, sobald die Adresse vorliegt. Wohin sie geschickt wird und was es kostet, steht nicht auf der Website und ist beim Vertrieb zu erfragen.",
+        "careerjet": "Die veröffentlichten Tarife von Careerjet werden pro Klick oder pro Bewerbung abgerechnet. Der Feed ist bei der Kontaktaufnahme anzusprechen.",
+        "onRequest": "Diese Jobbörse veröffentlicht keine Bedingungen für Unternehmensfeeds. Ob der Feed angenommen wird und was es kostet, ist mit der Adresse direkt anzufragen.",
+        "manual": "Diese Jobbörse veröffentlicht keinen Weg, über den andere Systeme Stellen senden können. Jede Stelle wird deshalb dort von Hand im eigenen Konto veröffentlicht.",
+        "university": "Dieses Portal erreicht Studierende. Der Zugang wird mit der Hochschule vereinbart, und jede Stelle wird dort von Hand veröffentlicht."
+      },
+      "steps": {
+        "feed": {
+          "1": "Die Angaben unten ausfüllen, falls vorhanden, und die Jobbörse oben einschalten.",
+          "2": "Die Feed-Adresse kopieren.",
+          "3": "Die Adresse an die Jobbörse senden.",
+          "4": "Sobald die Jobbörse den Feed zum ersten Mal abruft, erscheint das Datum auf dieser Seite."
+        },
+        "manual": {
+          "1": "Die Jobbörse oben einschalten, damit das Team weiß, dass dort veröffentlicht wird.",
+          "2": "Die Jobbörse öffnen und die Stelle im eigenen Konto anlegen, mit dem Text aus der Liste unten.",
+          "3": "Den Tracking-Link für Bewerbungen verwenden. Bewerbungen darüber erscheinen mit der Quelle {name}."
+        },
+        "automatic": {
+          "1": "Die Karriereseite zur Google Search Console hinzufügen.",
+          "2": "Die Sitemap-Adresse unten einreichen, damit Google neue Stellen schneller findet."
+        }
+      },
+      "action": {
+        "feed": "{name} kontaktieren",
+        "manual": "{name} öffnen",
+        "automatic": "Google Search Console öffnen",
+        "linkedin": "So wird der Zugang beantragt"
+      },
+      "docs": "Technische Anleitung",
+      "settingsTitle": "Angaben",
+      "required": "(Pflichtfeld)",
+      "fields": {
+        "contactEmail": {
+          "label": "Kontakt-E-Mail",
+          "hint": "Wird mit jeder Stelle gesendet. Am besten eine Teamadresse der Unternehmensdomain, keine persönliche.",
+          "hintIndeed": "Wird mit jeder Stelle gesendet. Es muss die E-Mail-Adresse des Indeed-Kontos des Unternehmens sein."
+        },
+        "companyId": {
+          "label": "{name}-Unternehmens-ID",
+          "hint": "Die Nummer in der Adresse der {name}-Seite in der Admin-Ansicht."
+        },
+        "accountUrl": {
+          "label": "Eigene Seite auf dieser Jobbörse",
+          "hint": "Optional. Die Schaltfläche oben öffnet dann diese Adresse."
+        }
+      },
+      "save": "Speichern",
+      "saved": "Angaben gespeichert",
+      "saveFailed": "Die Angaben konnten nicht gespeichert werden.",
+      "turnedOn": "{name} eingeschaltet",
+      "turnedOff": "{name} ausgeschaltet",
+      "feedTitle": "Feed-Adresse",
+      "jobsIncluded": "{included} von {total} offenen Stellen",
+      "openJobs": "{count, plural, one {# offene Stelle} other {# offene Stellen}}",
+      "copy": "Kopieren",
+      "copyFeed": "Feed-Adresse für {name} kopieren",
+      "feedCopied": "Feed-Adresse kopiert",
+      "feedOff": "Diese Adresse antwortet mit „nicht gefunden“, bis die Jobbörse eingeschaltet ist.",
+      "neverRead": "Die Jobbörse hat diesen Feed noch nicht abgerufen.",
+      "lastRead": "Zuletzt abgerufen am {date} von {reader}.",
+      "leftOut": "{count, plural, one {# Stelle nicht enthalten} other {# Stellen nicht enthalten}}",
+      "reasonOptedOut": "Feeds sind in der Stelle ausgeschaltet",
+      "reasonDescriptionTooShort": "die Beschreibung hat weniger als {min} Zeichen",
+      "reasonMissingLocation": "Stadt und Land der Stelle fehlen",
+      "postsTitle": "Offene Stellen zum Veröffentlichen",
+      "postsHint": "Text und Link jeder Stelle, bereit zum Einfügen.",
+      "noOpenJobs": "Derzeit keine offenen Stellen.",
+      "copyText": "Text kopieren",
+      "copyTextOf": "Text von {title} kopieren",
+      "copyLink": "Link kopieren",
+      "copyLinkOf": "Tracking-Link von {title} kopieren",
+      "textCopied": "Stellentext kopiert",
+      "linkCopied": "Tracking-Link kopiert",
+      "sitemapTitle": "Sitemap-Adresse",
+      "sitemapCopied": "Sitemap-Adresse kopiert",
+      "fieldRequired": "Dieses Feld zum Einschalten bitte ausfüllen."
+    },
+    "evaluationText": {
+      "heldRole": "Held the position: {title}",
+      "declaredSkillDuration": "Listed under skills: \"{skill}\", with {years, plural, one {# year} other {# years}} stated.",
+      "declaredSkillShort": "Listed under skills: \"{skill}\" (the job asks for at least {required, plural, one {# year} other {# years}} of proven experience).",
+      "declaredSkill": "Listed under skills: \"{skill}\"",
+      "profileSkill": "Skill in the candidate profile: \"{skill}\"",
+      "applicationAnswer": "Answer in the application to \"{question}\": \"{answer}\"",
+      "semanticMatch": "{evidence} — same meaning as \"{target}\" (model {model}).",
+      "experienceMet": "{years, plural, one {# year} other {# years}} of proven experience in {count, plural, one {# position} other {# positions}} ({required, plural, =0 {no minimum required} one {meets the minimum of # year} other {meets the minimum of # years}}): {roles}.",
+      "experienceShort": "{years, plural, one {# year} other {# years}} of experience in {count, plural, one {# position} other {# positions}} (the minimum is {required, plural, one {# year} other {# years}}): {roles}.",
+      "educationMet": "Education found: {education} (meets the requirement).",
+      "educationBelow": "Education found: {education} (below the required level).",
+      "educationDetected": "Education found: {education}.",
+      "educationUnrecognized": "The resume lists education, but its level was not recognized: {education}.",
+      "titleMatch": "{company} ({title}) — same occupation as \"{target}\".",
+      "titleFamily": "{company} ({title}) — same field as \"{target}\" (partial match).",
+      "titleRelated": "{company} ({title}) — related, but not equivalent to \"{target}\".",
+      "skillYearsMet": "{years, plural, one {# year} other {# years}} of proven experience with {skill} in {count, plural, one {# position} other {# positions}} ({companies}) ({required, plural, =0 {no minimum required} one {meets the minimum of # year} other {meets the minimum of # years}}).",
+      "skillYearsAtLeast": "At least {years, plural, one {# year} other {# years}} of {skill} in {count, plural, one {# position} other {# positions}} ({companies}) ({required, plural, =0 {no minimum required} one {meets the minimum of # year} other {meets the minimum of # years}}).",
+      "skillYearsShort": "{years, plural, one {# year} other {# years}} of {skill} proven in {count, plural, one {# position} other {# positions}} ({companies}) (the minimum is {required, plural, one {# year} other {# years}}).",
+      "skillYearsPossible": "{skill} appears in positions covering up to {years, plural, one {# year} other {# years}} ({companies}), but continuous use is not proven (the minimum is {required, plural, one {# year} other {# years}}).",
+      "semanticOnlyRelated": "Related, but not equivalent. We recommend a review.",
+      "excludedSkillFound": "The excluded skill \"{skill}\" appears in the candidate evidence.",
+      "noTimeline": "The resume does not show how long the candidate has worked.",
+      "experienceMissing": "The minimum is {required, plural, one {# year} other {# years}}, and the resume proves {years, plural, one {# year} other {# years}}.",
+      "noEducation": "No education found in the resume.",
+      "educationLevelUnknown": "The resume lists education, but its level could not be determined.",
+      "educationTooLow": "The highest education found is below what the job requires.",
+      "targetTitleUnknown": "\"{title}\" does not match any known occupation.",
+      "noTitleMatch": "No past position matches \"{target}\".",
+      "titlePartial": "Past positions match \"{target}\" only in part.",
+      "skillYearsUnproven": "The positions may cover {required, plural, one {# year} other {# years}} of {skill}, but continuous use is not proven. Check the resume.",
+      "skillYearsMissing": "The minimum is {required, plural, one {# year} other {# years}} of {skill}, and the evidence covers at most {years, plural, one {# year} other {# years}}.",
+      "skillOnlyDeclared": "The minimum is {required, plural, one {# year} other {# years}} of {skill}, but the skill is only listed, with no proven work time.",
+      "relatedSkillInWork": "There is evidence of a related skill (\"{related}\"), but it is not equivalent to {skill}.",
+      "relatedSkillDeclared": "Related skill found: \"{related}\". It is not equivalent to {skill}.",
+      "skillNotFound": "No evidence of {skill} in the work history or skills.",
+      "requirementNotMet": "Does not meet the requirement.",
+      "notMentioned": "Not mentioned in the resume.",
+      "noEvidenceReturned": "The evaluation returned no evidence.",
+      "experienceStrength": "Experience: {years, plural, one {# year} other {# years}} proven in {count, plural, one {# position} other {# positions}} ({companies}).",
+      "unverified": "Not proven. {reason}",
+      "summaryNeedsReview": "The automatic evaluation verified {verified} of {total} criteria ({coverage}% coverage). We recommend a human review, because some required information is unproven or incomplete.",
+      "summaryConfident": "The automatic evaluation verified {verified} of {total} criteria with high confidence ({coverage}% coverage, {confidence}% confidence).",
+      "roleEvidence": "{company} ({title}): \"{evidence}\"",
+      "roleYears": "{years, plural, =0 {under 1 year} one {# year} other {# years}}",
+      "labels": {
+        "experience": "Experience",
+        "education": "Education",
+        "unknownCompany": "Company not stated"
       }
     }
   },
@@ -12160,7 +12332,8 @@
         "items": {
           "notifySlackOnApply": {
             "name": "Chat bei neuer Bewerbung benachrichtigen",
-            "description": "Poste in deinem Slack- oder Discord-Kanal, sobald sich ein Kandidat bewirbt."
+            "description": "Poste in deinem Slack- oder Discord-Kanal, sobald sich ein Kandidat bewirbt.",
+            "text": "New application received for {job} — {candidate}."
           },
           "autoRejectJuniors": {
             "name": "Unterqualifizierte Bewerber automatisch ablehnen",
@@ -12168,23 +12341,28 @@
           },
           "screeningTaskOnStage": {
             "name": "Screening-Aufgabe bei Phasenwechsel erstellen",
-            "description": "Wenn eine Bewerbung in die Phase Telefon-Screening verschoben wird, weise dem Verantwortlichen eine Screening-Aufgabe zu."
+            "description": "Wenn eine Bewerbung in die Phase Telefon-Screening verschoben wird, weise dem Verantwortlichen eine Screening-Aufgabe zu.",
+            "text": "Phone screen candidate"
           },
           "tagVipCandidates": {
             "name": "Passende Kandidaten taggen",
-            "description": "Bewirbt sich ein Kandidat mit einer KI-Bewertung über 80, erhält er das Tag „vip“."
+            "description": "Bewirbt sich ein Kandidat mit einer KI-Bewertung über 80, erhält er das Tag „vip“.",
+            "text": "High-fit candidate applied: {candidate} for {job}."
           },
           "noteOnReject": {
             "name": "Notiz bei Absage festhalten",
-            "description": "Wird ein Kandidat abgelehnt, füge eine interne Notiz für das Team hinzu."
+            "description": "Wird ein Kandidat abgelehnt, füge eine interne Notiz für das Team hinzu.",
+            "text": "Application rejected. Review the stage history for context."
           },
           "interviewPrepTask": {
             "name": "Vorbereitungsaufgabe bei geplantem Vorstellungsgespräch",
-            "description": "Wird ein Vorstellungsgespräch geplant, erstelle eine Vorbereitungsaufgabe für die interviewende Person."
+            "description": "Wird ein Vorstellungsgespräch geplant, erstelle eine Vorbereitungsaufgabe für die interviewende Person.",
+            "text": "Prepare for upcoming interview"
           },
           "notifyHire": {
             "name": "Einstellungen im Chat feiern",
-            "description": "Wird ein Kandidat eingestellt, poste eine Nachricht im Team-Kanal."
+            "description": "Wird ein Kandidat eingestellt, poste eine Nachricht im Team-Kanal.",
+            "text": "{candidate} accepted — welcome aboard!"
           },
           "tagNewCandidate": {
             "name": "Neue Kandidaten nach Quelle taggen",
@@ -12264,7 +12442,9 @@
             "description": "Eine manuelle Prüfung ist nötig. Wirkungen sind nicht bestätigt oder die Prüfung ist fehlgeschlagen."
           }
         }
-      }
+      },
+      "copyName": "{name} (copy)",
+      "untitled": "Untitled recipe"
     },
     "workspaces": {
       "dsar": {
@@ -12278,6 +12458,11 @@
         "type": {
           "export": "Datenexport-Anfrage",
           "erasure": "Löschanfrage"
+        },
+        "notes": {
+          "erasureBlocked": "Erasure blocked: {reason}",
+          "portalErasure": "Self-service request from an authenticated candidate portal session.",
+          "portalExport": "Self-service authenticated data export."
         }
       },
       "legal": {
@@ -12345,6 +12530,84 @@
           "evidence": "TryJobs erfasst als Nachweis deiner Unterschrift Zeitpunkt, IP-Adresse und Browser, den Fingerabdruck des Dokuments und deine Eingaben."
         },
         "statement": "Ich habe den obigen Hinweis gelesen. Ich stimme zu, eine elektronische Unterschrift zu verwenden und dieses Dokument elektronisch zu erhalten, und bestätige, dass die Unterschrift, die ich setze, von mir stammt."
+      },
+      "notices": {
+        "recipientFallback": "there",
+        "expiresFallback": "the date shown on the signing page",
+        "document": "Document",
+        "aSigner": "A signer",
+        "priorSignatures": "Signatures already collected from {names} are kept in the audit record. They are not applied to a new request, so everyone will need to sign again if the document is re-sent.",
+        "completed": {
+          "subject": "Fully signed: {document}",
+          "heading": "Everyone has signed",
+          "sender": "All signers have completed {document}. The signed document and the completion certificate are attached.",
+          "signer": "{document} is now fully signed. Your copy and the completion certificate are attached, so you can keep them for your records.",
+          "footnote": "The certificate lists each signer, when they signed, how they were verified and the document fingerprint."
+        },
+        "receipt": {
+          "subject": "You signed {document}",
+          "heading": "Your signature is recorded",
+          "waiting": "Thanks for signing {document}. {count, plural, one {# more person still needs} other {# more people still need}} to sign. We will email you the final copy when everyone has finished.",
+          "done": "Thanks for signing {document}.",
+          "attached": "A copy of the document with your signature is attached.",
+          "cta": "View your copy"
+        },
+        "voided": {
+          "subject": "Signature request cancelled: {document}",
+          "heading": "This signature request was cancelled",
+          "body": "{company} cancelled the request to sign {document}. Your link no longer works and nothing more is needed from you.",
+          "bodyBy": "{actor} at {company} cancelled the request to sign {document}. Your link no longer works and nothing more is needed from you.",
+          "reason": "Reason given: {reason}",
+          "contact": "If you think this is a mistake, reply to this email or contact the sender."
+        },
+        "expired": {
+          "subject": "Signing link expired: {document}",
+          "headingSender": "A signing link expired",
+          "headingSigner": "Your signing link expired",
+          "sender": "{name} did not sign {document} before the link expired. Send the document again to restart the request.",
+          "signer": "The link to sign {document} expired before it was used. Ask {company} to send you a new request if you still need to sign."
+        },
+        "declined": {
+          "subject": "{name} declined to sign {document}",
+          "heading": "A signer declined",
+          "body": "{name} declined to sign {document}.",
+          "reason": "Their reason: {reason}",
+          "noReason": "They did not give a reason.",
+          "cta": "Open document"
+        },
+        "otp": {
+          "subject": "Your TryJobs Signature verification code",
+          "intro": "Use this one-time code to continue signing:",
+          "expiry": "This code expires in 10 minutes and can only be used once."
+        }
+      },
+      "certificate": {
+        "title": "Completion Certificate",
+        "version": "Certificate version",
+        "document": "DOCUMENT",
+        "signedBy": "SIGNED BY",
+        "email": "EMAIL",
+        "allSigners": "ALL SIGNERS",
+        "signedAt": "SIGNED AT (UTC)",
+        "consentAt": "E-SIGN CONSENT ACCEPTED (UTC, SERVER TIME)",
+        "verification": "VERIFICATION METHOD",
+        "documentHash": "DOCUMENT SHA-256",
+        "signedHash": "SIGNED DOCUMENT SHA-256",
+        "previewHash": "{label} SHA-256",
+        "preview": "Preview {width}px",
+        "methods": {
+          "self_sign": "Signed in the workspace while logged in",
+          "link_only": "Personal signing link sent by email",
+          "email_otp": "Personal signing link plus one-time code sent by email"
+        },
+        "disclaimer": "This certificate records the signer's expressed intent, the signing event, and the integrity of the resulting artifacts. Its legal effect depends on the applicable law and the surrounding transaction."
+      },
+      "docuseal": {
+        "subject": "Please sign: {document}",
+        "message": "Please review and sign the attached document.",
+        "offer": "Offer",
+        "offerName": "Offer — {title}",
+        "signedOfferName": "Offer signed — {title}"
       }
     },
     "documents": {
@@ -12387,6 +12650,12 @@
         "declined": "Abgelehnt",
         "waived": "Verzichtet",
         "cancelled": "Abgebrochen"
+      },
+      "generated": {
+        "attachment": "Attachment: {name}",
+        "footer": "Generated by TryJobs · {page}/{total}",
+        "title": "Generated document",
+        "greeting": "Dear {candidate},"
       }
     },
     "candidates": {
@@ -12474,6 +12743,13 @@
       "queue": {
         "next": "{action} · Als Nächstes: {name}",
         "cleared": "{action} · Warteschlange leer"
+      },
+      "educationLevels": {
+        "phd": "PhD",
+        "masters": "Master's degree",
+        "bachelors": "Bachelor's degree",
+        "associate": "Associate degree",
+        "highSchool": "High school"
       }
     },
     "portal": {
@@ -12567,7 +12843,8 @@
       },
       "fallbacks": {
         "viewJobs": "Stellen ansehen",
-        "getInTouch": "Kontakt aufnehmen"
+        "getInTouch": "Kontakt aufnehmen",
+        "careersAt": "Careers at {name}"
       },
       "widget": {
         "searchJobs": "Stellen suchen",
@@ -12631,6 +12908,10 @@
         "video": "Videoanruf",
         "phone": "Telefonat",
         "onsite": "Vor Ort"
+      },
+      "providerReasons": {
+        "canceled": "Canceled by the hiring team",
+        "rescheduled": "Rescheduled by the hiring team"
       }
     },
     "pipeline": {
@@ -12781,6 +13062,15 @@
         "confirmMany": "{count, plural, one {# Bewerbung ablehnen} other {# Bewerbungen ablehnen}}",
         "successOne": "{name} abgelehnt.",
         "successMany": "{count, plural, one {# Bewerbung abgelehnt.} other {# Bewerbungen abgelehnt.}}"
+      },
+      "defaults": {
+        "not_enough_experience": "Not enough experience",
+        "skills_mismatch": "Skills mismatch",
+        "salary_expectations": "Salary expectations",
+        "location_visa": "Location/visa",
+        "position_filled": "Position filled",
+        "withdrew_interest": "Withdrew interest",
+        "other": "Other"
       }
     },
     "mailbox": {
@@ -13068,7 +13358,8 @@
       "reauth": {
         "registerPasskey": "Richte einen Passkey ein, bevor du die Sicherheitseinstellungen für Unternehmen änderst.",
         "failed": "Die erneute Anmeldung ist fehlgeschlagen."
-      }
+      },
+      "defaultPasskeyName": "Passkey"
     },
     "notifications": {
       "noteMentioned": {
@@ -13536,6 +13827,304 @@
         "event": "Veranstaltung",
         "pandape_import": "Pandapé-Import"
       }
+    },
+    "permissions": {
+      "groups": {
+        "jobs": "Jobs",
+        "requisitions": "Requisitions",
+        "candidates": "Candidates",
+        "privacy": "Privacy",
+        "collaboration": "Collaboration",
+        "documents": "Documents",
+        "analytics": "Analytics",
+        "automations": "Automations",
+        "aiAgents": "AI agents (MCP)",
+        "administration": "Administration"
+      },
+      "items": {
+        "jobs:create": {
+          "label": "Create jobs"
+        },
+        "jobs:view": {
+          "label": "View jobs"
+        },
+        "jobs:edit": {
+          "label": "Edit jobs"
+        },
+        "jobs:delete": {
+          "label": "Delete jobs",
+          "hint": "Move jobs to trash"
+        },
+        "jobs:publish": {
+          "label": "Publish jobs"
+        },
+        "jobs:approve": {
+          "label": "Approve jobs",
+          "hint": "Approve jobs before recruiting starts"
+        },
+        "hiring_team:manage": {
+          "label": "Manage hiring teams"
+        },
+        "requisitions:view": {
+          "label": "View requisitions"
+        },
+        "requisitions:request": {
+          "label": "Request headcount",
+          "hint": "Create requisitions and submit them for approval"
+        },
+        "requisitions:approve": {
+          "label": "Approve requisitions",
+          "hint": "Approve or reject requisitions assigned to you"
+        },
+        "candidates:edit": {
+          "label": "Edit candidates"
+        },
+        "candidates:view": {
+          "label": "View candidates"
+        },
+        "candidates:reject": {
+          "label": "Reject candidates",
+          "hint": "Reject or discard a candidate in the pipeline, single or in bulk"
+        },
+        "candidates:delete": {
+          "label": "Delete candidates",
+          "hint": "Move candidates to trash, restore them and purge their data"
+        },
+        "candidates:export": {
+          "label": "Export candidate data",
+          "hint": "Download CSV exports that contain candidate personal data"
+        },
+        "candidates:move": {
+          "label": "Move in pipeline"
+        },
+        "dsar:manage": {
+          "label": "Review privacy requests",
+          "hint": "Approve or deny candidate data export and erasure requests"
+        },
+        "collab:write": {
+          "label": "Notes, evaluations & scheduling",
+          "hint": "Write notes, add scorecards, schedule interviews, email candidates"
+        },
+        "interviews:manage": {
+          "label": "Manage interviews"
+        },
+        "interviews:feedback": {
+          "label": "Submit interview feedback"
+        },
+        "tasks:read": {
+          "label": "View tasks"
+        },
+        "tasks:write": {
+          "label": "Create and manage tasks",
+          "hint": "Create, edit, assign, complete, and archive tasks"
+        },
+        "offers:manage": {
+          "label": "Manage offers",
+          "hint": "Create, send and decide job offers"
+        },
+        "offers:approve": {
+          "label": "Approve offers",
+          "hint": "Internal approval of an offer before it is sent"
+        },
+        "offers:decide": {
+          "label": "Record offer responses",
+          "hint": "Mark an offer accepted, declined or withdrawn"
+        },
+        "templates:manage": {
+          "label": "Manage email templates"
+        },
+        "documents:read": {
+          "label": "View documents"
+        },
+        "documents:manage": {
+          "label": "Upload and manage documents"
+        },
+        "documents:share": {
+          "label": "Share documents",
+          "hint": "Change document access and member restrictions"
+        },
+        "reports:read": {
+          "label": "View reports",
+          "hint": "View recruiting metrics, funnels, sources, and hiring trends"
+        },
+        "automations:manage": {
+          "label": "Manage automations",
+          "hint": "Create, edit, toggle, and delete recruiting workflows"
+        },
+        "mcp:use": {
+          "label": "Connect AI agents",
+          "hint": "Connect Claude, ChatGPT, Cursor and other MCP clients to TryJobs. They act with your own permissions, never more"
+        },
+        "mcp:manage": {
+          "label": "Manage AI agent access",
+          "hint": "Turn MCP on or off for the workspace, choose which clients may connect, and revoke anyone's connection"
+        },
+        "members:read": {
+          "label": "View members & invitations"
+        },
+        "members:invite": {
+          "label": "Invite members",
+          "hint": "Send invites, cancel invites, and add existing users"
+        },
+        "members:edit": {
+          "label": "Change member roles"
+        },
+        "members:remove": {
+          "label": "Remove members"
+        },
+        "invite_links:manage": {
+          "label": "Manage invite links"
+        },
+        "settings:edit": {
+          "label": "Edit workspace settings"
+        },
+        "integrations:manage": {
+          "label": "Manage integrations"
+        },
+        "roles:manage": {
+          "label": "Manage roles & permissions"
+        },
+        "security:manage": {
+          "label": "Manage workspace security",
+          "hint": "2FA enforcement, SSO, and security settings"
+        }
+      },
+      "roleDescriptions": {
+        "owner": "Full control of the workspace. The only role that can grant Owner.",
+        "admin": "Full access except granting Owner; manages members, roles and settings.",
+        "recruiter": "Runs hiring end to end: jobs, candidates, interviews and offers.",
+        "hiring_manager": "Reviews and advances candidates, approves jobs and leaves feedback.",
+        "coordinator": "Schedules interviews, manages tasks and moves candidates. No offers or deletion.",
+        "sourcer": "Adds and edits candidates and the talent pool. Cannot move stages or make offers.",
+        "interviewer": "Sees candidates on assigned jobs only and submits interview feedback.",
+        "viewer": "Read-only access to jobs, candidates and reports."
+      }
+    },
+    "integrations": {
+      "categories": {
+        "calendar": "Calendar & scheduling",
+        "communication": "Communication",
+        "distribution": "Jobbörsen",
+        "automation": "Automation",
+        "signing": "Signature",
+        "security": "Security"
+      },
+      "items": {
+        "cal": {
+          "description": "Let candidates book time with your team.",
+          "detail": "Connect Cal.com so candidates can self-schedule interviews and bookings flow straight into your pipeline."
+        },
+        "google-calendar": {
+          "description": "Sync events and interviewer availability.",
+          "detail": "Keep interviews and interviewer availability in sync with Google Calendar across your whole team."
+        },
+        "google-meet": {
+          "description": "Generate video links for every video interview.",
+          "detail": "Connect Google to add a Google Meet video link to every scheduled video interview. Meet shares your Google Calendar connection — connect once and both light up."
+        },
+        "zoom": {
+          "description": "Add video links to scheduled interviews.",
+          "detail": "Automatically create and manage Zoom meetings for every scheduled video interview."
+        },
+        "outlook-calendar": {
+          "description": "Coordinate interviews with Microsoft 365.",
+          "detail": "Coordinate interviews and availability with Microsoft 365 and Outlook Calendar."
+        },
+        "microsoft-teams": {
+          "description": "Generate video links for every video interview.",
+          "detail": "Connect Microsoft to add a Teams meeting link to every scheduled video interview. Teams shares your Outlook connection — connect once and both light up."
+        },
+        "jitsi": {
+          "description": "Self-hosted video links for interviews.",
+          "detail": "Generate a unique Jitsi Meet room link for every video interview. Point it at your self-hosted instance or the public meet.jit.si , no account or API key required."
+        },
+        "slack": {
+          "description": "Share hiring updates with your team.",
+          "detail": "Route hiring events to a Slack channel so your team sees new applicants and stage changes in real time."
+        },
+        "outlook": {
+          "description": "Route candidate replies to your inbox.",
+          "detail": "Send and log candidate emails through Microsoft Outlook and keep replies attached to the candidate."
+        },
+        "discord": {
+          "description": "Post hiring updates to a Discord channel.",
+          "detail": "Send new applications, stage moves, hires and more to a Discord channel via an incoming webhook. No OAuth needed."
+        },
+        "telegram": {
+          "description": "Get hiring notifications in a Telegram chat.",
+          "detail": "Send hiring events to a Telegram group or channel through your own bot. Create one with @BotFather in a minute."
+        },
+        "gmail": {
+          "description": "Send and log candidate emails from Gmail.",
+          "detail": "Send and log candidate emails directly from Gmail. This integration is on the way."
+        },
+        "job-feeds": {
+          "name": "Andere Jobbörsen",
+          "description": "Ein Feed für jede Jobbörse, die hier fehlt.",
+          "detail": "Ein öffentlicher Feed mit offenen Stellen im Format, das die meisten Jobbörsen lesen. Die Adresse ist für Jobbörsen gedacht, die nicht einzeln aufgeführt sind."
+        },
+        "tryjobs-sign": {
+          "description": "Built-in e-signatures — no setup, always on.",
+          "detail": "TryJobs's native signing engine — candidates draw or type a signature and place it on documents and offers right inside the portal. No external account, no API keys: it's built into TryJobs and connected by default. Choose it as your offer delivery channel, or connect DocuSeal below for hosted third-party signing instead."
+        },
+        "docuseal": {
+          "description": "Send offers for e-signatures with self-hosted DocuSeal.",
+          "detail": "Connect your self-hosted DocuSeal instance so candidates sign their offer inside the candidate portal. When you send an offer, TryJobs creates a DocuSeal submission and the candidate signs on DocuSeal's hosted page. The signed PDF and audit log land back on the offer and the status flips automatically. Bring your own instance URL and API token — no data leaves your infrastructure."
+        },
+        "turnstile": {
+          "description": "Block bots on your public application form.",
+          "detail": "Add Cloudflare Turnstile , a privacy-friendly CAPTCHA alternative , to your public application form. Bring your own site and secret keys; every submission is verified server-side before a candidate is created. No env vars needed."
+        },
+        "recaptcha": {
+          "description": "Block bots with Google's reCAPTCHA v2.",
+          "detail": "Add Google reCAPTCHA v2 to your public application form. Bring your own site and secret keys from the reCAPTCHA admin console; every submission is verified server-side before a candidate is created. Enabling reCAPTCHA turns off any other active CAPTCHA."
+        },
+        "hcaptcha": {
+          "description": "Privacy-first bot protection for your form.",
+          "detail": "Add hCaptcha , a privacy-first CAPTCHA , to your public application form. Bring your own site and secret keys; every submission is verified server-side before a candidate is created. Enabling hCaptcha turns off any other active CAPTCHA."
+        },
+        "zapier": {
+          "name": "Zapier & Make",
+          "description": "Send TryJobs events to the rest of your stack.",
+          "detail": "Trigger workflows in Zapier or Make from hiring events and connect TryJobs to thousands of apps."
+        },
+        "webhooks": {
+          "description": "Send structured events to your own services.",
+          "detail": "Send structured hiring events to your own services with signed webhooks."
+        }
+      }
+    },
+    "chatMessages": {
+      "open": "Open in TryJobs",
+      "jobLive": "“{role}” is now live",
+      "poweredBy": "{name} · Powered by TryJobs",
+      "sentBy": "Sent by TryJobs ATS",
+      "fields": {
+        "role": "Role",
+        "status": "Status",
+        "when": "When",
+        "scheduledFor": "Scheduled for",
+        "format": "Format",
+        "location": "Location"
+      }
+    },
+    "scheduledReport": {
+      "subject": "{name} · TryJobs hiring report",
+      "scope": "Last {days} days · as of {when}",
+      "applications": "Applications received:",
+      "hires": "Hires:",
+      "timeToHire": "Average time to hire:",
+      "offerAcceptance": "Offer acceptance:",
+      "funnel": "Funnel (applications received in range)",
+      "stage": "Stage",
+      "reached": "Reached",
+      "share": "Share",
+      "stageSla": "Stage SLA",
+      "transitions": "Transitions",
+      "average": "Average",
+      "breached": "Breached",
+      "noData": "No data",
+      "days": "{count}d"
     }
   },
   "server": {
@@ -15214,7 +15803,6 @@
     "jobFeeds": {
       "actions": {
         "invalidEmail": "Gib eine gültige Kontakt-E-Mail ein.",
-        "invalidLinkedinCompanyId": "Die LinkedIn-Unternehmens-ID ist eine Zahl.",
         "invalidInput": "Die Job-Feed-Einstellungen sind ungültig."
       }
     },
@@ -15229,6 +15817,770 @@
         "unavailable": "Pandapé ist nicht erreichbar. Versuche es gleich noch einmal.",
         "unexpectedResponse": "Pandapé hat in einem unerwarteten Format geantwortet. Versuche es erneut oder wende dich an den Support, wenn es wieder passiert."
       }
+    },
+    "jobBoards": {
+      "actions": {
+        "invalidEmail": "Bitte eine gültige Kontakt-E-Mail eingeben.",
+        "invalidCompanyId": "Die Unternehmens-ID ist eine Zahl.",
+        "invalidAccountUrl": "Bitte eine Adresse eingeben, die mit https:// beginnt.",
+        "contactEmailRequired": "Vor dem Einschalten bitte die Kontakt-E-Mail ergänzen.",
+        "companyIdRequired": "Vor dem Einschalten bitte die Unternehmens-ID ergänzen.",
+        "invalidInput": "Diese Angaben sind ungültig."
+      }
+    },
+    "errors": {
+      "the_interview_candidate_or_job_no_longer_exists": "The interview, candidate or job no longer exists.",
+      "invalid_request": "Invalid request.",
+      "invalid_input": "Invalid input.",
+      "check_the_details_and_try_again": "Check the details and try again.",
+      "too_many_requests": "Too many requests.",
+      "too_many_requests_try_again_later": "Too many requests. Try again later.",
+      "too_many_attempts": "Too many attempts.",
+      "too_many_attempts_please_try_again_in_a_minute": "Too many attempts. Please try again in a minute.",
+      "too_many_attempts_please_try_again_later": "Too many attempts. Please try again later.",
+      "unauthorized": "Unauthorized",
+      "forbidden": "Forbidden",
+      "not_authenticated": "Not authenticated.",
+      "not_signed_in": "Not signed in.",
+      "you_do_not_have_permission_to_perform_this_action": "You do not have permission to perform this action.",
+      "this_action_is_disabled_in_the_demo": "This action is disabled in the demo.",
+      "workspace_not_found": "Workspace not found.",
+      "workspace_changed_please_try_again": "Workspace changed. Please try again.",
+      "invalid_workspace": "Invalid workspace.",
+      "workspace_could_not_be_resolved": "Workspace could not be resolved.",
+      "workspace_has_no_owner_to_attribute_this_to": "Workspace has no owner to attribute this to.",
+      "activity_entity_not_found": "Activity entity not found.",
+      "application_not_found": "Application not found.",
+      "application_not_found_for_evaluation": "Application not found for evaluation.",
+      "application_could_not_be_created": "Application could not be created.",
+      "the_application_could_not_be_created": "The application could not be created.",
+      "could_not_create_application": "Could not create application.",
+      "application_changed_retry_request": "Application changed; retry request.",
+      "application_does_not_belong_to_this_candidate": "Application does not belong to this candidate.",
+      "application_does_not_belong_to_this_workspace": "Application does not belong to this workspace.",
+      "application_does_not_belong_to_this_workspace_or_candidate": "Application does not belong to this workspace or candidate.",
+      "application_must_match_the_linked_candidate_and_job": "Application must match the linked candidate and job.",
+      "application_must_belong_to_the_candidate_in_this_workspace": "Application must belong to the candidate in this workspace.",
+      "one_or_more_applications_were_not_found": "One or more applications were not found.",
+      "candidate_not_found": "Candidate not found.",
+      "candidate_not_found_in_this_workspace": "Candidate not found in this workspace.",
+      "candidate_could_not_be_created": "Candidate could not be created.",
+      "failed_to_create_candidate": "Failed to create candidate.",
+      "candidate_evaluation_failed": "Candidate evaluation failed.",
+      "automatic_evaluation_failed": "Automatic evaluation failed.",
+      "candidate_is_not_assigned_to_a_job": "Candidate is not assigned to a job.",
+      "candidate_is_not_in_the_talent_pool": "Candidate is not in the talent pool.",
+      "candidate_does_not_belong_to_this_workspace": "Candidate does not belong to this workspace.",
+      "candidate_was_already_anonymized_or_removed": "Candidate was already anonymized or removed.",
+      "a_candidate_with_this_email_already_exists": "A candidate with this email already exists.",
+      "this_candidate_has_a_hired_application_and_cannot_be_deleted": "This candidate has a hired application and cannot be deleted.",
+      "this_candidate_has_already_applied_to_this_job": "This candidate has already applied to this job.",
+      "this_candidate_is_being_created_try_again": "This candidate is being created. Try again.",
+      "could_not_change_the_owner": "Could not change the owner.",
+      "could_not_load_people": "Could not load people.",
+      "assign_at_most_n_applications_at_a_time": "Assign at most {n1} applications at a time.",
+      "that_person_cannot_see_every_selected_application_so_they_cannot_own_them": "That person cannot see every selected application, so they cannot own them.",
+      "job_not_found": "Job not found.",
+      "job_does_not_belong_to_this_workspace": "Job does not belong to this workspace.",
+      "job_has_a_pending_approval_request": "Job has a pending approval request.",
+      "this_job_is_not_open_for_applications_only_published_unexpired_jobs_accept_them": "This job is not open for applications. Only published, unexpired jobs accept them.",
+      "this_job_has_no_open_pipeline_stage_to_receive_applications": "This job has no open pipeline stage to receive applications.",
+      "this_job_has_no_open_pipeline_stage_to_move_the_application_into": "This job has no open pipeline stage to move the application into.",
+      "this_workspace_requires_an_approved_requisition_before_a_job_is_first_published_create_the_job_f": "This workspace requires an approved requisition before a job is first published. Create the job from an approved requisition.",
+      "job_still_has_n_active_application_s_n_scheduled_interview_s_and_n_open_offer_s_close_the_job_an": "Job still has {n1} active application(s), {n2} scheduled interview(s) and {n3} open offer(s). Close the job and resolve them before deleting it.",
+      "you_do_not_have_access_to_this_job": "You do not have access to this job.",
+      "you_are_not_assigned_to_this_job": "You are not assigned to this job.",
+      "you_do_not_have_access_to_this_candidate": "You do not have access to this candidate.",
+      "you_do_not_have_permission_to_view_candidates": "You do not have permission to view candidates.",
+      "you_do_not_have_access_to_hiring_performance": "You do not have access to hiring performance.",
+      "the_target_stage_does_not_belong_to_this_applications_job_or_it_is_archived": "The target stage does not belong to this application's job, or it is archived.",
+      "the_target_stage_does_not_belong_to_this_applications_job_or_it_does_not_match_this_outcome": "The target stage does not belong to this application's job, or it does not match this outcome.",
+      "target_stage_not_found": "Target stage not found.",
+      "target_stage_not_found_for_this_job": "Target stage not found for this job.",
+      "note_could_not_be_created": "Note could not be created.",
+      "note_could_not_be_updated": "Note could not be updated.",
+      "note_body_must_be_between_n_and_n_characters": "Note body must be between {n1} and {n2} characters.",
+      "tag_label_must_be_between_n_and_n_characters": "Tag label must be between {n1} and {n2} characters.",
+      "a_note_can_mention_up_to_n_workspace_members": "A note can mention up to {n1} workspace members.",
+      "tag_already_exists": "Tag already exists.",
+      "tag_not_found": "Tag not found.",
+      "actor_is_not_a_member_of_this_workspace": "Actor is not a member of this workspace.",
+      "actor_must_be_a_member_of_this_workspace": "Actor must be a member of this workspace.",
+      "task_owner_must_be_a_member_of_this_workspace": "Task owner must be a member of this workspace.",
+      "a_workspace_actor_is_required": "A workspace actor is required.",
+      "user_is_not_a_member_of_this_workspace": "User is not a member of this workspace.",
+      "file_could_not_be_saved": "File could not be saved.",
+      "import_could_not_be_created": "Import could not be created.",
+      "could_not_prepare_the_merge": "Could not prepare the merge.",
+      "could_not_merge_the_candidates": "Could not merge the candidates.",
+      "merging_candidates_needs_permission_to_edit_and_delete_candidates": "Merging candidates needs permission to edit and delete candidates.",
+      "choose_two_different_candidates": "Choose two different candidates.",
+      "image_url_must_use_http_s_or_a_local_path": "Image URL must use http(s) or a local path.",
+      "use_a_valid_hex_color": "Use a valid hex color.",
+      "color_must_be_a_n_digit_hex_code_e_g_n_b": "Color must be a 6-digit hex code, e.g. #18181b.",
+      "use_a_full_http_s_link": "Use a full http(s) link.",
+      "social_links_must_use_http_s": "Social links must use http(s).",
+      "enter_a_valid_http_or_https_link": "Enter a valid http or https link.",
+      "enter_a_valid_url": "Enter a valid URL.",
+      "url_must_use_http_or_https": "URL must use http or https.",
+      "url_must_use_https": "URL must use HTTPS.",
+      "this_key_does_not_belong_to_this_workspace": "This key does not belong to this workspace.",
+      "api_key_management_requires_a_secret_api_key": "API key management requires a secret API key.",
+      "you_do_not_have_permission_to_manage_developer_settings": "You do not have permission to manage developer settings.",
+      "at_least_one_valid_scope_is_required": "At least one valid scope is required.",
+      "api_key_not_found": "API key not found.",
+      "subscribe_to_at_least_one_valid_event": "Subscribe to at least one valid event.",
+      "webhook_delivery_not_found": "Webhook delivery not found.",
+      "document_not_found": "Document not found.",
+      "document_could_not_be_saved": "Document could not be saved.",
+      "legal_hold_could_not_be_created": "Legal hold could not be created.",
+      "draw_or_choose_a_signature": "Draw or choose a signature.",
+      "this_document_request_changed_while_it_was_being_reviewed": "This document request changed while it was being reviewed.",
+      "document_package_could_not_be_created": "Document package could not be created.",
+      "document_requests_could_not_be_created": "Document requests could not be created.",
+      "document_request_not_found": "Document request not found.",
+      "invalid_document_upload": "Invalid document upload.",
+      "you_do_not_have_permission_to_upload_documents": "You do not have permission to upload documents.",
+      "evidence_export_could_not_be_created": "Evidence export could not be created.",
+      "artifact_not_found": "Artifact not found.",
+      "version_not_found": "Version not found.",
+      "generated_document_already_exists_but_could_not_be_read": "Generated document already exists but could not be read.",
+      "generated_document_version_could_not_be_saved": "Generated document version could not be saved.",
+      "invalid_signature_capture_dimensions": "Invalid signature capture dimensions.",
+      "a_signature_needs_at_least_one_stroke": "A signature needs at least one stroke.",
+      "a_signature_supports_at_most_n_strokes": "A signature supports at most {n1} strokes.",
+      "invalid_signature_stroke": "Invalid signature stroke.",
+      "a_signature_stroke_has_too_many_points": "A signature stroke has too many points.",
+      "type_a_name_to_preview_the_signature": "Type a name to preview the signature.",
+      "keep_the_signature_under_n_characters": "Keep the signature under {n1} characters.",
+      "invalid_signature_image": "Invalid signature image.",
+      "no_ink_found_in_that_image": "No ink found in that image.",
+      "could_not_persist_candidate_evaluation": "Could not persist candidate evaluation.",
+      "could_not_enqueue_candidate_evaluation": "Could not enqueue candidate evaluation.",
+      "interview_not_found": "Interview not found.",
+      "interview_could_not_be_created": "Interview could not be created.",
+      "interview_does_not_belong_to_this_application": "Interview does not belong to this application.",
+      "interview_does_not_belong_to_this_workspace": "Interview does not belong to this workspace.",
+      "interview_must_match_the_linked_candidate_application_and_job": "Interview must match the linked candidate, application, and job.",
+      "the_application_is_rejected_hired_or_withdrawn_so_no_interview_can_be_scheduled": "The application is rejected, hired or withdrawn, so no interview can be scheduled.",
+      "the_candidate_or_job_for_this_interview_is_no_longer_active": "The candidate or job for this interview is no longer active.",
+      "interview_time_must_be_in_the_future": "Interview time must be in the future.",
+      "this_interviewer_already_has_an_overlapping_interview": "This interviewer already has an overlapping interview.",
+      "only_scheduled_interviews_can_be_changed": "Only scheduled interviews can be changed.",
+      "interview_changed_while_it_was_being_updated_retry_request": "Interview changed while it was being updated; retry request.",
+      "an_iana_timezone_is_required_for_a_timezone_less_interview_time": "An IANA timezone is required for a timezone-less interview time.",
+      "agreement_questions_require_agreement_details": "Agreement questions require agreement details.",
+      "information_blocks_require_a_description": "Information blocks require a description.",
+      "select_questions_require_at_least_one_option": "Select questions require at least one option.",
+      "add_a_job_title_to_continue": "Add a job title to continue.",
+      "maximum_salary_must_be_greater_than_or_equal_to_minimum_salary": "Maximum salary must be greater than or equal to minimum salary.",
+      "the_maximum_salary_must_not_be_below_the_minimum": "The maximum salary must not be below the minimum.",
+      "currency_is_required_when_a_salary_amount_is_specified": "Currency is required when a salary amount is specified.",
+      "pay_period_is_required_when_a_salary_amount_is_specified": "Pay period is required when a salary amount is specified.",
+      "add_a_readable_description_before_publishing_a_job": "Add a readable description before publishing a job.",
+      "expected_a_non_negative_integer": "Expected a non-negative integer.",
+      "embedding_rate_limit_exceeded_try_again_shortly": "Embedding rate limit exceeded. Try again shortly.",
+      "the_respond_by_date_cannot_be_in_the_past": "The respond-by date cannot be in the past.",
+      "the_respond_by_date_must_be_on_or_before_the_start_date": "The respond-by date must be on or before the start date.",
+      "the_new_respond_by_date_must_be_later_than_the_current_one": "The new respond-by date must be later than the current one.",
+      "currency_must_be_a_valid_iso_n_code_such_as_usd_or_eur": "Currency must be a valid ISO 4217 code such as USD or EUR.",
+      "currency_and_salary_period_require_a_salary_amount": "Currency and salary period require a salary amount.",
+      "you_dont_have_permission_to_view_offers": "You don't have permission to view offers.",
+      "offer_not_found": "Offer not found.",
+      "the_candidate_does_not_have_an_email_address": "The candidate does not have an email address.",
+      "only_draft_offers_can_be_sent": "Only draft offers can be sent.",
+      "only_sent_offers_can_be_decided": "Only sent offers can be decided.",
+      "this_offer_has_expired_and_can_no_longer_be_sent": "This offer has expired and can no longer be sent.",
+      "only_active_applications_can_receive_an_offer": "Only active applications can receive an offer.",
+      "could_not_create_the_signature_request_check_the_docuseal_connection_and_try_again": "Could not create the signature request. Check the DocuSeal connection and try again.",
+      "could_not_prepare_the_offer_letter_for_signing": "Could not prepare the offer letter for signing.",
+      "place_at_least_one_required_signature_field_before_sending_the_offer": "Place at least one required signature field before sending the offer.",
+      "this_workspace_requires_approval_for_the_current_terms_before_an_offer_can_be_sent": "This workspace requires approval for the current terms before an offer can be sent.",
+      "this_offer_is_waiting_for_approval": "This offer is waiting for approval.",
+      "this_offer_can_no_longer_be_withdrawn": "This offer can no longer be withdrawn.",
+      "offer_changed_refresh_and_try_again": "Offer changed. Refresh and try again.",
+      "approving_offers_needs_the_offers_approve_permission": "Approving offers needs the offers:approve permission.",
+      "you_cannot_approve_or_reject_your_own_approval_request": "You cannot approve or reject your own approval request.",
+      "a_comment_is_required_to_reject_an_offer": "A comment is required to reject an offer.",
+      "this_workspace_does_not_require_offer_approval": "This workspace does not require offer approval.",
+      "this_offers_respond_by_date_has_passed": "This offer's respond-by date has passed.",
+      "only_draft_offers_can_be_sent_for_approval": "Only draft offers can be sent for approval.",
+      "this_offer_has_no_pending_approval_request": "This offer has no pending approval request.",
+      "this_offer_is_waiting_for_approval_cancel_the_approval_request_before_editing_it": "This offer is waiting for approval. Cancel the approval request before editing it.",
+      "only_draft_offers_can_be_edited": "Only draft offers can be edited.",
+      "this_offer_is_being_sent_wait_for_delivery_before_editing_its_terms": "This offer is being sent. Wait for delivery before editing its terms.",
+      "offer_changed_while_you_were_editing_it_refresh_and_try_again": "Offer changed while you were editing it. Refresh and try again.",
+      "this_offer_has_expired_and_can_no_longer_be_accepted": "This offer has expired and can no longer be accepted.",
+      "this_application_is_no_longer_active_refresh_and_try_again": "This application is no longer active. Refresh and try again.",
+      "use_hh_mm_format": "Use HH:mm format.",
+      "start_must_be_before_end": "Start must be before end.",
+      "ranges_cannot_overlap": "Ranges cannot overlap.",
+      "at_most_n_ranges_per_day": "At most {n1} ranges per day.",
+      "choose_one_of_the_supported_email_languages": "Choose one of the supported email languages.",
+      "an_active_stage_named_q_already_exists_on_this_job_stage_names_must_be_unique": "An active stage named \"{q1}\" already exists on this job. Stage names must be unique.",
+      "failed_to_upload_file": "Failed to upload file",
+      "could_not_prepare_the_upload": "Could not prepare the upload.",
+      "upload_failed": "Upload failed.",
+      "upload_failed_try_again": "Upload failed. Try again.",
+      "name_the_reason": "Name the reason.",
+      "keep_it_under_n_characters": "Keep it under {n1} characters.",
+      "keep_the_note_under_n_n_characters": "Keep the note under {n1},{n2} characters.",
+      "choose_a_delay_of_n_n_n_n_or_n_hours": "Choose a delay of {n1}, {n2}, {n3}, {n4} or {n5} hours.",
+      "could_not_number_the_requisition": "Could not number the requisition.",
+      "enter_a_whole_positive_amount": "Enter a whole, positive amount.",
+      "use_a_three_letter_currency_code": "Use a three-letter currency code.",
+      "use_a_yyyy_mm_dd_date": "Use a YYYY-MM-DD date.",
+      "feedback_request_not_found": "Feedback request not found.",
+      "this_feedback_has_already_been_given_or_the_request_was_closed": "This feedback has already been given or the request was closed.",
+      "this_feedback_is_not_overdue_yet": "This feedback is not overdue yet.",
+      "you_cannot_remind_yourself": "You cannot remind yourself.",
+      "a_reminder_was_sent_recently_or_the_limit_of_reminders_was_reached": "A reminder was sent recently, or the limit of reminders was reached.",
+      "could_not_request_feedback": "Could not request feedback.",
+      "could_not_load_the_request_form": "Could not load the request form.",
+      "could_not_cancel_the_request": "Could not cancel the request.",
+      "choose_at_least_one_teammate": "Choose at least one teammate.",
+      "ask_at_most_n_people_at_a_time": "Ask at most {n1} people at a time.",
+      "you_cannot_request_feedback_from_yourself": "You cannot request feedback from yourself.",
+      "the_note_is_too_long": "The note is too long.",
+      "the_due_date_must_be_in_the_future": "The due date must be in the future.",
+      "everyone_you_ask_needs_access_to_this_job_and_permission_to_give_feedback": "Everyone you ask needs access to this job and permission to give feedback.",
+      "request_not_found": "Request not found.",
+      "sample_data_was_not_loaded_a_candidate_already_uses_one_of_the_sample_email_addresses_such_as_am": "Sample data was not loaded: a candidate already uses one of the sample email addresses, such as amara.okafor@sample.invalid. Rename or remove that candidate, then load again.",
+      "could_not_save_the_view": "Could not save the view.",
+      "could_not_rename_the_view": "Could not rename the view.",
+      "could_not_delete_the_view": "Could not delete the view.",
+      "give_the_view_a_name": "Give the view a name.",
+      "you_can_keep_up_to_n_saved_views_here_delete_one_first": "You can keep up to {n1} saved views here. Delete one first.",
+      "you_already_have_a_view_with_that_name": "You already have a view with that name.",
+      "view_not_found": "View not found.",
+      "a_stage_requires_an_application": "A stage requires an application.",
+      "an_interview_requires_an_application": "An interview requires an application.",
+      "stage_is_archived_or_does_not_belong_to_the_application_job": "Stage is archived or does not belong to the application job.",
+      "stage_name_does_not_match_stage_id": "Stage name does not match stage id.",
+      "unable_to_create_scorecard": "Unable to create scorecard.",
+      "you_do_not_have_permission_to_submit_interview_feedback": "You do not have permission to submit interview feedback.",
+      "only_the_interviewers_and_the_hiring_team_of_this_job_can_submit_feedback": "Only the interviewers and the hiring team of this job can submit feedback.",
+      "failed_to_create_task": "Failed to create task.",
+      "task_could_not_be_created": "Task could not be created.",
+      "task_not_found": "Task not found.",
+      "waiting_for_the_updater_to_pick_this_up": "Waiting for the updater to pick this up.",
+      "cancelled_by_an_owner": "Cancelled by an owner.",
+      "queued_by_the_automatic_update_window": "Queued by the automatic update window.",
+      "picked_up_by_the_updater": "Picked up by the updater.",
+      "the_release_manifest_is_not_valid": "The release manifest is not valid.",
+      "could_not_reach_the_release_channel": "Could not reach the release channel.",
+      "the_google_calendar_was_changed": "The Google calendar was changed.",
+      "google_calendar_was_disconnected": "Google Calendar was disconnected.",
+      "jitsi_was_disconnected": "Jitsi was disconnected.",
+      "microsoft_was_disconnected": "Microsoft was disconnected.",
+      "zoom_was_disconnected": "Zoom was disconnected.",
+      "jitsi_instance_returned_n": "Jitsi instance returned {n1}",
+      "slack_delivery_was_not_queued": "Slack delivery was not queued",
+      "no_slack_or_discord_integration_is_configured": "No Slack or Discord integration is configured",
+      "no_telegram_integration_is_configured": "No Telegram integration is configured",
+      "no_discord_integration_is_configured": "No Discord integration is configured",
+      "zoom_is_not_installed": "Zoom is not installed.",
+      "zoom_credentials_are_not_configured": "Zoom credentials are not configured.",
+      "zoom_authorization_expired_reconnect_zoom": "Zoom authorization expired. Reconnect Zoom.",
+      "failed_to_obtain_google_access_token": "Failed to obtain Google access token",
+      "this_action_is_already_being_processed_please_wait_a_moment": "This action is already being processed. Please wait a moment.",
+      "the_confirmation_worker_timed_out_before_completing_this_action_please_confirm_again": "The confirmation worker timed out before completing this action. Please confirm again.",
+      "could_not_reserve_the_action": "Could not reserve the action.",
+      "this_confirmation_id_was_already_used_for_a_different_action": "This confirmation id was already used for a different action.",
+      "this_automation_proposal_is_no_longer_available_to_apply": "This automation proposal is no longer available to apply.",
+      "resolve_the_proposal_validation_issues_before_applying_it": "Resolve the proposal validation issues before applying it.",
+      "simulate_this_proposal_before_applying_it": "Simulate this proposal before applying it.",
+      "fix_the_reported_branch_failures_and_simulate_again_before_applying": "Fix the reported branch failures and simulate again before applying.",
+      "the_selected_application_is_no_longer_available": "The selected application is no longer available.",
+      "the_candidate_and_application_do_not_match": "The candidate and application do not match.",
+      "the_offer_and_application_do_not_match": "The offer and application do not match.",
+      "the_destination_stage_is_no_longer_available": "The destination stage is no longer available.",
+      "the_selected_job_is_no_longer_available": "The selected job is no longer available.",
+      "the_selected_candidate_is_no_longer_available": "The selected candidate is no longer available.",
+      "the_selected_offer_is_no_longer_available": "The selected offer is no longer available.",
+      "only_a_sent_or_expired_offer_can_be_extended": "Only a sent or expired offer can be extended.",
+      "unknown_action": "Unknown action.",
+      "the_action_details_are_invalid": "The action details are invalid.",
+      "the_action_details_could_not_be_verified": "The action details could not be verified.",
+      "stage_updated": "Stage updated.",
+      "candidate_rejected": "Candidate rejected.",
+      "task_created": "Task created.",
+      "no_task_specified": "No task specified.",
+      "nothing_to_change": "Nothing to change.",
+      "task_updated": "Task updated.",
+      "completed_n_open_task_assigned_to_you": "Completed {n1} open task assigned to you.",
+      "completed_n_open_tasks_assigned_to_you": "Completed {n1} open tasks assigned to you.",
+      "note_added": "Note added.",
+      "tag_added": "Tag added.",
+      "offer_drafted": "Offer drafted.",
+      "offer_sent": "Offer sent.",
+      "offer_marked_accepted": "Offer marked accepted.",
+      "offer_marked_declined": "Offer marked declined.",
+      "offer_marked_withdrawn": "Offer marked withdrawn.",
+      "added_to_talent_pool": "Added to talent pool.",
+      "assigned_to_job": "Assigned to job.",
+      "scorecard_added": "Scorecard added.",
+      "the_candidate_email_changed_review_the_action_again_before_sending": "The candidate email changed. Review the action again before sending.",
+      "email_sent": "Email sent.",
+      "ai_scoring_is_not_configured_for_this_workspace": "AI scoring is not configured for this workspace.",
+      "evaluation_was_not_saved": "Evaluation was not saved.",
+      "bulk_scoring_failed": "Bulk scoring failed.",
+      "automation_proposal_applied_to_a_draft_it_has_not_been_published": "Automation proposal applied to a draft. It has not been published.",
+      "the_failed_automation_run_was_queued_for_a_retryable_step": "The failed automation run was queued for a retryable step.",
+      "the_reconciliation_output_is_not_valid_json": "The reconciliation output is not valid JSON.",
+      "the_uncertain_automation_action_was_reconciled_as_succeeded": "The uncertain automation action was reconciled as succeeded.",
+      "the_uncertain_automation_action_was_reconciled_as_failed": "The uncertain automation action was reconciled as failed.",
+      "the_automation_run_replay_was_queued_from_the_selected_step": "The automation run replay was queued from the selected step.",
+      "owner_assigned": "Owner assigned.",
+      "owner_removed": "Owner removed.",
+      "offer_deadline_extended": "Offer deadline extended.",
+      "the_action_failed_please_try_again": "The action failed. Please try again.",
+      "this_action_cannot_be_undone": "This action cannot be undone.",
+      "action_undone": "Action undone.",
+      "the_undo_action_failed_please_try_again": "The undo action failed. Please try again.",
+      "the_ai_assistant_is_unavailable_for_scoped_roles": "The AI assistant is unavailable for scoped roles.",
+      "chat_request_is_too_large": "Chat request is too large.",
+      "at_least_one_chat_message_is_required": "At least one chat message is required.",
+      "chat_history_is_too_large": "Chat history is too large.",
+      "invalid_request_body": "Invalid request body.",
+      "youve_reached_the_tryjobs_ai_limit_for_the_demo_try_again_later": "You've reached the TryJobs AI limit for the demo. Try again later.",
+      "tryjobs_ai_isnt_available_in_this_demo_right_now": "TryJobs AI isn't available in this demo right now.",
+      "ai_is_not_configured_for_this_workspace": "AI is not configured for this workspace.",
+      "invalid_chat_messages": "Invalid chat messages.",
+      "rate_limit_exceeded_slow_down_and_try_again_shortly": "Rate limit exceeded. Slow down and try again shortly.",
+      "tryjobs_ai_has_reached_todays_demo_limit_try_again_tomorrow": "TryJobs AI has reached today's demo limit. Try again tomorrow.",
+      "not_sent_the_application_no_longer_exists": "Not sent: the application no longer exists.",
+      "not_sent_the_application_is_no_longer_rejected": "Not sent: the application is no longer rejected.",
+      "not_sent_the_application_is_no_longer_active_so_the_stage_update_is_out_of_date": "Not sent: the application is no longer active, so the stage update is out of date.",
+      "not_sent_the_candidate_has_since_moved_to_another_stage": "Not sent: the candidate has since moved to another stage.",
+      "not_sent_this_workspace_does_not_show_application_status_to_candidates": "Not sent: this workspace does not show application status to candidates.",
+      "cancelled_the_application_is_no_longer_rejected": "Cancelled: the application is no longer rejected.",
+      "automation_email_payload_is_incomplete": "Automation email payload is incomplete.",
+      "the_candidate_is_no_longer_active": "The candidate is no longer active.",
+      "email_was_not_sent": "Email was not sent.",
+      "missing_candidateemail_in_payload": "Missing candidateEmail in payload.",
+      "missing_owneremail_in_payload": "Missing ownerEmail in payload.",
+      "missing_offerid_in_payload": "Missing offerId in payload.",
+      "missing_applicationid_in_payload": "Missing applicationId in payload.",
+      "bulk_email_payload_is_incomplete": "Bulk email payload is incomplete.",
+      "invalid_native_signature_invitation_payload": "Invalid native signature invitation payload.",
+      "invalid_native_signature_notice_payload": "Invalid native signature notice payload.",
+      "invalid_native_signature_otp_payload": "Invalid native signature OTP payload.",
+      "email_provider_did_not_accept_the_privacy_request_acknowledgement": "Email provider did not accept the privacy request acknowledgement.",
+      "email_provider_did_not_accept_the_native_signature_invitation": "Email provider did not accept the native signature invitation.",
+      "email_provider_did_not_accept_the_native_signature_notice": "Email provider did not accept the native signature notice.",
+      "email_provider_did_not_accept_the_native_signature_otp": "Email provider did not accept the native signature OTP.",
+      "email_provider_did_not_accept_the_offer": "Email provider did not accept the offer.",
+      "email_provider_did_not_accept_the_offer_reminder": "Email provider did not accept the offer reminder.",
+      "email_provider_did_not_accept_the_application_confirmation": "Email provider did not accept the application confirmation.",
+      "email_provider_did_not_accept_the_recruiter_notification": "Email provider did not accept the recruiter notification.",
+      "email_provider_did_not_accept_the_pipeline_email": "Email provider did not accept the pipeline email.",
+      "email_provider_did_not_accept_the_interview_email": "Email provider did not accept the interview email.",
+      "email_provider_did_not_accept_the_interviewer_email": "Email provider did not accept the interviewer email.",
+      "email_provider_did_not_accept_the_withdrawn_offer_email": "Email provider did not accept the withdrawn-offer email.",
+      "the_application_is_no_longer_active": "The application is no longer active.",
+      "offer_attachments_exceed_the_email_providers_n_mb_limit": "Offer attachments exceed the email provider's {n1} MB limit.",
+      "missing_interview_email_recipient_or_context": "Missing interview email recipient or context.",
+      "missing_interviewer_email_recipient_or_context": "Missing interviewer email recipient or context.",
+      "missing_withdrawn_offer_email_recipient_or_context": "Missing withdrawn-offer email recipient or context.",
+      "missing_or_invalid_interview_schedule": "Missing or invalid interview schedule.",
+      "the_interview_is_no_longer_scheduled": "The interview is no longer scheduled.",
+      "mail_delivery_failed": "Mail delivery failed",
+      "delivery_timed_out_before_the_provider_outcome_was_confirmed_operator_reconciliation_required": "Delivery timed out before the provider outcome was confirmed; operator reconciliation required.",
+      "email_sending_is_not_configured": "Email sending is not configured.",
+      "email_delivery_is_not_configured": "Email delivery is not configured.",
+      "failed_to_send_authentication_email": "Failed to send authentication email.",
+      "failed_to_send_magic_link_email": "Failed to send magic link email.",
+      "mail_server_host_is_not_allowed_private_and_internal_addresses_are_blocked_unless_tryjobs_allow": "Mail server host is not allowed. Private and internal addresses are blocked unless TRYJOBS_ALLOW_PRIVATE_MAIL_HOSTS=true is set on the server.",
+      "imap_source_folder_could_not_be_opened": "IMAP source folder could not be opened.",
+      "mail_thread_does_not_belong_to_this_workspace": "Mail thread does not belong to this workspace.",
+      "docuseal_connection_is_unavailable": "DocuSeal connection is unavailable.",
+      "docuseal_returned_no_submission_id": "DocuSeal returned no submission id.",
+      "docuseal_returned_no_offer_signer": "DocuSeal returned no offer signer.",
+      "docuseal_returned_no_signed_document_url": "DocuSeal returned no signed document URL.",
+      "signed_document_could_not_be_saved": "Signed document could not be saved.",
+      "signed_document_version_could_not_be_saved": "Signed document version could not be saved.",
+      "signature_envelope_could_not_be_saved": "Signature envelope could not be saved.",
+      "invalid_field_placement_page": "Invalid field placement page.",
+      "field_placement_must_have_a_visible_size": "Field placement must have a visible size.",
+      "field_placement_must_stay_inside_the_page": "Field placement must stay inside the page.",
+      "field_text_must_be_between_n_and_n_characters": "Field text must be between {n1} and {n2} characters.",
+      "field_text_contains_unsupported_control_characters": "Field text contains unsupported control characters.",
+      "the_source_pdf_is_empty_or_exceeds_the_n_mb_limit": "The source PDF is empty or exceeds the {n1} MB limit.",
+      "the_pdf_has_no_pages": "The PDF has no pages.",
+      "signing_rotated_pdf_pages_isnt_supported_yet_re_export_the_file_without_rotation_and_try_again": "Signing rotated PDF pages isn't supported yet. Re-export the file without rotation and try again.",
+      "signing_rotated_pdf_pages_isnt_supported_yet": "Signing rotated PDF pages isn't supported yet.",
+      "a_document_must_contain_between_n_and_n_field_placements": "A document must contain between {n1} and {n2} field placements.",
+      "the_signature_image_is_empty_or_exceeds_the_n_kb_limit": "The signature image is empty or exceeds the {n1} KB limit.",
+      "the_selected_pdf_page_does_not_exist": "The selected PDF page does not exist.",
+      "the_vector_signature_is_invalid": "The vector signature is invalid.",
+      "the_offer_does_not_have_a_frozen_signature_field_layout": "The offer does not have a frozen signature field layout.",
+      "no_signature_placement_was_provided": "No signature placement was provided.",
+      "a_submitted_field_does_not_belong_to_this_document": "A submitted field does not belong to this document.",
+      "a_submitted_value_targets_a_non_text_field": "A submitted value targets a non-text field.",
+      "a_required_signature_field_is_missing_its_signature": "A required signature field is missing its signature.",
+      "the_q_field_is_required": "The \"{q1}\" field is required.",
+      "this_signing_request_is_no_longer_awaiting_your_signature": "This signing request is no longer awaiting your signature.",
+      "this_document_is_no_longer_available_for_signing": "This document is no longer available for signing.",
+      "the_previous_signature_could_not_be_loaded": "The previous signature could not be loaded.",
+      "the_offer_could_not_be_resolved": "The offer could not be resolved.",
+      "this_offer_or_application_is_no_longer_available_for_signing": "This offer or application is no longer available for signing.",
+      "the_document_changed_while_it_was_being_signed": "The document changed while it was being signed.",
+      "signing_recipient_could_not_be_resolved": "Signing recipient could not be resolved.",
+      "the_next_signing_recipient_could_not_be_resolved": "The next signing recipient could not be resolved.",
+      "native_signing_recipient_could_not_be_resolved": "Native signing recipient could not be resolved.",
+      "native_signing_recipient_could_not_be_created": "Native signing recipient could not be created.",
+      "native_signature_envelope_could_not_be_created": "Native signature envelope could not be created.",
+      "the_previous_signer_has_not_completed_this_document_yet": "The previous signer has not completed this document yet.",
+      "the_signing_order_state_is_invalid_a_later_signer_is_already_marked_complete": "The signing order state is invalid; a later signer is already marked complete.",
+      "invalid_signature_fit": "Invalid signature fit.",
+      "offer_letter_document_could_not_be_created": "Offer letter document could not be created.",
+      "this_offer_letter_is_no_longer_available_for_signing": "This offer letter is no longer available for signing.",
+      "could_not_create_signing_envelope": "Could not create signing envelope.",
+      "could_not_create_signing_recipient": "Could not create signing recipient.",
+      "could_not_queue_signing_invitation": "Could not queue signing invitation.",
+      "signing_recipient_changed_while_issuing_reminder": "Signing recipient changed while issuing reminder.",
+      "could_not_queue_native_signature_reminder": "Could not queue native signature reminder.",
+      "one_or_more_attached_documents_already_has_an_active_signature_request": "One or more attached documents already has an active signature request.",
+      "offer_changed_while_its_signature_request_was_being_created": "Offer changed while its signature request was being created.",
+      "the_svg_has_invalid_dimensions_or_exceeds_the_allowed_pixel_count": "The SVG has invalid dimensions or exceeds the allowed pixel count.",
+      "image_conversion_failed": "Image conversion failed.",
+      "provider_did_not_complete_the_requested_interview_sync": "Provider did not complete the requested interview sync.",
+      "logo_is_too_large": "Logo is too large.",
+      "logo_must_be_one_of_this_workspaces_uploaded_images": "Logo must be one of this workspace's uploaded images.",
+      "failed_to_fetch_logo": "Failed to fetch logo.",
+      "failed_to_convert_logo": "Failed to convert logo.",
+      "forced_on_because_no_other_sign_in_method_is_usable": "Forced on because no other sign-in method is usable",
+      "candidate_portal_access_is_unavailable": "Candidate portal access is unavailable.",
+      "google_oauth_not_configured": "Google OAuth not configured.",
+      "github_oauth_not_configured": "GitHub OAuth not configured.",
+      "linkedin_oauth_not_configured": "LinkedIn OAuth not configured.",
+      "no_verified_email_on_google_account": "No verified email on Google account.",
+      "no_verified_email_on_github_account": "No verified email on GitHub account.",
+      "no_verified_email_on_linkedin_account": "No verified email on LinkedIn account.",
+      "too_many_upload_requests_try_again_shortly": "Too many upload requests. Try again shortly.",
+      "invalid_upload_request": "Invalid upload request.",
+      "too_many_answers": "Too many answers.",
+      "could_not_start_the_demo": "Could not start the demo.",
+      "could_not_start_the_demo_session": "Could not start the demo session.",
+      "missing_ws_parameter": "Missing ws parameter.",
+      "google_oauth_credentials_not_configured": "Google OAuth credentials not configured.",
+      "no_workspace_available_for_this_account": "No workspace available for this account.",
+      "microsoft_outlook_credentials_not_configured_for_this_workspace": "Microsoft Outlook credentials not configured for this workspace.",
+      "slack_credentials_not_configured_for_this_workspace": "Slack credentials not configured for this workspace.",
+      "no_signed_copy_is_available_for_this_link": "No signed copy is available for this link.",
+      "verify_the_email_code_to_download_your_copy": "Verify the email code to download your copy.",
+      "your_copy_is_not_available": "Your copy is not available.",
+      "signing_link_is_invalid_or_expired": "Signing link is invalid or expired.",
+      "the_reason_is_too_long": "The reason is too long.",
+      "verify_the_email_code_before_viewing_this_document": "Verify the email code before viewing this document.",
+      "verify_the_email_code_before_signing": "Verify the email code before signing.",
+      "unsupported_signing_action": "Unsupported signing action.",
+      "confirm_the_e_sign_disclosure_and_add_your_signature": "Confirm the e-sign disclosure and add your signature.",
+      "offer_letter_is_not_available": "Offer letter is not available.",
+      "could_not_prepare_the_offer_letter": "Could not prepare the offer letter.",
+      "offer_letter_not_found": "Offer letter not found.",
+      "no_passkeys_registered": "No passkeys registered",
+      "challenge_expired_or_not_found": "Challenge expired or not found",
+      "passkey_not_found": "Passkey not found",
+      "verification_failed": "Verification failed",
+      "failed_to_create_session": "Failed to create session",
+      "user_not_found": "User not found",
+      "confirm_your_identity_with_a_registered_passkey_then_try_again": "Confirm your identity with a registered passkey, then try again.",
+      "portal_not_enabled": "Portal not enabled.",
+      "unknown_provider": "Unknown provider.",
+      "this_sign_in_method_is_unavailable": "This sign-in method is unavailable.",
+      "signature_evidence_not_found": "Signature evidence not found.",
+      "offer_is_not_available_for_signing": "Offer is not available for signing.",
+      "offer_signature_fields_are_not_available": "Offer signature fields are not available.",
+      "could_not_load_signature_fields": "Could not load signature fields.",
+      "could_not_load_offer_letter": "Could not load offer letter.",
+      "passkeys_are_not_enabled": "Passkeys are not enabled.",
+      "passkey_limit_reached": "Passkey limit reached.",
+      "reports_are_not_available_for_roles_limited_to_specific_jobs": "Reports are not available for roles limited to specific jobs.",
+      "only_workspace_owners_and_admins_can_manage_scheduled_reports": "Only workspace owners and admins can manage scheduled reports.",
+      "request_body_must_be_valid_json": "Request body must be valid JSON.",
+      "invalid_scheduled_report": "Invalid scheduled report.",
+      "at_least_one_report_recipient_is_required": "At least one report recipient is required.",
+      "exporting_the_audit_log_requires_an_unrestricted_role_scope": "Exporting the audit log requires an unrestricted role scope.",
+      "invalid_format": "Invalid format.",
+      "invalid_severity": "Invalid severity.",
+      "invalid_filters": "Invalid filters.",
+      "the_from_date_must_be_before_the_to_date": "The from date must be before the to date.",
+      "unable_to_export_audit_logs": "Unable to export audit logs.",
+      "setup_is_temporarily_unavailable": "Setup is temporarily unavailable.",
+      "invalid_workspace_details": "Invalid workspace details.",
+      "the_setup_claim_is_missing_or_expired": "The setup claim is missing or expired.",
+      "workspace_setup_failed": "Workspace setup failed.",
+      "local_uploads_are_disabled": "Local uploads are disabled.",
+      "invalid_key": "Invalid key.",
+      "unsupported_file_type": "Unsupported file type.",
+      "file_too_large": "File too large.",
+      "file_is_required": "File is required.",
+      "canvas_not_supported": "Canvas not supported",
+      "crop_failed": "Crop failed",
+      "signups_are_invite_only_ask_a_workspace_admin_to_invite_you": "Signups are invite-only. Ask a workspace admin to invite you.",
+      "this_deployment_already_has_a_workspace": "This deployment already has a workspace.",
+      "complete_the_initial_workspace_through_the_protected_setup_flow": "Complete the initial workspace through the protected setup flow.",
+      "too_many_failed_sign_in_attempts_try_again_in_a_few_minutes_or_reset_your_password": "Too many failed sign-in attempts. Try again in a few minutes or reset your password.",
+      "saml_metadata_must_be_smaller_than_n_kb": "SAML metadata must be smaller than {n1} KB.",
+      "saml_metadata_must_be_xml_without_a_doctype_declaration": "SAML metadata must be XML without a DOCTYPE declaration.",
+      "saml_metadata_is_not_valid_xml": "SAML metadata is not valid XML.",
+      "saml_metadata_must_include_entityid_a_singlesignonservice_and_a_signing_certificate": "SAML metadata must include entityID, a SingleSignOnService, and a signing certificate.",
+      "provider_id_must_be_n_n_characters_using_lowercase_letters_numbers_dots_hyphens_or_underscores": "Provider ID must be {n1}-{n2} characters using lowercase letters, numbers, dots, hyphens, or underscores.",
+      "email_domain_must_be_a_valid_dns_name": "Email domain must be a valid DNS name.",
+      "saml_certificate_must_be_a_valid_pem_encoded_x_n_certificate": "SAML certificate must be a valid PEM-encoded X.{n1} certificate.",
+      "saml_certificate_is_expired_or_not_yet_valid": "SAML certificate is expired or not yet valid.",
+      "sp_private_key_must_be_a_pem_encoded_private_key": "SP private key must be a PEM-encoded private key.",
+      "sp_private_key_must_be_a_valid_pem_encoded_private_key": "SP private key must be a valid PEM-encoded private key.",
+      "this_identity_provider_requires_signed_authnrequests_configure_an_sp_private_key": "This Identity Provider requires signed AuthnRequests. Configure an SP private key.",
+      "setup_is_not_configured": "Setup is not configured.",
+      "invalid_setup_token": "Invalid setup token.",
+      "setup_state_is_unavailable": "Setup state is unavailable.",
+      "setup_has_already_been_completed": "Setup has already been completed.",
+      "the_configured_initial_administrator_does_not_match_the_reserved_deployment": "The configured initial administrator does not match the reserved deployment.",
+      "setup_is_already_reserved_by_another_session": "Setup is already reserved by another session.",
+      "complete_setup_with_the_initial_administrator_email_before_signing_up": "Complete /setup with the initial administrator email before signing up.",
+      "setup_has_not_been_claimed": "Setup has not been claimed.",
+      "the_setup_claim_is_invalid": "The setup claim is invalid.",
+      "the_setup_claim_has_expired": "The setup claim has expired.",
+      "the_signed_in_account_does_not_match_the_initial_administrator": "The signed-in account does not match the initial administrator.",
+      "the_authenticated_account_could_not_be_verified": "The authenticated account could not be verified.",
+      "a_workspace_already_exists": "A workspace already exists.",
+      "unknown_ai_provider": "Unknown AI provider.",
+      "invalid_endpoint_enter_a_full_url_such_as_https_llm_example_com_v_n": "Invalid endpoint. Enter a full URL such as https://llm.example.com/v1.",
+      "endpoint_must_start_with_https": "Endpoint must start with https://.",
+      "remove_the_username_and_password_from_the_endpoint_url": "Remove the username and password from the endpoint URL.",
+      "local_endpoints_are_disabled_set_tryjobs_allow_local_llm_n_on_the_server_to_use_localhost": "Local endpoints are disabled. Set TRYJOBS_ALLOW_LOCAL_LLM=1 on the server to use localhost.",
+      "private_network_endpoints_are_disabled_set_tryjobs_allow_local_llm_n_on_the_server_to_use_a_lan": "Private network endpoints are disabled. Set TRYJOBS_ALLOW_LOCAL_LLM=1 on the server to use a LAN address.",
+      "endpoint_must_use_https_plain_http_is_only_allowed_for_local_servers": "Endpoint must use https:// (plain http is only allowed for local servers).",
+      "azure_openai_needs_your_resource_endpoint": "Azure OpenAI needs your resource endpoint.",
+      "url_points_to_a_blocked_host": "URL points to a blocked host.",
+      "hostname_resolves_to_a_blocked_network": "Hostname resolves to a blocked network.",
+      "custom_outbound_urls_require_the_node_js_deployment": "Custom outbound URLs require the Node.js deployment.",
+      "invalid_outbound_url": "Invalid outbound URL.",
+      "only_http_s_urls_are_allowed": "Only http(s) URLs are allowed.",
+      "outbound_urls_cannot_contain_credentials": "Outbound URLs cannot contain credentials.",
+      "invalid_logo_url": "Invalid logo URL.",
+      "only_http_s_logo_urls_are_allowed": "Only http(s) logo URLs are allowed.",
+      "logo_redirect_limit_exceeded": "Logo redirect limit exceeded.",
+      "invalid_webhook_url": "Invalid webhook URL.",
+      "webhook_urls_must_use_https": "Webhook URLs must use HTTPS.",
+      "webhook_urls_cannot_contain_credentials": "Webhook URLs cannot contain credentials.",
+      "webhook_redirect_limit_exceeded": "Webhook redirect limit exceeded.",
+      "webhook_redirects_must_stay_on_the_configured_origin": "Webhook redirects must stay on the configured origin.",
+      "invalid_password": "Invalid password",
+      "invalid_code": "Invalid code",
+      "email_is_the_same": "Email is the same",
+      "password_too_short": "Password too short",
+      "password_too_long": "Password too long",
+      "automation_preview_signing_secret_is_not_configured": "Automation preview signing secret is not configured.",
+      "an_existing_automation_proposal_requires_its_current_revision_and_content_hash": "An existing automation proposal requires its current revision and content hash.",
+      "this_automation_changed_before_the_proposal_was_prepared_reload_its_draft_and_prepare_a_new_prop": "This automation changed before the proposal was prepared. Reload its draft and prepare a new proposal.",
+      "automation_proposal_could_not_be_saved": "Automation proposal could not be saved.",
+      "automation_proposal_not_found": "Automation proposal not found.",
+      "only_a_prepared_proposal_can_be_simulated": "Only a prepared proposal can be simulated.",
+      "a_simulation_trigger_must_be_a_json_object": "A simulation trigger must be a JSON object.",
+      "simulate_this_automation_proposal_before_applying_it_run_simulateautomationproposal_with_a_repre": "Simulate this automation proposal before applying it. Run simulateAutomationProposal with a representative trigger first.",
+      "this_proposals_graph_changed_since_it_was_last_simulated_simulate_it_again_before_applying": "This proposal's graph changed since it was last simulated. Simulate it again before applying.",
+      "the_automation_proposals_simulation_failed_fix_the_reported_branch_failures_and_simulate_again_b": "The automation proposal's simulation failed. Fix the reported branch failures and simulate again before applying.",
+      "a_fresh_server_preview_is_required_before_applying_this_automation_proposal": "A fresh server preview is required before applying this automation proposal.",
+      "this_proposal_has_already_been_applied": "This proposal has already been applied.",
+      "this_proposal_is_no_longer_available_to_apply": "This proposal is no longer available to apply.",
+      "fix_the_proposal_validation_issues_before_applying_it": "Fix the proposal validation issues before applying it.",
+      "another_confirmation_is_already_applying_this_proposal": "Another confirmation is already applying this proposal.",
+      "proposal_apply_receipt_could_not_be_finalized": "Proposal apply receipt could not be finalized.",
+      "node_ids_must_be_alphanumeric": "Node ids must be alphanumeric.",
+      "erase_candidate_data_requires_an_approval_step_on_every_path_to_this_action_or_set_executionmode": "Erase candidate data requires an approval step on every path to this action, or set executionMode to automatic when workspace data retention is enabled.",
+      "automatic_erasure_requires_a_literal_executionmode_of_automatic": "Automatic erasure requires a literal executionMode of automatic.",
+      "name_this_recipe_before_publishing": "Name this recipe before publishing.",
+      "add_at_least_one_action_before_publishing": "Add at least one action before publishing.",
+      "a_workflow_must_have_at_least_one_action": "A workflow must have at least one action.",
+      "a_workflow_can_have_at_most_n_actions": "A workflow can have at most {n1} actions.",
+      "workflow_run_not_found": "Workflow run not found.",
+      "the_action_input_is_invalid": "The action input is invalid.",
+      "invalid_action_config": "Invalid action config.",
+      "the_workflow_actor_no_longer_has_the_required_permission": "The workflow actor no longer has the required permission.",
+      "the_action_returned_a_non_json_output": "The action returned a non-JSON output.",
+      "the_action_output_did_not_satisfy_its_versioned_contract": "The action output did not satisfy its versioned contract.",
+      "choose_between_one_and_fifty_assignees": "Choose between one and fifty assignees.",
+      "this_approval_is_no_longer_waiting": "This approval is no longer waiting.",
+      "this_approval_has_expired": "This approval has expired.",
+      "approval_definition_could_not_be_resolved": "Approval definition could not be resolved.",
+      "this_approval_is_being_updated_by_another_worker": "This approval is being updated by another worker.",
+      "every_assignee_must_be_an_active_workspace_member": "Every assignee must be an active workspace member.",
+      "the_approval_changed_before_it_could_be_reassigned": "The approval changed before it could be reassigned.",
+      "add_a_reconciliation_note_between_n_and_n_n_characters": "Add a reconciliation note between {n1} and {n2},{n3} characters.",
+      "the_provider_reference_cannot_exceed_n_characters": "The provider reference cannot exceed {n1} characters.",
+      "the_reconciliation_output_must_be_valid_json": "The reconciliation output must be valid JSON.",
+      "the_reconciliation_output_is_too_large": "The reconciliation output is too large.",
+      "this_uncertain_run_is_no_longer_awaiting_reconciliation": "This uncertain run is no longer awaiting reconciliation.",
+      "only_uncertain_external_action_nodes_can_be_reconciled_here": "Only uncertain external action nodes can be reconciled here.",
+      "the_uncertain_attempt_evidence_is_missing": "The uncertain attempt evidence is missing.",
+      "the_uncertain_attempt_changed_before_reconciliation_completed": "The uncertain attempt changed before reconciliation completed.",
+      "the_uncertain_node_changed_before_reconciliation_completed": "The uncertain node changed before reconciliation completed.",
+      "the_run_changed_before_it_could_be_resumed": "The run changed before it could be resumed.",
+      "workflow_creator_no_longer_has_access_to_this_workspace": "Workflow creator no longer has access to this workspace.",
+      "workflow_creator_no_longer_has_workspace_access": "Workflow creator no longer has workspace access.",
+      "workflow_creator_lacks_the_q_permission": "Workflow creator lacks the `{q1}` permission.",
+      "the_payload_schema_must_be_a_json_object": "The payload schema must be a JSON object.",
+      "the_root_payload_schema_must_accept_a_json_object": "The root payload schema must accept a JSON object.",
+      "the_payload_schema_is_too_complex_reduce_its_nesting_or_number_of_rules": "The payload schema is too complex. Reduce its nesting or number of rules.",
+      "the_payload_schema_must_contain_valid_json_values_only": "The payload schema must contain valid JSON values only.",
+      "the_payload_schema_must_be_n_kb_or_smaller": "The payload schema must be {n1} KB or smaller.",
+      "webhook_payload_must_be_n_kb_or_smaller_and_contain_bounded_json_values": "Webhook payload must be {n1} KB or smaller and contain bounded JSON values.",
+      "webhook_payload_must_be_a_json_object": "Webhook payload must be a JSON object.",
+      "webhook_payload_must_be_a_valid_json_object": "Webhook payload must be a valid JSON object.",
+      "enter_valid_json_for_the_webhook_payload": "Enter valid JSON for the webhook payload.",
+      "run_exhausted_its_retry_budget_after_becoming_stale": "Run exhausted its retry budget after becoming stale.",
+      "run_lease_expired_queued_for_retry": "Run lease expired; queued for retry.",
+      "workspace_automation_policy_deferred_this_action": "Workspace automation policy deferred this action.",
+      "external_action_rate_limit_exceeded_retrying_later": "External action rate limit exceeded; retrying later.",
+      "workspace_automations_are_paused": "Workspace automations are paused.",
+      "action_failed_unexpectedly": "Action failed unexpectedly.",
+      "retryable_action_failed": "Retryable action failed.",
+      "ai_job_failed": "AI job failed.",
+      "the_durable_automation_job_expired_before_completion": "The durable automation job expired before completion.",
+      "the_selected_interview_is_not_available_in_this_workspace": "The selected interview is not available in this workspace.",
+      "the_selected_interview_does_not_match_the_effective_application_target": "The selected interview does not match the effective application target.",
+      "the_selected_offer_is_not_available_in_this_workspace": "The selected offer is not available in this workspace.",
+      "the_selected_offer_does_not_match_the_effective_application_target": "The selected offer does not match the effective application target.",
+      "the_selected_application_is_not_available_in_this_workspace": "The selected application is not available in this workspace.",
+      "the_selected_candidate_does_not_belong_to_the_selected_application": "The selected candidate does not belong to the selected application.",
+      "the_selected_job_does_not_match_the_selected_application": "The selected job does not match the selected application.",
+      "the_selected_candidate_is_not_available_in_this_workspace": "The selected candidate is not available in this workspace.",
+      "provide_tostageid_tostagekind_or_tostagename": "Provide toStageId, toStageKind or toStageName.",
+      "no_application_in_trigger_payload": "No application in trigger payload.",
+      "no_application_in_trigger_payload_or_target": "No application in trigger payload or target.",
+      "no_candidate_in_trigger_payload": "No candidate in trigger payload.",
+      "no_candidate_in_trigger_payload_or_target": "No candidate in trigger payload or target.",
+      "failed_to_score_candidate_with_ai": "Failed to score candidate with AI.",
+      "automatic_candidate_erasure_requires_workspace_data_retention_to_be_enabled_in_settings": "Automatic candidate erasure requires workspace data retention to be enabled in settings.",
+      "invalid_task_references": "Invalid task references.",
+      "the_document_template_snapshot_does_not_match_its_template_id": "The document template snapshot does not match its template id.",
+      "choose_a_reusable_document_template_or_provide_a_title_and_content": "Choose a reusable document template or provide a title and content.",
+      "document_template_not_found": "Document template not found.",
+      "a_document_template_or_title_and_content_are_required": "A document template or title and content are required.",
+      "choose_a_document_or_bind_an_uploaded_document_request_but_not_both": "Choose a document or bind an uploaded document request, but not both.",
+      "no_candidate_recipient_found_for_signature": "No candidate recipient found for signature.",
+      "signature_documents_must_target_an_application_and_candidate": "Signature documents must target an application and candidate.",
+      "the_workflow_target_application_does_not_belong_to_its_candidate": "The workflow target application does not belong to its candidate.",
+      "the_document_request_belongs_to_a_different_workflow_target": "The document request belongs to a different workflow target.",
+      "the_requested_document_has_not_been_uploaded_yet_or_was_declined": "The requested document has not been uploaded yet or was declined.",
+      "a_document_is_required_for_signature": "A document is required for signature.",
+      "the_document_is_not_associated_with_the_workflow_application": "The document is not associated with the workflow application.",
+      "signature_invitation_failed": "Signature invitation failed.",
+      "choose_a_video_interview_to_select_a_meeting_provider": "Choose a video interview to select a meeting provider.",
+      "enter_the_external_meeting_url": "Enter the external meeting URL.",
+      "an_application_and_candidate_are_required": "An application and candidate are required.",
+      "interview_could_not_be_scheduled": "Interview could not be scheduled.",
+      "an_interview_is_required": "An interview is required.",
+      "interview_could_not_be_rescheduled": "Interview could not be rescheduled.",
+      "interview_could_not_be_canceled": "Interview could not be canceled.",
+      "offer_could_not_be_created": "Offer could not be created.",
+      "an_offer_is_required": "An offer is required.",
+      "offer_could_not_be_sent": "Offer could not be sent.",
+      "chat_notification_failed": "Chat notification failed.",
+      "telegram_delivery_failed": "Telegram delivery failed.",
+      "discord_delivery_failed": "Discord delivery failed.",
+      "alert_links_must_be_internal_tryjobs_paths_or_workflow_templates": "Alert links must be internal TryJobs paths or workflow templates.",
+      "alert_recipient_is_not_a_member_of_this_workspace": "Alert recipient is not a member of this workspace.",
+      "alert_recipient_cannot_access_this_candidate": "Alert recipient cannot access this candidate.",
+      "alert_links_must_resolve_to_an_internal_tryjobs_path": "Alert links must resolve to an internal TryJobs path.",
+      "no_recipient_email_found_for_candidate": "No recipient email found for candidate.",
+      "emails_can_only_be_sent_to_the_candidate_or_to_a_member_of_this_workspace": "Emails can only be sent to the candidate or to a member of this workspace.",
+      "choose_an_email_template_or_write_a_subject_and_body": "Choose an email template or write a subject and body.",
+      "referenced_email_template_not_found": "Referenced email template not found.",
+      "email_subject_and_body_are_required": "Email subject and body are required.",
+      "cal_com_is_not_configured_add_and_enable_a_booking_url_in_settings_integrations": "Cal.com is not configured. Add and enable a booking URL in Settings → Integrations.",
+      "the_configured_cal_com_booking_url_is_invalid": "The configured Cal.com booking URL is invalid.",
+      "the_cal_com_booking_url_must_use_https": "The Cal.com booking URL must use HTTPS.",
+      "http_response_exceeded_the_n_byte_limit": "HTTP response exceeded the {n1} byte limit.",
+      "the_schedule_has_no_creator_on_record_recreate_it_as_a_workspace_owner_or_admin": "The schedule has no creator on record. Recreate it as a workspace owner or admin.",
+      "the_schedules_creator_is_no_longer_a_member_of_this_workspace": "The schedule's creator is no longer a member of this workspace.",
+      "the_schedules_creator_no_longer_has_report_access": "The schedule's creator no longer has report access.",
+      "the_schedules_creator_is_limited_to_specific_jobs_reports_are_only_sent_for_unrestricted_roles": "The schedule's creator is limited to specific jobs. Reports are only sent for unrestricted roles.",
+      "a_candidate_whose_data_was_already_anonymized_cannot_be_merged": "A candidate whose data was already anonymized cannot be merged.",
+      "one_of_these_candidates_has_an_open_privacy_request_finish_it_before_merging": "One of these candidates has an open privacy request. Finish it before merging.",
+      "both_candidates_have_an_application_in_progress_for_q_reject_or_withdraw_one_of_them_first": "Both candidates have an application in progress for \"{q1}\". Reject or withdraw one of them first.",
+      "one_of_these_candidates_has_applications_on_jobs_you_cannot_access_so_you_cannot_merge_them": "One of these candidates has applications on jobs you cannot access, so you cannot merge them.",
+      "feedback_for_this_interview_opens_once_the_interview_has_ended": "Feedback for this interview opens once the interview has ended.",
+      "this_interview_was_canceled_or_the_candidate_did_not_show_up_so_it_takes_no_feedback": "This interview was canceled or the candidate did not show up, so it takes no feedback.",
+      "offers_can_only_be_created_once_the_application_is_at_an_offer_stage_move_it_to_the_offer_stage": "Offers can only be created once the application is at an Offer stage. Move it to the Offer stage first.",
+      "an_active_offer_draft_already_exists_for_this_application": "An active offer (draft) already exists for this application.",
+      "an_active_offer_sent_already_exists_for_this_application": "An active offer (sent) already exists for this application.",
+      "the_signature_request_for_an_open_offer_could_not_be_revoked_so_the_offer_is_still_active_try_ag": "The signature request for an open offer could not be revoked, so the offer is still active. Try again, or withdraw the offer first.",
+      "hiring_needs_an_accepted_offer_on_this_application_to_hire_without_an_offer_give_a_reason_withou": "Hiring needs an accepted offer on this application. To hire without an offer, give a reason (withoutOfferReason).",
+      "hire_a_candidate_through_one_application_at_a_time_the_selection_contains_more_than_one_applicat": "Hire a candidate through one application at a time: the selection contains more than one application of the same candidate, and hiring one withdraws the others.",
+      "feedback_can_only_be_requested_while_the_application_is_active": "Feedback can only be requested while the application is active.",
+      "application_changed_by_another_recruiter_refresh_and_try_again": "Application changed by another recruiter. Refresh and try again.",
+      "candidate_is_already_in_the_pool": "Candidate is already in the pool.",
+      "not_sent_this_address_bounced_earlier_so_the_workspace_stopped_emailing_it": "Not sent: this address bounced earlier, so the workspace stopped emailing it.",
+      "not_sent_this_recipient_marked_an_earlier_email_as_spam_so_the_workspace_stopped_emailing_it": "Not sent: this recipient marked an earlier email as spam, so the workspace stopped emailing it.",
+      "not_sent_this_recipient_unsubscribed_from_bulk_and_automated_email": "Not sent: this recipient unsubscribed from bulk and automated email.",
+      "not_sent_this_address_is_on_the_workspace_suppression_list": "Not sent: this address is on the workspace suppression list.",
+      "not_sent_the_recipient_is_sample_data_sample_data_never_receives_email": "Not sent: the recipient is sample data. Sample data never receives email.",
+      "this_recipient_is_sample_data_sample_candidates_cannot_receive_email": "This recipient is sample data. Sample candidates cannot receive email.",
+      "the_provider_accepted_this_email_but_its_delivery_record_could_not_be_saved_so_the_row_is_held_a": "The provider accepted this email, but its delivery record could not be saved, so the row is held and was not sent again.",
+      "delivery_outcome_unknown_the_mail_server_stopped_responding_after_the_message_was_handed_over_it": "Delivery outcome unknown: the mail server stopped responding after the message was handed over. It was not sent again. Check the sent folder before retrying from the Delivery log.",
+      "offer_terms_changed_after_the_send_request_no_email_was_delivered": "Offer terms changed after the send request; no email was delivered.",
+      "the_offer_is_no_longer_waiting_for_an_answer": "The offer is no longer waiting for an answer.",
+      "the_interview_was_moved_after_this_email_was_queued": "The interview was moved after this email was queued.",
+      "cancelled_the_application_changed_before_this_email_was_sent": "Cancelled: the application changed before this email was sent.",
+      "the_recipients_mail_server_rejected_the_message": "The recipient's mail server rejected the message.",
+      "the_recipient_marked_the_message_as_spam": "The recipient marked the message as spam.",
+      "recipient_is_on_the_suppression_list_bounce": "Recipient is on the suppression list (bounce).",
+      "recipient_is_on_the_suppression_list_complaint": "Recipient is on the suppression list (complaint).",
+      "recipient_is_on_the_suppression_list_unsubscribe": "Recipient is on the suppression list (unsubscribe).",
+      "recipient_is_on_the_suppression_list_manual": "Recipient is on the suppression list (manual).",
+      "tryjobs_is_now_running_n_n_n": "TryJobs is now running {n1}.{n2}.{n3}.",
+      "the_updater_stopped_reporting_check_q_on_the_host": "The updater stopped reporting. Check `{q1}` on the host.",
+      "no_updater_picked_this_request_up_within_a_day": "No updater picked this request up within a day.",
+      "could_not_prepare_the_document_upload": "Could not prepare the document upload.",
+      "could_not_upload_the_document": "Could not upload the document.",
+      "workflow_definition_was_deleted": "Workflow definition was deleted.",
+      "trigger_filter_did_not_match": "Trigger filter did not match.",
+      "conditions_did_not_match": "Conditions did not match.",
+      "automated_evaluations_cannot_reject_applicants_human_review_is_required": "Automated evaluations cannot reject applicants. Human review is required.",
+      "workflow_has_no_creator_cannot_run_as_anyone": "Workflow has no creator (cannot run as anyone).",
+      "stored_credentials_cannot_be_decrypted_check_the_encryption_key": "Stored credentials cannot be decrypted — check the encryption key",
+      "the_interview_time_has_already_passed": "The interview time has already passed.",
+      "the_provider_is_no_longer_connected": "The provider is no longer connected.",
+      "one_or_more_interview_provider_effects_are_still_pending": "One or more interview provider effects are still pending.",
+      "zoom_refresh_token_is_missing_reconnect_zoom": "Zoom refresh token is missing. Reconnect Zoom.",
+      "the_uploaded_file_is_not_a_supported_image": "The uploaded file is not a supported image.",
+      "image_not_found": "Image not found.",
+      "could_not_complete_the_signature": "Could not complete the signature.",
+      "oauth_unavailable": "OAuth unavailable.",
+      "mailbox_synchronization_failed": "Mailbox synchronization failed",
+      "attachment_sync_failed": "Attachment sync failed.",
+      "too_many_authentication_requests_please_try_again_later": "Too many authentication requests. Please try again later.",
+      "exporting_audit_logs_requires_the_review_privacy_requests_and_manage_security_permissions": "Exporting audit logs requires the Review privacy requests and Manage security permissions.",
+      "exporting_consent_records_requires_the_review_privacy_requests_permission": "Exporting consent records requires the Review privacy requests permission.",
+      "unauthorized_please_log_in_first": "Unauthorized. Please log in first.",
+      "google_did_not_grant_access_please_try_again": "Google did not grant access. Please try again.",
+      "microsoft_did_not_grant_access_please_try_again": "Microsoft did not grant access. Please try again.",
+      "slack_did_not_grant_access_please_try_again": "Slack did not grant access. Please try again.",
+      "zoom_did_not_grant_access_please_try_again": "Zoom did not grant access. Please try again.",
+      "missing_code_or_state_from_google": "Missing code or state from Google.",
+      "missing_code_or_state_from_microsoft": "Missing code or state from Microsoft.",
+      "missing_code_or_state_from_slack": "Missing code or state from Slack.",
+      "missing_code_or_state_from_zoom": "Missing code or state from Zoom.",
+      "you_do_not_have_permission_to_manage_integrations": "You do not have permission to manage integrations.",
+      "invalid_state_please_try_again": "Invalid state. Please try again.",
+      "unknown_or_already_used_state_please_try_again": "Unknown or already-used state. Please try again.",
+      "state_provider_mismatch_please_try_again": "State provider mismatch. Please try again.",
+      "state_actor_mismatch_please_try_again": "State actor mismatch. Please try again.",
+      "state_already_used_please_try_again": "State already used. Please try again.",
+      "state_expired_please_try_again": "State expired. Please try again.",
+      "no_refresh_token_received_please_revoke_access_at_myaccount_google_com_permissions_and_try_again": "No refresh token received. Please revoke access at myaccount.google.com/permissions and try again.",
+      "microsoft_credentials_not_found_for_this_workspace": "Microsoft credentials not found for this workspace.",
+      "slack_credentials_not_found_for_this_workspace": "Slack credentials not found for this workspace.",
+      "zoom_credentials_not_found_for_this_workspace": "Zoom credentials not found for this workspace.",
+      "zoom_credentials_not_configured_for_this_workspace": "Zoom credentials not configured for this workspace.",
+      "slack_token_exchange_timed_out_please_try_again": "Slack token exchange timed out. Please try again.",
+      "token_exchange_failed_please_try_again": "Token exchange failed. Please try again.",
+      "failed_to_fetch_zoom_account_info": "Failed to fetch Zoom account info."
     }
   },
   "careerPagePresets": {

@@ -325,12 +325,12 @@ describe("candidate locale snapshots on outbox delivery", () => {
 
     expect(result.sent).toBe(1);
     expect(sentOptions.subject).toBe(
-      candidateStageUpdateSubject({ jobTitle: "Engineer", stageName: "Interview", locale: "de" }),
+      candidateStageUpdateSubject({ jobTitle: "Engineer", stageName: "Gespräch", locale: "de" }),
     );
     expect(sentOptions.react.props.locale).toBe("de");
   });
 
-  it("keeps legacy outbox rows in English when they have no locale snapshot", async () => {
+  it("sends legacy outbox rows in the default language when they have no locale snapshot", async () => {
     const row = {
       ...PENDING,
       kind: "pipeline.stage",
@@ -355,11 +355,11 @@ describe("candidate locale snapshots on outbox delivery", () => {
     expect(sentOptions.subject).toBe(
       candidateStageUpdateSubject({
         jobTitle: "Engineer",
-        stageName: "Interview",
-        locale: "en",
+        stageName: "Entrevista",
+        locale: "pt-BR",
       }),
     );
-    expect(sentOptions.react.props.locale).toBe("en");
+    expect(sentOptions.react.props.locale).toBe("pt-BR");
   });
 
   it("uses the queued locale for interview subject and template", async () => {
@@ -440,7 +440,7 @@ describe("candidate locale snapshots on outbox delivery", () => {
 
     expect(variables.interview_date).toContain("2099");
     expect(variables.interview_date).not.toMatch(/\d:\d\d/);
-    expect(variables.interview_time).toMatch(/3:30/);
+    expect(variables.interview_time).toMatch(/15:30/);
     expect(variables.interview_time).not.toContain("2099");
     expect(variables.meeting_link).toBe("https://meet.example.com/abc");
   });
@@ -759,7 +759,7 @@ describe("candidate email delivery guarantees", () => {
       react: { props: Record<string, unknown> };
     };
     expect(options.subject).toBe(
-      candidateStageUpdateSubject({ jobTitle: "Engineer", stageName: "Next steps", locale: "en" }),
+      candidateStageUpdateSubject({ jobTitle: "Engineer", stageName: "Next steps", locale: "pt-BR" }),
     );
     expect(options.react.props.stageName).toBe("Next steps");
     expect(options.react.props.candidateName).toBe("Casey");

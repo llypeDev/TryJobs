@@ -52,6 +52,7 @@ import {
   boardStyles,
   logoStyles,
 } from "@/features/workspaces/board";
+import { errorText, issueText } from "@/i18n/error-text";
 
 type ServerTranslator = Awaited<ReturnType<typeof getTranslations>>;
 
@@ -219,7 +220,7 @@ export async function updateWorkspaceBoardBrandingAction(
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidBoardBranding"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidBoardBranding")),
       };
     }
 
@@ -256,9 +257,7 @@ export async function updateWorkspaceBoardBrandingAction(
     return {
       success: false,
       error:
-        error instanceof Error
-          ? error.message
-          : t("unableToUpdateBoardBranding"),
+        await errorText(error, t("unableToUpdateBoardBranding")),
     };
   }
 }
@@ -289,7 +288,7 @@ export async function updateWorkspaceProfileAction(
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidWorkspaceProfile"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidWorkspaceProfile")),
       };
     }
 
@@ -572,7 +571,7 @@ export async function inviteWorkspaceMemberAction(
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidInvitation"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidInvitation")),
       };
     }
 
@@ -662,7 +661,7 @@ export async function inviteWorkspaceMembersAction(
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidInvites"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidInvites")),
       };
     }
 
@@ -726,7 +725,7 @@ export async function updateWorkspaceMemberRoleAction(
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidRoleUpdate"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidRoleUpdate")),
       };
     }
 
@@ -1666,7 +1665,7 @@ export async function setMemberPasswordAction(input: {
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidPassword"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidPassword")),
       };
     }
 
@@ -1754,7 +1753,7 @@ export async function editMemberProfileAction(input: {
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidProfile"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidProfile")),
       };
     }
 
@@ -1866,7 +1865,7 @@ export async function createMemberAction(input: {
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidMember"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidMember")),
       };
     }
 

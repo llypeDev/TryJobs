@@ -645,8 +645,8 @@ describe.skipIf(!runPipelineIntegration)("canonical hiring metrics (database)", 
     expect(scheduled.data.summary).toEqual(page.summary);
     expect(scheduled.data.funnel).toEqual(page.funnel);
     expect(scheduled.data.sources).toEqual(page.sources);
-    expect(scheduled.html).toContain(`Applications received: <strong>${page.summary.applications}</strong>`);
-    expect(scheduled.html).toContain(`Hires: <strong>${page.summary.hires}</strong>`);
+    expect(scheduled.html).toContain(`Candidaturas recebidas: <strong>${page.summary.applications}</strong>`);
+    expect(scheduled.html).toContain(`Contratações: <strong>${page.summary.hires}</strong>`);
     expect(page.summary.applications).toBe(3);
     expect(page.summary.hires).toBe(1);
   });

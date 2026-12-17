@@ -26,6 +26,7 @@ import {
 } from "@/features/workspaces/permissions";
 import { createLogger } from "@/lib/logger";
 import { slugify } from "@/lib/utils";
+import { issueText } from "@/i18n/error-text";
 
 const log = createLogger("workspace-roles");
 
@@ -59,7 +60,7 @@ export async function createCustomRole(input: {
 
   const parsed = buildRoleSchema(t).safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalidRole") };
+    return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidRole")) };
   }
 
   const privilegeError = await grantRolePolicyPrivilegeError(
@@ -125,7 +126,7 @@ export async function updateCustomRole(input: {
   }
   const parsed = buildRoleSchema(t).safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalidRole") };
+    return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalidRole")) };
   }
 
   const privilegeError = await grantRolePolicyPrivilegeError(

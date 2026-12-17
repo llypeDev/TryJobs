@@ -25,6 +25,7 @@ import {
   reorderStages,
   updateStage,
 } from "./stage-lifecycle";
+import { issueText, localizeErrorText } from "@/i18n/error-text";
 
 /**
  * Server actions behind the stage editor and pipeline board. They enforce
@@ -60,8 +61,8 @@ type ActionFailure = { success: false; error: string };
 /**
  * Translation keys for the lifecycle's static API messages. The lifecycle keeps
  * its English text because the public REST route returns it unchanged; the
- * action layer swaps in the recruiter's locale. Dynamic messages fall back to
- * the English text from the lifecycle.
+ * action layer swaps in the recruiter's locale. Messages with a name or a count
+ * in them are in the shared `server.errors` catalog.
  */
 const STAGE_API_MESSAGE_KEYS = new Map<string, string>([
   ["This pipeline is busy with other changes. Retry in a moment.", "busy"],
@@ -95,7 +96,7 @@ const STAGE_API_MESSAGE_KEYS = new Map<string, string>([
 
 async function translatedApiMessage(message: string): Promise<string> {
   const key = STAGE_API_MESSAGE_KEYS.get(message);
-  if (!key) return message;
+  if (!key) return localizeErrorText(message);
   const t = await getTranslations("server.pipeline.stageActions");
   return t(key as never);
 }
@@ -116,7 +117,7 @@ async function invalidInput(error: z.ZodError): Promise<ActionFailure> {
   const t = await getTranslations("server.pipeline.stageActions");
   return {
     success: false,
-    error: t("invalidInput", { field, message: issue?.message ?? t("invalidValue") }),
+    error: t("invalidInput", { field, message: await issueText(issue?.message, t("invalidValue")) }),
   };
 }
 

@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 
 import en from "../../../../messages/en.json";
 import { CAREER_PRESETS, type CareerPageConfig } from "@/features/career-page/config";
+import { presetCopyFor } from "@/features/career-page/preset-copy";
 import { CareerPageRender } from "@/features/career-page/CareerPageRender";
 import { CareerProcess } from "@/features/career-page/CareerProcess";
 import type { Job } from "@/features/career-page/types";
@@ -38,6 +39,9 @@ const jobs: Job[] = [
   { id: "4", slug: "ops", title: "Office Manager", department: null, location: "Berlin", employmentType: "part_time", workplaceType: "on_site" },
 ];
 
+/** The preset as an English career site, to match the English provider below. */
+const showcasePreset = () => CAREER_PRESETS.showcase(presetCopyFor("en"), "en");
+
 function withIntl(element: React.ReactElement) {
   return <NextIntlClientProvider locale="en" messages={en}>{element}</NextIntlClientProvider>;
 }
@@ -51,14 +55,14 @@ function render(config: CareerPageConfig, list: Job[] = jobs, portalEnabled = fa
 describe("ShowcaseTemplate", () => {
   it("is what CareerPageRender picks for template showcase", () => {
     const markup = renderToStaticMarkup(
-      withIntl(createElement(CareerPageRender, { config: CAREER_PRESETS.showcase(), workspace, jobs, boardRoot: "/board/acme" })),
+      withIntl(createElement(CareerPageRender, { config: showcasePreset(), workspace, jobs, boardRoot: "/board/acme" })),
     );
     expect(markup).toContain("Build what&#x27;s next with us");
     expect(markup).toContain('id="positions"');
   });
 
   it("renders the preset with landmarks, one h1, eyebrow count and grouped jobs", () => {
-    const markup = render(CAREER_PRESETS.showcase());
+    const markup = render(showcasePreset());
     expect(markup.match(/<h1/g)).toHaveLength(1);
     expect(markup).toContain("<header");
     expect(markup).toContain("<main");
@@ -80,7 +84,7 @@ describe("ShowcaseTemplate", () => {
   });
 
   it("hides empty optional sections (no fake content in the preset)", () => {
-    const markup = render(CAREER_PRESETS.showcase());
+    const markup = render(showcasePreset());
     expect(markup).not.toContain('id="culture"');
     expect(markup).not.toContain("How we hire");
     expect(markup).not.toContain("<dl");
@@ -88,7 +92,7 @@ describe("ShowcaseTemplate", () => {
   });
 
   it("uses a custom eyebrow and shows the empty state with a talent pool link", () => {
-    const config = CAREER_PRESETS.showcase();
+    const config = showcasePreset();
     config.hero.eyebrow = "Join the crew";
     const markup = render(config, [], true);
     expect(markup).toContain("Join the crew");
@@ -98,7 +102,7 @@ describe("ShowcaseTemplate", () => {
   });
 
   it("renders filled sections: stats, benefits with icons from art, photos, voices, process, CTA", () => {
-    const config = CAREER_PRESETS.showcase();
+    const config = showcasePreset();
     config.overview.stats = [{ label: "Paying customers", value: "100k+" }];
     config.values.items = [
       { title: "Remote first", body: "Work from anywhere.", art: "globe" },
@@ -125,7 +129,7 @@ describe("ShowcaseTemplate", () => {
   });
 
   it("shows the headline even when showHeadline is off", () => {
-    const config = CAREER_PRESETS.showcase();
+    const config = showcasePreset();
     config.hero.showHeadline = false;
     expect(render(config)).not.toMatch(/<h1[^>]*class="[^"]*sr-only/);
   });

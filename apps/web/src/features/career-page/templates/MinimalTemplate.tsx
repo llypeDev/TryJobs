@@ -46,9 +46,9 @@ export function MinimalTemplate({
   const theme = careerTheme(config, workspace.primaryColor);
   const { accent, onAccent, accentText } = theme;
   const base = boardBase(boardRoot);
-  const headline = config.hero.headline || `Careers at ${workspace.name}`;
   const subhead = config.hero.subhead;
   const tFallbacks = useTranslations("labels.careerPage.fallbacks");
+  const headline = config.hero.headline || tFallbacks("careersAt", { name: workspace.name });
   const tFacets = useTranslations("labels.careerPage.facets");
   const labels = useEnumLabels();
   const ctaText = config.hero.ctaButtonText || tFallbacks("viewJobs");

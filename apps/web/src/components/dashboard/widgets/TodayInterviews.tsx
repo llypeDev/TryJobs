@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { InterviewsToSchedule, TodayInterview } from "@/features/dashboard/widgets";
 import { Tile, TileHeader, TileLink, EmptyHint } from "./primitives";
+import { stageLabel } from "@/features/pipeline/stage-label";
 
 /** Google Calendar's day view for a `YYYY-MM-DD` date (no per-event deep link is stored). */
 function googleDayUrl(date: string) {
@@ -35,6 +36,7 @@ export function TodayInterviews({
 }) {
   const locale = useLocale();
   const t = useTranslations("shell.todayInterviews");
+  const tStages = useTranslations("labels.pipeline.stages");
   const timeFmt = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
   const { date } = interviews;
   const calendarHref = (date ? `/dashboard/calendars?date=${date}` : "/dashboard/calendars") as Route;
@@ -163,7 +165,7 @@ export function TodayInterviews({
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{c.name}</p>
                       <p className="truncate text-xs text-soft-ink">
-                        {c.job} · {c.stage}
+                        {c.job} · {stageLabel(c.stage, tStages)}
                       </p>
                     </div>
                     <Badge variant={c.ageDays > 3 ? "warning" : "neutral"} dot={false} className="shrink-0">

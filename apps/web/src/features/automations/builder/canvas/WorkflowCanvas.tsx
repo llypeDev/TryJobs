@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  type AriaLabelConfig,
   Background,
   BackgroundVariant,
   MiniMap,
@@ -26,6 +27,8 @@ import { CanvasActionsContext } from "./canvas-actions";
 import { CanvasControls } from "./CanvasControls";
 import { WorkflowCanvasEdge } from "./WorkflowEdge";
 import { WorkflowCanvasNode } from "./WorkflowNode";
+import { nodeTitle } from "../node-visuals";
+import { useDocumentDefaults } from "../use-document-defaults";
 
 const nodeTypes = { tryjobs: WorkflowCanvasNode };
 const edgeTypes = { tryjobs: WorkflowCanvasEdge };
@@ -64,6 +67,8 @@ function CanvasInner({
   const { getIntersectingNodes, screenToFlowPosition, setCenter } = useReactFlow();
   const { resolvedTheme } = useTheme();
   const t = useTranslations("features.automations.workflowCanvas");
+  const tl = useTranslations("labels.automations");
+  const documentDefaults = useDocumentDefaults();
   // Keep the server render and the first client render identical. Reading the
   // resolved theme before hydration changes React Flow's className and causes
   // a hydration warning in the editor.
@@ -87,9 +92,31 @@ function CanvasInner({
       });
     }, 400);
   }, []);
-  const { nodes, edges } = useMemo(
-    () => graphToFlow(state.graph, state.layout, state.selection),
-    [state.graph, state.layout, state.selection],
+  const { nodes, edges } = useMemo(() => {
+    const flow = graphToFlow(state.graph, state.layout, state.selection);
+    const titles = new Map(state.graph.nodes.map((node) => [node.id, nodeTitle(node, tl)]));
+    return {
+      nodes: flow.nodes,
+      edges: flow.edges.map((edge) => ({
+        ...edge,
+        ariaLabel: t("a11y.edge", {
+          from: titles.get(edge.source) ?? edge.source,
+          to: titles.get(edge.target) ?? edge.target,
+        }),
+      })),
+    };
+  }, [state.graph, state.layout, state.selection, t, tl]);
+  // What React Flow reads to screen readers. Its own text is in English.
+  const ariaLabelConfig = useMemo<Partial<AriaLabelConfig>>(
+    () => ({
+      "node.a11yDescription.default": t("a11y.node"),
+      "node.a11yDescription.keyboardDisabled": t("a11y.nodeMove"),
+      "node.a11yDescription.ariaLiveMessage": ({ x, y }) => t("a11y.moved", { x, y }),
+      "edge.a11yDescription.default": t("a11y.edgeHelp"),
+      "handle.ariaLabel": t("a11y.handle"),
+      "minimap.ariaLabel": t("a11y.minimap"),
+    }),
+    [t],
   );
 
   useEffect(() => {
@@ -178,7 +205,7 @@ function CanvasInner({
       if (!kind) return;
       const actionType = event.dataTransfer.getData("application/tryjobs-action");
       const position = screenToFlowPosition({ x: event.clientX, y: event.clientY });
-      const node = createBlock(kind, actionType ? { actionType: actionType as never } : {});
+      const node = createBlock(kind, actionType ? { actionType: actionType as never, documentDefaults } : {});
 
       // A drop over a step has an unambiguous meaning: insert the new block
       // on that step's incoming connection. Dropping on a trigger or an
@@ -211,11 +238,12 @@ function CanvasInner({
       markNodeAsNew(node.id);
       onNodeAdded?.(node.id);
     },
-    [dispatch, getIntersectingNodes, markNodeAsNew, onNodeAdded, screenToFlowPosition, state.graph, state.selection.nodeIds],
+    [dispatch, getIntersectingNodes, markNodeAsNew, onNodeAdded, screenToFlowPosition, state.graph, state.selection.nodeIds, documentDefaults],
   );
 
   const flow = hydrated ? (
     <ReactFlow
+      ariaLabelConfig={ariaLabelConfig}
       colorMode={resolvedTheme === "dark" ? "dark" : "light"}
       nodes={nodes.map((node) => {
         const positioned = livePositions[node.id] ? { ...node, position: livePositions[node.id]! } : node;
@@ -279,7 +307,7 @@ function CanvasInner({
       value={{
         insertOnEdge: (edgeId, kind = "action", actionType) =>
           (() => {
-            const node = createBlock(kind, { actionType });
+            const node = createBlock(kind, { actionType, documentDefaults });
             dispatch({ type: "insert-on-edge", edgeId, node });
             markNodeAsNew(node.id);
             onNodeAdded?.(node.id);

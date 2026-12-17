@@ -13,27 +13,19 @@ import { translatorFor } from "@/i18n/translator";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { getPublicBoardBase, getPublicBoardLinks } from "@/lib/public-urls";
 
-import {
-  JOB_FEED_FORMATS,
-  jobFeedPath,
-  summarizeJobFeeds,
-  type FeedJob,
-  type JobFeedContext,
-} from "./build";
+import { jobFeedPath, summarizeJobFeed, type FeedJob, type JobFeedContext } from "./build";
 
 export type JobFeedSettings = {
   enabled: boolean;
   contactEmail: string | null;
-  linkedinCompanyId: string | null;
 };
 
-/** The workspace's job feed settings (off when never set). */
+/** The workspace's generic job feed settings (off when never set). */
 export async function getJobFeedSettings(workspaceId: string): Promise<JobFeedSettings> {
   const [row] = await db
     .select({
       enabled: workspaceSettings.jobFeedsEnabled,
       contactEmail: workspaceSettings.jobFeedContactEmail,
-      linkedinCompanyId: workspaceSettings.jobFeedLinkedinCompanyId,
     })
     .from(workspaceSettings)
     .where(eq(workspaceSettings.organizationId, workspaceId))
@@ -41,7 +33,6 @@ export async function getJobFeedSettings(workspaceId: string): Promise<JobFeedSe
   return {
     enabled: Boolean(row?.enabled),
     contactEmail: row?.contactEmail ?? null,
-    linkedinCompanyId: row?.linkedinCompanyId ?? null,
   };
 }
 
@@ -76,6 +67,7 @@ function toFeedJob(
     remoteEligibleCountries: strings(row.remoteEligibleCountries),
     publishedAt: row.publishedAt,
     createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
     validThrough: row.validThrough,
     includeInJobFeeds: row.includeInJobFeeds,
     requisitionReference: requisitionNumber == null ? null : requisitionReference(requisitionNumber),
@@ -84,6 +76,7 @@ function toFeedJob(
 
 export type LoadedJobFeed = {
   workspace: { id: string; slug: string; name: string };
+  /** The generic feed's settings. Each job board has its own (`job-boards`). */
   settings: JobFeedSettings;
   jobs: FeedJob[];
   /** Newest change among the listed jobs and the settings, for Last-Modified. */
@@ -107,7 +100,6 @@ export async function loadJobFeed(workspaceSlug: string): Promise<LoadedJobFeed 
       settingsUpdatedAt: workspaceSettings.updatedAt,
       enabled: workspaceSettings.jobFeedsEnabled,
       contactEmail: workspaceSettings.jobFeedContactEmail,
-      linkedinCompanyId: workspaceSettings.jobFeedLinkedinCompanyId,
     })
     .from(organization)
     .leftJoin(workspaceSettings, eq(workspaceSettings.organizationId, organization.id))
@@ -131,7 +123,6 @@ export async function loadJobFeed(workspaceSlug: string): Promise<LoadedJobFeed 
   const settings: JobFeedSettings = {
     enabled: Boolean(workspace.enabled),
     contactEmail: workspace.contactEmail ?? null,
-    linkedinCompanyId: workspace.linkedinCompanyId ?? null,
   };
   const feedJobs = rows.map((row) => toFeedJob(row.job, row.requisitionNumber));
   const lastModified = rows.reduce<Date | null>(
@@ -149,7 +140,7 @@ export async function loadJobFeed(workspaceSlug: string): Promise<LoadedJobFeed 
       boardUrl: links.boardUrl,
       jobUrl: links.jobUrl,
       contactEmail: settings.contactEmail,
-      linkedinCompanyId: settings.linkedinCompanyId,
+      linkedinCompanyId: null,
       labels: { requirements: tBody("requirements"), benefits: tBody("benefits") },
       compensation: (job) => formatCompensation(job, locale, tMeta),
     },
@@ -157,8 +148,8 @@ export async function loadJobFeed(workspaceSlug: string): Promise<LoadedJobFeed 
 }
 
 /**
- * What the Job feeds settings panel shows: the feed URLs, how many open jobs
- * each feed lists and which are left out, and why.
+ * What the "Other job sites" panel shows: the generic feed's URL, how many open
+ * jobs it lists and which are left out, and why.
  */
 export async function getJobFeedsPanelData(workspaceId: string) {
   const [workspace] = await db
@@ -173,16 +164,12 @@ export async function getJobFeedsPanelData(workspaceId: string) {
   ]);
   if (!feed) return null;
   const origin = getTryJobsPublicOrigin().replace(/\/$/, "");
-  const summaries = summarizeJobFeeds(feed.jobs, feed.context.labels);
-  const feeds = JOB_FEED_FORMATS.map((format) => {
-    const summary = summaries.find((item) => item.format === format)!;
-    return { format, url: `${origin}${jobFeedPath(base, format)}`, included: summary.included, excluded: summary.excluded };
-  });
-  const indeedUrl = feeds.find((item) => item.format === "indeed")!.url;
+  const url = `${origin}${jobFeedPath(base, "jobs")}`;
   return {
     settings: feed.settings,
-    feeds,
-    exampleSourceUrl: `${indeedUrl}?source=jooble`,
+    url,
+    exampleSourceUrl: `${url}?source=my-job-site`,
     openJobs: feed.jobs.length,
+    ...summarizeJobFeed("generic", feed.jobs, feed.context.labels),
   };
 }

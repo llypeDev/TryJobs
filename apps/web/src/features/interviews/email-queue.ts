@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 
 import { db, emailOutbox, user as authUsers, workspaceSettings } from "@tryjobs/db";
+import { defaultTimeZone } from "@tryjobs/config/regional-defaults";
 
 import { getTranslations } from "@/i18n/server";
 
@@ -38,7 +39,7 @@ export type InterviewEmailQueueResult = {
 
 /**
  * The zone for the base chain "requested zone, scheduler's profile zone,
- * workspace zone, UTC". Prefer `resolveInterviewZone`, which also honours the
+ * workspace zone (or the product default), UTC". Prefer `resolveInterviewZone`, which also honours the
  * original invite's zone; this is its tail and is exported for tests.
  */
 export async function resolveInterviewEmailTimeZone(
@@ -69,7 +70,7 @@ export async function resolveInterviewEmailTimeZone(
         .from(workspaceSettings)
         .where(eq(workspaceSettings.organizationId, workspaceId))
         .limit(1);
-      workspaceZone = settings?.timezone ?? null;
+      workspaceZone = settings?.timezone ?? defaultTimeZone;
     } catch (error) {
       log.warn({ error }, "could not read the workspace time zone");
     }
@@ -85,7 +86,8 @@ export async function resolveInterviewEmailTimeZone(
  *   2. for a new invite, the candidate's own zone when it is known, then the
  *      zone from the scheduling request;
  *   3. the scheduler's profile zone;
- *   4. the workspace time zone (Settings > Company);
+ *   4. the workspace time zone (Settings > Company), or the product default
+ *      when the workspace has not chosen one;
  *   5. UTC.
  * A new invite starts at step 2.
  */

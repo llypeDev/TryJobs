@@ -30,6 +30,7 @@ import {
   organization,
   workspaceSettings,
 } from "@tryjobs/db";
+import { defaultTimeZone } from "@tryjobs/config/regional-defaults";
 import { createNotification } from "@/server/notify/inbox";
 import { publishPersistedDomainEvents } from "@/server/events/emit";
 import { emitWebhookEvent } from "@/server/webhooks/emit";
@@ -423,14 +424,14 @@ export async function getPublicJobDetail(input: {
   return getPublicJobDetailCached(input.jobSlug, input.workspaceSlug);
 }
 
-/** The workspace's time zone for closing dates; UTC when none is set. */
+/** The workspace's time zone for closing dates; the product default when none is set. */
 export async function getWorkspaceTimeZoneForJobs(workspaceId: string): Promise<string> {
   const [row] = await db
     .select({ timezone: workspaceSettings.timezone })
     .from(workspaceSettings)
     .where(eq(workspaceSettings.organizationId, workspaceId))
     .limit(1);
-  return normalizeTimeZone(row?.timezone);
+  return normalizeTimeZone(row?.timezone ?? defaultTimeZone);
 }
 
 /** Existing department spellings, so a save reuses one instead of adding a twin. */

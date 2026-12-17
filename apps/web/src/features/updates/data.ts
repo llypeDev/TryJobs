@@ -10,6 +10,7 @@ import {
   type InstanceUpdateState,
   type UpdateRequest,
 } from "@tryjobs/db";
+import { defaultTimeZone } from "@tryjobs/config/regional-defaults";
 
 import { logAuditEvent } from "@/lib/audit-log";
 import { createLogger } from "@/lib/logger";
@@ -246,8 +247,8 @@ export async function getAutoUpdateSettings(
     };
   }
   // Default to the workspace's own time zone, so "02:00" means 02:00 for them.
-  const timezone =
-    workspace?.timezone && isValidTimezone(workspace.timezone) ? workspace.timezone : "UTC";
+  const workspaceZone = workspace?.timezone ?? defaultTimeZone;
+  const timezone = isValidTimezone(workspaceZone) ? workspaceZone : "UTC";
   return {
     enabled: false,
     level: "patch",

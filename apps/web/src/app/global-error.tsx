@@ -1,14 +1,14 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState } from "react";
 
-import { defaultLocale, type Locale } from "@/i18n/config";
-import { negotiateLocale } from "@/i18n/negotiate";
+import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 
 /**
  * Copy lives here, not in the message catalogs: this boundary renders without
- * the next-intl provider, so it cannot call useTranslations. The language comes
- * from the browser (the locale cookie is HttpOnly and unreadable from here).
+ * the next-intl provider, so it cannot call useTranslations. The language is
+ * the one the failed page was in (the locale cookie is HttpOnly and unreadable
+ * from here).
  */
 const copy: Record<Locale, { title: string; body: string; retry: string }> = {
   en: {
@@ -43,10 +43,11 @@ const copy: Record<Locale, { title: string; body: string; retry: string }> = {
   },
 };
 
-const subscribeToLanguage = (notify: () => void) => {
-  window.addEventListener("languagechange", notify);
-  return () => window.removeEventListener("languagechange", notify);
-};
+/** Read while the failed page's `<html lang>` is still in the document, before this boundary replaces it. */
+function pageLocale(): Locale {
+  const lang = typeof document === "undefined" ? "" : document.documentElement.lang;
+  return isLocale(lang) ? lang : defaultLocale;
+}
 
 /**
  * Global fallback deliberately has no application providers. Next can render
@@ -54,12 +55,7 @@ const subscribeToLanguage = (notify: () => void) => {
  * ThemeProvider, Toaster, or any context-backed client component.
  */
 export default function GlobalError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
-  // Server render and hydration use English; the browser language applies after.
-  const locale = useSyncExternalStore<Locale>(
-    subscribeToLanguage,
-    () => negotiateLocale(navigator.languages?.join(",") ?? navigator.language),
-    () => defaultLocale,
-  );
+  const [locale] = useState(pageLocale);
   const t = copy[locale];
   return (
     <html lang={locale}>

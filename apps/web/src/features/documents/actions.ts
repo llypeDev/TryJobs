@@ -49,6 +49,7 @@ import { deleteStorageObjects } from "./storage-cleanup";
 import { persistDomainEvent, publishPersistedDomainEvents } from "@/server/events/emit";
 import { documentAutomationContext } from "@/lib/esign/document-automation-context";
 import { voidNativeSignature } from "@/lib/esign/native/void";
+import { localizeErrorText } from "@/i18n/error-text";
 
 const log = createLogger("documents-actions");
 
@@ -339,7 +340,7 @@ async function requireOwnerOrAdminResult(message: string): Promise<DocumentActio
     await requireOwnerOrAdmin(message);
     return null;
   } catch (error) {
-    if (error instanceof ApiError) return { ok: false, error: error.message };
+    if (error instanceof ApiError) return { ok: false, error: await localizeErrorText(error.message) };
     throw error;
   }
 }

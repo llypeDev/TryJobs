@@ -28,6 +28,8 @@ export type MarketplaceIntegration = {
    * credential is dead and the user must reconnect.
    */
   status: "available" | "connected" | "attention" | "reconnect" | "coming-soon";
+  /** Replaces the text that goes with `status` next to the name. */
+  stateLabel?: string;
   actionLabel?: string;
 };
 
@@ -95,7 +97,7 @@ function IntegrationRow({
   const connected = integration.status === "connected";
   const interactive =
     integration.status !== "coming-soon" && Boolean(integration.href);
-  const stateLabel = labels.rowState[integration.status];
+  const stateLabel = integration.stateLabel ?? labels.rowState[integration.status];
 
   const inner = (
     <>

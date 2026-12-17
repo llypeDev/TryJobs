@@ -41,6 +41,7 @@ import {
 import { InterviewServiceError, type InterviewErrorCode } from "./errors";
 import type { DeliveryResult } from "./delivery";
 import { operationPermission } from "@/features/workspaces/operation-permissions";
+import { issueText } from "@/i18n/error-text";
 
 const log = createLogger("interviews");
 
@@ -230,7 +231,7 @@ export async function scheduleInterview(
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidInterview"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidInterview")),
       };
     }
 
@@ -399,7 +400,7 @@ export async function updateInterview(
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? t("invalidInput"),
+        error: await issueText(parsed.error.issues[0]?.message, t("invalidInput")),
       };
     }
     const { organization: workspace, user } = await getWorkspaceContext();
@@ -678,7 +679,7 @@ export async function summarizeInterviewNotesAction(input: {
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? t("invalidInput"),
+      error: await issueText(parsed.error.issues[0]?.message, t("invalidInput")),
     };
   }
 

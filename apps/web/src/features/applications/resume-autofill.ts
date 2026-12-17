@@ -1,3 +1,12 @@
+import { parseResumeFacts, type CandidateFactDocument } from "@/lib/evaluation/ats-parser";
+import { createTermReader, type TermReader } from "@/lib/evaluation/language";
+import {
+  classifyPortugueseEducation,
+  detectPortugueseSection,
+  labelledName,
+  portugueseTenureMonths,
+} from "@/lib/evaluation/portuguese-resume";
+
 export type ResumeAutofillFields = {
   firstName?: string;
   lastName?: string;
@@ -48,24 +57,30 @@ const SKILL_LEXICON = [
   "Salesforce", "HubSpot", "Accounting", "Recruiting",
 ];
 
-const EDUCATION_LEVELS: { label: string; pattern: RegExp }[] = [
-  { label: "PhD", pattern: /\b(ph\.?\s?d|doctor(?:ate|al)|doctorado)\b/i },
+// `label` is the stored value; screens show it through `educationLevelLabel`.
+// Highest first. Portuguese levels come from `classifyPortugueseEducation`.
+const EDUCATION_LEVELS: { label: string; rank: number; pattern: RegExp }[] = [
+  { label: "PhD", rank: 5, pattern: /\b(ph\.?\s?d|doctor(?:ate|al)|doctorado)\b/i },
   {
     label: "Master's degree",
+    rank: 4,
     pattern:
       /\b(master'?s?|m\.?\s?sc|m\.?\s?b\.?\s?a|mag[ií]ster|maestr[ií]a|postgrad(?:uate)?|posgrado)\b/i,
   },
   {
     label: "Bachelor's degree",
+    rank: 3,
     pattern:
       /\b(bachelor'?s?|b\.?\s?sc|b\.?\s?a|b\.?\s?eng|licenciatura|licenciad[oa]|ingenier[ií]a|ingenier[oa]|undergraduate)\b/i,
   },
   {
     label: "Associate degree",
+    rank: 2,
     pattern: /\b(associate'?s?\s+degree|t[eé]cnico|technician)\b/i,
   },
   {
     label: "High school",
+    rank: 1,
     pattern: /\b(high\s+school|secondary\s+school|bachillerato|secundaria)\b/i,
   },
 ];
@@ -97,7 +112,9 @@ function inferName(input: ExtractResumeAutofillFieldsInput) {
     .map((line) => cleanToken(line))
     .filter((line) => line.length > 2 && !emailPattern.test(line));
   const candidateLine =
-    lines.find((line) => /^[A-Za-zÀ-ÿ' -]{3,80}$/.test(line)) ??
+    lines.map(labelledName).find(Boolean) ??
+    // "CURRÍCULO" or "Dados pessoais" often comes before the name.
+    lines.find((line) => /^[A-Za-zÀ-ÿ' -]{3,80}$/.test(line) && !detectPortugueseSection(line)) ??
     cleanToken(input.fileName);
   const parts = titleCase(candidateLine)
     .split(" ")
@@ -144,6 +161,7 @@ function textIncludesSkill(text: string, skill: string) {
 
 function inferSkills(
   text: string,
+  terms: TermReader,
   jobKeywords: string[] | undefined,
 ): string[] {
   if (!text.trim()) {
@@ -158,7 +176,8 @@ function inferSkills(
     if (seen.has(key) || !label.trim()) {
       return;
     }
-    if (textIncludesSkill(text, label)) {
+    // "Goiânia/GO" is not the Go language, and accents are often left out.
+    if (terms.portuguese ? terms.mentions(text, label) : textIncludesSkill(text, label)) {
       seen.add(key);
       found.push(label);
     }
@@ -178,11 +197,19 @@ function inferSkills(
 function inferExperienceYears(
   text: string,
   referenceYear: number,
+  portugueseFacts: CandidateFactDocument | null,
 ): number | undefined {
+  const statedMonths = portugueseTenureMonths(text) ?? 0;
+  if (portugueseFacts) {
+    // Brazilian resumes open with the candidate's age ("32 anos") and list school
+    // years, so neither a bare number of years nor the earliest date will do.
+    const years = Math.floor(Math.max(statedMonths, portugueseFacts.totalWorkDurationMonths) / 12);
+    return years > 0 ? Math.min(years, 50) : undefined;
+  }
   const phraseMatches = [
-    ...text.matchAll(/(\d{1,2})\s*\+?\s*(?:years|yrs|year|años|año)\b/gi),
+    Math.floor(statedMonths / 12),
+    ...[...text.matchAll(/(\d{1,2})\s*\+?\s*(?:years|yrs|year|años|año)\b/gi)].map((match) => Number(match[1])),
   ]
-    .map((match) => Number(match[1]))
     .filter((value) => value > 0 && value <= 50);
 
   if (phraseMatches.length > 0) {
@@ -204,13 +231,17 @@ function inferExperienceYears(
   return undefined;
 }
 
-function inferEducation(text: string): string | undefined {
-  for (const level of EDUCATION_LEVELS) {
-    if (level.pattern.test(text)) {
-      return level.label;
-    }
-  }
-  return undefined;
+function inferEducation(text: string, portugueseFacts: CandidateFactDocument | null): string | undefined {
+  const labelFor = (rank: number) => EDUCATION_LEVELS.find((level) => level.rank === rank)?.label;
+  const fromSection = portugueseFacts?.highestEducation?.levelRank;
+  if (fromSection) return labelFor(fromSection);
+  const inPortuguese = Math.max(
+    0,
+    ...text.split(/\r?\n/).map((line) => classifyPortugueseEducation(line)?.rank ?? 0),
+  );
+  if (portugueseFacts) return labelFor(inPortuguese);
+  const inOthers = EDUCATION_LEVELS.find((level) => level.pattern.test(text))?.rank ?? 0;
+  return labelFor(Math.max(inPortuguese, inOthers));
 }
 
 export function extractResumeAutofillFields(
@@ -221,7 +252,9 @@ export function extractResumeAutofillFields(
   );
   const name = inferName(input);
   const referenceYear = input.referenceYear ?? new Date().getFullYear();
-  const skills = inferSkills(input.text, input.jobKeywords);
+  const terms = createTermReader(input.text);
+  const skills = inferSkills(input.text, terms, input.jobKeywords);
+  const portugueseFacts = terms.portuguese ? parseResumeFacts(input.text, input.referenceYear) : null;
 
   return {
     ...name,
@@ -234,7 +267,7 @@ export function extractResumeAutofillFields(
       (url) => !url.includes("linkedin.com") && !url.includes("github.com"),
     ),
     skills: skills.length > 0 ? skills : undefined,
-    experienceYears: inferExperienceYears(input.text, referenceYear),
-    education: inferEducation(input.text),
+    experienceYears: inferExperienceYears(input.text, referenceYear, portugueseFacts),
+    education: inferEducation(input.text, portugueseFacts),
   };
 }

@@ -42,6 +42,8 @@ export interface AchievementFact {
 }
 
 const NUMBER = "\\d[\\d,]*(?:\\.\\d+)?\\s?[kKmMbB]?";
+/** "1.200", "12,5" and "2 milhões": numbers as Brazilian resumes write them. */
+const PT_NUMBER = "(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d{1,2})?)(?:\\s?(?:mil|milh(?:ão|ões)|bilh(?:ão|ões)|mi|bi|k|m)(?![\\p{L}\\p{N}]))?";
 
 const INCREASE_CUES =
   /\b(grew|grow|growth|growing|increased?|increasing|improved?|improving|improvement|boosted?|lifted?|lift|raised?|raising|accelerated?|scaled?|scaling|doubled?|tripled?|expanded?|exceeded?|beat|outperformed?|up\s+by|higher|more)\b/i;
@@ -50,18 +52,33 @@ const DECREASE_CUES =
 const SCALE_CUES =
   /\b(managed?|managing|handling|handled|oversaw|overseeing|responsible\s+for|budget|portfolio|team\s+of|across|serving|supporting|processing)\b/i;
 
+const PT_INCREASE_CUES =
+  /(?<!\p{L})(?:aument|cresc|melhor|ampli|elev[ae]|super(?:ei|ou|ando|amos)|dobr(?:ei|ou|ando)|tripliqu|triplic|ultrapass|alavanc|expandi|acima)/iu;
+const PT_DECREASE_CUES = /(?<!\p{L})(?:redu[zç]|diminu|economi[az]|cort(?:ei|ou|ando)|baix(?:ei|ou)|queda|elimin(?:ei|ou|ando)|menos)/iu;
+const PT_SCALE_CUES =
+  /(?<!\p{L})(?:gerenci|geri[au]|gest[aã]o|lider|respons[aá]vel|equipe de|atend|administr|carteira|or[cç]amento|coordena|supervision)/iu;
+
 function directionFromContext(before: string, after: string): ImpactDirection {
   const window = `${before.slice(-48)} ${after.slice(0, 24)}`;
-  const up = INCREASE_CUES.test(window);
-  const down = DECREASE_CUES.test(window);
+  const up = INCREASE_CUES.test(window) || PT_INCREASE_CUES.test(window);
+  const down = DECREASE_CUES.test(window) || PT_DECREASE_CUES.test(window);
   if (up && !down) return "increase";
   if (down && !up) return "decrease";
-  if (SCALE_CUES.test(window)) return "neutral";
+  if (SCALE_CUES.test(window) || PT_SCALE_CUES.test(window)) return "neutral";
   return "unknown";
 }
 
+function parsePortugueseNumber(raw: string): number | undefined {
+  const match = /(\d+(?:,\d+)?)\s*(mil(?!h)|milh|bilh|mi|bi|k|m)?/i.exec(raw.replace(/\.(?=\d{3})/g, ""));
+  if (!match) return undefined;
+  const suffix = (match[2] ?? "").toLowerCase();
+  const factor = suffix === "mil" || suffix === "k" ? 1_000 : suffix.startsWith("b") ? 1_000_000_000 : suffix ? 1_000_000 : 1;
+  return Number(match[1]!.replace(",", ".")) * factor;
+}
+
 function parseNumber(raw: string): number | undefined {
-  const compact = raw.replace(/,/g, "");
+  // A comma before one or two digits is a decimal separator ("12,5%").
+  const compact = raw.replace(/,(?=\d{1,2}(?!\d))/g, ".").replace(/,/g, "");
   const match = compact.match(/(\d+(?:\.\d+)?)\s*([kmb])?/i);
   if (!match) return undefined;
   const base = Number(match[1]);
@@ -81,9 +98,37 @@ interface MetricPattern {
 const COUNT_UNITS =
   "users|customers|clients|accounts|leads|deals|followers|subscribers|members|visitors|downloads|requests|transactions|orders|tickets|engineers|reports|hires|tests|candidates|interviews|projects|releases|deployments|incidents|posts|articles|campaigns|calls|meetings|workshops|vendors|partners|stores";
 
+const PT_COUNT_UNITS =
+  "clientes?|usu[aá]rios|pessoas|colaboradores|funcion[aá]rios|lojas|vendas|pedidos|chamados|atendimentos|produtos|itens|projetos|vagas|contratos|fornecedores|ve[ií]culos|alunos|pacientes|treinamentos";
+const PT_PERIODS = "dia|semana|m[eê]s|ano|hora";
+
 // Order matters: most specific first. All patterns are global; collapsing
 // overlaps happens in extractImpactMetrics by source span.
 const PATTERNS: MetricPattern[] = [
+  {
+    type: "currency",
+    regex: new RegExp(`R\\$\\s?${PT_NUMBER}`, "giu"),
+    unit: () => "R$",
+    value: (m) => parsePortugueseNumber(m[0]!),
+  },
+  {
+    type: "volume",
+    regex: new RegExp(`(${PT_NUMBER}(?:\\s+\\p{L}+)?)\\s*(?:\\/|por|ao)\\s*(${PT_PERIODS})(?!\\p{L})`, "giu"),
+    unit: (m) => `/${m[2]!.toLowerCase()}`,
+    value: (m) => parsePortugueseNumber(m[1]!),
+  },
+  {
+    type: "duration",
+    regex: new RegExp(`(?<!\\p{L})(?:em|durante|por|cada)\\s+(${PT_NUMBER})\\s*(meses|anos|semanas|dias|horas)(?!\\p{L})`, "giu"),
+    unit: (m) => m[2]!.toLowerCase(),
+    value: (m) => parsePortugueseNumber(m[1]!),
+  },
+  {
+    type: "count",
+    regex: new RegExp(`(?<![\\d.,])(${PT_NUMBER})\\s*\\+?\\s*(?:de\\s+)?(${PT_COUNT_UNITS})(?!\\p{L})`, "giu"),
+    unit: (m) => m[2]!.toLowerCase(),
+    value: (m) => parsePortugueseNumber(m[1]!),
+  },
   {
     type: "percentage",
     regex: new RegExp(`(${NUMBER})\\s*%`, "gi"),

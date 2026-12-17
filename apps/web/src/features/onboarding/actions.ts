@@ -17,6 +17,7 @@ import { createLogger } from "@/lib/logger";
 import { logAuditEvent } from "@/lib/audit-log";
 import { storage } from "@/lib/storage";
 import { convertAndStoreLogo } from "@/lib/logo-convert";
+import { errorText, issueText } from "@/i18n/error-text";
 
 const log = createLogger("onboarding");
 
@@ -75,7 +76,7 @@ export async function saveOnboardingBrandingAction(input: {
     const { organization: org } = await requirePermission("settings:edit");
     const parsed = brandingSchema(t).safeParse(input);
     if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalid") };
+      return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalid")) };
     }
     await patchWorkspaceSettings(org.id, {
       tagline: parsed.data.tagline ?? null,
@@ -102,7 +103,7 @@ export async function saveOnboardingBrandingAction(input: {
     return { ok: true };
   } catch (error) {
     log.error(error, "onboarding action failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("failed") };
+    return { ok: false, error: await errorText(error, t("failed")) };
   }
 }
 
@@ -116,7 +117,7 @@ export async function saveUserRoleAction(
     assertNotDemo();
     const parsed = z.string().trim().min(1).max(80).safeParse(jobTitle);
     if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalid") };
+      return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalid")) };
     }
     const session = await requireSession();
     await db
@@ -126,7 +127,7 @@ export async function saveUserRoleAction(
     return { ok: true };
   } catch (error) {
     log.error(error, "onboarding action failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("failed") };
+    return { ok: false, error: await errorText(error, t("failed")) };
   }
 }
 
@@ -155,7 +156,7 @@ export async function saveOnboardingAvatarAction(
     assertNotDemo();
     const parsed = avatarSchema(t).safeParse(imageUrl ?? undefined);
     if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalid") };
+      return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalid")) };
     }
     const session = await requireSession();
     await db
@@ -165,7 +166,7 @@ export async function saveOnboardingAvatarAction(
     return { ok: true };
   } catch (error) {
     log.error(error, "onboarding action failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("failed") };
+    return { ok: false, error: await errorText(error, t("failed")) };
   }
 }
 
@@ -194,7 +195,7 @@ export async function saveOnboardingAboutAction(input: {
     assertNotDemo();
     const parsed = aboutSchema.safeParse(input);
     if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message ?? t("invalid") };
+      return { ok: false, error: await issueText(parsed.error.issues[0]?.message, t("invalid")) };
     }
     const { role, jobTitle, source } = parsed.data;
     const { organization: org, user } = await requirePermission("settings:edit");
@@ -214,7 +215,7 @@ export async function saveOnboardingAboutAction(input: {
     return { ok: true };
   } catch (error) {
     log.error(error, "onboarding action failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("failed") };
+    return { ok: false, error: await errorText(error, t("failed")) };
   }
 }
 
@@ -238,7 +239,7 @@ export async function setRequire2faAction(
     return { ok: true };
   } catch (error) {
     log.error(error, "onboarding action failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("failed") };
+    return { ok: false, error: await errorText(error, t("failed")) };
   }
 }
 
@@ -293,7 +294,7 @@ export async function completeRecruiterOnboardingAction(): Promise<OnboardingRes
     return { ok: true };
   } catch (error) {
     log.error(error, "onboarding action failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("failed") };
+    return { ok: false, error: await errorText(error, t("failed")) };
   }
 }
 
@@ -310,6 +311,6 @@ export async function completeOnboardingAction(): Promise<OnboardingResult> {
     return { ok: true };
   } catch (error) {
     log.error(error, "onboarding action failed");
-    return { ok: false, error: error instanceof Error ? error.message : t("failed") };
+    return { ok: false, error: await errorText(error, t("failed")) };
   }
 }

@@ -27,9 +27,9 @@ describe("email locale", () => {
     expect(normalizeEmailLocale({})).toBeNull();
   });
 
-  it("resolves missing or invalid preferences to English and validates canonical tags", () => {
-    expect(resolveEmailLocale(undefined)).toBe("en");
-    expect(resolveEmailLocale("pt-PT")).toBe("en");
+  it("resolves missing or invalid preferences to the default language and validates canonical tags", () => {
+    expect(resolveEmailLocale(undefined)).toBe("pt-BR");
+    expect(resolveEmailLocale("pt-PT")).toBe("pt-BR");
     expect(supportedEmailLocales).toEqual([
       "en",
       "es",

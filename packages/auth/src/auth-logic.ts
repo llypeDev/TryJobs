@@ -23,7 +23,7 @@ export interface EmailSender {
 }
 
 /** Resolve the recipient's saved preference. Missing rows, invalid values and
- * lookup failures all fall back to English without changing the auth response. */
+ * lookup failures all fall back to the default language without changing the auth response. */
 export async function resolveAuthRecipientEmailLocale(
   email: string,
   readPreference: (normalizedEmail: string) => Promise<unknown>,
@@ -31,7 +31,7 @@ export async function resolveAuthRecipientEmailLocale(
   try {
     return resolveEmailLocale(await readPreference(email.trim().toLowerCase()));
   } catch {
-    return "en" as const;
+    return resolveEmailLocale(null);
   }
 }
 

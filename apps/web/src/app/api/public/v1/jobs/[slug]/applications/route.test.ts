@@ -173,9 +173,9 @@ describe("POST /api/public/v1/jobs/[slug]/applications", () => {
           "content-type": "application/json",
           "user-agent": "candidate-browser/1.0",
           "x-real-ip": "203.0.113.10",
-          "accept-language": "pt-BR,pt;q=0.9,en;q=0.5",
+          "accept-language": "en-US,en;q=0.9",
         },
-        body: JSON.stringify({ ...APPLICATION_VALUES, consentGiven: true }),
+        body: JSON.stringify({ ...APPLICATION_VALUES, consentGiven: true, locale: "pt-BR" }),
       }),
       { params: Promise.resolve({ slug: "engineer" }) },
     );
@@ -190,18 +190,19 @@ describe("POST /api/public/v1/jobs/[slug]/applications", () => {
           given: true,
           ipAddress: "203.0.113.10",
           userAgent: "candidate-browser/1.0",
+          locale: "en",
         },
         locale: "pt-BR",
       },
     );
   });
 
-  it("does not guess a language when the browser sent none", async () => {
+  it("uses the career site's language, not the browser's, when the form sends none", async () => {
     await POST(request({ ...APPLICATION_VALUES, consentGiven: true }), {
       params: Promise.resolve({ slug: "engineer" }),
     });
 
-    expect(mocks.createPublicApplication.mock.calls[0]?.[2]).toMatchObject({ locale: null });
+    expect(mocks.createPublicApplication.mock.calls[0]?.[2]).toMatchObject({ locale: "en" });
   });
 
   it("checks the challenge only after the submission is valid", async () => {

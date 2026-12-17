@@ -21,6 +21,7 @@ import {
   markCandidateDeletionFailed,
   startCandidateDeletionJob,
 } from "@/features/candidates/deletion-jobs";
+import { dsarNote } from "@/features/privacy/dsar-note";
 
 export type DsarRequestListItem = {
   id: string;
@@ -282,7 +283,7 @@ export async function fulfilDsarErasureAction(
           blockedBy: context.user.email,
           blockedAt: new Date(),
           reviewDueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-          notes: `Erasure blocked: ${deleted.error}`,
+          notes: dsarNote("erasureBlocked", { reason: deleted.error }),
           updatedAt: new Date(),
         })
         .where(

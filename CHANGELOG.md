@@ -13,6 +13,50 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-17
+
+This release makes TryJobs a Brazilian Portuguese product out of the box: the language it opens in, the currency, pay period and time zone it starts with, and a built-in candidate score that reads Brazilian resumes. There is no database migration.
+
+**Changes what existing installations show:** anyone who never picked a language now sees TryJobs and receives its emails in Portuguese, and a workspace that never chose a time zone moves from UTC to America/Sao_Paulo. Choices already saved are kept. If your team or your candidates are not in Brazil, check three things after updating: the time zone in **Settings → Company & brand**, the career site's language under **Template → Language**, and each person's own language in their account.
+
+### Changed
+
+- **TryJobs now opens in Brazilian Portuguese.** The app, the candidate portal, emails, background notifications and career sites that never chose a language use Portuguese until someone picks another one; before, they followed the browser and then fell back to English. The browser's language is no longer used. People who already picked a language keep it, English and the other languages stay in the language menu, and a career site keeps the language chosen under **Template → Language**. Members and candidates with no saved email language now receive email in Portuguese. For API clients: the public application endpoint no longer reads `Accept-Language`; a candidate's first email uses the career site's language unless you send `locale`. Messages that the REST API and the MCP server already translated now default to Portuguese too, so rely on error codes rather than message text. No database migration is needed.
+- **More of the product is translated.** These were in English whatever language you used: permissions, role names and descriptions in **Members & roles**, the integrations catalogue, default rejection reasons, error messages from the server, the delivery log and automation runs, signature emails and the completion certificate, scheduled report emails, Slack, Discord, Telegram and Outlook notifications, the unsubscribe page, automation templates and the default stage names in emails, search, the review queue and automations. The new text is in Portuguese; Spanish, German, French and Dutch still show it in English until it is translated. Rejection reasons and stages you renamed are shown as you wrote them.
+- **The built-in candidate score understands Brazilian Portuguese.** Without an AI provider, TryJobs read headings, dates and degrees only in English and Spanish, so a Portuguese resume could lose its whole work history and score lower than it should. It now reads resumes as they are written in Brazil: *Empresa / Cargo / Período* fields, employer, title and dates on separate lines, dates such as *03/18 a 05/21* or *até o momento*, *ensino médio* to *doutorado*, and stated experience such as *6 meses de experiência*. An unfinished course (*cursando*, *superior incompleto*) does not count as a finished one, "no Excel" is no longer taken for a denial, and *Salvador/BA* is no longer taken for a degree. The minimum experience, education and level of a job, and which skills are required or only desirable, are read in Portuguese too, and job titles such as *Vendedor*, *Operador de caixa*, *Estoquista*, *Auxiliar administrativo* and *Desenvolvedor* are recognized. English and Spanish resumes are read as before. Scores saved by the earlier version stay until you use **Regenerate** on the candidate, or score the job's candidates again from its ranking, where they now count as out of date.
+- The summary, strengths, gaps and evidence of the built-in score are shown in the reader's language, including scores that were already saved. The API, the MCP tools and data exports still return them in English.
+- **Brazilian defaults.** New jobs and offers start in BRL with pay **per month** instead of per year, and a workspace that never chose a time zone uses America/Sao_Paulo instead of UTC for reports, job closing dates, offer deadlines, the update window and interview invitations with no zone of their own. Saved currencies, pay periods and time zones do not change, including UTC when someone chose it. A salary saved without a currency is shown in BRL instead of USD. **What to do:** if your workspace is not in Brazil and never chose a time zone, set it in **Settings → Company & brand**.
+- The application form reads Brazilian education levels (*ensino médio*, *técnico*, *graduação*, *pós-graduação*, *mestrado*, *doutorado*) and years of experience from a resume. For Portuguese resumes, years of experience are counted from the jobs listed, not from the candidate's age or school years.
+- **Documentation** in the account menu now opens `/documentacao` on your own address. It forwards to https://docs.tryjobs.dev unless your reverse proxy serves the documentation at that path.
+
+### Fixed
+
+- The privacy notice and consent text on the application form are shown, and recorded as proof of consent, in the language of the form instead of always in English. A workspace's own checkbox text is unchanged.
+
+## [0.8.0] - 2026-12-17
+
+This release sets up each job site on its own, from LinkedIn and Indeed to InfoJobs and Catho, with the feed format or the ready-to-paste post each one takes. It also fixes uploaded logos that were saved but never appeared, and the crop of profile photos. One additive database migration (`0178`) runs automatically on start; take a backup first (`tryjobs backup`). Feed addresses you already sent to job sites keep working.
+
+### Added
+
+- **Job sites, one by one.** **Settings → Integrations** now opens with **Job sites**: LinkedIn, InfoJobs, Indeed, Catho, Google for Jobs, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido, Jobted, trampos, Riovagas, Symplicity and YDUQS, each with its logo, its own settings and how that site takes jobs. Sites that read XML get their own feed address (`/feeds/indeed.xml`, `/feeds/jooble.xml`…), turned on separately, with applications attributed to the site, and the page shows when the site last read it, so "on" is not mistaken for "published". Indeed, Jooble and Talent.com feeds follow the format each one documents. Sites that publish no way in for other systems, such as InfoJobs and Catho, list your open jobs with text and a tracked link ready to paste. TryJobs has no agreement with these sites: most must accept your company first. Migration `0178_job_board_settings` adds one table and runs automatically on start.
+
+### Changed
+
+- **Settings → Integrations → Job feeds** is now **Other job sites**: the feed at `/feeds/jobs.xml`, for sites that aren't listed on their own. It keeps its address, format and `?source=`, so feeds you already sent keep working. LinkedIn moved to its own page and keeps its address, company ID, contact email and on/off state from 0.7.0.
+
+### Fixed
+
+- Uploaded logos and images show up whatever their file name says. A WebP or JPEG saved as `.png`, a `.jfif` photo or an SVG exported from Illustrator uploaded and reported "saved", but with local storage the image then answered `404` and nothing appeared. The type is now read from the file itself, both on upload and when serving `/uploads`, so images already uploaded this way appear without uploading them again. A file that is not a PNG, JPG, SVG or WEBP is refused with a message instead of being saved. Files that are not images are still never served from `/uploads`.
+- **Settings → Company & brand** shows the accepted logo formats and size and has visible upload, replace and remove buttons. The sidebar logo fields no longer cut off their text or cover the logo, preview each logo on its own light or dark background, and adapt to narrow screens. On phones, a wide logo in the header no longer pushes the account menu off screen.
+- **Adjust photo** saves exactly the area inside the circle; portrait photos were cropped in a different place than shown. The photo always fills the circle, the dialog fits short and narrow screens with its controls in view, and transparent images get a white background instead of black.
+
+## [0.7.0] - 2026-12-16
+
+This release adds job requisitions with approval, custom fields on candidates and jobs, XML job feeds for Indeed, LinkedIn and job aggregators, candidate imports you review before anything is written, a migration from Pandapé, and a brief of what needs you on Home. Six additive database migrations (`0172` to `0177`) run automatically on start; take a backup first (`tryjobs backup`). If you run your own scheduler, add `POST /api/cron/candidate-imports` (every minute) and `POST /api/cron/brief-digests` (every 15 minutes). The CLI is `@tryjobs/cli` 0.9.0.
+
+**Breaking for deployments created with an earlier name:** environment variables, the container image, the CLI package and the webhook signature header now use TryJobs names. Update them before you upgrade. See Changed.
+
 ### Added
 
 - **Pandapé migration.** Move a Pandapé account to TryJobs in two steps. From **Settings → Integrations → Pandapé**, list your Pandapé processes with the API client ID and secret (used for that request only, never stored), pick the ones to bring over, confirm what each Pandapé stage means (entry, screening, interview, offer, hired, rejected or another step) and TryJobs creates one job per process with those stages: open processes as drafts to review, ended ones closed. Running it again skips processes already imported. Then import candidates from Pandapé's monthly export (**Candidates → Import → Pandapé**, `.csv` in Pandapé's UTF-16 encoding or `.xlsx`, up to 20,000 rows): each candidate applies to the job made from their Pandapé process with the original application date and source (Infojobs, Indeed, LinkedIn…), in its first stage since the export has no stage column, and candidates without an imported process go to the talent pool or a job you choose. Education, work history and languages are read; CPF, birth date and sex are only imported into custom fields you map. Duplicates across files are merged like in any import. Pandapé's API allows 1,000 requests every 5 minutes. Adds database migration `0177_pandape_import`.
@@ -26,7 +70,6 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ### Changed
 
-- The account menu opens documentation at `/documentacao`, so operators can serve docs on the same domain.
 - **MIT No Attribution license.** You can now use, modify, rebrand, redistribute, or sell your own version of TryJobs without crediting the project or carrying its license notice. See [LICENSE](LICENSE).
 - **TryJobs name across the product.** The application, package scopes, CLI and its commands, npm package, container image, deployment templates, environment variables, API key prefix, webhook signature header, locale cookie, docs, emails and brand assets now use TryJobs. Deployments created with an earlier name must update their environment variables and manifests to the `TRYJOBS_*` settings and `ghcr.io/llypedev/tryjobs` image, and reinstall the CLI as `@tryjobs/cli` to get the `tryjobs` command.
 - **Settings → Email is now Email & messages, the one place for everything TryJobs emails.** It has four tabs: **Sending and replies** (email delivery and reply handling, as before), **Messages** (new), **Templates** and **Delivery** (the delivery log and suppressed addresses). **Messages** lists every email TryJobs sends: for the stage update, rejection, interview invitation and offer emails you pick which template replaces TryJobs's text, and for the others it shows what decides whether they go out, with the current value of the related settings (portal application status, signing and offer reminders, offer delivery, sender names, email branding, Outlook notifications) and a link to each. Email templates moved from **More → Templates** to the **Templates** tab; old `/dashboard/templates` links redirect, and the template editor keeps its address. People who can manage email templates but not edit settings, such as the built-in Recruiter role, see **Email & messages** in Settings with only its Messages and Templates tabs, and a role whose only settings permission is `templates:manage` now gets the **Settings** entry and lands on Messages. Delivery problem notifications now open the **Delivery** tab. No database migration is needed.
@@ -1206,7 +1249,10 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.9.0
+[0.8.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.8.0
+[0.7.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.7.0
 [0.6.2]: https://github.com/llypeDev/TryJobs/releases/tag/v0.6.2
 [0.6.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.6.1
 [0.6.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.6.0

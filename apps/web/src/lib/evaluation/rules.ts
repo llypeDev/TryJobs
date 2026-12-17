@@ -3,6 +3,7 @@ import { parseDocumentFacts, parseResumeFacts, RESUME_PARSER_VERSION, resolveDat
 import { buildStructuredCriteria } from "./criteria-builder";
 import { CRITERION_MATCHER_VERSION, matchCriteriaAgainstFacts } from "./ats-matcher";
 import { buildCandidateSkillProfiles, type CandidateSkillProfileDocument } from "./skill-profiler";
+import { evaluationText } from "./evaluation-text";
 import { fingerprintSnapshot } from "./snapshot";
 import { SKILL_TAXONOMY_VERSION } from "./taxonomy/skill-concepts";
 import {
@@ -129,6 +130,8 @@ export type RulesCriterion = {
   targetTokens?: string[];
   sourceProvenance?: TextProvenance;
   minimumValue?: number;
+  /** Set when the minimum experience is not a whole number of years ("6 meses"). */
+  minimumMonths?: number;
   /** Degree rank 1–5 when type === "education" (C2). Prefer over inventing bachelor. */
   minimumEducationLevelRank?: number;
   isKnockout?: boolean;
@@ -436,7 +439,11 @@ export function evaluateCandidateWithRules(input: RulesInput): RulesEvaluation {
   const strengths: string[] = [];
   if (facts.workHistory.length > 0 && facts.totalExperienceYears >= 2) {
     strengths.push(
-      `Experience: ${facts.totalExperienceYears} years of verified background across ${facts.workHistory.length} roles (${facts.workHistory.map((w) => w.company).slice(0, 3).join(", ")}).`,
+      evaluationText("experienceStrength", {
+        years: facts.totalExperienceYears,
+        count: facts.workHistory.length,
+        companies: facts.workHistory.map((w) => w.company).slice(0, 3).join(", "),
+      }),
     );
   }
   for (const m of matchedResults) {
@@ -448,9 +455,9 @@ export function evaluateCandidateWithRules(input: RulesInput): RulesEvaluation {
   const gaps: string[] = [];
   for (const m of matchedResults) {
     if (m.status === "not_met") {
-      gaps.push(`${m.label}: ${m.missingReason ?? "Did not meet stated requirement."}`);
+      gaps.push(`${m.label}: ${m.missingReason ?? evaluationText("requirementNotMet")}`);
     } else if (m.status === "not_demonstrated" && m.importance === "required") {
-      gaps.push(`${m.label}: Unverified — ${m.missingReason ?? "No mention in resume."}`);
+      gaps.push(`${m.label}: ${evaluationText("unverified", { reason: m.missingReason ?? evaluationText("notMentioned") })}`);
     }
   }
 
@@ -466,8 +473,17 @@ export function evaluateCandidateWithRules(input: RulesInput): RulesEvaluation {
   }));
 
   const summary = requiresHumanReview
-    ? `Automatic evaluation verified ${scoredCount}/${matchedResults.length} criteria (${evidenceCoverage}% coverage). Human review is recommended because some required information is unverified or incomplete.`
-    : `Automatic evaluation verified ${scoredCount}/${matchedResults.length} criteria with high confidence (${evidenceCoverage}% coverage, ${confidence}% confidence).`;
+    ? evaluationText("summaryNeedsReview", {
+        verified: scoredCount,
+        total: matchedResults.length,
+        coverage: evidenceCoverage,
+      })
+    : evaluationText("summaryConfident", {
+        verified: scoredCount,
+        total: matchedResults.length,
+        coverage: evidenceCoverage,
+        confidence,
+      });
 
   const rubric: RulesRubric = input.rubric ?? {
     version: RULES_EVALUATION_VERSION,
@@ -486,6 +502,7 @@ export function evaluateCandidateWithRules(input: RulesInput): RulesEvaluation {
       minimumValue: c.minimumMonths
         ? Math.round(c.minimumMonths / 12)
         : c.minimumEducationLevelRank,
+      ...(c.minimumMonths && c.minimumMonths % 12 !== 0 ? { minimumMonths: c.minimumMonths } : {}),
       minimumEducationLevelRank: c.minimumEducationLevelRank,
       isKnockout: c.isKnockout,
       excluded: c.excluded,

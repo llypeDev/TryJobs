@@ -26,7 +26,7 @@ import {
   deleteWorkflowAction,
   toggleWorkflowAction,
 } from "./actions";
-import { templateCopy, WORKFLOW_TEMPLATES, type WorkflowTemplate } from "./builder/templates";
+import { localizedTemplate, templateCopy, WORKFLOW_TEMPLATES, type WorkflowTemplate } from "./builder/templates";
 import { describeGraphWorkflow, describeWorkflow, graphActionCount } from "./builder/preview";
 import { triggerMeta } from "./builder/catalog";
 import type { SerializedWorkflow } from "./builder/types";
@@ -105,7 +105,7 @@ export function AutomationsManager({
 
   function fromTemplate(template: WorkflowTemplate) {
     startTransition(async () => {
-      const r = await createWorkflowFromTemplateAction(template.build());
+      const r = await createWorkflowFromTemplateAction(localizedTemplate(template, tl));
       if (r.ok && r.workflow) {
         toast.success(t("createdToast", { name: templateCopy(template, tl).name }));
         window.location.href = `/dashboard/automations/${r.workflow.id}` as Route;

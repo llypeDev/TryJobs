@@ -81,7 +81,7 @@ export const jobFieldsShape = {
     .describe("ISO alpha-2 countries remote candidates may apply from. Replaces the list."),
   validThrough: z.iso.datetime({ offset: true }).nullable().optional().describe("Apply-until date. A time of exactly 00:00:00Z is read as that calendar day, and the job stays open through the end of the day in the workspace time zone. Must not be in the past when publishing. null clears."),
   openings: z.number().int().min(1).max(500).optional().describe("How many hires fill the job (default 1). The job closes itself, reason 'filled', when that many are hired."),
-  includeInJobFeeds: z.boolean().optional().describe("List the job in the public XML job feeds (Indeed, LinkedIn, aggregators) when the workspace turned them on. Default true."),
+  includeInJobFeeds: z.boolean().optional().describe("List the job in the public XML feeds of the job sites the workspace turned on (LinkedIn, Indeed, Jooble…). Default true."),
 } as const;
 
 export const jobFieldsObject = z.object(jobFieldsShape);

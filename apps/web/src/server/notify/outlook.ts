@@ -6,7 +6,8 @@ import { recordIntegrationSuccess } from "@/features/integrations/health/reposit
 import { safeErrorFields } from "@/features/integrations/health/model";
 import { getWorkspaceOutlookConfig, recordOutlookCallFailure } from "@/lib/outlook/config";
 import { sendMail } from "@/lib/outlook/client";
-import { WEBHOOK_EVENT_LABELS, type WebhookEvent } from "@/server/webhooks/events";
+import { chatText, eventTitle } from "@/server/notify/chat-text";
+import type { WebhookEvent } from "@/server/webhooks/events";
 
 const EVENT_EMOJI: Partial<Record<WebhookEvent, string>> = {
   "application.created": "📥",
@@ -47,7 +48,7 @@ function describe(
     (application?.jobTitle as string) ||
     null;
 
-  if (event === "job.published") return role ? `"${role}" is now live` : null;
+  if (event === "job.published") return role ? chatText("jobLive", { role }) : null;
   if (who && role) return `${who} → ${role}`;
   return who ?? role ?? null;
 }
@@ -69,7 +70,7 @@ export async function notifyOutlookEvent(
     if (!config.calendarId) return;
 
     const emoji = EVENT_EMOJI[event] ?? "🔔";
-    const title = WEBHOOK_EVENT_LABELS[event] ?? event;
+    const title = eventTitle(event);
     const detail = describe(event, data);
 
     const subject = detail ? `${title} , ${detail}` : title;
@@ -78,7 +79,7 @@ export async function notifyOutlookEvent(
         <p style="font-size: 16px;">${emoji} <strong>${title}</strong></p>
         ${detail ? `<p style="color: #666;">${detail}</p>` : ""}
         <p style="margin-top: 16px; font-size: 12px; color: #999;">
-          Sent by TryJobs ATS
+          ${chatText("sentBy")}
         </p>
       </div>
     `;

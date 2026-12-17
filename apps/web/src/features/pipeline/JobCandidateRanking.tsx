@@ -16,6 +16,7 @@ import { UserAvatar } from "@/components/ui/UserAvatar";
 import { RULES_EVALUATION_VERSION } from "@/lib/evaluation/version";
 import { cn } from "@/lib/utils";
 import { scoreBand } from "@/lib/evaluation/score-band";
+import { useEvaluationText } from "@/i18n/use-evaluation-text";
 
 const RECOMMENDATION_META = {
   strong_yes: { labelKey: "recommendationStrongYes", className: "bg-sage-wash text-success-olive" },
@@ -62,6 +63,7 @@ export function JobCandidateRanking({
 }: JobCandidateRankingProps) {
   const router = useRouter();
   const t = useTranslations("features.pipeline.JobCandidateRanking");
+  const evaluationText = useEvaluationText();
   const [ranking, setRanking] = useState(false);
   const [showOrder, setShowOrder] = useState(false);
   const stageNameById = useMemo(
@@ -243,7 +245,7 @@ export function JobCandidateRanking({
 
                   {application.aiSummary ? (
                     <p className="hidden max-w-md flex-1 truncate text-xs text-soft-ink lg:block">
-                      {application.aiSummary}
+                      {evaluationText.sentence(application.aiSummary)}
                     </p>
                   ) : null}
 

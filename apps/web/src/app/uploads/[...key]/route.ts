@@ -71,17 +71,17 @@ export async function GET(
 
   try {
     const file = await readFile(getLocalUploadPath(storageKey));
-    const contentType =
+    let contentType =
       EXTENSION_CONTENT_TYPES[path.extname(storageKey).toLowerCase()] ??
       "application/octet-stream";
 
-    // Public uploads (anonymous presign) must be a real image whose bytes
-    // match the type implied by the extension; anything else is not served.
+    // Public uploads (anonymous presign) must be a real image; anything else is
+    // not served. The claimed type is the one found in the bytes, so a WebP
+    // named logo.png still shows instead of failing after a successful upload.
     if (!isResume) {
       const sniffed = sniffImageType(file);
-      if (!sniffed || sniffed !== contentType) {
-        return new NextResponse("Not found", { status: 404 });
-      }
+      if (!sniffed) return new NextResponse("Not found", { status: 404 });
+      contentType = sniffed;
     }
 
     return new NextResponse(new Uint8Array(file), {
@@ -94,7 +94,7 @@ export async function GET(
         ...(isImageContentType(contentType)
           ? {}
           : { "Content-Disposition": "attachment" }),
-        ...(path.extname(storageKey).toLowerCase() === ".svg"
+        ...(contentType === "image/svg+xml"
           ? {
               "Content-Security-Policy":
                 "default-src 'none'; style-src 'unsafe-inline'; sandbox",

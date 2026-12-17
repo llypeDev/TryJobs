@@ -148,6 +148,8 @@ export type ApplicationSubmission = {
     given: boolean;
     ipAddress: string | null;
     userAgent: string | null;
+    /** Language the form was shown in, when it is not the candidate's own (the embed widget). */
+    locale?: string | null;
   };
 };
 
@@ -165,7 +167,7 @@ export type CreateApplicationInput = {
   /** The person acting for the candidate (recruiter, API key owner); null when self-serve. */
   actorUserId?: string | null;
   submission?: ApplicationSubmission;
-  /** The candidate's language (page locale or Accept-Language), for their first email. */
+  /** The candidate's language, for their first email. */
   locale?: string | null;
   /** When the candidate applied, for the `migration` channel only; otherwise now. */
   appliedAt?: Date | null;
@@ -572,6 +574,7 @@ export async function createApplicationInTx(
       consentText: resolveApplicationConsentText({
         legalConfigured: workspace.legalConfigured,
         consentCheckboxText: workspace.consentText,
+        locale: submission?.consent?.locale ?? input.locale,
       }),
       granted: true,
       ipAddress: submission?.consent?.ipAddress ?? null,
