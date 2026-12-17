@@ -150,7 +150,7 @@ describe("career site language", () => {
     expect(normalizeCareerPageConfig({ language: "pt-BR" }).language).toBe("pt-BR");
   });
 
-  it("validates the language on save, defaulting a missing one to English", () => {
+  it("validates the language on save, defaulting a missing one to Portuguese", () => {
     const withoutLanguage: Partial<ReturnType<typeof CAREER_PRESETS.minimal>> = CAREER_PRESETS.minimal();
     delete withoutLanguage.language;
     const parsed = careerPageConfigSchema.safeParse(withoutLanguage);

@@ -32,7 +32,7 @@ import {
 import type { BuilderSection, BuilderWorkspace, Job } from "./types";
 import { BuilderTopBar, type PublishState } from "./BuilderTopBar";
 import { BuilderSidebar } from "./BuilderSidebar";
-import { errorsBySection, sectionOfPath, validateConfig } from "./builder-logic";
+import { changeLanguage, errorsBySection, sectionOfPath, validateConfig } from "./builder-logic";
 import { FieldErrorsContext } from "./primitives";
 import { templateLabel } from "./template-capabilities";
 import {
@@ -90,7 +90,7 @@ export function CareerPageBuilder({
   const [justPublished, setJustPublished] = useState(false);
   // Errors are shown from the first failed publish on, then live.
   const [showErrors, setShowErrors] = useState(false);
-  // Bumped on reset so uncontrolled editors (rich text) reload their value.
+  // Bumped on reset and language change so uncontrolled editors (rich text) reload their value.
   const [contentKey, setContentKey] = useState(0);
   const editorRef = useRef<HTMLDivElement>(null);
 
@@ -261,7 +261,7 @@ export function CareerPageBuilder({
                   <TemplatePanel
                     config={config}
                     presetCopy={presetCopies[config.language]}
-                    onLanguageChange={(language) => update((draft) => void (draft.language = language))}
+                    onLanguageChange={(language) => replaceConfig(changeLanguage(config, language, presetCopies))}
                     onTemplateChange={handleTemplateChange}
                     onReset={replaceConfig}
                   />
