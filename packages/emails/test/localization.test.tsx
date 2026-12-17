@@ -3,6 +3,7 @@ import React from "react";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { render } from "@react-email/render";
+import { defaultEmailLocale } from "@tryjobs/config/email-locale";
 import { emailLocales, resolveEmailLocale } from "../src/i18n";
 import { ResetPasswordEmail, getResetPasswordSubject, resetPasswordSubject } from "../src/templates/ResetPassword";
 import { InterviewCanceled, interviewCanceledSubject } from "../src/templates/InterviewCanceled";
@@ -22,12 +23,12 @@ import { SignatureInvitation, signatureInvitationSubject } from "../src/template
 import { SignatureNotice } from "../src/templates/SignatureNotice";
 import { CustomTemplateEmail } from "../src/templates/CustomTemplateEmail";
 
-test("recipient locale uses a supported exact tag or English", () => {
+test("recipient locale uses a supported exact tag or the default language", () => {
   assert.equal(resolveEmailLocale("PT-br"), "pt-BR");
-  assert.equal(resolveEmailLocale("pt-PT"), "en");
-  assert.equal(resolveEmailLocale(undefined), "en");
-  assert.equal(getResetPasswordSubject(), resetPasswordSubject);
-  assert.equal(getVerifyEmailSubject(), verifyEmailSubject);
+  assert.equal(resolveEmailLocale("pt-PT"), defaultEmailLocale);
+  assert.equal(resolveEmailLocale(undefined), defaultEmailLocale);
+  assert.equal(getResetPasswordSubject("en"), resetPasswordSubject);
+  assert.equal(getVerifyEmailSubject("en"), verifyEmailSubject);
 });
 
 for (const locale of emailLocales) {
