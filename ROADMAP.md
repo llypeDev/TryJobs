@@ -7,7 +7,7 @@ import preview and merge, proactive AI briefs, custom fields and job
 requisitions shipped in 0.7.0, the settings for each job site in 0.8.0, and
 Brazilian Portuguese by default in 0.9.0.
 
-_Last reviewed: 2026-12-17. Current release: 0.9.0._
+_Last reviewed: 2026-12-17. Current release: 0.9.1._
 
 Plans change as we learn. Work in progress is tracked in
 [issues](https://github.com/llypeDev/TryJobs/issues) and

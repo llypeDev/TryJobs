@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-17
+
+This release finishes the switch to Portuguese on career sites: changing the site's language now changes the template's own headings and buttons too. There is no database migration. If you are updating from 0.8.0 or earlier, read the notes for 0.9.0 first: that release changes the default language, currency, pay period and time zone.
+
 ### Fixed
 
 - Changing the career site's language under **Template → Language** now also changes the headings, button labels and sample text that came with the template, such as "Open positions". Before, they stayed in the old language until you rewrote each one. Text you wrote or edited is never changed. **What to do:** updating does not change the language of a career site you already published. If nobody picked one before 0.9.0, publishing saved English; pick the right language there and publish again.
@@ -1253,7 +1257,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.9.1
 [0.9.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.9.0
 [0.8.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.8.0
 [0.7.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.7.0
