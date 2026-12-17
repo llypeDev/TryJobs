@@ -1083,10 +1083,10 @@ export const workspaceSettings = pgTable("workspace_settings", {
   requireRequisitionToPublish: boolean("require_requisition_to_publish")
     .default(false)
     .notNull(),
-  // Public XML job feeds (`/feeds/jobs.xml`, `/feeds/linkedin.xml`). Off until
-  // an admin turns them on. The contact email goes into the feeds (Indeed's
-  // `email`, LinkedIn's `posterEmail`); the LinkedIn company id is the
-  // numeric id from the company page admin URL.
+  // Generic public XML job feed (`/feeds/jobs.xml`), for job sites that are not
+  // in the job board catalog. Off until an admin turns it on. Sites in the
+  // catalog have their own row in `job_board_settings`. Until LinkedIn has one,
+  // these three values also stand for it (they covered LinkedIn in 0.7.0).
   jobFeedsEnabled: boolean("job_feeds_enabled").default(false).notNull(),
   jobFeedContactEmail: text("job_feed_contact_email"),
   jobFeedLinkedinCompanyId: text("job_feed_linkedin_company_id"),
@@ -1143,6 +1143,37 @@ export const slackDeliveries = pgTable(
       table.channelId,
       table.updatedAt,
     ),
+  ],
+);
+
+// One row per job site a workspace set up in Settings → Integrations (LinkedIn,
+// Indeed, Jooble, InfoJobs…). `board` is an id of the web app's job board
+// catalog. Sites that read XML get their own feed address, which answers 404
+// unless the row is enabled; `lastReadAt` is when the site last fetched it.
+export const jobBoardSettings = pgTable(
+  "job_board_settings",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    board: text("board").notNull(),
+    enabled: boolean("enabled").default(false).notNull(),
+    // Sent in the feed (Indeed `email`, LinkedIn `posterEmail`, Jooble `email`).
+    contactEmail: text("contact_email"),
+    // The company's id on the site (LinkedIn company page id).
+    companyId: text("company_id"),
+    // The company's page or posting page on the site, for sites used by hand.
+    accountUrl: text("account_url"),
+    lastReadAt: timestamp("last_read_at", { withTimezone: true }),
+    // Name of the crawler that last read the feed ("JoobleBot").
+    lastReadBy: text("last_read_by"),
+    ...timestamps(),
+  },
+  (table) => [
+    primaryKey({
+      name: "job_board_settings_pk",
+      columns: [table.workspaceId, table.board],
+    }),
   ],
 );
 

@@ -55,7 +55,6 @@ export type IntegrationSlug =
   | "discord"
   | "telegram"
   | "gmail"
-  | "linkedin"
   | "job-feeds"
   | "tryjobs-sign"
   | "docuseal"
@@ -93,9 +92,9 @@ export const CATEGORY_LABELS: Record<IntegrationCategory, string> = {
 };
 
 export const CATEGORY_ORDER: IntegrationCategory[] = [
+  "distribution",
   "calendar",
   "communication",
-  "distribution",
   "automation",
   "signing",
   "security",
@@ -217,23 +216,15 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     comingSoon: true,
   },
   {
+    // Job sites with their own setup live in the job board catalog
+    // (`features/job-boards`); this is the feed for every other one.
     slug: "job-feeds",
-    name: "Job feeds",
+    name: "Other job sites",
     category: "distribution",
-    description: "Publish open jobs to Indeed, LinkedIn and job aggregators.",
+    description: "One XML feed of your open jobs for any other job site.",
     detail:
-      "Public XML feeds of your open jobs: one in the Indeed format that Indeed and most job aggregators read, and one in LinkedIn's job feed format. Give a feed's URL to a job site and it lists your jobs, with links back to your career site so TryJobs knows where each applicant came from.",
+      "A public XML feed of your open jobs, in the format most job sites read. Use it for a job site that isn't listed on its own: give it this address and it lists your jobs, with links back to your career site.",
     // House feature (no brand) , TryJobs evergreen, same treatment as Webhooks.
-  },
-  {
-    slug: "linkedin",
-    name: "LinkedIn",
-    category: "distribution",
-    description: "Publish jobs with the LinkedIn job feed.",
-    detail:
-      "Publish your open jobs to LinkedIn with the LinkedIn XML job feed. Applicants apply on your career site.",
-    // Solid-blue LinkedIn mark , light bg so the blue reads.
-    externalHref: "/settings/integrations/job-feeds",
   },
   {
     slug: "tryjobs-sign",

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db, workspaceSettings } from "@tryjobs/db";
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { detachLinkedInFromGenericFeed } from "@/features/job-boards/data";
 import { requirePermission } from "@/features/workspaces/permissions-server";
 import { getTranslations } from "@/i18n/server";
 import { logAuditEvent } from "@/lib/audit-log";
@@ -23,23 +24,16 @@ function settingsSchema(t: Translate) {
       .max(320)
       .transform((value) => value.toLowerCase())
       .refine((value) => value === "" || z.string().email().safeParse(value).success, t("invalidEmail")),
-    linkedinCompanyId: z
-      .string()
-      .trim()
-      .max(20)
-      .refine((value) => value === "" || /^\d+$/.test(value), t("invalidLinkedinCompanyId")),
   });
 }
 
 /**
- * Turn the public XML job feeds on or off and set what they carry: the
- * contact email (Indeed `email`, LinkedIn `posterEmail`) and the LinkedIn
- * company id. Feeds only ever list open, published jobs.
+ * Turn the generic XML job feed on or off and set the contact email it
+ * carries. Feeds only ever list open, published jobs.
  */
 export async function saveJobFeedSettingsAction(input: {
   enabled: boolean;
   contactEmail: string;
-  linkedinCompanyId: string;
 }): Promise<JobFeedSettingsResult> {
   assertNotDemo();
   const context = await requirePermission("integrations:manage");
@@ -52,13 +46,15 @@ export async function saveJobFeedSettingsAction(input: {
   const set = {
     jobFeedsEnabled: parsed.data.enabled,
     jobFeedContactEmail: parsed.data.contactEmail || null,
-    jobFeedLinkedinCompanyId: parsed.data.linkedinCompanyId || null,
     updatedAt: new Date(),
   };
-  await db
-    .insert(workspaceSettings)
-    .values({ organizationId: context.organization.id, ...set })
-    .onConflictDoUpdate({ target: workspaceSettings.organizationId, set });
+  await db.transaction(async (tx) => {
+    await detachLinkedInFromGenericFeed(context.organization.id, tx);
+    await tx
+      .insert(workspaceSettings)
+      .values({ organizationId: context.organization.id, ...set })
+      .onConflictDoUpdate({ target: workspaceSettings.organizationId, set });
+  });
 
   await logAuditEvent({
     workspaceId: context.organization.id,
@@ -70,7 +66,6 @@ export async function saveJobFeedSettingsAction(input: {
     metadata: {
       enabled: parsed.data.enabled,
       hasContactEmail: Boolean(set.jobFeedContactEmail),
-      hasLinkedinCompanyId: Boolean(set.jobFeedLinkedinCompanyId),
     },
   });
 

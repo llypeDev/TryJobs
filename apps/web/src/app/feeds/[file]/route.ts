@@ -4,10 +4,10 @@ export const runtime = "nodejs";
 // Reads the database on every request; never prerender at build time.
 export const dynamic = "force-dynamic";
 
-type Context = { params: Promise<{ workspaceSlug: string }> };
+type Context = { params: Promise<{ file: string }> };
 
-/** GET /board/<slug>/feeds/linkedin.xml: the LinkedIn XML job feed of one workspace. */
+/** GET /feeds/jobs.xml, /feeds/linkedin.xml, /feeds/jooble.xml…: an XML job feed of the workspace served at the site root. */
 export async function GET(request: Request, context: Context) {
-  const { workspaceSlug } = await context.params;
-  return serveJobFeed(request, "linkedin", workspaceSlug);
+  const { file } = await context.params;
+  return serveJobFeed(request, file, null);
 }

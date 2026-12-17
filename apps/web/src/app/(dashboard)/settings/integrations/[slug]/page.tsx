@@ -27,6 +27,9 @@ import { SlackConnectPanel } from "@/features/workspaces/SlackConnectPanel";
 import { TelegramConnectPanel } from "@/features/workspaces/TelegramConnectPanel";
 import { CaptchaConnectPanel } from "@/features/workspaces/CaptchaConnectPanel";
 import { ZoomConnectPanel } from "@/features/workspaces/ZoomConnectPanel";
+import { getJobBoard } from "@/features/job-boards/catalog";
+import { getJobBoardPanelData } from "@/features/job-boards/data";
+import { JobBoardPanel } from "@/features/job-boards/JobBoardPanel";
 import { JobFeedsPanel } from "@/features/job-feeds/JobFeedsPanel";
 import { getJobFeedsPanelData } from "@/features/job-feeds/data";
 import {
@@ -86,7 +89,6 @@ const DETAIL_LOGOS: Record<IntegrationSlug, Logo> = {
   discord: svgBrand("discord", "Discord"),
   telegram: svgBrand("telegram", "Telegram"),
   gmail: svgBrand("gmail", "Gmail"),
-  linkedin: svgBrand("linkedin", "LinkedIn"),
   "job-feeds": RssIcon,
   zapier: svgBrand("zapier", "Zapier"),
   webhooks: svgBrand("zapier", "Webhooks"),
@@ -105,10 +107,10 @@ export async function generateMetadata({
   params,
 }: DetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const integration = getIntegration(slug);
-  if (!integration) return {};
+  const name = getJobBoard(slug)?.name ?? getIntegration(slug)?.name;
+  if (!name) return {};
   const t = await getTranslations("pages.settingsIntegrationsSlug.page");
-  return { title: t("metaTitle", { name: integration.name }) };
+  return { title: t("metaTitle", { name }) };
 }
 
 export default async function IntegrationDetailPage({
@@ -116,6 +118,25 @@ export default async function IntegrationDetailPage({
 }: DetailPageProps) {
   await requirePagePermission("integrations:manage");
   const { slug } = await params;
+
+  const board = getJobBoard(slug);
+  if (board) {
+    const { organization, role } = await getWorkspaceContext();
+    const data = await getJobBoardPanelData(organization.id, board);
+    if (!data) notFound();
+    const demoLocked = isDemoMode();
+    const t = await getTranslations("pages.settingsIntegrationsSlug.page");
+    return (
+      <div className="space-y-6">
+        {demoLocked ? <DemoLockedNotice>{t("demoLocked")}</DemoLockedNotice> : null}
+        <JobBoardPanel
+          boardId={board.id}
+          data={data}
+          canEdit={(role === "owner" || role === "admin") && !demoLocked}
+        />
+      </div>
+    );
+  }
 
   const integration = getIntegration(slug);
   if (!integration) notFound();
@@ -217,16 +238,8 @@ async function renderPanel(
     case "job-feeds": {
       const data = await getJobFeedsPanelData(ctx.organizationId);
       if (!data) return null;
-      return (
-        <JobFeedsPanel
-          settings={data.settings}
-          feeds={data.feeds}
-          exampleSourceUrl={data.exampleSourceUrl}
-          openJobs={data.openJobs}
-          canEdit={ctx.canEdit}
-          description={integration.detail}
-        />
-      );
+      const t = await getTranslations("features.jobBoards");
+      return <JobFeedsPanel {...data} canEdit={ctx.canEdit} description={t("other.detail")} />;
     }
     case "cal": {
       const status = await getWorkspaceCalStatus(ctx.organizationId);

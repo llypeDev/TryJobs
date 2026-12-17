@@ -13,6 +13,14 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Added
+
+- **Job sites, one by one.** **Settings → Integrations** now opens with **Job sites**: LinkedIn, InfoJobs, Indeed, Catho, Google for Jobs, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido, Jobted, trampos, Riovagas, Symplicity and YDUQS, each with its logo, its own settings and how that site takes jobs. Sites that read XML get their own feed address (`/feeds/indeed.xml`, `/feeds/jooble.xml`…), turned on separately, with applications attributed to the site, and the page shows when the site last read it, so "on" is not mistaken for "published". Indeed, Jooble and Talent.com feeds follow the format each one documents. Sites that publish no way in for other systems, such as InfoJobs and Catho, list your open jobs with text and a tracked link ready to paste. TryJobs has no agreement with these sites: most must accept your company first. Migration `0178_job_board_settings` adds one table and runs automatically on start.
+
+### Changed
+
+- **Settings → Integrations → Job feeds** is now **Other job sites**: the feed at `/feeds/jobs.xml`, for sites that aren't listed on their own. It keeps its address, format and `?source=`, so feeds you already sent keep working. LinkedIn moved to its own page and keeps its address, company ID, contact email and on/off state from 0.7.0.
+
 ### Fixed
 
 - Uploaded logos and images show up whatever their file name says. A WebP or JPEG saved as `.png`, a `.jfif` photo or an SVG exported from Illustrator uploaded and reported "saved", but with local storage the image then answered `404` and nothing appeared. The type is now read from the file itself, both on upload and when serving `/uploads`, so images already uploaded this way appear without uploading them again. A file that is not a PNG, JPG, SVG or WEBP is refused with a message instead of being saved. Files that are not images are still never served from `/uploads`.
