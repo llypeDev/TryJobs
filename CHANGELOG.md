@@ -13,6 +13,12 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-17
+
+This release makes TryJobs a Brazilian Portuguese product out of the box: the language it opens in, the currency, pay period and time zone it starts with, and a built-in candidate score that reads Brazilian resumes. There is no database migration.
+
+**Changes what existing installations show:** anyone who never picked a language now sees TryJobs and receives its emails in Portuguese, and a workspace that never chose a time zone moves from UTC to America/Sao_Paulo. Choices already saved are kept. If your team or your candidates are not in Brazil, check three things after updating: the time zone in **Settings → Company & brand**, the career site's language under **Template → Language**, and each person's own language in their account.
+
 ### Changed
 
 - **TryJobs now opens in Brazilian Portuguese.** The app, the candidate portal, emails, background notifications and career sites that never chose a language use Portuguese until someone picks another one; before, they followed the browser and then fell back to English. The browser's language is no longer used. People who already picked a language keep it, English and the other languages stay in the language menu, and a career site keeps the language chosen under **Template → Language**. Members and candidates with no saved email language now receive email in Portuguese. For API clients: the public application endpoint no longer reads `Accept-Language`; a candidate's first email uses the career site's language unless you send `locale`. Messages that the REST API and the MCP server already translated now default to Portuguese too, so rely on error codes rather than message text. No database migration is needed.
@@ -1242,7 +1248,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.9.0
 [0.8.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.8.0
 [0.7.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.7.0
 [0.6.2]: https://github.com/llypeDev/TryJobs/releases/tag/v0.6.2
