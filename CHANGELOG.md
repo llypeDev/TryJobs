@@ -13,13 +13,8 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
-### Added
-
-- **Job sites, one by one.** **Settings → Integrations** now opens with **Job sites**: LinkedIn, InfoJobs, Indeed, Catho, Google for Jobs, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido, Jobted, trampos, Riovagas, Symplicity and YDUQS, each with its logo, its own settings and how that site takes jobs. Sites that read XML get their own feed address (`/feeds/indeed.xml`, `/feeds/jooble.xml`…), turned on separately, with applications attributed to the site, and the page shows when the site last read it, so "on" is not mistaken for "published". Indeed, Jooble and Talent.com feeds follow the format each one documents. Sites that publish no way in for other systems, such as InfoJobs and Catho, list your open jobs with text and a tracked link ready to paste. TryJobs has no agreement with these sites: most must accept your company first. Migration `0178_job_board_settings` adds one table and runs automatically on start.
-
 ### Changed
 
-- **Settings → Integrations → Job feeds** is now **Other job sites**: the feed at `/feeds/jobs.xml`, for sites that aren't listed on their own. It keeps its address, format and `?source=`, so feeds you already sent keep working. LinkedIn moved to its own page and keeps its address, company ID, contact email and on/off state from 0.7.0.
 - **TryJobs now opens in Brazilian Portuguese.** The app, the candidate portal, emails, background notifications and career sites that never chose a language use Portuguese until someone picks another one; before, they followed the browser and then fell back to English. The browser's language is no longer used. People who already picked a language keep it, English and the other languages stay in the language menu, and a career site keeps the language chosen under **Template → Language**. Members and candidates with no saved email language now receive email in Portuguese. For API clients: the public application endpoint no longer reads `Accept-Language`; a candidate's first email uses the career site's language unless you send `locale`. Messages that the REST API and the MCP server already translated now default to Portuguese too, so rely on error codes rather than message text. No database migration is needed.
 - **More of the product is translated.** These were in English whatever language you used: permissions, role names and descriptions in **Members & roles**, the integrations catalogue, default rejection reasons, error messages from the server, the delivery log and automation runs, signature emails and the completion certificate, scheduled report emails, Slack, Discord, Telegram and Outlook notifications, the unsubscribe page, automation templates and the default stage names in emails, search, the review queue and automations. The new text is in Portuguese; Spanish, German, French and Dutch still show it in English until it is translated. Rejection reasons and stages you renamed are shown as you wrote them.
 - **The built-in candidate score understands Brazilian Portuguese.** Without an AI provider, TryJobs read headings, dates and degrees only in English and Spanish, so a Portuguese resume could lose its whole work history and score lower than it should. It now reads resumes as they are written in Brazil: *Empresa / Cargo / Período* fields, employer, title and dates on separate lines, dates such as *03/18 a 05/21* or *até o momento*, *ensino médio* to *doutorado*, and stated experience such as *6 meses de experiência*. An unfinished course (*cursando*, *superior incompleto*) does not count as a finished one, "no Excel" is no longer taken for a denial, and *Salvador/BA* is no longer taken for a degree. The minimum experience, education and level of a job, and which skills are required or only desirable, are read in Portuguese too, and job titles such as *Vendedor*, *Operador de caixa*, *Estoquista*, *Auxiliar administrativo* and *Desenvolvedor* are recognized. English and Spanish resumes are read as before. Scores saved by the earlier version stay until you use **Regenerate** on the candidate, or score the job's candidates again from its ranking, where they now count as out of date.
@@ -29,10 +24,25 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ### Fixed
 
+- The privacy notice and consent text on the application form are shown, and recorded as proof of consent, in the language of the form instead of always in English. A workspace's own checkbox text is unchanged.
+
+## [0.8.0] - 2026-12-17
+
+This release sets up each job site on its own, from LinkedIn and Indeed to InfoJobs and Catho, with the feed format or the ready-to-paste post each one takes. It also fixes uploaded logos that were saved but never appeared, and the crop of profile photos. One additive database migration (`0178`) runs automatically on start; take a backup first (`tryjobs backup`). Feed addresses you already sent to job sites keep working.
+
+### Added
+
+- **Job sites, one by one.** **Settings → Integrations** now opens with **Job sites**: LinkedIn, InfoJobs, Indeed, Catho, Google for Jobs, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido, Jobted, trampos, Riovagas, Symplicity and YDUQS, each with its logo, its own settings and how that site takes jobs. Sites that read XML get their own feed address (`/feeds/indeed.xml`, `/feeds/jooble.xml`…), turned on separately, with applications attributed to the site, and the page shows when the site last read it, so "on" is not mistaken for "published". Indeed, Jooble and Talent.com feeds follow the format each one documents. Sites that publish no way in for other systems, such as InfoJobs and Catho, list your open jobs with text and a tracked link ready to paste. TryJobs has no agreement with these sites: most must accept your company first. Migration `0178_job_board_settings` adds one table and runs automatically on start.
+
+### Changed
+
+- **Settings → Integrations → Job feeds** is now **Other job sites**: the feed at `/feeds/jobs.xml`, for sites that aren't listed on their own. It keeps its address, format and `?source=`, so feeds you already sent keep working. LinkedIn moved to its own page and keeps its address, company ID, contact email and on/off state from 0.7.0.
+
+### Fixed
+
 - Uploaded logos and images show up whatever their file name says. A WebP or JPEG saved as `.png`, a `.jfif` photo or an SVG exported from Illustrator uploaded and reported "saved", but with local storage the image then answered `404` and nothing appeared. The type is now read from the file itself, both on upload and when serving `/uploads`, so images already uploaded this way appear without uploading them again. A file that is not a PNG, JPG, SVG or WEBP is refused with a message instead of being saved. Files that are not images are still never served from `/uploads`.
 - **Settings → Company & brand** shows the accepted logo formats and size and has visible upload, replace and remove buttons. The sidebar logo fields no longer cut off their text or cover the logo, preview each logo on its own light or dark background, and adapt to narrow screens. On phones, a wide logo in the header no longer pushes the account menu off screen.
 - **Adjust photo** saves exactly the area inside the circle; portrait photos were cropped in a different place than shown. The photo always fills the circle, the dialog fits short and narrow screens with its controls in view, and transparent images get a white background instead of black.
-- The privacy notice and consent text on the application form are shown, and recorded as proof of consent, in the language of the form instead of always in English. A workspace's own checkbox text is unchanged.
 
 ## [0.7.0] - 2026-12-16
 
@@ -1232,7 +1242,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.8.0
 [0.7.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.7.0
 [0.6.2]: https://github.com/llypeDev/TryJobs/releases/tag/v0.6.2
 [0.6.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.6.1
