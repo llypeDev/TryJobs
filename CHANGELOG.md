@@ -27,6 +27,7 @@ This release makes TryJobs a Brazilian Portuguese product out of the box: the la
 - The summary, strengths, gaps and evidence of the built-in score are shown in the reader's language, including scores that were already saved. The API, the MCP tools and data exports still return them in English.
 - **Brazilian defaults.** New jobs and offers start in BRL with pay **per month** instead of per year, and a workspace that never chose a time zone uses America/Sao_Paulo instead of UTC for reports, job closing dates, offer deadlines, the update window and interview invitations with no zone of their own. Saved currencies, pay periods and time zones do not change, including UTC when someone chose it. A salary saved without a currency is shown in BRL instead of USD. **What to do:** if your workspace is not in Brazil and never chose a time zone, set it in **Settings → Company & brand**.
 - The application form reads Brazilian education levels (*ensino médio*, *técnico*, *graduação*, *pós-graduação*, *mestrado*, *doutorado*) and years of experience from a resume. For Portuguese resumes, years of experience are counted from the jobs listed, not from the candidate's age or school years.
+- **Documentation** in the account menu now opens `/documentacao` on your own address. It forwards to https://docs.tryjobs.dev unless your reverse proxy serves the documentation at that path.
 
 ### Fixed
 

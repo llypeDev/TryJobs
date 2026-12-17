@@ -127,6 +127,16 @@ const nextConfig: NextConfig = {
       return config;
     },
   }),
+  async redirects() {
+    // Deployments that serve documentation locally route this path at their proxy.
+    return [
+      {
+        source: "/documentacao",
+        destination: "https://docs.tryjobs.dev",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {
