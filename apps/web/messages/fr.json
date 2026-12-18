@@ -6157,7 +6157,8 @@
       "playfulPositions": {
         "all": "Tous",
         "notSpecified": "Non précisé",
-        "noMatches": "Aucun poste ouvert ne correspond à ces filtres."
+        "noMatches": "Aucun poste ouvert ne correspond à ces filtres.",
+        "noOpenPositions": "Aucun poste ouvert pour le moment."
       },
       "careerGallery": {
         "label": "Galerie de photos"
@@ -9621,6 +9622,12 @@
         "save": "Enregistrer"
       },
       "candidatePortalCard": {
+        "loginTagsTitle": "Show tags on the sign-in page",
+        "loginTagsDescription": "The small labels under your company name on the portal sign-in page.",
+        "loginTagsLabel": "Your tags",
+        "loginTagsPlaceholder": "Sales, Stores, Logistics",
+        "loginTagsHelp": "Up to 6, separated by commas. Leave empty to show the departments of your open jobs.",
+        "loginTagsSaved": "Sign-in page tags saved",
         "updateFailed": "Impossible de modifier.",
         "portalEnabled": "Portail candidat activé",
         "portalDisabled": "Portail candidat désactivé",

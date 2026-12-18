@@ -110,7 +110,7 @@ export function PlayfulPositions({
 
       {shown.length === 0 ? (
         <p className="py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
-          {t("noMatches")}
+          {jobs.length === 0 ? t("noOpenPositions") : t("noMatches")}
         </p>
       ) : (
         <div className="divide-y divide-zinc-100 border-t border-zinc-100 dark:divide-zinc-800 dark:border-zinc-800">

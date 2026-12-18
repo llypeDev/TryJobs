@@ -966,6 +966,12 @@ export const workspaceSettings = pgTable("workspace_settings", {
   portalShowApplicationStatus: boolean("portal_show_application_status")
     .default(true)
     .notNull(),
+  // Tags on the portal sign-in page: off, the workspace's own, or (null) the
+  // departments of its open jobs.
+  portalLoginTagsEnabled: boolean("portal_login_tags_enabled")
+    .default(true)
+    .notNull(),
+  portalLoginTags: jsonb("portal_login_tags").$type<string[]>(),
   // Keep the hiring team private unless a workspace explicitly opts in.
   portalShowHiringTeam: boolean("portal_show_hiring_team")
     .default(false)

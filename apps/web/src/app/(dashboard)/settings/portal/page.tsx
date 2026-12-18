@@ -10,6 +10,7 @@ import {
 } from "@/lib/portal-auth-methods";
 import { getWorkspaceEmailStatus } from "@/lib/email/config";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
+import { normalizePortalLoginTags } from "@/features/workspaces/portal-login-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,8 @@ export default async function PortalSettingsPage() {
         portalShowApplicationStatus:
           workspaceSettings.portalShowApplicationStatus,
         portalShowHiringTeam: workspaceSettings.portalShowHiringTeam,
+        portalLoginTagsEnabled: workspaceSettings.portalLoginTagsEnabled,
+        portalLoginTags: workspaceSettings.portalLoginTags,
       })
       .from(workspaceSettings)
       .where(eq(workspaceSettings.organizationId, organization.id))
@@ -58,6 +61,8 @@ export default async function PortalSettingsPage() {
       appUrl={getTryJobsPublicOrigin()}
       showApplicationStatus={row?.portalShowApplicationStatus ?? true}
       showHiringTeam={row?.portalShowHiringTeam ?? false}
+      loginTagsEnabled={row?.portalLoginTagsEnabled ?? true}
+      loginTags={normalizePortalLoginTags(row?.portalLoginTags)}
     />
   );
 }

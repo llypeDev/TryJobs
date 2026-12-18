@@ -6157,7 +6157,8 @@
       "playfulPositions": {
         "all": "Alle",
         "notSpecified": "Niet opgegeven",
-        "noMatches": "Geen open vacatures die aan deze filters voldoen."
+        "noMatches": "Geen open vacatures die aan deze filters voldoen.",
+        "noOpenPositions": "Er zijn nu geen open vacatures."
       },
       "careerGallery": {
         "label": "Fotogalerij"
@@ -9621,6 +9622,12 @@
         "save": "Opslaan"
       },
       "candidatePortalCard": {
+        "loginTagsTitle": "Show tags on the sign-in page",
+        "loginTagsDescription": "The small labels under your company name on the portal sign-in page.",
+        "loginTagsLabel": "Your tags",
+        "loginTagsPlaceholder": "Sales, Stores, Logistics",
+        "loginTagsHelp": "Up to 6, separated by commas. Leave empty to show the departments of your open jobs.",
+        "loginTagsSaved": "Sign-in page tags saved",
         "updateFailed": "Kon niet worden bijgewerkt.",
         "portalEnabled": "Kandidatenportaal ingeschakeld",
         "portalDisabled": "Kandidatenportaal uitgeschakeld",

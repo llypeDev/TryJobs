@@ -1635,14 +1635,14 @@
       "onsite": "Presencial",
       "jobName": "Título da vaga",
       "titleError": "Digite um título com pelo menos 3 caracteres para continuar.",
-      "titlePlaceholder": "Engenheiro(a) Full Stack sênior",
+      "titlePlaceholder": "Vendedor(a)",
       "department": "Departamento",
       "countryCode": "Código do país para busca",
       "region": "Estado ou região",
-      "regionPlaceholder": "Califórnia",
+      "regionPlaceholder": "Rio Grande do Sul",
       "location": "Localização",
       "locationHint": "Exibido na página pública da vaga.",
-      "locationPlaceholder": "Remoto, LATAM",
+      "locationPlaceholder": "Porto Alegre, RS",
       "employmentType": "Tipo de contratação",
       "workplaceType": "Modelo de trabalho",
       "eligibleCountries": "Países elegíveis para trabalho remoto",
@@ -1676,7 +1676,7 @@
       "keywords": "Palavras-chave",
       "keywordHint": "Usadas para combinar e pontuar candidatos. Não aparecem na página da vaga.",
       "addKeyword": "Adicionar palavra-chave",
-      "keywordPlaceholder": "react, remoto, fintech…",
+      "keywordPlaceholder": "vendas, atendimento, varejo…",
       "add": "Adicionar",
       "removeKeyword": "Remover {keyword}",
       "officeAddress": "Endereço do escritório",
@@ -2556,7 +2556,7 @@
       "title": "Editar entrevista",
       "description": "Atualize os detalhes, troque o entrevistador ou reagende.",
       "titleOptional": "Título (opcional)",
-      "titlePlaceholder": "ex.: Painel com a equipe de engenharia",
+      "titlePlaceholder": "ex.: Entrevista com a gerência da loja",
       "type": "Tipo de entrevista",
       "mode": "Formato da entrevista",
       "typeScreening": "Triagem",
@@ -3056,9 +3056,9 @@
         "fallbackOrgName": "Portal de carreiras",
         "fallbackTagline": "Entre para acompanhar suas candidaturas e conhecer as oportunidades abertas.",
         "fallbackDepartments": {
-          "engineering": "Engenharia",
-          "design": "Design",
-          "product": "Produto"
+          "engineering": "Vendas",
+          "design": "Atendimento",
+          "product": "Administrativo"
         },
         "unavailableTitle": "Portal do candidato indisponível",
         "unavailableBody": "Acesse a página de carreiras da empresa para a qual você se candidatou e abra o portal do candidato dela.",
@@ -3524,7 +3524,7 @@
         "firstName": "Nome",
         "lastName": "Sobrenome",
         "jobTitle": "Cargo",
-        "jobTitlePlaceholder": "Ex.: Gerente de engenharia",
+        "jobTitlePlaceholder": "Ex.: Analista de recrutamento",
         "phone": "Telefone",
         "location": "Localização",
         "bio": "Bio",
@@ -3544,7 +3544,7 @@
         "timezone": "Fuso horário",
         "capacity": "Capacidade (h/semana)",
         "specialties": "Especialidades",
-        "specialtiesPlaceholder": "Ex.: Sourcing técnico, executive search",
+        "specialtiesPlaceholder": "Ex.: Recrutamento para lojas, seleção em volume",
         "languages": "Idiomas",
         "languagesPlaceholder": "Ex.: Inglês, espanhol",
         "commaSeparated": "Separados por vírgula.",
@@ -3674,7 +3674,7 @@
           "addressHint": "Inclua cidade, estado e país para que a equipe de seleção possa avaliar sua candidatura.",
           "addressPlaceholder": "Cidade, estado, país",
           "headline": "Título profissional",
-          "headlinePlaceholder": "Engenheiro backend sênior",
+          "headlinePlaceholder": "Vendedor(a) com experiência em varejo",
           "requiredFields": "Campos obrigatórios"
         },
         "resume": {
@@ -3721,7 +3721,7 @@
           "degree": "Grau acadêmico",
           "degreePlaceholder": "Bacharelado",
           "field": "Área de estudo",
-          "fieldPlaceholder": "Ciência da computação",
+          "fieldPlaceholder": "Administração",
           "descriptionPlaceholder": "Conquistas, honrarias, TCC ou observações relevantes."
         },
         "experience": {
@@ -3730,7 +3730,7 @@
           "company": "Empresa",
           "companyPlaceholder": "Nome da empresa",
           "jobTitle": "Cargo",
-          "jobTitlePlaceholder": "Engenheiro de software sênior",
+          "jobTitlePlaceholder": "Operador(a) de caixa",
           "location": "Localização",
           "locationPlaceholder": "Remoto, São Paulo, Brasil",
           "current": "Trabalho aqui atualmente",
@@ -4743,7 +4743,7 @@
         "dialogDescription": "O candidato é avisado no portal e envia cada arquivo por lá. Você revisa os envios aqui.",
         "applicationLabel": "Candidatura",
         "documentsLabel": "Documentos",
-        "titlePlaceholder": "ex.: NDA assinado, Passaporte, Formulário fiscal",
+        "titlePlaceholder": "ex.: RG, CPF, comprovante de residência",
         "removeDocument": "Remover documento {number}",
         "instructionsPlaceholder": "Instruções (opcional)",
         "addAnother": "Adicionar outro",
@@ -4983,7 +4983,7 @@
         "unassigned": "Não atribuído",
         "schedule": "Agendar",
         "titleOptional": "Título (opcional)",
-        "titlePlaceholder": "ex.: Painel com a equipe de engenharia",
+        "titlePlaceholder": "ex.: Entrevista com a gerência da loja",
         "provider": "Videoconferência",
         "providers": {
           "auto": "Automático (primeiro conectado)",
@@ -5055,7 +5055,7 @@
         "scheduling": "Agendando…",
         "schedule": "Agendar",
         "titleOptional": "Título (opcional)",
-        "titlePlaceholder": "ex.: Painel com a equipe de engenharia",
+        "titlePlaceholder": "ex.: Entrevista com a gerência da loja",
         "provider": "Videoconferência",
         "providers": {
           "auto": "Automático (primeiro conectado)",
@@ -5275,7 +5275,7 @@
         "importGreenhouse": "Importar candidatos do Greenhouse",
         "workableCredentials": "Credenciais do Workable",
         "subdomain": "Subdomínio",
-        "subdomainPlaceholder": "ex.: acme",
+        "subdomainPlaceholder": "ex.: minhaempresa",
         "workableTokenLabel": "Token de acesso à API",
         "workableTokenPlaceholder": "Token gerado por administrador",
         "workableHelp": "Use um token gerado por administrador, com apenas o escopo <code>r_candidates</code>. O TryJobs lê perfis completos e nunca salva o token.",
@@ -6157,7 +6157,8 @@
       "playfulPositions": {
         "all": "Todas",
         "notSpecified": "Não especificado",
-        "noMatches": "Nenhuma vaga aberta corresponde a esses filtros."
+        "noMatches": "Nenhuma vaga aberta corresponde a esses filtros.",
+        "noOpenPositions": "Nenhuma vaga aberta no momento."
       },
       "careerGallery": {
         "label": "Galeria de fotos"
@@ -6504,7 +6505,7 @@
         "dropTitle": "Arraste um arquivo para cá ou clique para procurar",
         "dropHint": "PDF, DOCX ou imagem · até 25 MB",
         "nameLabel": "Nome de exibição",
-        "namePlaceholder": "Carta de oferta, Taylor Okafor",
+        "namePlaceholder": "Carta de oferta, Maria Silva",
         "categoryLabel": "Categoria",
         "noCategory": "Sem categoria",
         "associationLabel": "Associar a",
@@ -7784,7 +7785,7 @@
         "createDraft": "Criar proposta",
         "application": "Candidatura",
         "roleTitle": "Título da vaga",
-        "rolePlaceholder": "Engenheiro Frontend Sênior",
+        "rolePlaceholder": "Vendedor(a)",
         "attachDocuments": "Anexar documentos (opcional)",
         "searchDocuments": "Buscar documentos…",
         "searchDocumentsLabel": "Buscar documentos para anexar",
@@ -8527,7 +8528,7 @@
         "email": "E-mail",
         "emailHint": "O e-mail não pode ser alterado aqui.",
         "headline": "Título profissional",
-        "headlinePlaceholder": "ex.: Engenheiro de software sênior",
+        "headlinePlaceholder": "ex.: Vendedor(a)",
         "phone": "Telefone",
         "phonePlaceholder": "+55 11 00000-0000",
         "location": "Localização",
@@ -9555,15 +9556,15 @@
         "apply": "Candidatar-se",
         "sampleJobs": {
           "productDesigner": {
-            "title": "Designer de Produto Sênior",
-            "meta": "Design · Remoto"
+            "title": "Vendedor(a)",
+            "meta": "Vendas · Porto Alegre"
           },
           "backendEngineer": {
-            "title": "Engenheiro Back-end",
-            "meta": "Engenharia · Berlim"
+            "title": "Operador(a) de caixa",
+            "meta": "Lojas · São Paulo"
           },
           "talentPartner": {
-            "title": "Parceiro de Talentos",
+            "title": "Analista de recrutamento",
             "meta": "Pessoas · Híbrido"
           }
         }
@@ -9621,6 +9622,12 @@
         "save": "Salvar"
       },
       "candidatePortalCard": {
+        "loginTagsTitle": "Mostrar etiquetas na tela de login",
+        "loginTagsDescription": "As pequenas etiquetas abaixo do nome da empresa na tela de login do portal.",
+        "loginTagsLabel": "Suas etiquetas",
+        "loginTagsPlaceholder": "Vendas, Lojas, Logística",
+        "loginTagsHelp": "Até 6, separadas por vírgula. Deixe em branco para mostrar os departamentos das suas vagas abertas.",
+        "loginTagsSaved": "Etiquetas da tela de login salvas",
         "updateFailed": "Não foi possível atualizar.",
         "portalEnabled": "Portal do candidato ativado",
         "portalDisabled": "Portal do candidato desativado",
@@ -10118,7 +10125,7 @@
         "address": "Endereço",
         "addressPlaceholder": "Rua Exemplo, 123, São Paulo, Brasil",
         "contactEmail": "E-mail de contato",
-        "contactEmailPlaceholder": "privacidade@acme.com",
+        "contactEmailPlaceholder": "privacidade@empresa.com.br",
         "website": "Site",
         "jurisdiction": "Jurisdição",
         "selectJurisdiction": "Selecione a jurisdição",
@@ -10518,7 +10525,7 @@
         "accessScopeHelp": "Limite esta função às vagas, aos departamentos ou às regiões atribuídos. Filtros vazios significam acesso irrestrito.",
         "jobs": "Vagas",
         "departments": "Departamentos",
-        "departmentsPlaceholder": "Engenharia, Vendas",
+        "departmentsPlaceholder": "Vendas, Logística",
         "regions": "Regiões",
         "regionsPlaceholder": "Sul, Sudeste",
         "allMatchingJobs": "Todas as vagas correspondentes",
@@ -11263,7 +11270,7 @@
         "editTitle": "Editar requisição",
         "description": "Descreva a contratação de que você precisa. Depois de salvar, você pode enviá-la para aprovação.",
         "title": "Título do cargo",
-        "titlePlaceholder": "Por exemplo: Engenheiro(a) de backend sênior",
+        "titlePlaceholder": "Por exemplo: Vendedor(a)",
         "department": "Departamento",
         "location": "Local",
         "region": "Região",
@@ -12145,7 +12152,7 @@
               "notes": "Observações"
             },
             "placeholders": {
-              "title": "Proposta de engenheiro sênior",
+              "title": "Proposta de vendedor(a)",
               "equity": "ex.: 0,25% em opções"
             },
             "options": {
@@ -13224,12 +13231,12 @@
         "workspace": "Espaço de trabalho"
       },
       "samples": {
-        "jobTitle": "Engenheiro(a) frontend sênior",
+        "jobTitle": "Vendedor(a)",
         "stageName": "Entrevista técnica",
         "interviewDate": "Terça-feira, 8 de julho",
         "interviewTime": "10:00 (horário de Brasília)",
         "interviewLocation": "Chamada de vídeo",
-        "offerSalary": "$140.000 / ano",
+        "offerSalary": "R$ 8.000 / mês",
         "offerExpiry": "12 de julho de 2026",
         "senderName": "Seu nome"
       }
