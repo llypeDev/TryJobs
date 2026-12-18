@@ -18,6 +18,7 @@ import { WorkspaceInvitation, workspaceInvitationSubject } from "../src/template
 import { PortalMagicLinkEmail, portalMagicLinkSubject } from "../src/templates/PortalMagicLink";
 import { StaffMagicLinkEmail, staffMagicLinkSubject } from "../src/templates/StaffMagicLink";
 import { PortalPasswordResetEmail, portalPasswordResetSubject } from "../src/templates/PortalPasswordReset";
+import { PortalSignupEmail, portalSignupSubject } from "../src/templates/PortalSignup";
 import { VerifyEmail, getVerifyEmailSubject, verifyEmailSubject } from "../src/templates/VerifyEmail";
 import { SignatureInvitation, signatureInvitationSubject } from "../src/templates/SignatureInvitation";
 import { SignatureNotice } from "../src/templates/SignatureNotice";
@@ -49,7 +50,9 @@ for (const locale of emailLocales) {
     const portal = await render(<PortalMagicLinkEmail locale={locale} candidateName="Ava" loginUrl={verifyUrl} />);
     const staff = await render(<StaffMagicLinkEmail locale={locale} loginUrl={verifyUrl} />);
     const portalReset = await render(<PortalPasswordResetEmail locale={locale} candidateName="Ava" loginUrl={verifyUrl} />);
-    for (const html of [portal, staff, portalReset]) {
+    const portalSignup = await render(<PortalSignupEmail locale={locale} confirmUrl={verifyUrl} />);
+    assert.ok(!portalSignup.includes("portalSignup."));
+    for (const html of [portal, staff, portalReset, portalSignup]) {
       assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`));
       assert.ok(html.includes(verifyUrl));
       assert.ok(!html.includes("common.signIn"));
@@ -59,6 +62,7 @@ for (const locale of emailLocales) {
     assert.ok(portalMagicLinkSubject(locale));
     assert.ok(staffMagicLinkSubject(locale));
     assert.ok(portalPasswordResetSubject(locale));
+    assert.ok(portalSignupSubject(locale));
     const welcome = await render(<WelcomeEmail locale={locale} userName="Ava" workspaceName="Acme" dashboardUrl={verifyUrl} />);
     const invitation = await render(<WorkspaceInvitation locale={locale} inviteeName="Ava" inviterName="Sam" workspaceName="Acme" role="unknown-role" acceptUrl={verifyUrl} />);
     for (const html of [welcome, invitation]) {

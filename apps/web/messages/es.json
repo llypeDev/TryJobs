@@ -3096,6 +3096,19 @@
         "unavailable": "Este portal de candidato no está disponible."
       }
     },
+    "portalSignup": {
+      "page": {
+        "metadataTitle": "Create your account",
+        "title": "Create your account",
+        "titleExisting": "Set your password",
+        "description": "You are creating an account for {email}. This link works once.",
+        "descriptionExisting": "{email} already has a candidate profile here. Choose a password to open it. This link works once.",
+        "invalidLink": "This link is invalid, expired or already used. Request a new one from the sign-in page.",
+        "alreadyHasAccount": "{email} already has an account. Sign in, or reset your password from the sign-in page.",
+        "unavailable": "Creating an account isn't available on this portal.",
+        "backToLogin": "Back to sign in"
+      }
+    },
     "legalPage": {
       "notFound": {
         "title": "Página no encontrada",
@@ -8391,7 +8404,13 @@
         "passwordHint": "Al menos 10 caracteres.",
         "confirmPassword": "Confirmar la nueva contraseña",
         "saving": "Guardando…",
-        "setPasswordAndSignIn": "Establecer contraseña e iniciar sesión"
+        "setPasswordAndSignIn": "Establecer contraseña e iniciar sesión",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "password": "Password",
+        "confirmPasswordPlain": "Confirm password",
+        "createAccountAndSignIn": "Create account and sign in",
+        "creating": "Creating…"
       },
       "PortalDocumentRequestsCard": {
         "requestedDocuments": "Documentos solicitados",
@@ -8473,7 +8492,12 @@
         "passwordPlaceholder": "Tu contraseña",
         "showPassword": "Mostrar contraseña",
         "hidePassword": "Ocultar contraseña",
-        "magicHelp": "Te enviaremos un enlace por correo para iniciar sesión. Sin contraseña."
+        "magicHelp": "Te enviaremos un enlace por correo para iniciar sesión. Sin contraseña.",
+        "signupPrompt": "New here? <link>Create an account</link>",
+        "signupTitle": "Create your account",
+        "signupBody": "Enter your email and we'll send a link to confirm it. If you already applied with this email, the same link lets you set a password.",
+        "emailConfirmationLink": "Email me a confirmation link",
+        "signupSent": "If <b>{email}</b> can be registered, a confirmation link is on its way. It expires in 1 hour."
       },
       "portalPrivacyControls": {
         "title": "Tus datos",
@@ -10364,6 +10388,10 @@
           "passkey": {
             "title": "Claves de acceso",
             "description": "Los candidatos pueden añadir una clave de acceso (huella, rostro o PIN del dispositivo) desde su perfil después de iniciar sesión de otra forma."
+          },
+          "signup": {
+            "title": "Account creation (email)",
+            "description": "Candidates create their own account from the sign-in page, without applying first: they confirm their email address with a link and choose a password. Needs password sign-in and outgoing email."
           }
         },
         "disableWarning": {
@@ -10379,7 +10407,9 @@
           "magicLink": "El enlace mágico necesita correo saliente. Configúralo primero.",
           "google": "Google necesita credenciales OAuth. Configúralas primero.",
           "github": "GitHub necesita credenciales OAuth. Configúralas primero.",
-          "linkedin": "LinkedIn necesita credenciales OAuth. Configúralas primero."
+          "linkedin": "LinkedIn necesita credenciales OAuth. Configúralas primero.",
+          "signup": "Account creation needs outgoing email. Set it up first.",
+          "signupPassword": "Account creation needs password sign-in. Turn it on first."
         },
         "lastUsable": "Último método disponible: activa otro antes de desactivar este.",
         "couldNotUpdate": "No se pudo actualizar."
@@ -15117,7 +15147,12 @@
         "currentPasswordIncorrect": "Tu contraseña actual no es correcta.",
         "passwordUpdatedOtherDevices": "Contraseña actualizada. Se cerró la sesión en los demás dispositivos.",
         "setPasswordFirst": "Primero establece una contraseña.",
-        "passwordIncorrect": "Tu contraseña no es correcta."
+        "passwordIncorrect": "Tu contraseña no es correcta.",
+        "signupUnavailable": "Creating an account isn't available on this portal.",
+        "signupLinkInvalid": "This link is invalid, expired or already used. Request a new one from the sign-in page.",
+        "signupAlreadyHasAccount": "This email already has an account. Sign in or reset your password.",
+        "signupNameRequired": "Enter your first name.",
+        "signupFailed": "We couldn't create your account. Request a new link and try again."
       },
       "profile": {
         "unauthorized": "No autorizado.",

@@ -45,6 +45,14 @@
     "button": "Passwort zurücksetzen",
     "notice": "Du hast diesen Link nicht angefordert? Dann kannst du diese E-Mail ignorieren. Dein Passwort wurde nicht geändert."
   },
+  "portalSignup": {
+    "subject": "Confirm your email to create your account",
+    "preview": "Confirm your email to finish creating your account — the link expires in 1 hour.",
+    "heading": "Confirm your email",
+    "body": "Click below to confirm this address and choose your password. This link works once and expires in 1 hour.",
+    "button": "Confirm email",
+    "notice": "Didn't request this? You can safely ignore it. No account is created unless the link is used."
+  },
   "welcome": {
     "subject": "Willkommen bei TryJobs",
     "preview": "Willkommen bei {workspace}, {name}. Los geht’s.",

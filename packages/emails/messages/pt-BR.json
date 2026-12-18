@@ -45,6 +45,14 @@
     "button": "Redefinir senha",
     "notice": "Não solicitou este link? Você pode ignorar este e-mail. Sua senha não foi alterada."
   },
+  "portalSignup": {
+    "subject": "Confirme seu e-mail para criar sua conta",
+    "preview": "Confirme seu e-mail para concluir a criação da conta. O link expira em 1 hora.",
+    "heading": "Confirme seu e-mail",
+    "body": "Use o link abaixo para confirmar este endereço e escolher sua senha. Ele só pode ser usado uma vez e expira em 1 hora.",
+    "button": "Confirmar e-mail",
+    "notice": "Não solicitou este link? Você pode ignorar este e-mail. Nenhuma conta é criada enquanto o link não for usado."
+  },
   "welcome": {
     "subject": "Boas-vindas ao TryJobs",
     "preview": "Boas-vindas ao {workspace}, {name}. Vamos começar.",

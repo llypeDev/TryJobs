@@ -3096,6 +3096,19 @@
         "unavailable": "Este portal do candidato não está disponível."
       }
     },
+    "portalSignup": {
+      "page": {
+        "metadataTitle": "Crie sua conta",
+        "title": "Crie sua conta",
+        "titleExisting": "Defina sua senha",
+        "description": "Você está criando uma conta para {email}. Este link funciona apenas uma vez.",
+        "descriptionExisting": "{email} já tem um cadastro de candidato aqui. Escolha uma senha para acessá-lo. Este link funciona apenas uma vez.",
+        "invalidLink": "Este link é inválido, expirou ou já foi usado. Peça um novo na página de login.",
+        "alreadyHasAccount": "{email} já tem uma conta. Entre ou redefina sua senha na página de login.",
+        "unavailable": "A criação de conta não está disponível neste portal.",
+        "backToLogin": "Voltar para o login"
+      }
+    },
     "legalPage": {
       "notFound": {
         "title": "Página não encontrada",
@@ -8391,7 +8404,13 @@
         "passwordHint": "Pelo menos 10 caracteres.",
         "confirmPassword": "Confirmar nova senha",
         "saving": "Salvando…",
-        "setPasswordAndSignIn": "Definir senha e entrar"
+        "setPasswordAndSignIn": "Definir senha e entrar",
+        "firstName": "Nome",
+        "lastName": "Sobrenome",
+        "password": "Senha",
+        "confirmPasswordPlain": "Confirmar senha",
+        "createAccountAndSignIn": "Criar conta e entrar",
+        "creating": "Criando…"
       },
       "PortalDocumentRequestsCard": {
         "requestedDocuments": "Documentos solicitados",
@@ -8473,7 +8492,12 @@
         "passwordPlaceholder": "Sua senha",
         "showPassword": "Mostrar senha",
         "hidePassword": "Ocultar senha",
-        "magicHelp": "Enviaremos um link por e-mail para você entrar. Sem senha."
+        "magicHelp": "Enviaremos um link por e-mail para você entrar. Sem senha.",
+        "signupPrompt": "Primeira vez aqui? <link>Criar conta</link>",
+        "signupTitle": "Crie sua conta",
+        "signupBody": "Informe seu e-mail e enviaremos um link para confirmá-lo. Se você já se candidatou com este e-mail, o mesmo link permite definir uma senha.",
+        "emailConfirmationLink": "Enviar link de confirmação",
+        "signupSent": "Se <b>{email}</b> puder ser cadastrado, um link de confirmação está a caminho. Ele expira em 1 hora."
       },
       "portalPrivacyControls": {
         "title": "Seus dados",
@@ -10364,6 +10388,10 @@
           "passkey": {
             "title": "Chaves de acesso",
             "description": "Depois de entrar de outra forma, o candidato pode adicionar uma chave de acesso (impressão digital, rosto ou PIN do dispositivo) no perfil."
+          },
+          "signup": {
+            "title": "Criação de conta (e-mail)",
+            "description": "Os candidatos criam a própria conta na página de login, sem precisar se candidatar antes: confirmam o e-mail por um link e escolhem uma senha. Exige login com senha e e-mail de saída."
           }
         },
         "disableWarning": {
@@ -10379,7 +10407,9 @@
           "magicLink": "O link mágico precisa de e-mail de saída. Configure-o primeiro.",
           "google": "O Google precisa de credenciais OAuth. Configure-as primeiro.",
           "github": "O GitHub precisa de credenciais OAuth. Configure-as primeiro.",
-          "linkedin": "O LinkedIn precisa de credenciais OAuth. Configure-as primeiro."
+          "linkedin": "O LinkedIn precisa de credenciais OAuth. Configure-as primeiro.",
+          "signup": "A criação de conta precisa de e-mail de saída. Configure-o primeiro.",
+          "signupPassword": "A criação de conta precisa do login com senha. Ative-o primeiro."
         },
         "lastUsable": "Último método disponível: ative outro antes de desativar este.",
         "couldNotUpdate": "Não foi possível atualizar."
@@ -15117,7 +15147,12 @@
         "currentPasswordIncorrect": "Sua senha atual está incorreta.",
         "passwordUpdatedOtherDevices": "Senha atualizada. Você foi desconectado dos outros dispositivos.",
         "setPasswordFirst": "Defina uma senha primeiro.",
-        "passwordIncorrect": "Sua senha está incorreta."
+        "passwordIncorrect": "Sua senha está incorreta.",
+        "signupUnavailable": "A criação de conta não está disponível neste portal.",
+        "signupLinkInvalid": "Este link é inválido, expirou ou já foi usado. Peça um novo na página de login.",
+        "signupAlreadyHasAccount": "Este e-mail já tem uma conta. Entre ou redefina sua senha.",
+        "signupNameRequired": "Informe seu nome.",
+        "signupFailed": "Não foi possível criar sua conta. Peça um novo link e tente novamente."
       },
       "profile": {
         "unauthorized": "Não autorizado.",

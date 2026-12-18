@@ -35,6 +35,7 @@ export type PortalWorkspace = {
 export const PORTAL_SESSION_COOKIE = "tryjobs_portal_session";
 const SESSION_TTL_DAYS = 30;
 const MAGIC_LINK_TTL_MINUTES = 15;
+export const SIGNUP_LINK_TTL_MINUTES = 60;
 
 function hashToken(raw: string): string {
   return createHash("sha256").update(raw).digest("hex");
@@ -346,13 +347,77 @@ export async function findOrCreateCandidateByEmail(
   return created.id;
 }
 
+/**
+ * Account-creation links live in the magic-link table: both are emailed,
+ * single-use tokens bound to an address. The hash is domain-separated, so a
+ * signup token can never be redeemed as a sign-in link or the other way round.
+ * Issuing either kind revokes the address's earlier unused links.
+ */
+function hashSignupToken(raw: string): string {
+  return hashToken(`signup:${raw}`);
+}
+
 export async function createMagicLinkToken(
   workspaceId: string,
   email: string,
 ): Promise<string> {
   const raw = generateToken();
-  const tokenHash = hashToken(raw);
-  const expiresAt = new Date(Date.now() + MAGIC_LINK_TTL_MINUTES * 60_000);
+  await storeEmailLinkToken(workspaceId, email, hashToken(raw), MAGIC_LINK_TTL_MINUTES);
+  return raw;
+}
+
+export async function consumeMagicLinkToken(
+  rawToken: string,
+): Promise<{ email: string; workspaceId: string } | null> {
+  return consumeEmailLinkToken(hashToken(rawToken));
+}
+
+export async function createSignupToken(
+  workspaceId: string,
+  email: string,
+): Promise<string> {
+  const raw = generateToken();
+  await storeEmailLinkToken(workspaceId, email, hashSignupToken(raw), SIGNUP_LINK_TTL_MINUTES);
+  return raw;
+}
+
+/**
+ * Reads a signup token without using it up, so the confirmation page can show
+ * the right form and a candidate's typo never burns the link.
+ */
+export async function peekSignupToken(
+  rawToken: string,
+): Promise<{ email: string; workspaceId: string } | null> {
+  const [row] = await db
+    .select({
+      email: candidatePortalMagicLinks.email,
+      workspaceId: candidatePortalMagicLinks.workspaceId,
+    })
+    .from(candidatePortalMagicLinks)
+    .where(
+      and(
+        eq(candidatePortalMagicLinks.tokenHash, hashSignupToken(rawToken)),
+        isNull(candidatePortalMagicLinks.usedAt),
+        gt(candidatePortalMagicLinks.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+export async function consumeSignupToken(
+  rawToken: string,
+): Promise<{ email: string; workspaceId: string } | null> {
+  return consumeEmailLinkToken(hashSignupToken(rawToken));
+}
+
+async function storeEmailLinkToken(
+  workspaceId: string,
+  email: string,
+  tokenHash: string,
+  ttlMinutes: number,
+): Promise<void> {
+  const expiresAt = new Date(Date.now() + ttlMinutes * 60_000);
   await db
     .delete(candidatePortalMagicLinks)
     .where(
@@ -370,13 +435,11 @@ export async function createMagicLinkToken(
       tokenHash,
       expiresAt,
     });
-  return raw;
 }
 
-export async function consumeMagicLinkToken(
-  rawToken: string,
+async function consumeEmailLinkToken(
+  tokenHash: string,
 ): Promise<{ email: string; workspaceId: string } | null> {
-  const tokenHash = hashToken(rawToken);
   const now = new Date();
   const [row] = await db
     .select({

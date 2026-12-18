@@ -14,6 +14,7 @@ vi.mock("@/features/portal/auth-actions", () => ({
   loginPortalPasswordAction: vi.fn(),
   recoverPortalPasswordAction: vi.fn(),
   requestPortalPasswordResetEmailAction: vi.fn(),
+  requestPortalSignupAction: vi.fn(),
   redeemPortalAccessCodeAction: vi.fn(),
 }));
 
@@ -27,6 +28,7 @@ const none: PortalLoginMethods = {
   linkedin: false,
   passkey: false,
   accessCode: false,
+  signup: false,
   emailReset: false,
 };
 
@@ -88,6 +90,20 @@ describe("portal sign-in form controls per configuration", () => {
     const html = render({ passkey: true, linkedin: true, password: true, accessCode: true });
     expect(count(html, 'type="email"')).toBe(1);
     expect(html.indexOf("Sign in with a passkey")).toBeLessThan(html.indexOf('type="email"'));
+    expect(html).toContain("I have an access code");
+  });
+
+  it("account creation off: no create-account link, the set-up link stays", () => {
+    const html = render({ password: true });
+    expect(html).not.toContain("Create an account");
+    expect(html).toContain("Set up a password");
+  });
+
+  it("account creation on: a create-account link replaces the set-up link", () => {
+    const html = render({ password: true, signup: true, accessCode: true });
+    expect(html).toContain("New here?");
+    expect(html).toContain("Create an account");
+    expect(html).not.toContain("Set up a password");
     expect(html).toContain("I have an access code");
   });
 

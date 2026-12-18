@@ -11,6 +11,7 @@ import {
   loginPortalPasswordAction,
   recoverPortalPasswordAction,
   requestPortalPasswordResetEmailAction,
+  requestPortalSignupAction,
   redeemPortalAccessCodeAction,
 } from "@/features/portal/auth-actions";
 import {
@@ -53,6 +54,8 @@ export type PortalLoginMethods = {
   linkedin: boolean;
   passkey: boolean;
   accessCode: boolean;
+  /** Candidates may create their own account by confirming their email. */
+  signup: boolean;
   /** Email reset links need outgoing email. */
   emailReset: boolean;
 };
@@ -104,10 +107,20 @@ const primaryButtonClass =
   "flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--pine-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground";
 const wideButtonClass =
   "flex w-full items-center justify-center gap-2.5 rounded-xl border border-mist-border bg-card py-3 text-sm font-medium text-foreground transition-colors hover:bg-soft-kraft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+const signupLinkClass =
+  "font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm";
 const linkClass =
   "text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm";
 
-type View = "signin" | "register" | "recover" | "forgot" | "access" | "magic-sent";
+type View =
+  | "signin"
+  | "register"
+  | "signup"
+  | "recover"
+  | "forgot"
+  | "access"
+  | "magic-sent"
+  | "signup-sent";
 type EmailMode = "password" | "magic";
 type Pending = null | "password" | "magic" | "passkey" | "other" | PortalSocialProvider;
 
@@ -211,6 +224,17 @@ export function PortalLoginForm({ methods }: { methods: PortalLoginMethods }) {
     });
   }
 
+  function onSignup(e: React.SyntheticEvent<HTMLFormElement>) {
+    const get = formValues(e);
+    const address = get("email").trim();
+    run("other", async () => {
+      const r = await requestPortalSignupAction({ email: address });
+      if (!r.ok) return setError(r.error);
+      setSentTo(address);
+      setView("signup-sent");
+    });
+  }
+
   function onAccess(e: React.SyntheticEvent<HTMLFormElement>) {
     const get = formValues(e);
     run("other", async () => {
@@ -260,7 +284,7 @@ export function PortalLoginForm({ methods }: { methods: PortalLoginMethods }) {
     </p>
   ) : null;
 
-  if (view === "magic-sent") {
+  if (view === "magic-sent" || view === "signup-sent") {
     return (
       <div className="auth-card-enter space-y-4 text-center" role="status" aria-live="polite">
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-soft-kraft text-foreground" aria-hidden="true">
@@ -273,7 +297,7 @@ export function PortalLoginForm({ methods }: { methods: PortalLoginMethods }) {
           {t("checkInbox")}
         </h3>
         <p className="text-sm text-muted-foreground">
-          {t.rich("magicSent", {
+          {t.rich(view === "signup-sent" ? "signupSent" : "magicSent", {
             email: sentTo,
             b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
           })}
@@ -297,6 +321,28 @@ export function PortalLoginForm({ methods }: { methods: PortalLoginMethods }) {
               </button>
             ) : null}
           </div>
+        ) : null}
+
+        {view === "signup" ? (
+          <form onSubmit={onSignup} className="space-y-6" aria-busy={busy}>
+            <PanelHeading headingRef={headingRef} title={t("signupTitle")} body={t("signupBody")} />
+            <Field label={t("email")} id="portal-signup-email">
+              {(p) => (
+                <input
+                  {...p}
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  defaultValue={email}
+                  placeholder={t("emailPlaceholder")}
+                  className={fieldClass}
+                />
+              )}
+            </Field>
+            {alert}
+            <SubmitButton pending={busy} label={t("emailConfirmationLink")} busyLabel={t("sending")} />
+          </form>
         ) : null}
 
         {view === "recover" ? (
@@ -468,11 +514,14 @@ export function PortalLoginForm({ methods }: { methods: PortalLoginMethods }) {
                 </div>
                 {alert}
                 <SubmitButton pending={pending === "password"} disabled={busy} label={t("signIn")} busyLabel={t("signingIn")} />
-                <p className="text-center">
-                  <button type="button" className={linkClass} onClick={() => show("register")}>
-                    {t("setUpPassword")}
-                  </button>
-                </p>
+                {/* Creating an account also covers a first password, so it replaces this link. */}
+                {methods.signup ? null : (
+                  <p className="text-center">
+                    <button type="button" className={linkClass} onClick={() => show("register")}>
+                      {t("setUpPassword")}
+                    </button>
+                  </p>
+                )}
               </>
             ) : (
               <>
@@ -487,12 +536,27 @@ export function PortalLoginForm({ methods }: { methods: PortalLoginMethods }) {
 
       {!hasQuick && layout.email === null ? alert : null}
 
-      {layout.accessCode ? (
-        <p className="text-center">
-          <button type="button" className={linkClass} onClick={() => show("access")}>
-            {t("haveAccessCode")}
-          </button>
-        </p>
+      {methods.signup || layout.accessCode ? (
+        <div className="space-y-3 text-center">
+          {methods.signup ? (
+            <p className="text-sm text-muted-foreground">
+              {t.rich("signupPrompt", {
+                link: (chunks) => (
+                  <button type="button" className={signupLinkClass} onClick={() => show("signup")}>
+                    {chunks}
+                  </button>
+                ),
+              })}
+            </p>
+          ) : null}
+          {layout.accessCode ? (
+            <p>
+              <button type="button" className={linkClass} onClick={() => show("access")}>
+                {t("haveAccessCode")}
+              </button>
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

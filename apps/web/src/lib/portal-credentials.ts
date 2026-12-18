@@ -8,6 +8,7 @@ import {
   candidates,
   db,
 } from "@tryjobs/db";
+import type { EmailLocale } from "@tryjobs/config/email-locale";
 import { logAuditEvent } from "@/lib/audit-log";
 import {
   generateLongCode,
@@ -57,12 +58,65 @@ export async function findActiveCandidateByEmail(
   return row ?? null;
 }
 
+export type PortalSignupEmailState =
+  | { status: "new" }
+  /** The address belonged to a candidate who was removed; it stays reserved. */
+  | { status: "removed" }
+  | {
+      status: "existing";
+      candidate: {
+        id: string;
+        firstName: string;
+        preferredEmailLocale: string | null;
+      };
+      hasPassword: boolean;
+    };
+
+/**
+ * What creating an account for this address would mean: a new candidate, an
+ * existing one who still needs a password, or nothing (already registered or
+ * removed). Only ever shown to someone who proved they own the address.
+ */
+export async function resolvePortalSignupEmail(
+  workspaceId: string,
+  email: string,
+): Promise<PortalSignupEmailState> {
+  const [row] = await db
+    .select({
+      id: candidates.id,
+      firstName: candidates.firstName,
+      preferredEmailLocale: candidates.preferredEmailLocale,
+      deletedAt: candidates.deletedAt,
+    })
+    .from(candidates)
+    .where(
+      and(
+        eq(candidates.workspaceId, workspaceId),
+        eq(candidates.email, normalizeEmail(email)),
+      ),
+    )
+    .limit(1);
+  if (!row) return { status: "new" };
+  if (row.deletedAt) return { status: "removed" };
+  return {
+    status: "existing",
+    candidate: {
+      id: row.id,
+      firstName: row.firstName,
+      preferredEmailLocale: row.preferredEmailLocale,
+    },
+    hasPassword: await hasCandidatePassword(row.id),
+  };
+}
+
 /** Creates a brand-new candidate; returns null when the email is already taken. */
 export async function createPortalCandidate(input: {
   workspaceId: string;
   email: string;
   firstName: string;
   lastName: string;
+  /** The candidate's own language, when they are the one creating the record. */
+  preferredEmailLocale?: EmailLocale | null;
 }): Promise<string | null> {
   const email = normalizeEmail(input.email);
   const [existing] = await db
@@ -81,6 +135,7 @@ export async function createPortalCandidate(input: {
         email,
         firstName: input.firstName,
         lastName: input.lastName,
+        preferredEmailLocale: input.preferredEmailLocale ?? null,
       })
       .returning({ id: candidates.id });
     return created?.id ?? null;

@@ -3096,6 +3096,19 @@
         "unavailable": "Dit kandidatenportaal is niet beschikbaar."
       }
     },
+    "portalSignup": {
+      "page": {
+        "metadataTitle": "Create your account",
+        "title": "Create your account",
+        "titleExisting": "Set your password",
+        "description": "You are creating an account for {email}. This link works once.",
+        "descriptionExisting": "{email} already has a candidate profile here. Choose a password to open it. This link works once.",
+        "invalidLink": "This link is invalid, expired or already used. Request a new one from the sign-in page.",
+        "alreadyHasAccount": "{email} already has an account. Sign in, or reset your password from the sign-in page.",
+        "unavailable": "Creating an account isn't available on this portal.",
+        "backToLogin": "Back to sign in"
+      }
+    },
     "legalPage": {
       "notFound": {
         "title": "Pagina niet gevonden",
@@ -8391,7 +8404,13 @@
         "passwordHint": "Minimaal 10 tekens.",
         "confirmPassword": "Nieuw wachtwoord bevestigen",
         "saving": "Opslaan…",
-        "setPasswordAndSignIn": "Wachtwoord instellen en inloggen"
+        "setPasswordAndSignIn": "Wachtwoord instellen en inloggen",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "password": "Password",
+        "confirmPasswordPlain": "Confirm password",
+        "createAccountAndSignIn": "Create account and sign in",
+        "creating": "Creating…"
       },
       "PortalDocumentRequestsCard": {
         "requestedDocuments": "Gevraagde documenten",
@@ -8473,7 +8492,12 @@
         "passwordPlaceholder": "Je wachtwoord",
         "showPassword": "Wachtwoord tonen",
         "hidePassword": "Wachtwoord verbergen",
-        "magicHelp": "We sturen je een link per e-mail waarmee je inlogt. Geen wachtwoord nodig."
+        "magicHelp": "We sturen je een link per e-mail waarmee je inlogt. Geen wachtwoord nodig.",
+        "signupPrompt": "New here? <link>Create an account</link>",
+        "signupTitle": "Create your account",
+        "signupBody": "Enter your email and we'll send a link to confirm it. If you already applied with this email, the same link lets you set a password.",
+        "emailConfirmationLink": "Email me a confirmation link",
+        "signupSent": "If <b>{email}</b> can be registered, a confirmation link is on its way. It expires in 1 hour."
       },
       "portalPrivacyControls": {
         "title": "Je gegevens",
@@ -10364,6 +10388,10 @@
           "passkey": {
             "title": "Passkeys",
             "description": "Na het inloggen op een andere manier kunnen kandidaten via hun profiel een passkey toevoegen (vingerafdruk, gezicht of pincode van het apparaat)."
+          },
+          "signup": {
+            "title": "Account creation (email)",
+            "description": "Candidates create their own account from the sign-in page, without applying first: they confirm their email address with a link and choose a password. Needs password sign-in and outgoing email."
           }
         },
         "disableWarning": {
@@ -10379,7 +10407,9 @@
           "magicLink": "Magic link heeft uitgaande e-mail nodig. Stel dat eerst in.",
           "google": "Google heeft OAuth-gegevens nodig. Stel die eerst in.",
           "github": "GitHub heeft OAuth-gegevens nodig. Stel die eerst in.",
-          "linkedin": "LinkedIn heeft OAuth-gegevens nodig. Stel die eerst in."
+          "linkedin": "LinkedIn heeft OAuth-gegevens nodig. Stel die eerst in.",
+          "signup": "Account creation needs outgoing email. Set it up first.",
+          "signupPassword": "Account creation needs password sign-in. Turn it on first."
         },
         "lastUsable": "Dit is de laatste werkende methode. Schakel eerst een andere in voordat je deze uitzet.",
         "couldNotUpdate": "Kon niet bijwerken."
@@ -15117,7 +15147,12 @@
         "currentPasswordIncorrect": "Je huidige wachtwoord is onjuist.",
         "passwordUpdatedOtherDevices": "Wachtwoord bijgewerkt. Andere apparaten zijn uitgelogd.",
         "setPasswordFirst": "Stel eerst een wachtwoord in.",
-        "passwordIncorrect": "Je wachtwoord is onjuist."
+        "passwordIncorrect": "Je wachtwoord is onjuist.",
+        "signupUnavailable": "Creating an account isn't available on this portal.",
+        "signupLinkInvalid": "This link is invalid, expired or already used. Request a new one from the sign-in page.",
+        "signupAlreadyHasAccount": "This email already has an account. Sign in or reset your password.",
+        "signupNameRequired": "Enter your first name.",
+        "signupFailed": "We couldn't create your account. Request a new link and try again."
       },
       "profile": {
         "unauthorized": "Niet geautoriseerd.",

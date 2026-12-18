@@ -286,8 +286,9 @@ export function CandidatePortalCard({
   const tMethods = useTranslations("features.workspaces.portalAuthMethodsSection");
   const router = useRouter();
   // Only the methods that are on, in the order the section below lists them.
+  // Account creation is a way to get an account, not a way to sign in.
   const enabledMethodTitles = (Object.keys(authConfig) as (keyof PortalAuthConfig)[])
-    .filter((key) => authConfig[key])
+    .filter((key) => authConfig[key] && key !== "signup")
     .map((key) => tMethods(`methods.${key}.title`));
   const [optimisticEnabled, setOptimisticEnabled] = useState(enabled);
   const [optimisticStatus, setOptimisticStatus] = useState(

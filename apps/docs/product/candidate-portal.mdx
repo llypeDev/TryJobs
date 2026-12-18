@@ -32,14 +32,36 @@ data. It is optional and disabled until you enable it.
     | **GitHub OAuth** | For technical roles where GitHub accounts are common. |
     | **LinkedIn OAuth** | For roles where candidates are likely to have LinkedIn. |
     | **Passkey** | Candidates add a passkey from their profile after signing in. |
+    | **Account creation (email)** | Candidates create their own account from the sign-in page. Requires password sign-in and outbound email. Off by default. |
 
     At least one usable method must stay enabled. Passkeys cannot be the only
-    method because candidates register them after signing in. New installations
-    start with password and access codes.
+    method because candidates register them after signing in, and account
+    creation does not count as a sign-in method. New installations start with
+    password and access codes.
 
     Password setup requires proof of access first: a sign-in provider, magic
-    link, or recruiter-issued access or password setup link. Entering an email
-    alone cannot create an account that receives that address's future applications.
+    link, recruiter-issued access or password setup link, or the confirmation
+    link sent by account creation. Entering an email alone cannot create an
+    account that receives that address's future applications.
+  </Step>
+  <Step title="Decide whether candidates can create an account">
+    Without **Account creation (email)**, a candidate gets a portal account by
+    applying to a job, by signing in with Google, GitHub or LinkedIn, or from a
+    link a recruiter issues. Turn the option on to let people register before
+    they apply:
+
+    1. The candidate selects **Create an account** on the sign-in page and
+       enters their email address.
+    2. TryJobs emails a confirmation link that works once and expires in one
+       hour. The sign-in page answers the same way for every address, so it
+       cannot be used to find out who has applied.
+    3. The link opens a form for their name and a password. The candidate
+       record is created only when that form is submitted, and they are signed
+       in and shown their recovery codes.
+
+    An address that already applied keeps its candidate record: the same link
+    only asks for a password. An address that already has a password is sent
+    back to sign in, and a candidate you removed cannot register again.
   </Step>
   <Step title="Test the experience">
     Submit a test application from the career page, then open the portal at
@@ -132,6 +154,7 @@ workspace member auth. Register the portal-specific callbacks in each provider.
 | --- | --- | --- |
 | Portal shows blank page | Portal not enabled | Toggle on in Settings → Candidate portal |
 | Magic link email not received | Outbound email not configured | Configure sender in [email settings](/integrations/email) |
+| No **Create an account** link on the sign-in page | Account creation is off, or password sign-in or outbound email is missing | Turn on **Account creation (email)** in Settings → Candidate portal; it needs password sign-in and a working sender |
 | Google sign-in fails with `redirect_uri_mismatch` | Portal callback URI not registered | Register `${TRYJOBS_URL}/api/portal/auth/callback/google` in Google Cloud Console |
 | GitHub sign-in fails | Callback URI wrong | Register `${TRYJOBS_URL}/api/portal/auth/callback/github` |
 | Candidate sees "no applications" | Applied with a different email | Candidate must sign in with same email used to apply |
@@ -147,7 +170,7 @@ workspace member auth. Register the portal-specific callbacks in each provider.
     Configure retention, export, and deletion workflows.
   </Card>
   <Card title="Email" icon="envelope" href="/integrations/email">
-    Set up the sender identity for magic link emails.
+    Set up the sender identity for magic link and account confirmation emails.
   </Card>
   <Card title="Career page" icon="globe" href="/product/career-page">
     The public job board candidates apply from.
