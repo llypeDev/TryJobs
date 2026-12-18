@@ -22,6 +22,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 - **The Indeed feed follows Indeed's guide for recruiting systems.** It now names TryJobs as the publisher and your company as the source, sends the date of the job's last change, and keeps only the formatting Indeed supports in a description: numbered lists become bullets, italics become emphasis, and links and underlines keep their text. The feed address does not change.
 - **The Talent.com feed names its publisher and sends a category.** A job's department or sector is sent only when it is one of the categories Talent.com reads, such as Sales, IT or Logistics; common Portuguese and Spanish names are recognised.
 
+### Security
+
+- The container image now ships the patched BusyBox (1.38.0-r12 or later), which fixes CVE-2026-124747, a heap buffer overflow in BusyBox `wget`. TryJobs does not call `wget`, but the vulnerable package was inside the image. The image now also applies the security fixes Alpine has already published each time it is built, without waiting for a new Node.js base image. **What to do:** update to this version; nothing else changes.
+
 ## [0.9.1] - 2026-12-17
 
 This release finishes the switch to Portuguese on career sites: changing the site's language now changes the template's own headings and buttons too. There is no database migration. If you are updating from 0.8.0 or earlier, read the notes for 0.9.0 first: that release changes the default language, currency, pay period and time zone.
