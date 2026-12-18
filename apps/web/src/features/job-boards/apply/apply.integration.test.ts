@@ -73,10 +73,11 @@ describe.skipIf(!runPipelineIntegration)("applications made on a job site (datab
   const tag = randomUUID().slice(0, 8);
   const email = (name: string) => `${name}-${tag}@example.test`;
   let address = 0;
+  const previousEncryptionKey = process.env.AI_ENCRYPTION_KEY;
 
   beforeAll(async () => {
-    // Stored secrets need a key; CI provides one, a bare local run may not.
-    process.env.AI_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString("base64");
+    // Storing the Indeed secret needs a valid key, whatever the environment has.
+    process.env.AI_ENCRYPTION_KEY = "MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=";
     fx = await createPipelineFixture();
     mocks.requirePermission.mockResolvedValue({
       organization: { id: fx.workspaceId },
@@ -84,6 +85,8 @@ describe.skipIf(!runPipelineIntegration)("applications made on a job site (datab
     });
   });
   afterAll(async () => {
+    if (previousEncryptionKey === undefined) delete process.env.AI_ENCRYPTION_KEY;
+    else process.env.AI_ENCRYPTION_KEY = previousEncryptionKey;
     await fx?.cleanup();
   });
   beforeEach(async () => {
