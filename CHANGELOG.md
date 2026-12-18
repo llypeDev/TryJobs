@@ -13,9 +13,13 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-18
+
+This release lets candidates create their own portal account by confirming their email address, and takes applications made on Indeed and Talent.com without the candidate leaving those sites. All of it is off until you turn it on. It also brings the Indeed and Talent.com feeds in line with what those sites ask for, and ships the image with a patched BusyBox. One additive database migration (`0179`) runs automatically on start; take a backup first (`tryjobs backup`).
+
 ### Added
 
-- **Candidates can create their own portal account.** A new option, **Account creation (email)**, in **Settings → Candidate portal** adds a **Create an account** link to the portal sign-in page. The candidate enters an email address, receives a confirmation link that works once and expires in one hour, then chooses a name and password; the candidate record is created only at that last step. Someone who already applied with that address keeps their record and only sets a password. The sign-in page answers the same way for every address, so it cannot be used to find out who has applied, and a candidate you removed cannot register again. The option is off after updating and needs password sign-in and outgoing email. The texts are in English and Portuguese; Spanish, German, French and Dutch show them in English until they are translated. There is no database migration. **What to do:** turn it on if you want people to register before applying to a job.
+- **Candidates can create their own portal account.** A new option, **Account creation (email)**, in **Settings → Candidate portal** adds a **Create an account** link to the portal sign-in page. The candidate enters an email address, receives a confirmation link that works once and expires in one hour, then chooses a name and password; the candidate record is created only at that last step. Someone who already applied with that address keeps their record and only sets a password. The sign-in page answers the same way for every address, so it cannot be used to find out who has applied, and a candidate you removed cannot register again. The option is off after updating and needs password sign-in and outgoing email. The texts are in English and Portuguese; Spanish, German, French and Dutch show them in English until they are translated. This option needs no database migration. **What to do:** turn it on if you want people to register before applying to a job.
 - **Indeed Apply and Talent Apply.** Candidates can apply without leaving Indeed or Talent.com, and each application arrives in TryJobs with the resume, the answers to the job's questions and that site as its source. Both are off until you turn them on under **Settings → Integrations**, on the Indeed and Talent.com pages. Indeed Apply needs the API token and secret Indeed gives you after you sign its developer agreement; the secret is stored encrypted, and TryJobs refuses any application that Indeed did not sign with it. Candidates read your privacy text on the site, and tick your consent text when the workspace has legal pages. A job that requires an address, a photo, a headline, education, experience or a profile link keeps sending candidates to your career page. Talent.com does not sign what it sends, so those applications follow the limits of your public form but skip its CAPTCHA. TryJobs does not report hiring decisions back to Indeed, and Indeed reviews each integration before approving it. See [Job sites](https://docs.tryjobs.dev/integrations/job-feeds). **Database:** one migration adds five columns to `job_board_settings`.
 
 ### Changed
@@ -1271,7 +1275,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.10.0
 [0.9.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.9.1
 [0.9.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.9.0
 [0.8.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.8.0
