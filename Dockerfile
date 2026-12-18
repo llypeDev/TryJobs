@@ -46,6 +46,10 @@ ENV NODE_ENV=production \
     UPLOADS_DIR=/data/uploads \
     TRYJOBS_SERVER_PATH=/app/apps/web/server.js
 WORKDIR /app
+# Alpine publishes security fixes before node:22-alpine is rebuilt with them.
+# Take the fixes already in the package repositories, so a patched BusyBox or
+# OpenSSL does not wait for the next base image.
+RUN apk upgrade --no-cache
 # The runtime only executes the bundled Node server. Removing npm keeps the
 # base image's package tree out of the production artifact and avoids shipping
 # a second, independently managed dependency tree.
