@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SecretInput } from "@/components/ui/secret-input";
 import type { StatusPillTone } from "@/components/ui/status-pill";
 import { Switch } from "@/components/ui/switch";
 import type { JobFeedExclusion } from "@/features/job-feeds/build";
@@ -19,8 +20,15 @@ import { IntegrationHeader } from "@/features/workspaces/IntegrationDetailShell"
 import { toast } from "@/lib/notification-island/toast";
 import { copyText } from "@/lib/utils";
 
-import { saveJobBoardSettingsAction } from "./actions";
-import { getJobBoard, jobBoardStatus, type JobBoardField, type JobBoardId, type JobBoardStatus } from "./catalog";
+import { saveJobBoardApplyAction, saveJobBoardSettingsAction } from "./actions";
+import {
+  getJobBoard,
+  jobBoardStatus,
+  type JobBoardApplyKind,
+  type JobBoardField,
+  type JobBoardId,
+  type JobBoardStatus,
+} from "./catalog";
 import type { JobBoardPanelData } from "./data";
 import { jobBoardLogo } from "./JobBoardLogo";
 
@@ -248,6 +256,19 @@ export function JobBoardPanel({
         </Card>
       ) : null}
 
+      {board.apply && data.apply ? (
+        <JobBoardApplyCard
+          boardId={board.id}
+          kind={board.apply}
+          name={name}
+          feedOn={enabled}
+          settings={data.settings}
+          apply={data.apply}
+          openJobs={data.openJobs}
+          canEdit={canEdit}
+        />
+      ) : null}
+
       {board.mode === "manual" ? (
         <Card className="gap-0 p-0">
           <div className="space-y-1 px-6 py-5">
@@ -311,5 +332,143 @@ export function JobBoardPanel({
         </Card>
       ) : null}
     </div>
+  );
+}
+
+/** "Apply on the site": Indeed Apply (token and secret) or Talent Apply. */
+function JobBoardApplyCard({
+  boardId,
+  kind,
+  name,
+  feedOn,
+  settings,
+  apply,
+  openJobs,
+  canEdit,
+}: {
+  boardId: JobBoardId;
+  kind: JobBoardApplyKind;
+  name: string;
+  feedOn: boolean;
+  settings: JobBoardPanelData["settings"];
+  apply: NonNullable<JobBoardPanelData["apply"]>;
+  openJobs: number;
+  canEdit: boolean;
+}) {
+  const t = useTranslations("features.jobBoards.apply");
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [clientId, setClientId] = useState(settings.applyClientId ?? "");
+  const [secret, setSecret] = useState("");
+  const [incomplete, setIncomplete] = useState(false);
+  const on = settings.applyEnabled;
+  const usesCredentials = kind === "indeed";
+
+  function save(nextOn: boolean) {
+    const missing = nextOn && usesCredentials && (!clientId.trim() || !(secret.trim() || settings.applyHasSecret));
+    setIncomplete(missing);
+    if (missing) {
+      document.getElementById(clientId.trim() ? "job-board-apply-secret" : "job-board-apply-client-id")?.focus();
+      return;
+    }
+    startTransition(async () => {
+      const result = await saveJobBoardApplyAction({ board: boardId, enabled: nextOn, clientId, secret });
+      if (!result.ok) {
+        toast.error(result.error ?? t("saveFailed"));
+        return;
+      }
+      setSecret("");
+      toast.success(nextOn === on ? t("saved") : nextOn ? t("turnedOn", { name }) : t("turnedOff", { name }));
+      router.refresh();
+    });
+  }
+
+  return (
+    <Card className="gap-4 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-1">
+          <h2 className="text-title font-semibold text-near-ink">{t(`title.${kind}`)}</h2>
+          <p className="text-sm text-soft-ink">{t(`description.${kind}`)}</p>
+        </div>
+        {canEdit ? (
+          <label className="flex h-9 items-center gap-2 rounded-[var(--radius-btn)] border border-mist-border bg-pure-snow px-3 text-sm">
+            <Switch
+              checked={on}
+              disabled={pending}
+              onCheckedChange={(next) => save(next)}
+              aria-label={t("switchLabel", { name })}
+            />
+            <span className="text-muted-foreground">{on ? t("on") : t("off")}</span>
+          </label>
+        ) : null}
+      </div>
+
+      {canEdit && usesCredentials ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            save(on);
+          }}
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="job-board-apply-client-id">{t("clientId.label")}</Label>
+              <Input
+                id="job-board-apply-client-id"
+                value={clientId}
+                onChange={(event) => {
+                  setClientId(event.target.value);
+                  setIncomplete(false);
+                }}
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={incomplete && !clientId.trim()}
+                aria-describedby="job-board-apply-client-id-hint"
+              />
+              <p id="job-board-apply-client-id-hint" className="text-xs text-soft-ink">
+                {t("clientId.hint")}
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="job-board-apply-secret">{t("secret.label")}</Label>
+              <SecretInput
+                id="job-board-apply-secret"
+                value={secret}
+                onChange={(event) => {
+                  setSecret(event.target.value);
+                  setIncomplete(false);
+                }}
+                placeholder={settings.applyHasSecret ? "••••••••••••" : undefined}
+                aria-invalid={incomplete && Boolean(clientId.trim())}
+                aria-describedby="job-board-apply-secret-hint"
+              />
+              <p id="job-board-apply-secret-hint" className="text-xs text-soft-ink">
+                {settings.applyHasSecret ? t("secret.stored") : t("secret.hint")}
+              </p>
+            </div>
+          </div>
+          {incomplete ? (
+            <p role="alert" className="mt-3 text-xs text-destructive">
+              {t("credentialsRequired")}
+            </p>
+          ) : null}
+          <div className="mt-5 flex justify-end">
+            <Button type="submit" disabled={pending}>
+              {t("save")}
+            </Button>
+          </div>
+        </form>
+      ) : null}
+
+      <div className="space-y-2 border-t border-hairline pt-4 text-sm text-soft-ink">
+        {on && !feedOn ? <p className="font-medium text-near-ink">{t("needsFeed", { name })}</p> : null}
+        <p>{t("eligible", { eligible: apply.eligible, total: openJobs, name })}</p>
+        <p>{t(`limits.${kind}`, { name })}</p>
+        <p>{t("privacy", { name })}</p>
+        <p className="break-all">
+          {t("postUrl", { name })} <code className="font-mono text-xs text-near-ink">{apply.postUrl}</code>
+        </p>
+      </div>
+    </Card>
   );
 }

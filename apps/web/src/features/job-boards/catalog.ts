@@ -53,7 +53,14 @@ export type JobBoardDefinition = {
   actionUrl: string;
   /** The site's own instructions, when it publishes them. */
   docsUrl?: string;
+  /**
+   * Candidates can apply without leaving the site, which then posts each
+   * application to TryJobs: Indeed Apply (signed with a secret) or Talent Apply.
+   */
+  apply?: "indeed" | "talent";
 };
+
+export type JobBoardApplyKind = NonNullable<JobBoardDefinition["apply"]>;
 
 export const JOB_BOARDS: readonly JobBoardDefinition[] = [
   {
@@ -86,6 +93,7 @@ export const JOB_BOARDS: readonly JobBoardDefinition[] = [
     note: "indeed",
     actionUrl: "https://www.indeed.com/help/employers/contact/form",
     docsUrl: "https://docs.indeed.com/job-sync-xml/xml-feed",
+    apply: "indeed",
   },
   {
     id: "catho",
@@ -137,6 +145,7 @@ export const JOB_BOARDS: readonly JobBoardDefinition[] = [
     note: "talentcom",
     actionUrl: "https://www.talent.com/integrations",
     docsUrl: "https://www.talent.com/integrations",
+    apply: "talent",
   },
   {
     id: "careerjet",
@@ -225,7 +234,35 @@ export type JobBoardSettings = {
   accountUrl: string | null;
   lastReadAt: Date | null;
   lastReadBy: string | null;
+  /** Candidates apply on the site (Indeed Apply, Talent Apply). */
+  applyEnabled: boolean;
+  /** The site's public id for this integration (Indeed Apply API token). */
+  applyClientId: string | null;
+  /** A signing secret is stored. The secret itself never leaves the server. */
+  applyHasSecret: boolean;
 };
+
+/** Path that takes applications made on a job site. */
+export function jobBoardApplyPath(board: JobBoardId, workspaceSlug: string): string {
+  return `/api/job-boards/${board}/apply/${encodeURIComponent(workspaceSlug)}`;
+}
+
+/** Path of the form (the job's questions) a job site shows when candidates apply there. */
+export function jobBoardQuestionsPath(board: JobBoardId, workspaceSlug: string, jobId: string, version: string): string {
+  return `${jobBoardApplyPath(board, workspaceSlug)}/questions/${encodeURIComponent(jobId)}?v=${encodeURIComponent(version)}`;
+}
+
+/**
+ * Whether a site's feed can carry "apply on the site" data: the feed and the
+ * option are on, and the site's credentials, when it uses them, are stored.
+ */
+export function jobBoardApplyReady(
+  board: Pick<JobBoardDefinition, "apply">,
+  settings: Pick<JobBoardSettings, "enabled" | "applyEnabled" | "applyClientId" | "applyHasSecret">,
+): boolean {
+  if (!board.apply || !settings.enabled || !settings.applyEnabled) return false;
+  return board.apply === "talent" || Boolean(settings.applyClientId && settings.applyHasSecret);
+}
 
 /**
  * What the card and the panel say about a site. `waiting` is a feed that is on

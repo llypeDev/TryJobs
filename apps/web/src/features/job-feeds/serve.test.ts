@@ -8,12 +8,14 @@ const m = vi.hoisted(() => ({
   rateLimit: vi.fn(),
   boardSettings: vi.fn(),
   recordRead: vi.fn(),
+  applyContext: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("./data", () => ({ loadJobFeed: m.loadJobFeed }));
 vi.mock("@/features/job-boards/data", () => ({
   getJobBoardSettings: m.boardSettings,
+  jobBoardApplyContext: m.applyContext,
   recordJobBoardRead: m.recordRead,
 }));
 vi.mock("@/lib/public-workspace", () => ({ getPublicWorkspaceSlug: m.rootSlug }));
@@ -50,6 +52,9 @@ const BOARD_ON = {
   accountUrl: null,
   lastReadAt: null,
   lastReadBy: null,
+  applyEnabled: false,
+  applyClientId: null,
+  applyHasSecret: false,
 };
 
 describe("serveJobFeed", () => {
@@ -57,6 +62,7 @@ describe("serveJobFeed", () => {
     vi.clearAllMocks();
     m.rateLimit.mockResolvedValue({ limit: 60, remaining: 59, resetAt: Date.now() + 60_000 });
     m.rootSlug.mockResolvedValue("acme");
+    m.applyContext.mockReturnValue(null);
   });
 
   it("is a public path (no staff session needed)", () => {
@@ -123,5 +129,14 @@ describe("serveJobFeed", () => {
       null,
     );
     expect(again.status).toBe(304);
+  });
+
+  it("gives a site's feed where that site sends the applications made on it", async () => {
+    m.loadJobFeed.mockResolvedValue(loaded(false));
+    m.boardSettings.mockResolvedValue({ talentcom: BOARD_ON });
+    const apply = { clientId: null, postUrl: "https://h.test/apply", questionsUrl: () => "https://h.test/questions" };
+    m.applyContext.mockReturnValue(apply);
+    expect((await serveJobFeed(new Request("https://h.test/feeds/talentcom.xml"), "talentcom.xml", null)).status).toBe(200);
+    expect(m.applyContext).toHaveBeenCalledWith(expect.objectContaining({ id: "talentcom", apply: "talent" }), BOARD_ON, "acme");
   });
 });

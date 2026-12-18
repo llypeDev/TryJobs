@@ -11505,7 +11505,7 @@
       "howTitle": "How it works",
       "notes": {
         "linkedin": "LinkedIn only reads feeds from companies and partners it approves. If your company has LinkedIn Recruiter or Job Slots, ask your account manager to set up the feed. Otherwise, write to LL-BD@linkedin.com with your average number of open jobs, your countries and the feed address. Basic listings are free, but LinkedIn may not show all of them without promotion.",
-        "indeed": "Ask Indeed to read the feed through its support form, signed in with your employer account. Indeed reviews each feed and can refuse it. Since March 2026, Indeed only shows feed jobs for free when the recruiting system has no Indeed Apply integration. TryJobs has none.",
+        "indeed": "Ask Indeed to read the feed through its support form, signed in with your employer account. Indeed reviews each feed and can refuse it. Since March 2026, Indeed only shows feed jobs for free when the recruiting system has no Indeed Apply integration. Until you set up Indeed Apply below, that is your case. Before turning it on, agree the terms with Indeed.",
         "google": "Free. TryJobs already publishes each open job with the structured data Google asks for.",
         "jooble": "Jooble reads the feed at least once a day and only lists jobs published or updated in the last 45 days. Its plans are paid, and free listings exist only in some countries.",
         "adzuna": "Adzuna takes feeds through its contact form: choose the option to send a feed. It doesn’t publish its format or prices for every country, so confirm both in the reply.",
@@ -11585,7 +11585,43 @@
       "linkCopied": "Tracked link copied",
       "sitemapTitle": "Sitemap address",
       "sitemapCopied": "Sitemap address copied",
-      "fieldRequired": "Fill this in to turn the site on."
+      "fieldRequired": "Fill this in to turn the site on.",
+      "apply": {
+        "title": {
+          "indeed": "Indeed Apply",
+          "talent": "Talent Apply"
+        },
+        "description": {
+          "indeed": "Candidates apply without leaving Indeed. Indeed sends each application to TryJobs with the resume and the answers to the job’s questions, signed with your API secret. Indeed gives you the API token and the secret in its Partner Console after you sign its developer agreement.",
+          "talent": "Candidates apply without leaving Talent.com, which sends each application to TryJobs with the resume and the answers to the job’s questions. Ask Talent.com to enable Talent Apply for your feed."
+        },
+        "switchLabel": "Take applications made on {name}",
+        "on": "On",
+        "off": "Off",
+        "clientId": {
+          "label": "API token (client ID)",
+          "hint": "From Indeed’s Partner Console. It goes in the feed with every job."
+        },
+        "secret": {
+          "label": "API secret",
+          "hint": "Proves that an application really comes from Indeed. Stored encrypted and never shown again.",
+          "stored": "A secret is stored. Leave this blank to keep it."
+        },
+        "credentialsRequired": "Add the API token and the API secret first.",
+        "save": "Save",
+        "saved": "Details saved",
+        "saveFailed": "Couldn’t save the details.",
+        "turnedOn": "Applications on {name} turned on",
+        "turnedOff": "Applications on {name} turned off",
+        "needsFeed": "Turn {name} on at the top of this page for this to take effect.",
+        "eligible": "{total, plural, one {{eligible} of # open job can take applications on {name}.} other {{eligible} of # open jobs can take applications on {name}.}}",
+        "limits": {
+          "indeed": "A job that requires an address, a photo, a headline, education, experience or a profile link sends candidates to your career page instead, because {name} cannot ask for those. So does a job whose title has more than 50 characters.",
+          "talent": "A job that requires an address, a photo, a headline, education, experience or a profile link sends candidates to your career page instead, because {name} cannot ask for those. {name} does not sign what it sends, so these applications follow the limits of your public form but skip its CAPTCHA."
+        },
+        "privacy": "Candidates read your privacy text on {name} before applying, and their agreement is recorded with the application.",
+        "postUrl": "{name} sends applications to this address, which is already in the feed:"
+      }
     },
     "evaluationText": {
       "heldRole": "Held the position: {title}",
@@ -15860,7 +15896,9 @@
         "invalidAccountUrl": "Enter an address that starts with https://.",
         "contactEmailRequired": "Add the contact email before turning this site on.",
         "companyIdRequired": "Add the company ID before turning this site on.",
-        "invalidInput": "These details aren’t valid."
+        "invalidInput": "These details aren’t valid.",
+        "applyCredentialsRequired": "Add the API token and the API secret before turning this on.",
+        "applyNoEncryption": "This installation has no encryption key, so the secret cannot be stored. Set BETTER_AUTH_SECRET or AI_ENCRYPTION_KEY first."
       }
     },
     "errors": {
