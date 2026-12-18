@@ -11475,7 +11475,7 @@
       "howTitle": "Comment ça marche",
       "notes": {
         "linkedin": "LinkedIn ne lit que les flux des entreprises et partenaires qu’il approuve. Si votre entreprise a LinkedIn Recruiter ou des Job Slots, demandez à votre gestionnaire de compte de configurer le flux. Sinon, écrivez à LL-BD@linkedin.com avec votre nombre moyen d’offres ouvertes, vos pays et l’adresse du flux. Les annonces de base sont gratuites, mais LinkedIn peut ne pas toutes les afficher sans promotion.",
-        "indeed": "Demandez à Indeed de lire le flux via son formulaire d’assistance, avec votre compte employeur. Indeed examine chaque flux et peut le refuser. Depuis mars 2026, il n’affiche gratuitement les offres d’un flux que si l’outil de recrutement n’a pas d’intégration Indeed Apply. TryJobs n’en a pas.",
+        "indeed": "Demandez à Indeed de lire le flux via son formulaire d’assistance, avec votre compte employeur. Indeed examine chaque flux et peut le refuser. Depuis mars 2026, il n’affiche gratuitement les offres d’un flux que si l’outil de recrutement n’a pas d’intégration Indeed Apply. Tant que vous n’avez pas configuré Indeed Apply ci-dessous, c’est votre cas. Avant de l’activer, convenez des conditions avec Indeed.",
         "google": "Gratuit. TryJobs publie déjà chaque offre ouverte avec les données structurées demandées par Google.",
         "jooble": "Jooble lit le flux au moins une fois par jour et n’affiche que les offres publiées ou mises à jour au cours des 45 derniers jours. Ses formules sont payantes, et la publication gratuite n’existe que dans certains pays.",
         "adzuna": "Adzuna reçoit les flux via son formulaire de contact : choisissez l’option d’envoi d’un flux. Il ne publie ni son format ni ses prix pour tous les pays, confirmez-les dans la réponse.",
@@ -11555,7 +11555,43 @@
       "linkCopied": "Lien suivi copié",
       "sitemapTitle": "Adresse du sitemap",
       "sitemapCopied": "Adresse du sitemap copiée",
-      "fieldRequired": "Remplissez ce champ pour activer le site."
+      "fieldRequired": "Remplissez ce champ pour activer le site.",
+      "apply": {
+        "title": {
+          "indeed": "Indeed Apply",
+          "talent": "Talent Apply"
+        },
+        "description": {
+          "indeed": "Les candidats postulent sans quitter Indeed. Indeed envoie chaque candidature à TryJobs avec le CV et les réponses aux questions de l’offre, signée avec votre secret d’API. Indeed vous fournit le jeton et le secret dans sa Partner Console après la signature de son accord développeur.",
+          "talent": "Les candidats postulent sans quitter Talent.com, qui envoie chaque candidature à TryJobs avec le CV et les réponses aux questions de l’offre. Demandez à Talent.com d’activer Talent Apply pour votre flux."
+        },
+        "switchLabel": "Recevoir les candidatures faites sur {name}",
+        "on": "Activé",
+        "off": "Désactivé",
+        "clientId": {
+          "label": "Jeton d’API (client ID)",
+          "hint": "Dans la Partner Console d’Indeed. Il est envoyé dans le flux avec chaque offre."
+        },
+        "secret": {
+          "label": "Secret d’API",
+          "hint": "Prouve qu’une candidature vient bien d’Indeed. Il est stocké chiffré et n’est plus jamais affiché.",
+          "stored": "Un secret est enregistré. Laissez ce champ vide pour le conserver."
+        },
+        "credentialsRequired": "Ajoutez d’abord le jeton et le secret d’API.",
+        "save": "Enregistrer",
+        "saved": "Informations enregistrées",
+        "saveFailed": "Impossible d’enregistrer les informations.",
+        "turnedOn": "Candidatures sur {name} activées",
+        "turnedOff": "Candidatures sur {name} désactivées",
+        "needsFeed": "Activez {name} en haut de cette page pour que cela prenne effet.",
+        "eligible": "{total, plural, one {{eligible} sur # offre ouverte peut recevoir des candidatures sur {name}.} other {{eligible} sur # offres ouvertes peuvent recevoir des candidatures sur {name}.}}",
+        "limits": {
+          "indeed": "Une offre qui exige une adresse, une photo, un titre, une formation, une expérience ou un lien de profil renvoie les candidats vers votre page carrières, car {name} ne peut pas demander ces informations. Il en va de même pour une offre dont le titre dépasse 50 caractères.",
+          "talent": "Une offre qui exige une adresse, une photo, un titre, une formation, une expérience ou un lien de profil renvoie les candidats vers votre page carrières, car {name} ne peut pas demander ces informations. {name} ne signe pas ce qu’il envoie : ces candidatures suivent donc les limites de votre formulaire public, sans passer par son CAPTCHA."
+        },
+        "privacy": "Les candidats lisent votre texte de confidentialité sur {name} avant de postuler, et leur accord est enregistré avec la candidature.",
+        "postUrl": "{name} envoie les candidatures à cette adresse, déjà présente dans le flux :"
+      }
     },
     "evaluationText": {
       "heldRole": "Held the position: {title}",
@@ -15825,7 +15861,9 @@
         "invalidAccountUrl": "Saisissez une adresse commençant par https://.",
         "contactEmailRequired": "Ajoutez l’e-mail de contact avant d’activer ce site.",
         "companyIdRequired": "Ajoutez l’ID de l’entreprise avant d’activer ce site.",
-        "invalidInput": "Ces informations ne sont pas valides."
+        "invalidInput": "Ces informations ne sont pas valides.",
+        "applyCredentialsRequired": "Ajoutez le jeton et le secret d’API avant d’activer cette option.",
+        "applyNoEncryption": "Cette installation n’a pas de clé de chiffrement : le secret ne peut pas être stocké. Définissez d’abord BETTER_AUTH_SECRET ou AI_ENCRYPTION_KEY."
       }
     },
     "errors": {

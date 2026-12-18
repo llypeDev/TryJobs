@@ -4,8 +4,16 @@ import { and, desc, eq } from "drizzle-orm";
 
 import { db, jobRequisitions, jobs, organization, workspaceSettings } from "@tryjobs/db";
 
+import { resolveApplicationConsentText } from "@/features/applications/consent";
 import { normalizeCareerPageConfig } from "@/features/career-page/config";
 import { formatCompensation } from "@/features/career-page/job/jobMeta";
+import {
+  boardApplyBlocker,
+  boardApplyQuestionsVersion,
+  boardFieldMode,
+  type BoardApplyPrivacy,
+} from "@/features/job-boards/apply/questions";
+import { normalizeJobApplicationConfig } from "@/features/jobs/config";
 import { publicJobVisibilityConditions } from "@/features/jobs/visibility";
 import { renderedContentSections } from "@/features/jobs/serialize";
 import { requisitionReference } from "@/features/requisitions/shared";
@@ -36,12 +44,31 @@ export async function getJobFeedSettings(workspaceId: string): Promise<JobFeedSe
   };
 }
 
+/**
+ * The privacy text shown where candidates apply on a job site, in the career
+ * site's language: the workspace's consent box when it has legal pages, the
+ * default notice otherwise. The same text is recorded as the consent.
+ */
+export function boardApplyPrivacy(input: {
+  legalConfigured: boolean | null | undefined;
+  consentCheckboxText: string | null | undefined;
+  locale: string | null | undefined;
+}): BoardApplyPrivacy {
+  return {
+    consentRequired: input.legalConfigured === true,
+    text: resolveApplicationConsentText(input),
+    agreeLabel: translatorFor(input.locale, "features.applications.applyForm.questions")("agree"),
+  };
+}
+
 function toFeedJob(
   row: typeof jobs.$inferSelect,
   requisitionNumber: number | null,
+  privacy: BoardApplyPrivacy,
 ): FeedJob {
   const strings = (value: unknown) =>
     Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+  const form = normalizeJobApplicationConfig(row.applicationConfig);
   return {
     id: row.id,
     slug: row.slug,
@@ -71,6 +98,14 @@ function toFeedJob(
     validThrough: row.validThrough,
     includeInJobFeeds: row.includeInJobFeeds,
     requisitionReference: requisitionNumber == null ? null : requisitionReference(requisitionNumber),
+    apply: boardApplyBlocker(form)
+      ? null
+      : {
+          phone: boardFieldMode(form.sections.personal.phone.visibility),
+          coverLetter: boardFieldMode(form.sections.details.coverLetter.visibility),
+          resume: boardFieldMode(form.sections.profile.resume.visibility),
+          questionsVersion: boardApplyQuestionsVersion(form, privacy),
+        },
   };
 }
 
@@ -100,6 +135,8 @@ export async function loadJobFeed(workspaceSlug: string): Promise<LoadedJobFeed 
       settingsUpdatedAt: workspaceSettings.updatedAt,
       enabled: workspaceSettings.jobFeedsEnabled,
       contactEmail: workspaceSettings.jobFeedContactEmail,
+      legalConfigured: workspaceSettings.legalConfigured,
+      consentCheckboxText: workspaceSettings.consentCheckboxText,
     })
     .from(organization)
     .leftJoin(workspaceSettings, eq(workspaceSettings.organizationId, organization.id))
@@ -124,7 +161,8 @@ export async function loadJobFeed(workspaceSlug: string): Promise<LoadedJobFeed 
     enabled: Boolean(workspace.enabled),
     contactEmail: workspace.contactEmail ?? null,
   };
-  const feedJobs = rows.map((row) => toFeedJob(row.job, row.requisitionNumber));
+  const privacy = boardApplyPrivacy({ ...workspace, locale });
+  const feedJobs = rows.map((row) => toFeedJob(row.job, row.requisitionNumber, privacy));
   const lastModified = rows.reduce<Date | null>(
     (latest, row) => (!latest || row.job.updatedAt > latest ? row.job.updatedAt : latest),
     workspace.settingsUpdatedAt ?? null,
@@ -141,6 +179,7 @@ export async function loadJobFeed(workspaceSlug: string): Promise<LoadedJobFeed 
       jobUrl: links.jobUrl,
       contactEmail: settings.contactEmail,
       linkedinCompanyId: null,
+      publisherUrl: getTryJobsPublicOrigin().replace(/\/$/, ""),
       labels: { requirements: tBody("requirements"), benefits: tBody("benefits") },
       compensation: (job) => formatCompensation(job, locale, tMeta),
     },

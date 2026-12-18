@@ -8,13 +8,15 @@ import { MIN_DESCRIPTION_LENGTH } from "./limits";
  *
  * - `generic`: the Indeed-style XML (`<source><publisher>…<job>…`) most job
  *   aggregators without a published format of their own accept.
- * - `indeed`: Indeed's Job Sync XML for a direct employer: no publisher
- *   elements, ISO 8601 dates and every element in every job, blank or not.
+ * - `indeed`: Indeed's Job Sync XML as an applicant tracking system sends it:
+ *   publisher and `sourcename`, ISO 8601 dates, every element in every job,
+ *   blank or not, and `indeed-apply-data` when Indeed Apply is on.
  * - `linkedin`: LinkedIn's job XML feed (partnerJobId, applyUrl,
  *   workplaceTypes…), per the LinkedIn "XML feeds development guide".
  * - `jooble`: Jooble's "XML Feed Specifications" (`<jobs><job id>`, link, name,
  *   region, DD.MM.YYYY dates).
- * - `talent`: Talent.com's employer feed (dateposted, isremote, nested salary).
+ * - `talent`: Talent.com's feed (dateposted, isremote, nested salary, its own
+ *   category list) and `talent-apply-data` when Talent Apply is on.
  *
  * Every text value goes into CDATA, so job content can never break the XML.
  * Only what the public career page already shows reaches a feed.
@@ -65,6 +67,29 @@ export type FeedJob = {
   includeInJobFeeds: boolean;
   /** REQ-0001 when the job was created from a requisition. */
   requisitionReference: string | null;
+  /**
+   * How this job's form looks on a site where candidates apply without leaving
+   * it, or null when the job requires something those sites cannot ask for.
+   */
+  apply: FeedJobApply | null;
+};
+
+export type FeedApplyField = "required" | "optional" | "hidden";
+
+export type FeedJobApply = {
+  phone: FeedApplyField;
+  coverLetter: FeedApplyField;
+  resume: FeedApplyField;
+  /** Changes with the job's questions, so a site reads a changed form at once. */
+  questionsVersion: string;
+};
+
+/** Where a site sends applications made on it (Indeed Apply, Talent Apply). */
+export type FeedApplyContext = {
+  /** The site's public id for this integration (Indeed Apply API token); null when the site has none. */
+  clientId: string | null;
+  postUrl: string;
+  questionsUrl: (job: Pick<FeedJob, "id">, version: string) => string;
 };
 
 export type JobFeedContext = {
@@ -84,8 +109,18 @@ export type JobFeedContext = {
   compensation: (job: FeedJob) => string | null;
   /** `utm_source` added to job URLs (null keeps the plain URL). */
   utmSource: string | null;
+  /** Address of this TryJobs, sent as the publisher's site to Indeed and Talent.com. */
+  publisherUrl?: string | null;
+  /** Set when candidates can apply on the site this feed is for. */
+  apply?: FeedApplyContext | null;
   now: Date;
 };
+
+/** The applicant tracking system behind the feed, as Indeed and Talent.com ask for it. */
+const PUBLISHER_NAME = "TryJobs";
+
+/** Indeed's limit for the job title, company and location inside `indeed-apply-data`. */
+const INDEED_APPLY_MAX_TEXT = 50;
 
 /** LinkedIn's limit for `partnerJobId`. */
 const LINKEDIN_MAX_PARTNER_JOB_ID = 40;
@@ -198,6 +233,19 @@ export function sanitizeForIndeed(html: string): string {
     allowedTags: ["p", "br", "ul", "ol", "li", "b", "strong", "i", "em", "u", "h2", "h3", "h4", "a"],
     allowedAttributes: { a: ["href"] },
     allowedSchemes: ["http", "https", "mailto"],
+  }).trim();
+}
+
+/**
+ * The tags Indeed documents for `description`: b, strong, em, br, p, ul, li and
+ * headings. Numbered lists become bullets, italics become emphasis, and links
+ * and underlines keep their text.
+ */
+export function sanitizeForIndeedSync(html: string): string {
+  return sanitizeHtml(html, {
+    allowedTags: ["p", "br", "ul", "li", "b", "strong", "em", "h1", "h2", "h3", "h4", "h5", "h6"],
+    allowedAttributes: {},
+    transformTags: { ol: "ul", i: "em" },
   }).trim();
 }
 
@@ -325,6 +373,16 @@ export function jobFeedExclusion(job: FeedJob, format: JobFeedFormat, labels: Jo
   return null;
 }
 
+/**
+ * Whether candidates can apply to this job on the site a feed is for: the job
+ * asks for nothing the site cannot collect and, on Indeed, its title fits the
+ * limit of Indeed Apply. A job the feed leaves out is not counted here.
+ */
+export function feedJobTakesApply(job: Pick<FeedJob, "apply" | "title">, format: JobFeedFormat): boolean {
+  if (!job.apply) return false;
+  return format !== "indeed" || job.title.trim().length <= INDEED_APPLY_MAX_TEXT;
+}
+
 // ── Feed builders ───────────────────────────────────────────────────────────
 
 const XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -387,21 +445,50 @@ const INDEED_REMOTE_TYPE: Record<FeedJob["workplaceType"], string | null> = {
   onsite: null,
 };
 
+/**
+ * `indeed-apply-data`: the settings of Indeed Apply for one job, URL-encoded
+ * and never empty (docs.indeed.com/indeed-apply/add-indeed-apply). Left out
+ * when the job cannot take applications on Indeed, or when its title is longer
+ * than Indeed allows there: the title must match `<title>`, so it cannot be cut.
+ */
+function indeedApplyData(job: FeedJob, ctx: JobFeedContext, location: FeedLocation, url: string): string {
+  const apply = ctx.apply;
+  if (!apply?.clientId || !job.apply || !feedJobTakesApply(job, "indeed")) return "";
+  const place = location.display ?? [location.city, location.state, location.country].filter(Boolean).join(", ");
+  const params = new URLSearchParams({
+    "indeed-apply-apiToken": apply.clientId,
+    "indeed-apply-jobTitle": job.title.trim(),
+    "indeed-apply-jobId": job.id,
+    "indeed-apply-jobCompanyName": ctx.companyName.trim().slice(0, INDEED_APPLY_MAX_TEXT),
+    "indeed-apply-jobLocation": (place || "Remote").slice(0, INDEED_APPLY_MAX_TEXT),
+    "indeed-apply-jobUrl": url,
+    "indeed-apply-postUrl": apply.postUrl,
+    "indeed-apply-questions": apply.questionsUrl(job, job.apply.questionsVersion),
+    "indeed-apply-name": "firstlastname",
+    "indeed-apply-phone": job.apply.phone,
+    "indeed-apply-coverletter": job.apply.coverLetter,
+    "indeed-apply-resume": job.apply.resume,
+  });
+  return `<indeed-apply-data>${cdata(params.toString())}</indeed-apply-data>`;
+}
+
 function indeedJob(job: FeedJob, ctx: JobFeedContext): string {
   const location = feedLocation(job);
+  const url = trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource, { source: "Indeed" });
   return [
     "<job>",
     requiredElement("title", job.title),
     requiredElement("date", isoSeconds(job.publishedAt ?? job.createdAt)),
     requiredElement("referencenumber", job.id),
     requiredElement("requisitionid", job.requisitionReference ?? job.id),
-    requiredElement("url", trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource, { source: "Indeed" })),
+    requiredElement("url", url),
     requiredElement("company", ctx.companyName),
+    requiredElement("sourcename", ctx.companyName),
     requiredElement("city", location.city),
     requiredElement("state", location.state),
     requiredElement("country", location.country),
     requiredElement("email", ctx.contactEmail),
-    requiredElement("description", sanitizeForIndeed(composeFeedDescription(job, ctx.labels))),
+    requiredElement("description", sanitizeForIndeedSync(composeFeedDescription(job, ctx.labels))),
     requiredElement("salary", ctx.compensation(job)),
     requiredElement("education", job.education),
     requiredElement("jobtype", INDEED_JOB_TYPE[job.employmentType]),
@@ -409,14 +496,23 @@ function indeedJob(job: FeedJob, ctx: JobFeedContext): string {
     requiredElement("experience", job.experienceLevel),
     requiredElement("expirationdate", job.validThrough?.toISOString().slice(0, 10)),
     requiredElement("remotetype", INDEED_REMOTE_TYPE[job.workplaceType]),
+    requiredElement("lastactivitydate", isoSeconds(job.updatedAt)),
+    indeedApplyData(job, ctx, location, url),
     "</job>",
   ].join("");
 }
 
-/** Indeed Job Sync XML for a direct employer (docs.indeed.com/job-sync-xml/xml-feed). */
+/** Indeed Job Sync XML (docs.indeed.com/job-sync-xml/xml-feed). */
 export function buildIndeedFeed(jobs: FeedJob[], ctx: JobFeedContext): string {
   const included = jobs.filter((job) => !jobFeedExclusion(job, "indeed", ctx.labels));
-  return `${XML_HEADER}<source>${included.map((job) => indeedJob(job, ctx)).join("")}</source>\n`;
+  return (
+    XML_HEADER +
+    "<source>" +
+    element("publisher", PUBLISHER_NAME) +
+    element("publisherurl", ctx.publisherUrl) +
+    included.map((job) => indeedJob(job, ctx)).join("") +
+    "</source>\n"
+  );
 }
 
 /** DD.MM.YYYY in UTC, the date format of Jooble feeds. */
@@ -486,6 +582,75 @@ function talentSalary(job: FeedJob): string {
   return `<salary>${element("salary_max", job.salaryMax)}${element("salary_min", job.salaryMin)}${element("salary_currency", currency)}${element("period", period)}${element("type", "BASE_SALARY")}</salary>`;
 }
 
+/** The only categories Talent.com reads (talent.com/integrations, "Job Categories section"). */
+const TALENT_CATEGORIES = [
+  "Accounting", "Administration", "Agriculture", "Arts", "Computer", "Construction", "Consulting",
+  "Customer Service", "Education", "Engineering", "Finance", "Food Industry", "Healthcare", "Hospitality",
+  "Human Resources", "Insurance", "IT", "Legal", "Logistics", "Manufacturing", "Marketing", "Media",
+  "Multimedia", "Nursing", "Physicians", "Sales", "Scientific", "Security", "Services", "Skilled Labor",
+  "Social Care", "Telecommunications", "Training", "Transportation", "Travel", "Retail", "Warehouse",
+] as const;
+
+/** Common department names in Portuguese and Spanish for the same categories. */
+const TALENT_CATEGORY_ALIASES: Record<string, (typeof TALENT_CATEGORIES)[number]> = {
+  contabilidade: "Accounting", contabilidad: "Accounting",
+  administracao: "Administration", administrativo: "Administration", administracion: "Administration",
+  agricultura: "Agriculture", agronegocio: "Agriculture",
+  artes: "Arts",
+  construcao: "Construction", construccion: "Construction", obras: "Construction",
+  consultoria: "Consulting",
+  atendimento: "Customer Service", "atendimento ao cliente": "Customer Service", "atencion al cliente": "Customer Service", sac: "Customer Service",
+  educacao: "Education", educacion: "Education", ensino: "Education",
+  engenharia: "Engineering", ingenieria: "Engineering",
+  financeiro: "Finance", financas: "Finance", finanzas: "Finance",
+  alimentacao: "Food Industry", alimentos: "Food Industry",
+  saude: "Healthcare", salud: "Healthcare",
+  hotelaria: "Hospitality", hospitalidade: "Hospitality", hosteleria: "Hospitality",
+  "recursos humanos": "Human Resources", rh: "Human Resources", rrhh: "Human Resources", "gente e gestao": "Human Resources",
+  seguros: "Insurance",
+  ti: "IT", tecnologia: "IT", "tecnologia da informacao": "IT", informatica: "IT",
+  juridico: "Legal", legal: "Legal",
+  logistica: "Logistics",
+  producao: "Manufacturing", manufatura: "Manufacturing", industria: "Manufacturing", fabrica: "Manufacturing",
+  marketing: "Marketing",
+  midia: "Media", comunicacao: "Media",
+  enfermagem: "Nursing", enfermeria: "Nursing",
+  vendas: "Sales", comercial: "Sales", ventas: "Sales",
+  seguranca: "Security", seguridad: "Security",
+  servicos: "Services", servicios: "Services",
+  telecomunicacoes: "Telecommunications", telecomunicaciones: "Telecommunications",
+  treinamento: "Training", capacitacion: "Training",
+  transporte: "Transportation", transportes: "Transportation",
+  turismo: "Travel", viagens: "Travel",
+  varejo: "Retail", loja: "Retail", lojas: "Retail",
+  estoque: "Warehouse", deposito: "Warehouse", armazem: "Warehouse", almoxarifado: "Warehouse",
+};
+
+/** The Talent.com category for a job's department or sector, or null when none fits. */
+export function talentCategory(...names: (string | null | undefined)[]): string | null {
+  for (const name of names) {
+    const key = (name ?? "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+    if (!key) continue;
+    const exact = TALENT_CATEGORIES.find((category) => category.toLowerCase() === key);
+    if (exact) return exact;
+    if (TALENT_CATEGORY_ALIASES[key]) return TALENT_CATEGORY_ALIASES[key];
+  }
+  return null;
+}
+
+/** `talent-apply-data`: where Talent.com sends applications and reads the form, URL-encoded. */
+function talentApplyData(job: FeedJob, ctx: JobFeedContext): string {
+  if (!ctx.apply || !job.apply) return "";
+  const data =
+    `talent-apply-posturl=${encodeURIComponent(ctx.apply.postUrl)}` +
+    `&talent-apply-questions=${encodeURIComponent(ctx.apply.questionsUrl(job, job.apply.questionsVersion))}`;
+  return `<talent-apply-data>${cdata(data)}</talent-apply-data>`;
+}
+
 function talentJob(job: FeedJob, ctx: JobFeedContext): string {
   const location = feedLocation(job);
   return [
@@ -502,7 +667,9 @@ function talentJob(job: FeedJob, ctx: JobFeedContext): string {
     element("description", sanitizeForIndeed(composeFeedDescription(job, ctx.labels))),
     talentSalary(job),
     element("jobtype", TALENT_JOB_TYPE[job.employmentType]),
+    element("category", talentCategory(job.department, job.sector)),
     element("isremote", job.workplaceType === "remote" ? "yes" : "no"),
+    talentApplyData(job, ctx),
     "</job>",
   ].join("");
 }
@@ -513,6 +680,8 @@ export function buildTalentFeed(jobs: FeedJob[], ctx: JobFeedContext): string {
   return (
     XML_HEADER +
     "<source>" +
+    element("publisher", PUBLISHER_NAME) +
+    element("publisherurl", ctx.publisherUrl) +
     element("lastbuilddate", isoSeconds(ctx.now)) +
     included.map((job) => talentJob(job, ctx)).join("") +
     "</source>\n"

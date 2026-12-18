@@ -11,6 +11,24 @@ export async function readJsonBody(
   request: Request,
   maxBytes: number,
 ): Promise<unknown | null> {
+  const bytes = await readBodyBytes(request, maxBytes);
+  if (bytes == null) return null;
+  try {
+    return JSON.parse(bytes.toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Read a request body as bytes with the same hard byte cap, for callers that
+ * need it exactly as sent (a signature covers the raw body). Returns null when
+ * there is no body or it cannot be read.
+ */
+export async function readBodyBytes(
+  request: Request,
+  maxBytes: number,
+): Promise<Buffer | null> {
   const declared = request.headers.get("content-length");
   if (declared && /^\d+$/.test(declared) && Number(declared) > maxBytes) {
     throw tooLarge();
@@ -37,11 +55,7 @@ export async function readJsonBody(
     return null;
   }
 
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    return null;
-  }
+  return Buffer.concat(chunks);
 }
 
 function tooLarge() {

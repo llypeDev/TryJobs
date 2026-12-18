@@ -10,8 +10,10 @@ import { requirePermission } from "@/features/workspaces/permissions-server";
 import { issueText } from "@/i18n/error-text";
 import { getTranslations } from "@/i18n/server";
 import { logAuditEvent } from "@/lib/audit-log";
+import { encryptSecret, isEncryptionConfigured } from "@/lib/crypto";
 
 import { getJobBoard, type JobBoardField } from "./catalog";
+import { getJobBoardSettings } from "./data";
 
 export type JobBoardSettingsResult = { ok: boolean; error?: string };
 
@@ -103,6 +105,75 @@ export async function saveJobBoardSettingsAction(input: {
       hasContactEmail: Boolean(set.contactEmail),
       hasCompanyId: Boolean(set.companyId),
       hasAccountUrl: Boolean(set.accountUrl),
+    },
+  });
+
+  revalidatePath("/settings/integrations");
+  revalidatePath(`/settings/integrations/${board.id}`);
+  return { ok: true };
+}
+
+const applySchema = z.object({
+  enabled: z.boolean(),
+  clientId: z.string().trim().max(200),
+  secret: z.string().trim().max(500),
+});
+
+/**
+ * Turn "apply on the site" on or off for a job site (Indeed Apply, Talent
+ * Apply) and store its credentials. A blank secret keeps the stored one, which
+ * is never sent back to the browser.
+ */
+export async function saveJobBoardApplyAction(input: {
+  board: string;
+  enabled: boolean;
+  clientId: string;
+  secret: string;
+}): Promise<JobBoardSettingsResult> {
+  assertNotDemo();
+  const context = await requirePermission("integrations:manage");
+  const t = await getTranslations("server.jobBoards.actions");
+  const board = getJobBoard(input.board);
+  const parsed = applySchema.safeParse(input);
+  if (!board?.apply || !parsed.success) return { ok: false, error: t("invalidInput") };
+
+  const workspaceId = context.organization.id;
+  const current = (await getJobBoardSettings(workspaceId))[board.id];
+  const usesCredentials = board.apply === "indeed";
+  const clientId = usesCredentials ? parsed.data.clientId || null : null;
+  const newSecret = usesCredentials ? parsed.data.secret : "";
+  if (newSecret && !isEncryptionConfigured()) return { ok: false, error: t("applyNoEncryption") };
+  if (parsed.data.enabled && usesCredentials && (!clientId || !(newSecret || current.applyHasSecret))) {
+    return { ok: false, error: t("applyCredentialsRequired") };
+  }
+
+  const encrypted = newSecret ? encryptSecret(newSecret) : null;
+  const set = {
+    applyEnabled: parsed.data.enabled,
+    applyClientId: clientId,
+    ...(encrypted
+      ? { applySecretCiphertext: encrypted.ciphertext, applySecretIv: encrypted.iv, applySecretTag: encrypted.tag }
+      : {}),
+    updatedAt: new Date(),
+  };
+  await db
+    .insert(jobBoardSettings)
+    // A first row keeps what the site already had (the contact email may come from the generic feed).
+    .values({ workspaceId, board: board.id, enabled: current.enabled, contactEmail: current.contactEmail, ...set })
+    .onConflictDoUpdate({ target: [jobBoardSettings.workspaceId, jobBoardSettings.board], set });
+
+  await logAuditEvent({
+    workspaceId,
+    actorId: context.user.id,
+    actorEmail: context.user.email,
+    action: "integrations.job_board_apply_updated",
+    resourceType: "workspace",
+    resourceId: workspaceId,
+    metadata: {
+      board: board.id,
+      enabled: parsed.data.enabled,
+      hasClientId: Boolean(clientId),
+      secretChanged: Boolean(encrypted),
     },
   });
 

@@ -32,6 +32,10 @@ export const PUBLIC_PATHS = [
   "/api/webhooks",
   "/api/public",
   "/api/v1",
+  // Job sites post the applications made on them and read each job's form
+  // here (Indeed Apply, Talent Apply). Indeed's requests are verified by
+  // signature in the route; a redirect to /login would lose the application.
+  "/api/job-boards",
   // SCIM authenticates with its workspace-scoped bearer token in the route;
   // never redirect an IdP to the browser login page.
   "/api/scim",

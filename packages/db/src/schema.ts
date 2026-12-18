@@ -1168,6 +1168,15 @@ export const jobBoardSettings = pgTable(
     lastReadAt: timestamp("last_read_at", { withTimezone: true }),
     // Name of the crawler that last read the feed ("JoobleBot").
     lastReadBy: text("last_read_by"),
+    // Candidates apply on the site itself (Indeed Apply, Talent Apply) and the
+    // site posts each application to TryJobs.
+    applyEnabled: boolean("apply_enabled").default(false).notNull(),
+    // The site's public id for this integration (Indeed Apply API token).
+    applyClientId: text("apply_client_id"),
+    // The shared secret that signs each application (AES-256-GCM, as other stored secrets).
+    applySecretCiphertext: text("apply_secret_ciphertext"),
+    applySecretIv: text("apply_secret_iv"),
+    applySecretTag: text("apply_secret_tag"),
     ...timestamps(),
   },
   (table) => [

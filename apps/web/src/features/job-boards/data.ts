@@ -1,16 +1,27 @@
 import "server-only";
 
-import { eq, isNull, lt, or } from "drizzle-orm";
+import { and, eq, isNull, lt, or } from "drizzle-orm";
 
+import { decryptSecret } from "@/lib/crypto";
 import { db, jobBoardSettings, organization, workspaceSettings } from "@tryjobs/db";
 
-import { jobFeedPath, summarizeJobFeed, trackedJobUrl } from "@/features/job-feeds/build";
+import {
+  feedJobTakesApply,
+  jobFeedExclusion,
+  jobFeedPath,
+  summarizeJobFeed,
+  trackedJobUrl,
+  type FeedApplyContext,
+} from "@/features/job-feeds/build";
 import { loadJobFeed } from "@/features/job-feeds/data";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { getPublicBoardBase } from "@/lib/public-urls";
 
 import {
   JOB_BOARDS,
+  jobBoardApplyPath,
+  jobBoardApplyReady,
+  jobBoardQuestionsPath,
   type JobBoardDefinition,
   type JobBoardId,
   type JobBoardSettings,
@@ -26,6 +37,9 @@ const EMPTY: JobBoardSettings = {
   accountUrl: null,
   lastReadAt: null,
   lastReadBy: null,
+  applyEnabled: false,
+  applyClientId: null,
+  applyHasSecret: false,
 };
 
 /**
@@ -54,8 +68,21 @@ export async function getJobBoardSettings(
     JOB_BOARDS.map((board) => {
       const row = stored.get(board.id);
       if (row) {
-        const { enabled, contactEmail, companyId, accountUrl, lastReadAt, lastReadBy } = row;
-        return [board.id, { enabled, contactEmail, companyId, accountUrl, lastReadAt, lastReadBy }];
+        const { enabled, contactEmail, companyId, accountUrl, lastReadAt, lastReadBy, applyEnabled, applyClientId } = row;
+        return [
+          board.id,
+          {
+            enabled,
+            contactEmail,
+            companyId,
+            accountUrl,
+            lastReadAt,
+            lastReadBy,
+            applyEnabled,
+            applyClientId,
+            applyHasSecret: Boolean(row.applySecretCiphertext && row.applySecretIv && row.applySecretTag),
+          },
+        ];
       }
       const fromLegacy =
         board.id === "linkedin"
@@ -82,6 +109,47 @@ export async function detachLinkedInFromGenericFeed(workspaceId: string, executo
       companyId: linkedin.companyId,
     })
     .onConflictDoNothing();
+}
+
+/**
+ * The secret a site signs its applications with (Indeed Apply API secret), or
+ * null when none is stored or it cannot be read with the current key.
+ */
+export async function getJobBoardApplySecret(workspaceId: string, board: JobBoardId): Promise<string | null> {
+  const [row] = await db
+    .select({
+      ciphertext: jobBoardSettings.applySecretCiphertext,
+      iv: jobBoardSettings.applySecretIv,
+      tag: jobBoardSettings.applySecretTag,
+    })
+    .from(jobBoardSettings)
+    .where(and(eq(jobBoardSettings.workspaceId, workspaceId), eq(jobBoardSettings.board, board)))
+    .limit(1);
+  if (!row?.ciphertext || !row.iv || !row.tag) return null;
+  try {
+    return decryptSecret({ ciphertext: row.ciphertext, iv: row.iv, tag: row.tag });
+  } catch (error) {
+    console.error("[job-boards] could not read the stored apply secret", { board, error });
+    return null;
+  }
+}
+
+/**
+ * What a site's feed needs to offer "apply on the site", or null when that is
+ * off for this workspace.
+ */
+export function jobBoardApplyContext(
+  board: JobBoardDefinition,
+  settings: JobBoardSettings,
+  workspaceSlug: string,
+): FeedApplyContext | null {
+  if (!jobBoardApplyReady(board, settings)) return null;
+  const origin = getTryJobsPublicOrigin().replace(/\/$/, "");
+  return {
+    clientId: settings.applyClientId,
+    postUrl: `${origin}${jobBoardApplyPath(board.id, workspaceSlug)}`,
+    questionsUrl: (job, version) => `${origin}${jobBoardQuestionsPath(board.id, workspaceSlug, job.id, version)}`,
+  };
 }
 
 /** Sites poll often; one write every few minutes is enough to say "last read". */
@@ -145,6 +213,17 @@ export async function getJobBoardPanelData(workspaceId: string, board: JobBoardD
     included: summary.included,
     excluded: summary.excluded,
     feedUrl: board.mode === "feed" ? `${origin}${jobFeedPath(base, board.id)}` : null,
+    // Where the site sends applications made on it, and how many open jobs can take them.
+    apply:
+      board.apply && board.format
+        ? {
+            postUrl: `${origin}${jobBoardApplyPath(board.id, workspace.slug)}`,
+            // Only jobs this site's feed lists can take applications there.
+            eligible: feed.jobs.filter(
+              (job) => !jobFeedExclusion(job, board.format!, feed.context.labels) && feedJobTakesApply(job, board.format!),
+            ).length,
+          }
+        : null,
     sitemapUrl: `${origin}/sitemap.xml`,
     // Ready to paste on sites where a person posts the job.
     posts:
