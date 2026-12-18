@@ -12,6 +12,7 @@ import {
   savePortalOAuthAction,
   disconnectPortalOAuthAction,
   savePortalUiOptionsAction,
+  savePortalLoginTagsAction,
 } from "@/features/workspaces/portal-settings-actions";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -264,6 +265,8 @@ export function CandidatePortalCard({
   appUrl,
   showApplicationStatus,
   showHiringTeam,
+  loginTagsEnabled,
+  loginTags,
   authConfig,
   authRequirements,
 }: {
@@ -281,6 +284,8 @@ export function CandidatePortalCard({
   appUrl: string;
   showApplicationStatus: boolean;
   showHiringTeam: boolean;
+  loginTagsEnabled: boolean;
+  loginTags: string[];
 }) {
   const t = useTranslations("features.workspaces.candidatePortalCard");
   const tMethods = useTranslations("features.workspaces.portalAuthMethodsSection");
@@ -299,6 +304,31 @@ export function CandidatePortalCard({
   );
   const [toggling, startToggle] = useTransition();
   const [savingUi, startSaveUi] = useTransition();
+  const [tagsEnabled, setTagsEnabled] = useState(loginTagsEnabled);
+  const [savedTagsText, setSavedTagsText] = useState(loginTags.join(", "));
+  const [tagsText, setTagsText] = useState(savedTagsText);
+  const [savingTags, startSaveTags] = useTransition();
+
+  function saveLoginTags(nextEnabled: boolean, text: string) {
+    startSaveTags(async () => {
+      const result = await savePortalLoginTagsAction({ enabled: nextEnabled, tags: text });
+      if (!result.ok) {
+        setTagsEnabled(loginTagsEnabled);
+        toast.error(result.error ?? t("updateFailed"));
+        return;
+      }
+      const stored = (result.tags ?? []).join(", ");
+      setSavedTagsText(stored);
+      setTagsText(stored);
+      toast.success(t("loginTagsSaved"));
+      router.refresh();
+    });
+  }
+
+  function toggleLoginTags(next: boolean) {
+    setTagsEnabled(next);
+    saveLoginTags(next, savedTagsText);
+  }
 
   const googleRedirect = `${appUrl}/api/portal/auth/callback/google`;
   const githubRedirect = `${appUrl}/api/portal/auth/callback/github`;
@@ -497,6 +527,53 @@ export function CandidatePortalCard({
                 />
               }
             />
+            <SettingRow
+              htmlFor="portal-login-tags"
+              descriptionId="portal-login-tags-desc"
+              title={t("loginTagsTitle")}
+              description={t("loginTagsDescription")}
+              control={
+                <Switch
+                  id="portal-login-tags"
+                  aria-describedby="portal-login-tags-desc"
+                  checked={tagsEnabled}
+                  onCheckedChange={toggleLoginTags}
+                  disabled={!canEdit || savingTags}
+                />
+              }
+            />
+            {tagsEnabled ? (
+              <form
+                className="space-y-2 px-5 py-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  saveLoginTags(true, tagsText);
+                }}
+              >
+                <Label htmlFor="portal-login-tags-text">{t("loginTagsLabel")}</Label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    id="portal-login-tags-text"
+                    aria-describedby="portal-login-tags-help"
+                    value={tagsText}
+                    onChange={(event) => setTagsText(event.target.value)}
+                    placeholder={t("loginTagsPlaceholder")}
+                    maxLength={300}
+                    disabled={!canEdit || savingTags}
+                  />
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    disabled={!canEdit || savingTags || tagsText === savedTagsText}
+                  >
+                    {t("save")}
+                  </Button>
+                </div>
+                <p id="portal-login-tags-help" className="text-[12.5px] leading-snug text-soft-ink">
+                  {t("loginTagsHelp")}
+                </p>
+              </form>
+            ) : null}
           </SettingRows>
         </Card>
       </div>

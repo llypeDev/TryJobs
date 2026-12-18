@@ -11,6 +11,7 @@ import { PortalLoginForm } from "@/features/portal/PortalLoginForm";
 import { getSinglePortalWorkspace } from "@/lib/portal-auth";
 import { getPortalAuthMethods } from "@/lib/portal-auth-methods";
 import { getWorkspaceEmailSender } from "@/lib/email";
+import { resolvePortalLoginTags } from "@/features/workspaces/portal-login-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,8 @@ async function getOrgBranding(workspaceId: string) {
       primaryColor: workspaceSettings.primaryColor,
       heroImageUrl: workspaceSettings.heroImageUrl,
       hideTryJobsBranding: workspaceSettings.hideTryJobsBranding,
+      loginTagsEnabled: workspaceSettings.portalLoginTagsEnabled,
+      loginTags: workspaceSettings.portalLoginTags,
     })
     .from(organization)
     .leftJoin(
@@ -65,6 +68,8 @@ async function getOrgBranding(workspaceId: string) {
       primaryColor: null,
       heroImageUrl: null,
       hideTryJobsBranding: false,
+      loginTagsEnabled: true,
+      loginTags: null,
     }),
     departments,
   };
@@ -95,14 +100,17 @@ export default async function PortalLoginPage() {
   ]);
 
   const accentColor = org.primaryColor ?? "#18181b";
-  const departments =
-    org.departments.length > 0
-      ? org.departments
-      : [
-          t("fallbackDepartments.engineering"),
-          t("fallbackDepartments.design"),
-          t("fallbackDepartments.product"),
-        ];
+  const departments = resolvePortalLoginTags({
+    // A workspace with no settings row yet has the tags on.
+    enabled: org.loginTagsEnabled ?? true,
+    custom: org.loginTags,
+    departments: org.departments,
+    examples: [
+      t("fallbackDepartments.engineering"),
+      t("fallbackDepartments.design"),
+      t("fallbackDepartments.product"),
+    ],
+  });
 
   return (
     <div className="flex min-h-screen flex-col bg-background lg:flex-row">

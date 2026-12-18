@@ -13,6 +13,15 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Added
+
+- **Tags on the candidate portal's sign-in page can be edited or turned off.** Under **Settings → Candidate portal → Portal options**, write up to six tags of your own or switch them off. With none written they stay as before: the departments of your open jobs. One additive database migration (`0180`) runs automatically on start.
+
+### Fixed
+
+- A career site on the Playful template with no open jobs now says "No open positions right now." instead of "No open positions match these filters."
+- In Portuguese, the examples inside empty fields are Brazilian: a state and city in the job form, a salary in BRL per month in email template previews, Brazilian documents, names and addresses, and job titles such as *Vendedor(a)* instead of software roles.
+
 ## [0.10.0] - 2026-12-18
 
 This release lets candidates create their own portal account by confirming their email address, and takes applications made on Indeed and Talent.com without the candidate leaving those sites. All of it is off until you turn it on. It also brings the Indeed and Talent.com feeds in line with what those sites ask for, and ships the image with a patched BusyBox. One additive database migration (`0179`) runs automatically on start; take a backup first (`tryjobs backup`).

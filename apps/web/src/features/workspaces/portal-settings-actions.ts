@@ -18,6 +18,7 @@ import {
 } from "@/lib/portal-auth-methods";
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { normalizePortalLoginTags } from "@/features/workspaces/portal-login-tags";
 import { getTranslations } from "@/i18n/server";
 import { issueText } from "@/i18n/error-text";
 
@@ -255,6 +256,31 @@ export async function disconnectPortalOAuthAction(
 
   revalidatePath("/settings/portal");
   return { ok: true };
+}
+
+export async function savePortalLoginTagsAction(input: {
+  enabled: boolean;
+  tags: string;
+}): Promise<PortalSettingsResult & { tags?: string[] }> {
+  assertNotDemo();
+  const context = await requirePermission("settings:edit");
+  const tags = normalizePortalLoginTags(input.tags);
+  const values = {
+    portalLoginTagsEnabled: input.enabled === true,
+    portalLoginTags: tags.length > 0 ? tags : null,
+  };
+
+  await db
+    .insert(workspaceSettings)
+    .values({ organizationId: context.organization.id, ...values })
+    .onConflictDoUpdate({
+      target: workspaceSettings.organizationId,
+      set: { ...values, updatedAt: new Date() },
+    });
+
+  revalidatePath("/settings/portal");
+  revalidatePath("/portal/login");
+  return { ok: true, tags };
 }
 
 export async function savePortalUiOptionsAction(input: {
