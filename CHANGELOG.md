@@ -13,6 +13,15 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Added
+
+- **Indeed Apply and Talent Apply.** Candidates can apply without leaving Indeed or Talent.com, and each application arrives in TryJobs with the resume, the answers to the job's questions and that site as its source. Both are off until you turn them on under **Settings → Integrations**, on the Indeed and Talent.com pages. Indeed Apply needs the API token and secret Indeed gives you after you sign its developer agreement; the secret is stored encrypted, and TryJobs refuses any application that Indeed did not sign with it. Candidates read your privacy text on the site, and tick your consent text when the workspace has legal pages. A job that requires an address, a photo, a headline, education, experience or a profile link keeps sending candidates to your career page. Talent.com does not sign what it sends, so those applications follow the limits of your public form but skip its CAPTCHA. TryJobs does not report hiring decisions back to Indeed, and Indeed reviews each integration before approving it. See [Job sites](https://docs.tryjobs.dev/integrations/job-feeds). **Database:** one migration adds five columns to `job_board_settings`.
+
+### Changed
+
+- **The Indeed feed follows Indeed's guide for recruiting systems.** It now names TryJobs as the publisher and your company as the source, sends the date of the job's last change, and keeps only the formatting Indeed supports in a description: numbered lists become bullets, italics become emphasis, and links and underlines keep their text. The feed address does not change.
+- **The Talent.com feed names its publisher and sends a category.** A job's department or sector is sent only when it is one of the categories Talent.com reads, such as Sales, IT or Logistics; common Portuguese and Spanish names are recognised.
+
 ## [0.9.1] - 2026-12-17
 
 This release finishes the switch to Portuguese on career sites: changing the site's language now changes the template's own headings and buttons too. There is no database migration. If you are updating from 0.8.0 or earlier, read the notes for 0.9.0 first: that release changes the default language, currency, pay period and time zone.

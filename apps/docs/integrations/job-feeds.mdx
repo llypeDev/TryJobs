@@ -17,9 +17,9 @@ site asks for.
 | Site | How it works | What you set up |
 | --- | --- | --- |
 | **LinkedIn** | Reads its own feed, after LinkedIn approves your company | LinkedIn company ID and contact email (required) |
-| **Indeed** | Reads its own feed, after its review | Email of your Indeed employer account (required) |
+| **Indeed** | Reads its own feed, after its review. Can also take applications made on Indeed (Indeed Apply) | Email of your Indeed employer account (required). For Indeed Apply, an API token and secret |
 | **Jooble** | Reads its own feed, in Jooble's format | Contact email |
-| **Talent.com** | Reads its own feed, in Talent.com's format | Nothing |
+| **Talent.com** | Reads its own feed, in Talent.com's format. Can also take applications made on Talent.com (Talent Apply) | Nothing |
 | **Adzuna, Careerjet, Jobrapido, Jobted** | Read their own feed. They don't publish a format, so it uses the common Indeed-style one | Contact email |
 | **Google for Jobs** | Finds your career page on its own | Nothing |
 | **InfoJobs, Catho, trampos, Riovagas** | You post each job by hand with the prepared text and link | Your page on the site (optional) |
@@ -68,9 +68,17 @@ Ask Indeed to read the feed through its
 signed in with your employer account. The contact email must be the email of that
 account. Indeed reviews each feed and can refuse it.
 
+The feed follows Indeed's
+[XML feed guide](https://docs.indeed.com/job-sync-xml/xml-feed): it names TryJobs
+as the publisher and your company as the source, sends every element in every
+job, and keeps only the formatting Indeed supports in a description (paragraphs,
+line breaks, bullets, bold, emphasis and headings). Numbered lists become
+bullets, and links keep their text.
+
 Since March 2026, Indeed shows jobs from a company's own feed for free only when
-the recruiting system has no Indeed Apply integration. TryJobs has none, so the
-rule doesn't apply to its feed today. See
+the recruiting system has no Indeed Apply integration. Until you set up
+[Indeed Apply](#applications-made-on-indeed-and-talentcom), that is your case.
+Agree the terms with Indeed before you turn it on. See
 [Indeed's feed policy](https://www.indeed.com/help/employers/articles/single-source-feed-policy-effective-march-31-2026).
 
 ### Jooble and Talent.com
@@ -80,7 +88,91 @@ rule doesn't apply to its feed today. See
   in some countries.
 - **Talent.com** reads the feed once it has the address. It doesn't publish where
   to send it, so ask its sales team. The feed leaves out jobs with a description
-  under 50 characters, or without a city and a country.
+  under 50 characters, or without a city and a country. It follows
+  [Talent.com's integration guide](https://www.talent.com/integrations). A job's
+  department or sector is sent as its category only when it is one Talent.com
+  reads, such as Sales, IT or Logistics (common Portuguese and Spanish names are
+  recognised).
+
+## Applications made on Indeed and Talent.com
+
+With **Indeed Apply** and **Talent Apply**, candidates apply without leaving the
+job site. The site sends each application to TryJobs with the candidate's name,
+email, phone, resume and answers, and it arrives like any other application,
+with that site as its source. Both are off until you turn them on, on each
+site's page under **Settings → Integrations**.
+
+### Set up Indeed Apply
+
+1. Sign Indeed's developer agreement. Indeed then creates your integration and
+   shows its **client ID** and **secret** in its Partner Console. See
+   [Indeed Apply for applicant tracking systems](https://docs.indeed.com/indeed-apply/ats).
+2. Open **Settings → Integrations → Indeed**. Enter the client ID as the **API
+   token** and the secret as the **API secret**, then turn **Indeed Apply** on.
+   The secret is stored encrypted and never shown again.
+3. Keep Indeed itself turned on at the top of the page. The feed now carries
+   Indeed Apply for every job that can use it.
+4. Check the feed with Indeed's
+   [configuration testing tool](https://integration.apply.indeed.com/xml-configuration-test)
+   and send a test application before you ask Indeed to review it.
+
+Indeed signs every application with your secret. TryJobs refuses any request
+whose signature does not match, so nobody else can post applications to that
+address.
+
+### Set up Talent Apply
+
+Open **Settings → Integrations → Talent.com**, turn **Talent Apply** on, and ask
+Talent.com to enable it for your feed.
+
+Talent.com does not sign what it sends. Applications made there are therefore
+limited like your public application form (a few an hour for one email address,
+and a cap for each job), but they do not pass its CAPTCHA.
+
+### What candidates see on the site
+
+- **Your privacy text.** When the workspace has legal pages, the candidate must
+  tick your consent text before applying, and that agreement is recorded with
+  the application. Without legal pages, the default notice is shown.
+- **The job's questions.** Text, long text, link, choice, notice and agreement
+  questions are shown on the site, with the same required marks.
+- **Phone, cover letter and resume**, each required, optional or hidden as in
+  the job's application form.
+
+### Which jobs can use it
+
+A job that requires an address, a photo, a headline, education, experience or a
+profile link stays in the feed without the option, and candidates are sent to
+your career page: the job sites cannot ask for those. On Indeed, so does a job
+whose title has more than 50 characters. The site's page shows how many open
+jobs qualify.
+
+### What TryJobs answers
+
+| Case | Indeed | Talent.com |
+| --- | --- | --- |
+| Application stored | `200` | `200` |
+| The candidate already has a live application to the job | `409` | `200` |
+| Unknown job | `404` | `404` |
+| Job closed or expired | `410` | `410` |
+| No consent, or no resume where the job requires one | `422` | `422` |
+| Signature missing or wrong | `401` | Not signed |
+| Option off, or the site turned off | `404` | `404` |
+
+A resume in a format TryJobs cannot keep (it accepts PDF, Word and text files up
+to 10 MB) is dropped and the application is stored without it, unless the job
+requires a resume.
+
+### What is not covered
+
+- TryJobs does not report hiring decisions back to Indeed (disposition sync).
+- Demographic questions and file-upload questions are not sent to the sites.
+- Indeed tests and approves each integration itself. This one follows Indeed's
+  published guides and its signature example, but it has not been through that
+  review.
+- Talent.com's guide does not show how the questions file is wrapped. TryJobs
+  sends it as a JSON list of questions. Confirm it with Talent.com when it
+  enables Talent Apply.
 
 ## Sites where you post by hand
 
@@ -136,6 +228,12 @@ hiring team and anything internal never appear.
 - Each client can make 60 requests a minute; more answer `429`.
 - Job identifiers are stable, so an updated job is not listed twice.
 - Turning a site on or off and editing its details is recorded in the audit log.
+- Applications made on a job site are posted to
+  `/api/job-boards/<site>/apply/<workspace>`, and the site reads each job's form
+  at `/api/job-boards/<site>/apply/<workspace>/questions/<job>`. Both addresses
+  go out in the feed and must be reachable from the internet over HTTPS. The
+  form's address changes when the form does, because sites cache it for up to a
+  day.
 
 The `includeInJobFeeds` field is also available on jobs in the
 [REST API](/developers/api-overview) and the MCP job tools.

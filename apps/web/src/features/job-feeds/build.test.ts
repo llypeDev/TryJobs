@@ -8,15 +8,19 @@ import {
   buildTalentFeed,
   cdata,
   composeFeedDescription,
+  feedJobTakesApply,
   feedLocation,
   feedSourceParam,
   jobFeedExclusion,
   jobFeedPath,
   linkedinDate,
   linkedinExperienceLevel,
+  sanitizeForIndeedSync,
   sanitizeForLinkedIn,
   summarizeJobFeed,
+  talentCategory,
   trackedJobUrl,
+  type FeedApplyContext,
   type FeedJob,
   type JobFeedContext,
 } from "./build";
@@ -54,8 +58,23 @@ function job(overrides: Partial<FeedJob> = {}): FeedJob {
     validThrough: new Date("2027-01-15T23:59:59Z"),
     includeInJobFeeds: true,
     requisitionReference: "REQ-0007",
+    apply: { phone: "optional", coverLetter: "hidden", resume: "required", questionsVersion: "v1" },
     ...overrides,
   };
+}
+
+/** A site where candidates apply without leaving it. */
+const apply: FeedApplyContext = {
+  clientId: "client-123",
+  postUrl: "https://careers.example.test/api/job-boards/indeed/apply/acme",
+  questionsUrl: (item, version) =>
+    `https://careers.example.test/api/job-boards/indeed/apply/acme/questions/${item.id}?v=${version}`,
+};
+
+/** The settings inside an `*-apply-data` element, decoded. */
+function applyData(xml: string, tag: string): URLSearchParams {
+  const match = xml.match(new RegExp(`<${tag}><!\\[CDATA\\[(.*?)\\]\\]></${tag}>`));
+  return new URLSearchParams(match?.[1] ?? "");
 }
 
 const ctx: JobFeedContext = {
@@ -66,6 +85,7 @@ const ctx: JobFeedContext = {
   linkedinCompanyId: "1234567",
   labels: { requirements: "Requirements", benefits: "Benefits" },
   compensation: () => "R$ 3.000 – R$ 4.000/mo",
+  publisherUrl: "https://careers.example.test",
   utmSource: null,
   now: new Date("2026-12-15T10:00:00Z"),
 };
@@ -167,7 +187,7 @@ describe("exclusions", () => {
 });
 
 describe("buildIndeedFeed", () => {
-  it("follows Indeed's Job Sync rules for a direct employer", () => {
+  it("follows Indeed's Job Sync rules", () => {
     const xml = buildIndeedFeed(
       [job(), job({ id: "x", education: null, validThrough: null, workplaceType: "hybrid" })],
       { ...ctx, utmSource: "indeed", compensation: () => null },
@@ -178,9 +198,14 @@ describe("buildIndeedFeed", () => {
       "<url><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=indeed&source=Indeed]]></url>",
     );
     expect(xml).toContain("<remotetype><![CDATA[Hybrid remote]]></remotetype>");
-    // Publisher elements are for ATS vendors, not for the employer.
-    expect(xml).not.toContain("<publisher");
-    expect(xml).not.toContain("<sourcename>");
+    // Indeed asks the recruiting system to name itself and the hiring organization.
+    expect(xml).toContain(
+      "<source><publisher><![CDATA[TryJobs]]></publisher><publisherurl><![CDATA[https://careers.example.test]]></publisherurl><job>",
+    );
+    expect(xml).toContain("<sourcename><![CDATA[Acme Stores]]></sourcename>");
+    expect(xml).toContain("<lastactivitydate><![CDATA[2026-12-05T12:00:00Z]]></lastactivitydate>");
+    // Indeed Apply is off: no apply data.
+    expect(xml).not.toContain("indeed-apply-data");
     // Every element used must be in every job, blank when it has no value.
     const names = xml
       .split("<job>")
@@ -189,6 +214,61 @@ describe("buildIndeedFeed", () => {
     expect(names[0]).toEqual(names[1]);
     expect(xml).toContain("<education></education>");
     expect(xml).toContain("<salary></salary>");
+  });
+
+  it("keeps only the tags Indeed documents for a description", () => {
+    expect(
+      sanitizeForIndeedSync(
+        '<h2>About</h2><p>Read <a href="https://example.test">this</a> <i>now</i> <u>please</u></p><ol><li>One</li></ol><img src="x">',
+      ),
+    ).toBe("<h2>About</h2><p>Read this <em>now</em> please</p><ul><li>One</li></ul>");
+  });
+
+  it("adds Indeed Apply to each job that can take applications on Indeed", () => {
+    const xml = buildIndeedFeed([job()], { ...ctx, utmSource: "indeed", apply });
+    const data = applyData(xml, "indeed-apply-data");
+    expect(Object.fromEntries(data)).toEqual({
+      "indeed-apply-apiToken": "client-123",
+      "indeed-apply-jobTitle": "Stock coordinator",
+      "indeed-apply-jobId": "11111111-2222-4333-8444-555555555555",
+      "indeed-apply-jobCompanyName": "Acme Stores",
+      "indeed-apply-jobLocation": "Porto Alegre, RS",
+      "indeed-apply-jobUrl": "https://careers.example.test/jobs/stock-coordinator?utm_source=indeed&source=Indeed",
+      "indeed-apply-postUrl": "https://careers.example.test/api/job-boards/indeed/apply/acme",
+      "indeed-apply-questions":
+        "https://careers.example.test/api/job-boards/indeed/apply/acme/questions/11111111-2222-4333-8444-555555555555?v=v1",
+      "indeed-apply-name": "firstlastname",
+      "indeed-apply-phone": "optional",
+      "indeed-apply-coverletter": "hidden",
+      "indeed-apply-resume": "required",
+    });
+    // Values are URL-encoded and none is empty, as Indeed requires.
+    expect(xml).toContain("indeed-apply-jobTitle=Stock+coordinator&");
+    expect([...data.values()].every((value) => value.length > 0)).toBe(true);
+  });
+
+  it("says which jobs can take applications on a site", () => {
+    const long = "Senior stock and replenishment coordinator for all stores";
+    expect(feedJobTakesApply(job(), "indeed")).toBe(true);
+    expect(feedJobTakesApply(job({ apply: null }), "indeed")).toBe(false);
+    expect(feedJobTakesApply(job({ title: long }), "indeed")).toBe(false);
+    // The title limit is Indeed's alone.
+    expect(feedJobTakesApply(job({ title: long }), "talent")).toBe(true);
+  });
+
+  it("leaves Indeed Apply out of a job that cannot use it", () => {
+    const withData = (item: FeedJob, context: JobFeedContext = { ...ctx, apply }) =>
+      buildIndeedFeed([item], context).includes("indeed-apply-data");
+    expect(withData(job())).toBe(true);
+    // The job requires something Indeed cannot ask for.
+    expect(withData(job({ apply: null }))).toBe(false);
+    // The title must match <title> and fit in 50 characters.
+    expect(withData(job({ title: "Senior stock and replenishment coordinator for all stores" }))).toBe(false);
+    // No API token stored.
+    expect(withData(job(), { ...ctx, apply: { ...apply, clientId: null } })).toBe(false);
+    // A long company name is cut, never sent empty.
+    const long = buildIndeedFeed([job()], { ...ctx, apply, companyName: "A".repeat(80) });
+    expect(applyData(long, "indeed-apply-data").get("indeed-apply-jobCompanyName")).toBe("A".repeat(50));
   });
 });
 
@@ -216,6 +296,31 @@ describe("buildTalentFeed", () => {
     expect(xml).toContain(
       "<salary><salary_max><![CDATA[4000]]></salary_max><salary_min><![CDATA[3000]]></salary_min><salary_currency><![CDATA[BRL]]></salary_currency><period><![CDATA[month]]></period><type><![CDATA[BASE_SALARY]]></type></salary>",
     );
+    expect(xml).toContain(
+      "<source><publisher><![CDATA[TryJobs]]></publisher><publisherurl><![CDATA[https://careers.example.test]]></publisherurl><lastbuilddate>",
+    );
+    // "Operations" is not one of Talent.com's categories, and Talent Apply is off.
+    expect(xml).not.toContain("<category>");
+    expect(xml).not.toContain("talent-apply-data");
+  });
+
+  it("sends only the categories Talent.com reads", () => {
+    expect(talentCategory("human resources")).toBe("Human Resources");
+    expect(talentCategory("Tecnologia da Informação")).toBe("IT");
+    expect(talentCategory(null, "Vendas")).toBe("Sales");
+    expect(talentCategory("Operations", "Squad Atlas")).toBeNull();
+    const xml = buildTalentFeed([job({ department: "Logística" })], ctx);
+    expect(xml).toContain("<category><![CDATA[Logistics]]></category>");
+  });
+
+  it("adds Talent Apply to each job that can take applications on Talent.com", () => {
+    const talent = { ...apply, clientId: null, postUrl: "https://careers.example.test/api/job-boards/talentcom/apply/acme" };
+    const xml = buildTalentFeed([job()], { ...ctx, apply: talent });
+    expect(xml).toContain(
+      "<talent-apply-data><![CDATA[talent-apply-posturl=https%3A%2F%2Fcareers.example.test%2Fapi%2Fjob-boards%2Ftalentcom%2Fapply%2Facme&talent-apply-questions=https%3A%2F%2F",
+    );
+    expect(applyData(xml, "talent-apply-data").get("talent-apply-questions")).toContain("/questions/11111111-2222-4333-8444-555555555555?v=v1");
+    expect(buildTalentFeed([job({ apply: null })], { ...ctx, apply: talent })).not.toContain("talent-apply-data");
   });
 });
 

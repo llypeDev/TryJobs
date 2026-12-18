@@ -11475,7 +11475,7 @@
       "howTitle": "Como funciona",
       "notes": {
         "linkedin": "O LinkedIn só lê feeds de empresas e parceiros que ele aprova. Se a sua empresa tem LinkedIn Recruiter ou Job Slots, peça ao gerente da conta para configurar o feed. Se não tem, escreva para LL-BD@linkedin.com com a média de vagas abertas, os países e o endereço do feed. Os anúncios básicos são gratuitos, mas o LinkedIn pode não mostrar todos sem promoção.",
-        "indeed": "Peça ao Indeed para ler o feed pelo formulário de suporte, com a conta da sua empresa. O Indeed analisa cada feed e pode recusar. Desde março de 2026, ele só mostra vagas de feed de graça quando o sistema de recrutamento não tem integração com o Indeed Apply. O TryJobs não tem.",
+        "indeed": "Peça ao Indeed para ler o feed pelo formulário de suporte, com a conta da sua empresa. O Indeed analisa cada feed e pode recusar. Desde março de 2026, ele só mostra vagas de feed de graça quando o sistema de recrutamento não tem integração com o Indeed Apply. Enquanto você não configurar o Indeed Apply abaixo, esse é o seu caso. Antes de ligar, combine as condições com o Indeed.",
         "google": "Gratuito. O TryJobs já publica cada vaga aberta com os dados estruturados que o Google pede.",
         "jooble": "O Jooble lê o feed pelo menos uma vez por dia e só lista vagas publicadas ou atualizadas nos últimos 45 dias. Os planos são pagos, e a publicação gratuita existe só em alguns países.",
         "adzuna": "A Adzuna recebe feeds pelo formulário de contato: escolha a opção “Enviar um feed”. Ela não publica o formato nem os preços para todos os países, então confirme os dois na resposta.",
@@ -11555,7 +11555,43 @@
       "linkCopied": "Link rastreado copiado",
       "sitemapTitle": "Endereço do sitemap",
       "sitemapCopied": "Endereço do sitemap copiado",
-      "fieldRequired": "Preencha este campo para ligar o site."
+      "fieldRequired": "Preencha este campo para ligar o site.",
+      "apply": {
+        "title": {
+          "indeed": "Indeed Apply",
+          "talent": "Talent Apply"
+        },
+        "description": {
+          "indeed": "O candidato se candidata sem sair do Indeed. O Indeed envia cada candidatura ao TryJobs com o currículo e as respostas às perguntas da vaga, assinada com o seu segredo de API. O Indeed entrega o token e o segredo no Partner Console depois que você assina o contrato de desenvolvedor.",
+          "talent": "O candidato se candidata sem sair do Talent.com, que envia cada candidatura ao TryJobs com o currículo e as respostas às perguntas da vaga. Peça ao Talent.com para ativar o Talent Apply no seu feed."
+        },
+        "switchLabel": "Receber candidaturas feitas no {name}",
+        "on": "Ligado",
+        "off": "Desligado",
+        "clientId": {
+          "label": "Token de API (client ID)",
+          "hint": "Fica no Partner Console do Indeed. Vai no feed, em cada vaga."
+        },
+        "secret": {
+          "label": "Segredo de API",
+          "hint": "Comprova que a candidatura veio mesmo do Indeed. Fica guardado com criptografia e não é mostrado de novo.",
+          "stored": "Já existe um segredo guardado. Deixe em branco para manter."
+        },
+        "credentialsRequired": "Informe primeiro o token e o segredo de API.",
+        "save": "Salvar",
+        "saved": "Dados salvos",
+        "saveFailed": "Não foi possível salvar os dados.",
+        "turnedOn": "Candidaturas no {name} ligadas",
+        "turnedOff": "Candidaturas no {name} desligadas",
+        "needsFeed": "Ligue o {name} no topo desta página para isto valer.",
+        "eligible": "{total, plural, one {{eligible} de # vaga aberta pode receber candidaturas no {name}.} other {{eligible} de # vagas abertas podem receber candidaturas no {name}.}}",
+        "limits": {
+          "indeed": "Uma vaga que exige endereço, foto, título profissional, formação, experiência ou link de perfil leva o candidato para a sua página de carreiras, porque o {name} não pede esses dados. O mesmo vale para vagas com título de mais de 50 caracteres.",
+          "talent": "Uma vaga que exige endereço, foto, título profissional, formação, experiência ou link de perfil leva o candidato para a sua página de carreiras, porque o {name} não pede esses dados. O {name} não assina o que envia, então essas candidaturas seguem os limites do seu formulário público, mas não passam pelo CAPTCHA."
+        },
+        "privacy": "O candidato lê o seu texto de privacidade no {name} antes de se candidatar, e o aceite fica registrado com a candidatura.",
+        "postUrl": "O {name} envia as candidaturas para este endereço, que já vai no feed:"
+      }
     },
     "evaluationText": {
       "heldRole": "Ocupou o cargo: {title}",
@@ -15825,7 +15861,9 @@
         "invalidAccountUrl": "Informe um endereço que comece com https://.",
         "contactEmailRequired": "Preencha o e-mail de contato antes de ligar este site.",
         "companyIdRequired": "Preencha o ID da empresa antes de ligar este site.",
-        "invalidInput": "Estes dados não são válidos."
+        "invalidInput": "Estes dados não são válidos.",
+        "applyCredentialsRequired": "Informe o token e o segredo de API antes de ligar.",
+        "applyNoEncryption": "Esta instalação não tem chave de criptografia, então o segredo não pode ser guardado. Defina BETTER_AUTH_SECRET ou AI_ENCRYPTION_KEY primeiro."
       }
     },
     "errors": {

@@ -11475,7 +11475,7 @@
       "howTitle": "So funktioniert es",
       "notes": {
         "linkedin": "LinkedIn liest nur Feeds von Unternehmen und Partnern, die es freigibt. Mit LinkedIn Recruiter oder Job Slots richtet die Kundenbetreuung den Feed ein. Ohne Vertrag genügt eine E-Mail an LL-BD@linkedin.com mit der durchschnittlichen Zahl offener Stellen, den Ländern und der Feed-Adresse. Einfache Anzeigen sind kostenlos, aber LinkedIn zeigt ohne Bewerbung eventuell nicht alle an.",
-        "indeed": "Der Feed wird über das Support-Formular von Indeed mit dem Arbeitgeberkonto angemeldet. Indeed prüft jeden Feed und kann ihn ablehnen. Seit März 2026 zeigt Indeed Stellen aus Feeds nur kostenlos an, wenn das Recruiting-System keine Indeed-Apply-Integration hat. TryJobs hat keine.",
+        "indeed": "Der Feed wird über das Support-Formular von Indeed mit dem Arbeitgeberkonto angemeldet. Indeed prüft jeden Feed und kann ihn ablehnen. Seit März 2026 zeigt Indeed Stellen aus Feeds nur kostenlos an, wenn das Recruiting-System keine Indeed-Apply-Integration hat. Solange Indeed Apply unten nicht eingerichtet ist, trifft das hier zu. Vor dem Einschalten sollten die Bedingungen mit Indeed geklärt werden.",
         "google": "Kostenlos. TryJobs veröffentlicht jede offene Stelle bereits mit den strukturierten Daten, die Google verlangt.",
         "jooble": "Jooble ruft den Feed mindestens einmal täglich ab und zeigt nur Stellen, die in den letzten 45 Tagen veröffentlicht oder aktualisiert wurden. Die Tarife sind kostenpflichtig, kostenlose Anzeigen gibt es nur in einigen Ländern.",
         "adzuna": "Adzuna nimmt Feeds über das Kontaktformular an, mit der Option zum Senden eines Feeds. Format und Preise sind nicht für jedes Land veröffentlicht und sollten in der Antwort bestätigt werden.",
@@ -11555,7 +11555,43 @@
       "linkCopied": "Tracking-Link kopiert",
       "sitemapTitle": "Sitemap-Adresse",
       "sitemapCopied": "Sitemap-Adresse kopiert",
-      "fieldRequired": "Dieses Feld zum Einschalten bitte ausfüllen."
+      "fieldRequired": "Dieses Feld zum Einschalten bitte ausfüllen.",
+      "apply": {
+        "title": {
+          "indeed": "Indeed Apply",
+          "talent": "Talent Apply"
+        },
+        "description": {
+          "indeed": "Bewerbungen sind möglich, ohne Indeed zu verlassen. Indeed sendet jede Bewerbung mit Lebenslauf und den Antworten auf die Fragen der Stelle an TryJobs, signiert mit dem API-Secret. Token und Secret stellt Indeed in der Partner Console bereit, nachdem die Entwicklervereinbarung unterzeichnet wurde.",
+          "talent": "Bewerbungen sind möglich, ohne Talent.com zu verlassen. Talent.com sendet jede Bewerbung mit Lebenslauf und den Antworten auf die Fragen der Stelle an TryJobs. Talent Apply muss bei Talent.com für den Feed freigeschaltet werden."
+        },
+        "switchLabel": "Bewerbungen von {name} annehmen",
+        "on": "Ein",
+        "off": "Aus",
+        "clientId": {
+          "label": "API-Token (Client-ID)",
+          "hint": "Aus der Partner Console von Indeed. Er wird im Feed mit jeder Stelle gesendet."
+        },
+        "secret": {
+          "label": "API-Secret",
+          "hint": "Belegt, dass eine Bewerbung wirklich von Indeed kommt. Es wird verschlüsselt gespeichert und nicht wieder angezeigt.",
+          "stored": "Ein Secret ist gespeichert. Feld leer lassen, um es zu behalten."
+        },
+        "credentialsRequired": "Zuerst API-Token und API-Secret eintragen.",
+        "save": "Speichern",
+        "saved": "Angaben gespeichert",
+        "saveFailed": "Die Angaben konnten nicht gespeichert werden.",
+        "turnedOn": "Bewerbungen über {name} eingeschaltet",
+        "turnedOff": "Bewerbungen über {name} ausgeschaltet",
+        "needsFeed": "{name} oben auf dieser Seite einschalten, damit dies wirksam wird.",
+        "eligible": "{total, plural, one {{eligible} von # offenen Stelle kann Bewerbungen über {name} annehmen.} other {{eligible} von # offenen Stellen können Bewerbungen über {name} annehmen.}}",
+        "limits": {
+          "indeed": "Eine Stelle, die Adresse, Foto, Kurzprofil, Ausbildung, Berufserfahrung oder einen Profillink verlangt, leitet stattdessen auf die Karriereseite weiter, weil {name} diese Angaben nicht abfragen kann. Das gilt auch für Stellen mit einem Titel von mehr als 50 Zeichen.",
+          "talent": "Eine Stelle, die Adresse, Foto, Kurzprofil, Ausbildung, Berufserfahrung oder einen Profillink verlangt, leitet stattdessen auf die Karriereseite weiter, weil {name} diese Angaben nicht abfragen kann. {name} signiert seine Anfragen nicht. Für diese Bewerbungen gelten daher die Grenzen des öffentlichen Formulars, aber ohne dessen CAPTCHA."
+        },
+        "privacy": "Der Datenschutztext wird auf {name} vor der Bewerbung angezeigt, und die Zustimmung wird mit der Bewerbung gespeichert.",
+        "postUrl": "{name} sendet Bewerbungen an diese Adresse, die bereits im Feed steht:"
+      }
     },
     "evaluationText": {
       "heldRole": "Held the position: {title}",
@@ -15825,7 +15861,9 @@
         "invalidAccountUrl": "Bitte eine Adresse eingeben, die mit https:// beginnt.",
         "contactEmailRequired": "Vor dem Einschalten bitte die Kontakt-E-Mail ergänzen.",
         "companyIdRequired": "Vor dem Einschalten bitte die Unternehmens-ID ergänzen.",
-        "invalidInput": "Diese Angaben sind ungültig."
+        "invalidInput": "Diese Angaben sind ungültig.",
+        "applyCredentialsRequired": "API-Token und API-Secret eintragen, bevor diese Option eingeschaltet wird.",
+        "applyNoEncryption": "Diese Installation hat keinen Verschlüsselungsschlüssel, daher kann das Secret nicht gespeichert werden. Zuerst BETTER_AUTH_SECRET oder AI_ENCRYPTION_KEY setzen."
       }
     },
     "errors": {

@@ -11475,7 +11475,7 @@
       "howTitle": "Zo werkt het",
       "notes": {
         "linkedin": "LinkedIn leest alleen feeds van bedrijven en partners die het goedkeurt. Heeft je bedrijf LinkedIn Recruiter of Job Slots, vraag dan je accountmanager om de feed in te stellen. Zo niet, mail dan naar LL-BD@linkedin.com met je gemiddelde aantal openstaande vacatures, je landen en het feedadres. Basisvacatures zijn gratis, maar LinkedIn toont ze zonder promotie mogelijk niet allemaal.",
-        "indeed": "Vraag Indeed via het supportformulier om de feed te lezen, ingelogd met je werkgeversaccount. Indeed beoordeelt elke feed en kan die weigeren. Sinds maart 2026 toont Indeed vacatures uit een feed alleen gratis als het wervingssysteem geen Indeed Apply-koppeling heeft. TryJobs heeft die niet.",
+        "indeed": "Vraag Indeed via het supportformulier om de feed te lezen, ingelogd met je werkgeversaccount. Indeed beoordeelt elke feed en kan die weigeren. Sinds maart 2026 toont Indeed vacatures uit een feed alleen gratis als het wervingssysteem geen Indeed Apply-koppeling heeft. Zolang je Indeed Apply hieronder niet instelt, geldt dat voor jou. Spreek de voorwaarden af met Indeed voordat je het inschakelt.",
         "google": "Gratis. TryJobs publiceert elke openstaande vacature al met de gestructureerde gegevens die Google vraagt.",
         "jooble": "Jooble leest de feed minstens één keer per dag en toont alleen vacatures die in de laatste 45 dagen zijn geplaatst of bijgewerkt. De abonnementen zijn betaald en gratis plaatsen kan maar in enkele landen.",
         "adzuna": "Adzuna neemt feeds aan via het contactformulier: kies de optie om een feed te sturen. Het formaat en de prijzen zijn niet voor elk land openbaar, dus laat beide bevestigen in het antwoord.",
@@ -11555,7 +11555,43 @@
       "linkCopied": "Gevolgde link gekopieerd",
       "sitemapTitle": "Sitemapadres",
       "sitemapCopied": "Sitemapadres gekopieerd",
-      "fieldRequired": "Vul dit in om de site aan te zetten."
+      "fieldRequired": "Vul dit in om de site aan te zetten.",
+      "apply": {
+        "title": {
+          "indeed": "Indeed Apply",
+          "talent": "Talent Apply"
+        },
+        "description": {
+          "indeed": "Kandidaten solliciteren zonder Indeed te verlaten. Indeed stuurt elke sollicitatie naar TryJobs met het cv en de antwoorden op de vragen van de vacature, ondertekend met je API-secret. Indeed geeft je het token en het secret in de Partner Console nadat je de ontwikkelaarsovereenkomst hebt getekend.",
+          "talent": "Kandidaten solliciteren zonder Talent.com te verlaten. Talent.com stuurt elke sollicitatie naar TryJobs met het cv en de antwoorden op de vragen van de vacature. Vraag Talent.com om Talent Apply voor je feed aan te zetten."
+        },
+        "switchLabel": "Sollicitaties via {name} ontvangen",
+        "on": "Aan",
+        "off": "Uit",
+        "clientId": {
+          "label": "API-token (client-ID)",
+          "hint": "Uit de Partner Console van Indeed. Het gaat in de feed mee met elke vacature."
+        },
+        "secret": {
+          "label": "API-secret",
+          "hint": "Bewijst dat een sollicitatie echt van Indeed komt. Het wordt versleuteld opgeslagen en niet opnieuw getoond.",
+          "stored": "Er is een secret opgeslagen. Laat dit veld leeg om het te behouden."
+        },
+        "credentialsRequired": "Vul eerst het API-token en het API-secret in.",
+        "save": "Opslaan",
+        "saved": "Gegevens opgeslagen",
+        "saveFailed": "De gegevens konden niet worden opgeslagen.",
+        "turnedOn": "Sollicitaties via {name} ingeschakeld",
+        "turnedOff": "Sollicitaties via {name} uitgeschakeld",
+        "needsFeed": "Schakel {name} bovenaan deze pagina in om dit te laten werken.",
+        "eligible": "{total, plural, one {{eligible} van # openstaande vacature kan sollicitaties via {name} ontvangen.} other {{eligible} van # openstaande vacatures kunnen sollicitaties via {name} ontvangen.}}",
+        "limits": {
+          "indeed": "Een vacature die een adres, foto, kopregel, opleiding, werkervaring of profiellink vereist, stuurt kandidaten naar je carrièrepagina, omdat {name} daar niet om kan vragen. Dat geldt ook voor een vacature met een titel van meer dan 50 tekens.",
+          "talent": "Een vacature die een adres, foto, kopregel, opleiding, werkervaring of profiellink vereist, stuurt kandidaten naar je carrièrepagina, omdat {name} daar niet om kan vragen. {name} ondertekent niet wat het stuurt. Voor deze sollicitaties gelden dus de limieten van je openbare formulier, maar zonder de CAPTCHA."
+        },
+        "privacy": "Kandidaten lezen je privacytekst op {name} voordat ze solliciteren, en hun akkoord wordt bij de sollicitatie vastgelegd.",
+        "postUrl": "{name} stuurt sollicitaties naar dit adres, dat al in de feed staat:"
+      }
     },
     "evaluationText": {
       "heldRole": "Held the position: {title}",
@@ -15825,7 +15861,9 @@
         "invalidAccountUrl": "Voer een adres in dat begint met https://.",
         "contactEmailRequired": "Vul het contact-e-mailadres in voordat je deze site aanzet.",
         "companyIdRequired": "Vul de bedrijfs-ID in voordat je deze site aanzet.",
-        "invalidInput": "Deze gegevens zijn niet geldig."
+        "invalidInput": "Deze gegevens zijn niet geldig.",
+        "applyCredentialsRequired": "Vul het API-token en het API-secret in voordat je dit inschakelt.",
+        "applyNoEncryption": "Deze installatie heeft geen versleutelingssleutel, dus het secret kan niet worden opgeslagen. Stel eerst BETTER_AUTH_SECRET of AI_ENCRYPTION_KEY in."
       }
     },
     "errors": {

@@ -75,7 +75,8 @@ export type ApplicationChannel =
   | "pool"
   | "csv_import"
   | "migration"
-  | "manual";
+  | "manual"
+  | "job_board";
 
 type ChannelPolicy = {
   /** Default value of `applications.source`. */
@@ -116,6 +117,9 @@ export const APPLICATION_CHANNELS: Record<ApplicationChannel, ChannelPolicy> = {
   csv_import: { source: "csv_import", selfServe: false, trashedProfile: "refuse", followUps: false },
   migration: { source: "csv_import", selfServe: false, trashedProfile: "refuse", followUps: false, migration: true },
   manual: { source: "manual", selfServe: false, trashedProfile: "refuse", followUps: true },
+  // The candidate applied on a job site (Indeed Apply, Talent Apply), which posted
+  // the application here. The caller sets `source` to the site.
+  job_board: { source: "public_form", selfServe: true, trashedProfile: "start_fresh", followUps: true },
 };
 
 export type CreateApplicationFailureCode =

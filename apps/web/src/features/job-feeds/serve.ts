@@ -6,7 +6,7 @@ import { clientIp, enforceRateLimit, rateLimitResultFromError } from "@/server/a
 import { getPublicWorkspaceSlug } from "@/lib/public-workspace";
 
 import { feedReaderName, jobBoardFromFeedFile } from "@/features/job-boards/catalog";
-import { getJobBoardSettings, recordJobBoardRead } from "@/features/job-boards/data";
+import { getJobBoardSettings, jobBoardApplyContext, recordJobBoardRead } from "@/features/job-boards/data";
 
 import { buildJobFeed, feedSourceParam } from "./build";
 import { loadJobFeed } from "./data";
@@ -62,6 +62,7 @@ export async function serveJobFeed(
       ...feed.context,
       contactEmail: settings.contactEmail,
       linkedinCompanyId: settings.companyId,
+      apply: jobBoardApplyContext(board, settings, feed.workspace.slug),
       utmSource: board.id,
       now: new Date(),
     });

@@ -141,6 +141,13 @@ describe("proxy path rules", () => {
     }
   });
 
+  it("lets job sites post applications and read a job's form without a session", () => {
+    // Indeed and Talent.com are not signed in; a redirect to /login would lose the application.
+    for (const path of ["/api/job-boards/indeed/apply/acme", "/api/job-boards/talentcom/apply/acme/questions/job-1"]) {
+      expect(requiresSession(path), path).toBe(false);
+    }
+  });
+
   it("keeps staff prefixes and private APIs behind the session", () => {
     for (const path of ["/dashboard", "/settings/members", "/people/x", "/account", "/onboarding", "/api/candidates", "/uploads/resumes/x.pdf"]) {
       expect(requiresSession(path), path).toBe(true);
