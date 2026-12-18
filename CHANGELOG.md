@@ -17,6 +17,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 - **Candidates can create their own portal account.** A new option, **Account creation (email)**, in **Settings → Candidate portal** adds a **Create an account** link to the portal sign-in page. The candidate enters an email address, receives a confirmation link that works once and expires in one hour, then chooses a name and password; the candidate record is created only at that last step. Someone who already applied with that address keeps their record and only sets a password. The sign-in page answers the same way for every address, so it cannot be used to find out who has applied, and a candidate you removed cannot register again. The option is off after updating and needs password sign-in and outgoing email. The texts are in English and Portuguese; Spanish, German, French and Dutch show them in English until they are translated. There is no database migration. **What to do:** turn it on if you want people to register before applying to a job.
 
+### Security
+
+- The container image now ships the patched BusyBox (1.38.0-r12 or later), which fixes CVE-2026-124747, a heap buffer overflow in BusyBox `wget`. TryJobs does not call `wget`, but the vulnerable package was inside the image. The image now also applies the security fixes Alpine has already published each time it is built, without waiting for a new Node.js base image. **What to do:** update to this version; nothing else changes.
+
 ## [0.9.1] - 2026-12-17
 
 This release finishes the switch to Portuguese on career sites: changing the site's language now changes the template's own headings and buttons too. There is no database migration. If you are updating from 0.8.0 or earlier, read the notes for 0.9.0 first: that release changes the default language, currency, pay period and time zone.
