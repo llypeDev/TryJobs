@@ -152,7 +152,8 @@ jobs:
     needs: install
     services:
       postgres:
-        image: postgres:16-bookworm
+        # Official mirror of postgres:16-bookworm; needs no Docker Hub login.
+        image: public.ecr.aws/docker/library/postgres:16-bookworm
         env:
           POSTGRES_USER: tryjobs
           POSTGRES_PASSWORD: tryjobs
@@ -206,7 +207,8 @@ jobs:
     needs: install
     services:
       postgres:
-        image: postgres:16-bookworm
+        # Official mirror of postgres:16-bookworm; needs no Docker Hub login.
+        image: public.ecr.aws/docker/library/postgres:16-bookworm
         env:
           POSTGRES_USER: tryjobs
           POSTGRES_PASSWORD: tryjobs
@@ -275,7 +277,8 @@ jobs:
     needs: install
     services:
       postgres:
-        image: postgres:16-bookworm
+        # Official mirror of postgres:16-bookworm; needs no Docker Hub login.
+        image: public.ecr.aws/docker/library/postgres:16-bookworm
         env:
           POSTGRES_USER: tryjobs
           POSTGRES_PASSWORD: tryjobs
@@ -338,6 +341,10 @@ jobs:
           export TRYJOBS_SETUP_SECRET=ci-only-setup-secret-Nf5Hs2Vy9Gt0Lm6Ro3 TRYJOBS_INITIAL_ADMIN_EMAIL=owner@example.com
           docker compose config --quiet
           COMPOSE_PROFILES=proxy docker compose config --quiet
+      # Runners come signed in to Docker Hub with a shared account. When Docker Hub
+      # rejects it, every pull fails; the public images we use need no login.
+      - name: Pull from Docker Hub anonymously
+        run: docker logout
       - name: Build runtime image
         run: docker build -t tryjobs:ci .
       - name: Verify CLI backup and restore on a disposable installation
