@@ -6,12 +6,12 @@ Built with [React Email](https://react.email/) + [Resend](https://resend.com/).
 
 ## What's inside
 
-- **Templates** (`src/templates/`) — 19 React Email templates:
+- **Templates** (`src/templates/`) — 20 React Email templates:
   - `ApplicationReceivedCandidate` / `ApplicationReceivedRecruiter`
   - `CandidateRejected` / `CandidateStageUpdate`
   - `InterviewScheduled` / `InterviewCanceled` / `InterviewRescheduled`
   - `OfferExtended` / `OfferWithdrawn`
-  - `PortalMagicLink` / `ResetPassword` / `VerifyEmail` / `WelcomeEmail`
+  - `PortalMagicLink` / `PortalSignup` / `ResetPassword` / `VerifyEmail` / `WelcomeEmail`
   - `WorkspaceInvitation`
   - `CustomTemplateEmail` — user-defined templates with variable interpolation
   - `calendarLinks` — ICS attachment generation

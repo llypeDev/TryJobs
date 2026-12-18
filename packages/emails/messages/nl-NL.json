@@ -45,6 +45,14 @@
     "button": "Wachtwoord opnieuw instellen",
     "notice": "Heb je deze link niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord is niet gewijzigd."
   },
+  "portalSignup": {
+    "subject": "Confirm your email to create your account",
+    "preview": "Confirm your email to finish creating your account — the link expires in 1 hour.",
+    "heading": "Confirm your email",
+    "body": "Click below to confirm this address and choose your password. This link works once and expires in 1 hour.",
+    "button": "Confirm email",
+    "notice": "Didn't request this? You can safely ignore it. No account is created unless the link is used."
+  },
   "welcome": {
     "subject": "Welkom bij TryJobs",
     "preview": "Welkom bij {workspace}, {name}. Laten we beginnen.",

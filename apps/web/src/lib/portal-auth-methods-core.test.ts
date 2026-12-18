@@ -30,6 +30,7 @@ const off: PortalAuthConfig = {
   github: false,
   linkedin: false,
   passkey: false,
+  signup: false,
 };
 
 describe("parsePortalAuthConfig", () => {
@@ -40,6 +41,7 @@ describe("parsePortalAuthConfig", () => {
     expect(DEFAULT_PORTAL_AUTH_CONFIG.password).toBe(true);
     expect(DEFAULT_PORTAL_AUTH_CONFIG.accessCode).toBe(true);
     expect(DEFAULT_PORTAL_AUTH_CONFIG.magicLink).toBe(false);
+    expect(DEFAULT_PORTAL_AUTH_CONFIG.signup).toBe(false);
   });
 
   it("keeps stored booleans and ignores junk values", () => {
@@ -112,6 +114,40 @@ describe("resolvePortalAuthMethods", () => {
         expect(m.password || m.accessCode || m.magicLink || m.oauth.google || m.oauth.github || m.oauth.linkedin).toBe(true);
       }
     }
+  });
+});
+
+describe("account creation (signup)", () => {
+  const emailOnly = { ...none, emailReady: true };
+
+  it("stays off for a configuration saved before the option existed", () => {
+    const stored = { password: true, accessCode: true, magicLink: true };
+    expect(resolvePortalAuthMethods(stored, all).signup).toBe(false);
+  });
+
+  it("is offered only with the toggle, outgoing email and password sign-in", () => {
+    const cfg = { ...off, password: true, signup: true };
+    expect(resolvePortalAuthMethods(cfg, emailOnly).signup).toBe(true);
+    expect(resolvePortalAuthMethods({ ...cfg, signup: false }, emailOnly).signup).toBe(false);
+
+    const noEmail = resolvePortalAuthMethods(cfg, none);
+    expect(noEmail.signup).toBe(false);
+    expect(noEmail.details.signup.reason).toMatch(/outgoing email/);
+
+    const noPassword = resolvePortalAuthMethods({ ...off, accessCode: true, signup: true }, emailOnly);
+    expect(noPassword.signup).toBe(false);
+    expect(noPassword.details.signup).toMatchObject({ enabled: true, available: false });
+    expect(noPassword.details.signup.reason).toMatch(/password sign-in/);
+  });
+
+  it("follows the forced password fallback", () => {
+    const m = resolvePortalAuthMethods({ ...off, signup: true }, emailOnly);
+    expect(m.fallback).toBe(true);
+    expect(m.signup).toBe(true);
+  });
+
+  it("is not a sign-in method by itself", () => {
+    expect(validatePortalAuthConfig({ ...off, signup: true }, all).ok).toBe(false);
   });
 });
 

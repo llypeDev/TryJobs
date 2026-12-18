@@ -8,6 +8,7 @@ import { eq, sql } from "drizzle-orm";
 import {
   candidatePortalCodes,
   candidatePortalCredentials,
+  candidatePortalMagicLinks,
   candidates,
   db,
   organization,
@@ -22,9 +23,17 @@ import {
   findActiveCandidateByEmail,
   issueOneTimeCode,
   regenerateRecoveryCodes,
+  resolvePortalSignupEmail,
   setCandidatePassword,
   verifyPasswordLogin,
 } from "./portal-credentials";
+import {
+  consumeMagicLinkToken,
+  consumeSignupToken,
+  createMagicLinkToken,
+  createSignupToken,
+  peekSignupToken,
+} from "./portal-auth";
 import { getPortalAuthMethods } from "./portal-auth-methods";
 
 /**
@@ -160,7 +169,78 @@ describe.skipIf(!run)("portal credentials (database)", () => {
 
   it("getPortalAuthMethods: a new workspace offers password + access code only", async () => {
     const methods = await getPortalAuthMethods(workspaceId);
-    expect(methods).toMatchObject({ password: true, accessCode: true, magicLink: false, passkey: false });
+    expect(methods).toMatchObject({ password: true, accessCode: true, magicLink: false, passkey: false, signup: false });
+  });
+
+  it("signup links can be read without being spent, then work exactly once", async () => {
+    const email = `signup.${tag}@example.com`;
+    const token = await createSignupToken(workspaceId, `Signup.${tag}@Example.com`);
+    const stored = await db
+      .select()
+      .from(candidatePortalMagicLinks)
+      .where(eq(candidatePortalMagicLinks.email, email));
+    expect(stored).toHaveLength(1);
+    expect(stored[0]!.tokenHash).not.toBe(token);
+
+    const pending = { email, workspaceId };
+    expect(await peekSignupToken(token)).toEqual(pending);
+    expect(await peekSignupToken(token)).toEqual(pending);
+    expect(await consumeSignupToken(token)).toEqual(pending);
+    expect(await peekSignupToken(token)).toBeNull();
+    expect(await consumeSignupToken(token)).toBeNull();
+  });
+
+  it("a signup link is never accepted as a sign-in link, or the other way round", async () => {
+    const signup = await createSignupToken(workspaceId, `cross.${tag}@example.com`);
+    expect(await consumeMagicLinkToken(signup)).toBeNull();
+    expect(await peekSignupToken(signup)).not.toBeNull();
+
+    const magic = await createMagicLinkToken(workspaceId, `magic.${tag}@example.com`);
+    expect(await peekSignupToken(magic)).toBeNull();
+    expect(await consumeSignupToken(magic)).toBeNull();
+    expect(await consumeMagicLinkToken(magic)).not.toBeNull();
+  });
+
+  it("expired signup links are rejected and a newer one revokes the previous", async () => {
+    const email = `renew.${tag}@example.com`;
+    const first = await createSignupToken(workspaceId, email);
+    const second = await createSignupToken(workspaceId, email);
+    expect(await peekSignupToken(first)).toBeNull();
+    expect(await peekSignupToken(second)).not.toBeNull();
+    await db
+      .update(candidatePortalMagicLinks)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(candidatePortalMagicLinks.email, email));
+    expect(await peekSignupToken(second)).toBeNull();
+    expect(await consumeSignupToken(second)).toBeNull();
+  });
+
+  it("tells a new address from one that applied, has a password, or was removed", async () => {
+    expect(await resolvePortalSignupEmail(workspaceId, `nobody.${tag}@example.com`)).toEqual({ status: "new" });
+    // Jane got her password in an earlier test; the address is matched without regard to case.
+    expect(await resolvePortalSignupEmail(workspaceId, `JANE.${tag}@Example.com`)).toMatchObject({
+      status: "existing",
+      candidate: { id: candidateId, firstName: "Jane" },
+      hasPassword: true,
+    });
+    // The same address in another workspace is somebody else.
+    expect(await resolvePortalSignupEmail(otherWorkspaceId, `jane.${tag}@example.com`)).toEqual({ status: "new" });
+
+    const applied = await createPortalCandidate({
+      workspaceId,
+      email: `applied.${tag}@example.com`,
+      firstName: "Ana",
+      lastName: "",
+      preferredEmailLocale: "pt-BR",
+    });
+    expect(await resolvePortalSignupEmail(workspaceId, `applied.${tag}@example.com`)).toEqual({
+      status: "existing",
+      candidate: { id: applied, firstName: "Ana", preferredEmailLocale: "pt-BR" },
+      hasPassword: false,
+    });
+
+    await db.update(candidates).set({ deletedAt: new Date() }).where(eq(candidates.id, applied!));
+    expect(await resolvePortalSignupEmail(workspaceId, `applied.${tag}@example.com`)).toEqual({ status: "removed" });
   });
 });
 

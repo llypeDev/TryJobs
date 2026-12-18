@@ -18,8 +18,8 @@ import {
   type PortalMethodKey,
 } from "@/lib/portal-auth-methods-core";
 
-type UnmetKey = "magicLink" | "google" | "github" | "linkedin";
-const UNMET_KEYS: readonly UnmetKey[] = ["magicLink", "google", "github", "linkedin"];
+type UnmetKey = "magicLink" | "google" | "github" | "linkedin" | "signup";
+const UNMET_KEYS: readonly UnmetKey[] = ["magicLink", "google", "github", "linkedin", "signup"];
 
 function isUnmetKey(key: PortalMethodKey): key is UnmetKey {
   return (UNMET_KEYS as readonly string[]).includes(key);
@@ -99,15 +99,19 @@ export function PortalAuthMethodsSection({
         <SettingRows>
           {PORTAL_METHOD_KEYS.map((key) => {
             const missing = unmetRequirement(key, requirements);
+            // Creating an account ends with choosing a password.
+            const needsPassword = key === "signup" && !state.password;
             const wouldLeaveNone =
               state[key] &&
               !validatePortalAuthConfig({ ...state, [key]: false }, requirements).ok;
             const reason =
               missing && isUnmetKey(key)
                 ? t(`unmet.${key}`)
-                : wouldLeaveNone
-                  ? t("lastUsable")
-                  : null;
+                : needsPassword
+                  ? t("unmet.signupPassword")
+                  : wouldLeaveNone
+                    ? t("lastUsable")
+                    : null;
             return (
               <SettingRow
                 key={key}
@@ -131,7 +135,7 @@ export function PortalAuthMethodsSection({
                     disabled={
                       !canEdit ||
                       pending ||
-                      (!state[key] && Boolean(missing)) ||
+                      (!state[key] && (Boolean(missing) || needsPassword)) ||
                       Boolean(wouldLeaveNone)
                     }
                   />

@@ -1,20 +1,27 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { createElement } from "react";
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { getTranslations } from "@/i18n/server";
+import { getLocale, getTranslations } from "@/i18n/server";
 
+import { normalizeEmailLocale } from "@tryjobs/config/email-locale";
 import { candidates, db } from "@tryjobs/db";
 import {
   PortalPasswordResetEmail,
+  PortalSignupEmail,
   portalPasswordResetSubject,
+  portalSignupSubject,
 } from "@tryjobs/emails";
 import {
   PORTAL_SESSION_COOKIE,
+  consumeSignupToken,
+  createSignupToken,
   getSinglePortalWorkspace,
+  peekSignupToken,
   resolvePortalSession,
   revokeOtherPortalSessions,
   type PortalSession,
@@ -25,10 +32,12 @@ import {
   consumeOneTimeCode,
   consumeRecoveryCode,
   countRecoveryCodes,
+  createPortalCandidate,
   findActiveCandidateByEmail,
   hasCandidatePassword,
   issueOneTimeCode,
   regenerateRecoveryCodes,
+  resolvePortalSignupEmail,
   setCandidatePassword,
   verifyCandidatePassword,
   verifyPasswordLogin,
@@ -45,6 +54,7 @@ import { establishPortalSession } from "@/lib/portal-session";
 import { getWorkspaceEmailSender } from "@/lib/email";
 import { createLogger } from "@/lib/logger";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
+import { magicLinkDelivery } from "@/features/portal/magic-link-delivery";
 
 const log = createLogger("portal-auth-actions");
 
@@ -153,6 +163,174 @@ export async function registerPortalPasswordAction(
     email,
     action: "portal.register",
     metadata: { method: "password" },
+  });
+  return { ok: true, recoveryCodes, redirectTo: "/portal/dashboard" };
+}
+
+// ---------------------------------------------------------------------------
+// Creating an account by confirming an email address
+// ---------------------------------------------------------------------------
+
+/**
+ * Step one: email a single-use confirmation link. Nothing is created yet. The
+ * answer is the same for every address and the lookup runs after the response,
+ * so the form cannot be used to find out who has applied.
+ */
+export async function requestPortalSignupAction(input: {
+  email: string;
+}): Promise<PortalAuthResult> {
+  const t = await getTranslations("server.portal.auth");
+  const parsed = emailSchema.safeParse(input.email);
+  if (!parsed.success) return { ok: false, error: t("enterValidEmail") };
+  const email = parsed.data;
+  const workspace = await requireWorkspace();
+  if (!workspace) return { ok: false, error: t("portalUnavailable") };
+  const workspaceId = workspace.id;
+  // Whether accounts can be created depends on the installation, not on the
+  // address, so it can be reported before looking anyone up.
+  const methods = await getPortalAuthMethods(workspaceId);
+  const sender = methods.signup
+    ? await getWorkspaceEmailSender(workspaceId).catch(() => null)
+    : null;
+  if (!sender) return { ok: false, error: t("signupUnavailable") };
+
+  const origin = await currentOriginHash();
+  if (
+    !(await passesPortalRateLimit(`signupmail:${workspaceId}:${emailKey(email)}`, [
+      { limit: 3, windowMs: 60 * 60_000 },
+    ])) ||
+    !(await passesPortalRateLimit(`signupmailip:${workspaceId}:${origin}`, [
+      { limit: 10, windowMs: 60 * 60_000 },
+    ]))
+  ) {
+    return { ok: true };
+  }
+
+  // The person asking is the candidate, so the language they are reading the
+  // portal in is theirs.
+  const requestLocale = normalizeEmailLocale(await getLocale());
+  after(async () => {
+    try {
+      const target = await resolvePortalSignupEmail(workspaceId, email);
+      if (target.status === "removed") return;
+      const existing = target.status === "existing" ? target.candidate : null;
+      const locale = existing?.preferredEmailLocale ?? requestLocale;
+      const token = await createSignupToken(workspaceId, email);
+      const url = `${getTryJobsPublicOrigin()}/portal/signup?token=${token}`;
+      const delivery = magicLinkDelivery({
+        nodeEnv: process.env.NODE_ENV,
+        hasSender: true,
+        email,
+      });
+      if (delivery === "send") {
+        await sender.send({
+          to: email,
+          subject: portalSignupSubject(locale),
+          react: createElement(PortalSignupEmail, {
+            candidateName: existing?.firstName,
+            confirmUrl: url,
+            locale,
+          }),
+        });
+      } else {
+        // Development only, for reserved test domains (RFC 2606) that never
+        // receive mail. magicLinkDelivery() never returns "log" in production.
+        console.info(`[portal] Account confirmation link for ${email}: ${url}`);
+      }
+    } catch (err) {
+      log.error(err, "requestPortalSignupAction failed");
+    }
+  });
+  return { ok: true };
+}
+
+const signupCompleteSchema = z.object({
+  token: z.string().trim().min(32).max(128),
+  password: z.string().max(256),
+  firstName: z.string().trim().max(80).default(""),
+  lastName: z.string().trim().max(80).default(""),
+});
+
+/**
+ * Step two: the emailed link proved the address, so the candidate chooses a
+ * password. A new address becomes a new candidate; an address that already
+ * applied keeps its record and only gains the password.
+ */
+export async function completePortalSignupAction(
+  input: z.input<typeof signupCompleteSchema>,
+): Promise<PortalAuthResult> {
+  const t = await getTranslations("server.portal.auth");
+  const invalid = t("signupLinkInvalid");
+  const parsed = signupCompleteSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: invalid };
+  const { token, password, firstName, lastName } = parsed.data;
+  const workspace = await requireWorkspace();
+  if (!workspace) return { ok: false, error: t("portalUnavailable") };
+  const methods = await getPortalAuthMethods(workspace.id);
+  if (!methods.signup) return { ok: false, error: t("signupUnavailable") };
+  const origin = await currentOriginHash();
+  if (
+    !(await passesPortalRateLimit(`signupdone:${workspace.id}:${origin}`, [
+      { limit: 10, windowMs: 15 * 60_000 },
+    ]))
+  ) {
+    return { ok: false, error: t("tooManyAttempts") };
+  }
+
+  const pending = await peekSignupToken(token);
+  if (!pending || pending.workspaceId !== workspace.id) {
+    return { ok: false, error: invalid };
+  }
+  const email = pending.email;
+  const target = await resolvePortalSignupEmail(workspace.id, email);
+  if (target.status === "removed") return { ok: false, error: invalid };
+  if (target.status === "existing" && target.hasPassword) {
+    return { ok: false, error: t("signupAlreadyHasAccount") };
+  }
+  if (target.status === "new" && !firstName) {
+    return { ok: false, error: t("signupNameRequired") };
+  }
+  const policy = validatePasswordPolicy(password, { email });
+  if (!policy.ok) return { ok: false, error: policyMessage(t, policy.code) };
+
+  // Everything the candidate can correct was checked above, so a typo never
+  // burns the single-use link.
+  if (!(await consumeSignupToken(token))) return { ok: false, error: invalid };
+
+  let candidateId: string;
+  let created = false;
+  if (target.status === "existing") {
+    candidateId = target.candidate.id;
+  } else {
+    const createdId = await createPortalCandidate({
+      workspaceId: workspace.id,
+      email,
+      firstName,
+      lastName,
+      preferredEmailLocale: normalizeEmailLocale(await getLocale()),
+    });
+    if (createdId) {
+      candidateId = createdId;
+      created = true;
+    } else {
+      // An application or another sign-in created the same address meanwhile.
+      const again = await resolvePortalSignupEmail(workspace.id, email);
+      if (again.status !== "existing" || again.hasPassword) {
+        return { ok: false, error: t("signupFailed") };
+      }
+      candidateId = again.candidate.id;
+    }
+  }
+
+  await setCandidatePassword(candidateId, workspace.id, password);
+  const recoveryCodes = await regenerateRecoveryCodes(candidateId, workspace.id);
+  await establishPortalSession(candidateId, workspace.id, await userAgent());
+  await auditPortalEvent({
+    workspaceId: workspace.id,
+    candidateId,
+    email,
+    action: created ? "portal.register" : "portal.password_set",
+    metadata: created ? { method: "email_signup" } : { via: "email_signup" },
   });
   return { ok: true, recoveryCodes, redirectTo: "/portal/dashboard" };
 }

@@ -201,6 +201,7 @@ export default async function PortalLoginPage() {
                 linkedin: methods.oauth.linkedin,
                 passkey: methods.passkey,
                 accessCode: methods.accessCode,
+                signup: methods.signup,
                 emailReset: methods.password && Boolean(sender),
               }}
             />

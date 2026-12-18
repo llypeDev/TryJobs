@@ -15,6 +15,7 @@ export const PORTAL_METHOD_KEYS = [
   "github",
   "linkedin",
   "passkey",
+  "signup",
 ] as const;
 
 export type PortalMethodKey = (typeof PORTAL_METHOD_KEYS)[number];
@@ -29,6 +30,7 @@ export const DEFAULT_PORTAL_AUTH_CONFIG: PortalAuthConfig = {
   github: false,
   linkedin: false,
   passkey: false,
+  signup: false,
 };
 
 export type PortalAuthRequirements = {
@@ -52,6 +54,11 @@ export type PortalAuthMethods = {
   oauth: { google: boolean; github: boolean; linkedin: boolean };
   passkey: boolean;
   accessCode: boolean;
+  /**
+   * Candidates may create their own account from the sign-in page by
+   * confirming their email address. Not a way to sign in by itself.
+   */
+  signup: boolean;
   /** True when nothing was usable and password sign-in was forced on. */
   fallback: boolean;
   details: Record<PortalMethodKey, PortalMethodState>;
@@ -75,6 +82,7 @@ export const PORTAL_METHOD_LABELS: Record<PortalMethodKey, string> = {
   github: "GitHub",
   linkedin: "LinkedIn",
   passkey: "Passkey",
+  signup: "Account creation",
 };
 
 /** Normalises stored JSON. NULL/garbage means "never configured". */
@@ -106,6 +114,8 @@ export function unmetRequirement(
       return req.github ? null : "GitHub needs OAuth credentials";
     case "linkedin":
       return req.linkedin ? null : "LinkedIn needs OAuth credentials";
+    case "signup":
+      return req.emailReady ? null : "Account creation needs outgoing email";
     default:
       return null;
   }
@@ -139,6 +149,16 @@ export function resolvePortalAuthMethods(
     };
   }
 
+  // Creating an account ends with choosing a password, so it is only offered
+  // while password sign-in is.
+  if (details.signup.available && !details.password.available) {
+    details.signup = {
+      enabled: true,
+      available: false,
+      reason: "Account creation needs password sign-in",
+    };
+  }
+
   return {
     password: details.password.available,
     magicLink: details.magicLink.available,
@@ -149,6 +169,7 @@ export function resolvePortalAuthMethods(
     },
     passkey: details.passkey.available,
     accessCode: details.accessCode.available,
+    signup: details.signup.available,
     fallback,
     details,
   };
