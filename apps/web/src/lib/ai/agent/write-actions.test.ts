@@ -31,6 +31,13 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/features/workspaces/context", () => ({
   getWorkspaceContextOrNull: mocks.getWorkspaceContextOrNull,
 }));
+// The only read these actions make themselves: is the task in the caller's scope?
+vi.mock("@tryjobs/db", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tryjobs/db")>()),
+  db: {
+    select: () => ({ from: () => ({ where: () => ({ limit: async () => [{ id: "task" }] }) }) }),
+  },
+}));
 vi.mock("@/features/pipeline/actions", () => ({
   moveApplicationStage: mocks.moveApplicationStage,
   updateApplicationStatus: vi.fn(),

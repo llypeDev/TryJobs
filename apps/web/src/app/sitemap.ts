@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 
 import { db, jobs, organization, workspaceSettings } from "@tryjobs/db";
 import { normalizeCareerPageConfig } from "@/features/career-page/config";
-import { publicJobVisibilityConditions } from "@/features/jobs/data";
+import { publicJobListingConditions } from "@/features/jobs/visibility";
 import { boardBasePath, publicBoardLinks } from "@/lib/public-board-urls";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { getPublicWorkspaceSlug } from "@/lib/public-workspace";
@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const openJobs = await db
       .select({ slug: jobs.slug, updatedAt: jobs.updatedAt })
       .from(jobs)
-      .where(and(eq(jobs.workspaceId, workspace.id), publicJobVisibilityConditions()));
+      .where(and(eq(jobs.workspaceId, workspace.id), publicJobListingConditions()));
     const newestJob = openJobs.reduce<Date | null>(
       (latest, job) => (!latest || job.updatedAt > latest ? job.updatedAt : latest),
       null,

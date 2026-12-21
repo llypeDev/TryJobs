@@ -283,6 +283,37 @@ you turned on. Turn off **Include in job feeds** under **Advanced** to keep one
 job off the feeds; the job overview
 then says it is not listed. The setting is copied when you duplicate a job.
 
+### Confidential jobs
+
+A confidential job is one that only a few people should know about: the
+replacement of someone who has not been told, a role not announced yet.
+
+Select **Make confidential** on the job's overview. This needs **Edit jobs**.
+From then on:
+
+- only the job's hiring team and roles with **View confidential jobs** can open
+  it, Owner and Admin by default. No other role reaches it, not even one with
+  access to every job. You join the hiring team if you were not on it;
+- its candidates, applications, interviews, offers, tasks, emails and audit log
+  entries are hidden with it. A candidate who also applied to another job stays
+  visible, without this application;
+- it leaves the career page, the candidate portal's list, the sitemap, the job
+  feeds and job sites. Its public page keeps working for whoever has the link,
+  is hidden from search engines, and moves to a new address that cannot be
+  guessed, so links to the old page stop working;
+- it sends no webhooks or chat notifications and starts no automation, and
+  in-app notifications go only to members who can open it.
+
+**Lift confidentiality** puts the job back under the usual rules, lists
+included. A copy of a confidential job is confidential too.
+
+Jobs opened as a [confidential replacement](/product/org-chart#open-a-confidential-replacement)
+from the org chart start this way, and their overview names the person being
+replaced.
+
+The REST API returns `confidential: true` on these jobs to secret keys. An
+integration that shows jobs to people should leave them out.
+
 ## Editing a published job
 
 You can edit a published job's description and team without unpublishing it.

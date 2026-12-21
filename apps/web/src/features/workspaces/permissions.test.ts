@@ -147,6 +147,40 @@ describe("withLegacyRoleDefaults", () => {
     expect(withLegacyRoleDefaults("interviewer", ["jobs:view"], old)).toEqual(["jobs:view"]);
   });
 
+  it("keeps the org chart for any role that could open it with members:read", () => {
+    const old = "2026-12-20T00:00:00Z";
+    // A custom role keeps the chart and gets no tag permission by itself.
+    expect(withLegacyRoleDefaults("store_manager", ["jobs:view", "members:read"], old)).toEqual([
+      "jobs:view",
+      "members:read",
+      "org_chart:view",
+    ]);
+    // A tuned built-in role that keeps the chart also gets its tag defaults.
+    expect(withLegacyRoleDefaults("hiring_manager", ["members:read"], old)).toEqual([
+      "members:read",
+      "org_chart:view",
+      "org_tags:apply",
+    ]);
+    expect(withLegacyRoleDefaults("sourcer", ["members:read"], old)).toEqual([
+      "members:read",
+      "org_chart:view",
+    ]);
+    // No members:read, no chart, and so no tags either.
+    expect(withLegacyRoleDefaults("recruiter", ["jobs:view", "mcp:use"], old)).toEqual([
+      "jobs:view",
+      "mcp:use",
+    ]);
+  });
+
+  it("takes a role saved after the org chart permissions existed as it is", () => {
+    expect(
+      withLegacyRoleDefaults("store_manager", ["members:read"], "2026-12-23T00:00:00Z"),
+    ).toEqual(["members:read"]);
+    expect(
+      withLegacyRoleDefaults("recruiter", ["members:read", "mcp:use"], "2026-12-24T00:00:00Z"),
+    ).toEqual(["members:read", "mcp:use"]);
+  });
+
   it("never grants requisition permissions to custom roles or to overrides saved after they existed", () => {
     expect(withLegacyRoleDefaults("qa_lead", ["jobs:view"], "2026-12-01T00:00:00Z")).toEqual(["jobs:view"]);
     expect(withLegacyRoleDefaults("recruiter", ["jobs:view", "mcp:use"], "2026-12-16T00:00:00Z")).toEqual([

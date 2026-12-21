@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, not, sql } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@tryjobs/api";
 import { beforeCursor, cursorTimestamp } from "@/server/api/cursor";
@@ -15,6 +15,13 @@ import {
   tasks,
   user,
 } from "@tryjobs/db";
+
+import {
+  namesHiddenApplicationSql,
+  namesHiddenJobSql,
+  uuidOrNull,
+  type WorkspaceSearchActor,
+} from "@/features/search/scope";
 
 export const ACTIVITY_ENTITY_TYPES = [
   "candidate",
@@ -119,6 +126,8 @@ async function assertEntityInWorkspace(input: {
 
 export async function listActivityEventsForApi(input: {
   workspaceId: string;
+  /** Events about a confidential job hidden from this member are left out. */
+  viewer: WorkspaceSearchActor;
   entityType?: ActivityEntityType;
   entityId?: string;
   type?: string;
@@ -153,6 +162,18 @@ export async function listActivityEventsForApi(input: {
     .where(
       and(
         eq(activityEvents.workspaceId, input.workspaceId),
+        not(
+          namesHiddenJobSql(
+            input.viewer,
+            sql`(case when ${activityEvents.entityType} = 'job' then ${activityEvents.entityId} else ${uuidOrNull(sql`${activityEvents.metadata} ->> 'jobId'`)} end)`,
+          ),
+        ),
+        not(
+          namesHiddenApplicationSql(
+            input.viewer,
+            sql`(case when ${activityEvents.entityType} = 'application' then ${activityEvents.entityId} else ${uuidOrNull(sql`${activityEvents.metadata} ->> 'applicationId'`)} end)`,
+          ),
+        ),
         input.entityType
           ? eq(activityEvents.entityType, input.entityType)
           : undefined,

@@ -1,7 +1,13 @@
 import "server-only";
 
-import { and, desc, eq, gte, ilike, lte, or } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, lte, not, or, sql } from "drizzle-orm";
 import { db, auditLogs, passkeys, workspaceSettings } from "@tryjobs/db";
+import {
+  namesHiddenApplicationSql,
+  namesHiddenJobSql,
+  uuidOrNull,
+  type WorkspaceSearchActor,
+} from "@/features/search/scope";
 import type { AuditSeverity } from "@/lib/audit-log";
 import { sanitizeAuditMetadata } from "@/lib/audit-log";
 
@@ -57,10 +63,17 @@ export type AuditLogFilters = {
 /** Largest audit log export. The UI page never asks for more than its default page. */
 export const AUDIT_LOG_MAX_ROWS = 50_000;
 
+/**
+ * The audit log as `viewer` may read it: entries about a confidential job
+ * hidden from them, or about an application to one, are left out.
+ */
 export async function getWorkspaceAuditLogs(
   workspaceId: string,
+  viewer: WorkspaceSearchActor,
   filters: AuditLogFilters = {},
 ) {
+  const jobId = sql`case when ${auditLogs.resourceType} = 'job' then ${auditLogs.resourceId} else ${auditLogs.metadata} ->> 'jobId' end`;
+  const applicationId = sql`case when ${auditLogs.resourceType} = 'application' then ${auditLogs.resourceId} else ${auditLogs.metadata} ->> 'applicationId' end`;
   const query = filters.query?.trim();
   const rows = await db
     .select()
@@ -68,6 +81,8 @@ export async function getWorkspaceAuditLogs(
     .where(
       and(
         eq(auditLogs.workspaceId, workspaceId),
+        not(namesHiddenJobSql(viewer, uuidOrNull(jobId))),
+        not(namesHiddenApplicationSql(viewer, uuidOrNull(applicationId))),
         filters.action ? ilike(auditLogs.action, `%${filters.action.trim()}%`) : undefined,
         filters.resourceType
           ? ilike(auditLogs.resourceType, `%${filters.resourceType.trim()}%`)

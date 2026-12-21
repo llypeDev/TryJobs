@@ -206,8 +206,8 @@ async function toolRunRestricted(ctx: TryJobsToolContext): Promise<boolean> {
 }
 
 /**
- * Tasks the run may see, as id and status rows. Null for an unrestricted run,
- * which keeps using the unscoped reads unchanged.
+ * Tasks the run may see, as id and status rows. Null for a run with access to
+ * every job: the ordinary task reads already apply its scope.
  */
 async function scopedTaskRows(
   ctx: TryJobsToolContext,
@@ -242,7 +242,7 @@ async function taskCountsForRun(ctx: TryJobsToolContext) {
 
 /**
  * Application ids the run may see, optionally limited to some ids or to one
- * candidate. Null for an unrestricted run. Malformed ids are never visible.
+ * candidate. Malformed ids are never visible.
  */
 async function scopedApplicationIds(
   ctx: TryJobsToolContext,
@@ -250,7 +250,6 @@ async function scopedApplicationIds(
 ): Promise<Set<string> | null> {
   const actor = await toolRunActor(ctx);
   if (!actor) return new Set();
-  if (isUnrestrictedScope(actor.scope)) return null;
   const ids = filter.applicationIds?.filter((id) => UUID_PATTERN.test(id));
   if (filter.applicationIds && (!ids || ids.length === 0)) return new Set();
   if (filter.candidateId !== undefined && !UUID_PATTERN.test(filter.candidateId)) {
@@ -264,7 +263,8 @@ async function scopedApplicationIds(
       and(
         eq(jobs.id, applications.jobId),
         eq(jobs.workspaceId, actor.workspaceId),
-        isNull(jobs.deletedAt),
+        // A job in the trash stays out for a restricted run only.
+        isUnrestrictedScope(actor.scope) ? undefined : isNull(jobs.deletedAt),
         jobScopeSql(actor),
       ),
     )

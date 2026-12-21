@@ -9,6 +9,7 @@ import {
   ORG_SEARCH_LIMIT,
   getOrgUnitFocus,
   searchOrgUnits,
+  type OrgChartOverview,
   type OrgUnitRow,
 } from "./data";
 import { orgUnitHref } from "./href";
@@ -92,9 +93,12 @@ async function UnitSearchResults({ query }: { query: string }) {
 export async function OrgUnitsView({
   unitId,
   query,
+  reach,
 }: {
   unitId: string | null;
   query: string;
+  /** Whether the viewer reads the whole chart or their own part of it. */
+  reach: OrgChartOverview["reach"];
 }) {
   const t = await getTranslations("pages.dashboardOrgChart.units");
   const search = (
@@ -118,13 +122,20 @@ export async function OrgUnitsView({
   return (
     <div className="space-y-5">
       {search}
-      <UnitFocus unitId={unitId} />
+      <UnitFocus unitId={unitId} reach={reach} />
     </div>
   );
 }
 
-async function UnitFocus({ unitId }: { unitId: string | null }) {
+async function UnitFocus({
+  unitId,
+  reach,
+}: {
+  unitId: string | null;
+  reach: OrgChartOverview["reach"];
+}) {
   const t = await getTranslations("pages.dashboardOrgChart.units");
+  const allLabel = reach === "own" ? t("allOwn") : t("all");
   const tPeople = await getTranslations("pages.dashboardOrgChart.people");
   const focus = await getOrgUnitFocus(unitId);
   if (!focus) {
@@ -134,7 +145,7 @@ async function UnitFocus({ unitId }: { unitId: string | null }) {
         icon={Building2}
         title={t("notFoundTitle")}
         description={t("notFoundDescription")}
-        action={{ href: orgUnitHref(null), label: t("all") }}
+        action={{ href: orgUnitHref(null), label: allLabel }}
       />
     );
   }
@@ -148,7 +159,7 @@ async function UnitFocus({ unitId }: { unitId: string | null }) {
             <ol className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-small text-soft-ink">
               <li>
                 <Link href={orgUnitHref(null)} className="hover:text-near-ink hover:underline">
-                  {t("all")}
+                  {allLabel}
                 </Link>
               </li>
               {trail.map((ancestor) => (

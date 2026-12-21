@@ -36,6 +36,7 @@ import { AUTOMATIONS_ENABLED, legacyWorkflowDispatchDisabled } from "./status";
 import { findDueWorkflowRuns } from "./runtime/due-runs";
 import { reserveRunAdmissionPolicy } from "./runtime/operational-policy";
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { confidentialJobOfEvent } from "@/features/jobs/confidential";
 
 const log = createLogger("automations");
 
@@ -109,6 +110,16 @@ export async function dispatchWorkflowEvent(
   if (!isWorkflowEvent(event)) return true;
 
   const triggerEvent = event as WorkflowEvent;
+
+  // A confidential job starts no automation: a workflow can post to a channel
+  // or call another system, and the job is not to be announced. Checked here
+  // because both the event hook and the outbox consumer come through.
+  try {
+    if (await confidentialJobOfEvent(workspaceId, data, database)) return true;
+  } catch (error) {
+    log.error(error, "[automations] confidential job lookup failed", { workspaceId, event });
+    return false;
+  }
 
   const parentLineage = options.parentRunId
     ? await loadParentLineage(

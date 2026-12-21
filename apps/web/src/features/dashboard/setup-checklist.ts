@@ -98,6 +98,8 @@ export async function getSetupChecklist(): Promise<SetupChecklist> {
           eq(jobs.workspaceId, workspaceId),
           eq(jobs.status, "open"),
           isNull(jobs.deletedAt),
+          // Shown with its public link: a confidential job is not the example to give.
+          eq(jobs.confidential, false),
           notInArray(jobs.id, sampleRows("job")),
         ),
       )

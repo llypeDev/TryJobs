@@ -1534,7 +1534,8 @@
       "recruiter": "Recrutador",
       "unassigned": "Sem responsável",
       "hires": "{hired} de {openings}",
-      "hired": "{hired}/{openings} contratados"
+      "hired": "{hired}/{openings} contratados",
+      "confidential": "Sigilosa"
     },
     "list": {
       "title": "Vagas",
@@ -2038,7 +2039,8 @@
       "invalidInput": "Esse pedido não era válido. Atualize a página e tente novamente.",
       "notPermitted": "Você não tem permissão para fazer isso.",
       "lastRecruiter": "Uma vaga precisa de pelo menos um recrutador. Adicione outro recrutador antes de remover ou alterar este.",
-      "requisitionRequired": "Este workspace exige uma requisição aprovada antes da primeira publicação de uma vaga. Crie a vaga a partir de uma requisição aprovada."
+      "requisitionRequired": "Este workspace exige uma requisição aprovada antes da primeira publicação de uma vaga. Crie a vaga a partir de uma requisição aprovada.",
+      "replacedPersonOnTeam": "Esta vaga substitui essa pessoa, por isso ela não pode entrar na equipe da vaga."
     },
     "lifecycle": {
       "reasons": {
@@ -2226,6 +2228,27 @@
       "noDescription": "Ainda não há descrição.",
       "applicationHint": "As perguntas que os candidatos respondem ao se candidatar e quais campos são obrigatórios.",
       "advancedHint": "Palavras-chave, fotos do escritório e outras configurações da página da vaga."
+    },
+    "confidential": {
+      "badge": "Sigilosa",
+      "summary": "Vista pela equipe da vaga e pelos papéis que podem ver vagas sigilosas. Não é divulgada.",
+      "lift": "Remover sigilo",
+      "make": "Tornar sigilosa",
+      "replaces": "Substitui",
+      "employeeNumber": "Nº {id}",
+      "makeTitle": "Tornar esta vaga sigilosa?",
+      "makeDescription": "A partir de agora só a equipe da vaga e os papéis que podem ver vagas sigilosas conseguem abri-la, e você entra na equipe. Ela sai do site de carreiras, dos feeds e dos sites de emprego, deixa de disparar webhooks, avisos em chat e automações, e ganha um endereço novo: os links para a página atual param de funcionar.",
+      "makeConfirm": "Tornar sigilosa",
+      "liftTitle": "Remover o sigilo?",
+      "liftDescription": "A vaga volta às regras normais: quem vê as vagas da unidade, do departamento ou da região dela passa a abri-la, e, se estiver aberta, ela volta a aparecer no site de carreiras e nos feeds.",
+      "liftConfirm": "Remover sigilo",
+      "cancel": "Cancelar",
+      "made": "A vaga agora é sigilosa",
+      "lifted": "Sigilo removido",
+      "errors": {
+        "notPermitted": "Você não tem permissão para alterar esta vaga.",
+        "jobNotFound": "Vaga não encontrada."
+      }
     }
   },
   "emailPreference": {
@@ -3266,7 +3289,10 @@
         "backToTop": "Topo do organograma",
         "notFoundTitle": "Pessoa não encontrada",
         "notFoundDescription": "Ela pode ter saído do organograma na última carga.",
-        "viewUnit": "Abrir a unidade"
+        "viewUnit": "Abrir a unidade",
+        "topOwn": "Sua equipe",
+        "topOwnDescription": "Pessoas que têm equipe e não respondem a ninguém dentro da parte do organograma que você vê.",
+        "unattachedOwnDescription": "{count, plural, one {# pessoa não tem} other {# pessoas não têm}} chefe nesta parte do organograma nem subordinados."
       },
       "units": {
         "all": "Todas as unidades",
@@ -3297,7 +3323,8 @@
           "resultsCapped": "Mostrando as primeiras {count}. Complete a busca para reduzir a lista.",
           "emptyTitle": "Nenhuma unidade corresponde a “{query}”",
           "emptyDescription": "Confira a grafia ou busque pelo código da unidade."
-        }
+        },
+        "allOwn": "Suas unidades"
       },
       "importDialog": {
         "open": "Importar",
@@ -3377,6 +3404,114 @@
           "memberNotFound": "Membro não encontrado.",
           "memberAlreadyLinked": "Este membro já está vinculado a outra pessoa do organograma.",
           "restrictedScope": "Seu papel não pode alterar isto."
+        }
+      },
+      "notLinkedTitle": "Você ainda não está no organograma",
+      "notLinkedDescription": "Seu papel mostra a parte do organograma pela qual você responde. Peça a um administrador para vincular sua conta ao seu nome no organograma.",
+      "viewTags": "Tags",
+      "tags": {
+        "title": "Tags",
+        "add": "Adicionar tags",
+        "edit": "Editar tags",
+        "none": "Nenhuma tag ainda.",
+        "noCatalog": "Nenhuma tag foi definida ainda. Quem gerencia as tags de pessoas cria na aba Tags.",
+        "privacy": "Só quem está acima de {name} no organograma e os papéis que veem o organograma inteiro enxergam estas tags. {name} não vê.",
+        "dialogTitle": "Tags de {name}",
+        "dialogDescription": "Escolha o que vale para {name} hoje. A pessoa não vê as próprias tags.",
+        "archived": "Arquivada",
+        "limit": "Uma pessoa pode ter até {count} tags.",
+        "save": "Salvar tags",
+        "saving": "Salvando…",
+        "cancel": "Cancelar",
+        "saved": "Tags salvas",
+        "filterLabel": "Tags",
+        "filterTitle": "{name} · {count, plural, one {# pessoa} other {# pessoas}}",
+        "filterEmptyTitle": "Ninguém para mostrar nesta tag",
+        "filterEmptyDescription": "A tag pode ter sido excluída, ou ninguém que você pode marcar tem essa tag.",
+        "errors": {
+          "notPermitted": "Você não tem permissão para marcar pessoas com tags.",
+          "invalidInput": "Confira as tags e tente de novo.",
+          "nameTaken": "Já existe outra tag com este nome.",
+          "tagNotFound": "Uma destas tags não existe mais ou foi arquivada. Recarregue e tente de novo.",
+          "personNotFound": "Pessoa não encontrada, ou não é alguém que responde a você.",
+          "tooManyTags": "São mais tags do que uma pessoa pode ter.",
+          "catalogFull": "A empresa chegou ao limite de tags."
+        }
+      },
+      "tagCatalog": {
+        "title": "Tags de pessoas",
+        "description": "As marcas que uma pessoa do organograma pode receber, como “Potencial líder” ou “Em desenvolvimento”. Uma tag só é vista por quem está acima da pessoa que a recebeu e pelos papéis que veem o organograma inteiro.",
+        "new": "Nova tag",
+        "emptyTitle": "Nenhuma tag ainda",
+        "emptyDescription": "Crie as tags que os gestores vão usar para marcar as pessoas da equipe.",
+        "people": "{count, plural, =0 {Ninguém} one {# pessoa} other {# pessoas}}",
+        "archived": "Arquivada",
+        "edit": "Editar",
+        "editSr": "Editar {name}",
+        "archive": "Arquivar",
+        "archiveSr": "Arquivar {name}",
+        "restore": "Restaurar",
+        "restoreSr": "Restaurar {name}",
+        "delete": "Excluir",
+        "deleteSr": "Excluir {name}",
+        "newTitle": "Nova tag",
+        "editTitle": "Editar tag",
+        "formDescription": "Use um nome curto: ele aparece no cartão da pessoa.",
+        "name": "Nome",
+        "namePlaceholder": "Potencial líder",
+        "meaning": "O que significa",
+        "meaningPlaceholder": "Pronta para liderar uma equipe em até um ano.",
+        "meaningHelp": "Aparece para os gestores na hora de escolher a tag.",
+        "tone": "Cor",
+        "tones": {
+          "neutral": "Cinza",
+          "success": "Verde",
+          "warning": "Âmbar",
+          "danger": "Vermelho",
+          "accent": "Destaque"
+        },
+        "create": "Criar tag",
+        "save": "Salvar",
+        "cancel": "Cancelar",
+        "created": "Tag criada",
+        "updated": "Tag salva",
+        "archivedDone": "Tag arquivada",
+        "restored": "Tag restaurada",
+        "deleted": "Tag excluída",
+        "deleteTitle": "Excluir “{name}”?",
+        "deleteDescription": "{count, plural, =0 {Ninguém tem esta tag.} one {# pessoa tem esta tag e vai perdê-la.} other {# pessoas têm esta tag e vão perdê-la.}} Para que ela deixe de ser dada sem tirá-la de ninguém, prefira arquivar.",
+        "deleteConfirm": "Excluir tag",
+        "errors": {
+          "notPermitted": "Você não tem permissão para gerenciar as tags de pessoas.",
+          "invalidInput": "Dê à tag um nome de até 40 caracteres.",
+          "nameTaken": "Já existe outra tag com este nome.",
+          "tagNotFound": "Esta tag não existe mais. Recarregue a página.",
+          "personNotFound": "Pessoa não encontrada.",
+          "tooManyTags": "São mais tags do que uma pessoa pode ter.",
+          "catalogFull": "A empresa chegou ao limite de 100 tags. Exclua uma que não usa mais.",
+          "unknown": "Não foi possível salvar. Tente de novo."
+        }
+      },
+      "replacement": {
+        "title": "Substituição",
+        "open": "Abrir substituição sigilosa",
+        "none": "Nenhuma substituição em andamento que você possa ver.",
+        "confidential": "Sigilosa",
+        "privacy": "{name} não vê isto, nem as outras pessoas da unidade.",
+        "confirmTitle": "Abrir a substituição de {name}?",
+        "confirmDescription": "É criada uma vaga em rascunho para “{jobTitle}”, na unidade desta pessoa, marcada como sigilosa. Você termina de preencher e publica.",
+        "confirmDescriptionNoTitle": "É criada uma vaga em rascunho na unidade desta pessoa, marcada como sigilosa. Você termina de preencher e publica.",
+        "pointTeam": "Só a equipe da vaga e os papéis que podem ver vagas sigilosas conseguem vê-la. Você entra na equipe, e a pessoa a quem você responde no organograma também.",
+        "pointPublic": "Ela nunca aparece no site de carreiras, nos feeds de vagas nem em sites de emprego. Os candidatos chegam pelo link que você enviar.",
+        "pointQuiet": "Não dispara webhooks, avisos em canais de chat nem automações.",
+        "confirm": "Abrir substituição",
+        "cancel": "Cancelar",
+        "opened": "Substituição sigilosa aberta",
+        "errors": {
+          "notPermitted": "Você não tem permissão para abrir uma substituição.",
+          "personNotFound": "Pessoa não encontrada, ou não é alguém que responde a você.",
+          "createScopeRegions": "Seu papel é limitado a algumas regiões, por isso não pode criar vagas.",
+          "createScopeDepartment": "Seu papel é limitado a alguns departamentos, por isso não pode abrir a substituição pelo organograma. Crie a vaga pela página Vagas."
         }
       }
     }
@@ -14069,7 +14204,8 @@
         "analytics": "Análises",
         "automations": "Automações",
         "aiAgents": "Agentes de IA (MCP)",
-        "administration": "Administração"
+        "administration": "Administração",
+        "orgChart": "Organograma"
       },
       "items": {
         "jobs:create": {
@@ -14217,6 +14353,22 @@
         "security:manage": {
           "label": "Gerenciar a segurança do espaço de trabalho",
           "hint": "Exigência de 2FA, SSO e configurações de segurança"
+        },
+        "org_chart:view": {
+          "label": "Ver o organograma",
+          "hint": "Papéis limitados à própria unidade ou às vagas atribuídas veem só a sua parte"
+        },
+        "org_tags:apply": {
+          "label": "Marcar pessoas com tags",
+          "hint": "Ver e definir tags das pessoas que respondem a quem tem o papel; papéis com acesso a todas as vagas, de todos"
+        },
+        "org_tags:manage": {
+          "label": "Gerenciar tags de pessoas",
+          "hint": "Criar, renomear e desativar as tags que as pessoas podem receber"
+        },
+        "confidential_jobs:view": {
+          "label": "Ver vagas sigilosas",
+          "hint": "Abrir vagas sigilosas sem estar na equipe da vaga, menos as que substituem a própria pessoa ou um colega dela"
         }
       },
       "roleDescriptions": {
@@ -16818,6 +16970,11 @@
       "slack_token_exchange_timed_out_please_try_again": "O Slack demorou demais para responder. Tente novamente.",
       "token_exchange_failed_please_try_again": "Não foi possível concluir a autorização. Tente novamente.",
       "failed_to_fetch_zoom_account_info": "Não foi possível carregar os dados da conta do Zoom."
+    },
+    "orgChart": {
+      "replacement": {
+        "defaultTitle": "Substituição"
+      }
     }
   },
   "careerPagePresets": {

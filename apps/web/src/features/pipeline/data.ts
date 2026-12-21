@@ -30,7 +30,7 @@ import {
   type StageKind,
 } from "@tryjobs/db";
 import { getWorkspaceContext } from "@/features/workspaces/context";
-import { jobScopeSql, type WorkspaceSearchActor } from "@/features/search/scope";
+import { isUnrestrictedScope, jobScopeSql, type WorkspaceSearchActor } from "@/features/search/scope";
 import { resolveSearchActor } from "@/features/search/workspace-search";
 import { effectiveSlaDays } from "@/features/pipeline/sla";
 import { overSlaSql } from "@/features/pipeline/sla-sql";
@@ -139,12 +139,12 @@ function latestStageMoveForJob(workspaceId: string, jobId: string) {
 }
 
 /**
- * Whether a job is inside the actor's role scope. Unrestricted actors always
- * pass without a query; a restricted actor passes only for an in-scope, live job.
+ * Whether the actor may open a job. A restricted actor passes only for an
+ * in-scope, live job; one with access to every job, for any job that is not a
+ * confidential one hidden from them.
  */
 async function jobInActorScope(actor: WorkspaceSearchActor, jobId: string) {
-  const scope = jobScopeSql(actor);
-  if (!scope) return true;
+  const live = isUnrestrictedScope(actor.scope) ? undefined : isNull(jobs.deletedAt);
   const [row] = await db
     .select({ id: jobs.id })
     .from(jobs)
@@ -152,8 +152,8 @@ async function jobInActorScope(actor: WorkspaceSearchActor, jobId: string) {
       and(
         eq(jobs.workspaceId, actor.workspaceId),
         eq(jobs.id, jobId),
-        isNull(jobs.deletedAt),
-        scope,
+        live,
+        jobScopeSql(actor),
       ),
     )
     .limit(1);

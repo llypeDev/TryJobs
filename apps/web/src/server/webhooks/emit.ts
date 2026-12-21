@@ -13,6 +13,7 @@ import { notifyOutlookEvent } from "@/server/notify/outlook";
 import { notifyZoomEvent } from "@/server/notify/zoom";
 import { dispatchWorkflowEvent } from "@/features/automations/dispatch";
 import { createLogger } from "@/lib/logger";
+import { confidentialJobOfEvent } from "@/features/jobs/confidential";
 import { deriveEventAggregate } from "@/server/events/aggregate";
 import { emitDomainEvent } from "@/server/events/emit";
 
@@ -76,6 +77,30 @@ export async function emitWebhookEvent(
       log.error({ workspaceId, event, error }, "domain event emit failed"),
     );
     persistedEventId ??= persistedEvent?.eventId;
+  }
+
+  // An event of a confidential job stays inside the workspace: no webhook, no
+  // chat channel. If the job cannot be looked up, treat the event as
+  // confidential: a missed delivery is recoverable, a leaked one is not.
+  const confidential = await confidentialJobOfEvent(workspaceId, data, database)
+    .then((job) => job !== null)
+    .catch((error) => {
+      log.error({ workspaceId, event, error }, "confidential job lookup failed");
+      return true;
+    });
+  if (confidential) {
+    // The in-app notification picks its own recipients: only members who can
+    // open the job. Automations refuse the event themselves.
+    void notifyInboxEvent(
+      workspaceId,
+      event,
+      data,
+      options.actorId ??
+        (typeof data.actorId === "string" ? data.actorId : undefined),
+      options.eventId ??
+        (typeof data.eventId === "string" ? data.eventId : undefined),
+    ).catch((err) => log.error(err, "notifyInboxEvent failed"));
+    return;
   }
 
   try {

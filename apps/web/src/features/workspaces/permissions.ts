@@ -16,6 +16,7 @@ export const PERMISSIONS = [
   "jobs:publish",
   "jobs:approve",
   "hiring_team:manage",
+  "confidential_jobs:view", // open confidential jobs without being on their hiring team
   "requisitions:view", // see job requisitions and their approval history
   "requisitions:request", // create, edit and submit requisitions for approval
   "requisitions:approve", // approve or reject a requisition assigned to you
@@ -41,6 +42,9 @@ export const PERMISSIONS = [
   "members:edit",
   "members:remove",
   "invite_links:manage",
+  "org_chart:view", // see the org chart, cut to the member's own unit by role scope
+  "org_tags:apply", // see and set tags on the people below you
+  "org_tags:manage", // define the tags people can be given
   "settings:edit",
   "integrations:manage",
   "roles:manage",
@@ -209,6 +213,11 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
         hint: "Approve jobs before recruiting starts",
       },
       { key: "hiring_team:manage", label: "Manage hiring teams" },
+      {
+        key: "confidential_jobs:view",
+        label: "View confidential jobs",
+        hint: "Open confidential jobs without being on their hiring team, except the ones that replace them or a colleague",
+      },
     ],
   },
   {
@@ -314,6 +323,27 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
         key: "documents:share",
         label: "Share documents",
         hint: "Change document access and member restrictions",
+      },
+    ],
+  },
+  {
+    id: "orgChart",
+    label: "Org chart",
+    permissions: [
+      {
+        key: "org_chart:view",
+        label: "View the org chart",
+        hint: "Roles limited to their own unit or to assigned jobs see only their part of it",
+      },
+      {
+        key: "org_tags:apply",
+        label: "Tag people",
+        hint: "See and set tags on the people who report to them; roles with access to every job, on everyone",
+      },
+      {
+        key: "org_tags:manage",
+        label: "Manage people tags",
+        hint: "Create, rename and retire the tags people can be given",
       },
     ],
   },
@@ -424,6 +454,9 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
     "templates:manage",
     "reports:read",
     "members:read",
+    "org_chart:view",
+    "org_tags:apply",
+    "org_tags:manage",
     "dsar:manage",
     "documents:read",
     "documents:manage",
@@ -444,6 +477,8 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
     "tasks:read",
     "tasks:write",
     "members:read",
+    "org_chart:view",
+    "org_tags:apply",
     "reports:read",
     "documents:read",
     "mcp:use",
@@ -462,6 +497,7 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
     "tasks:write",
     "documents:read",
     "members:read",
+    "org_chart:view",
   ],
   // Finds and maintains candidates and the talent pool. Cannot move stages,
   // reject, make offers or export.
@@ -475,6 +511,7 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
     "tasks:write",
     "documents:read",
     "members:read",
+    "org_chart:view",
   ],
   // Interviews the candidates of the jobs they are assigned to and leaves
   // feedback. collab:write is what scorecards and notes check today.
@@ -581,6 +618,17 @@ const REQUISITION_PERMISSIONS: readonly Permission[] = [
   "requisitions:approve",
 ];
 
+/**
+ * The org chart used to open with `members:read`; it now has permissions of its
+ * own. A role last written before this instant could not have chosen to
+ * withhold them: any role that reads members keeps the chart, and a tuned
+ * built-in role that keeps it also inherits the built-in's tag defaults. Custom
+ * roles get the tag permissions only when an admin grants them.
+ */
+export const ORG_CHART_PERMISSIONS_INTRODUCED_AT = new Date("2026-12-23T00:00:00Z");
+
+const ORG_TAG_PERMISSIONS: readonly Permission[] = ["org_tags:apply", "org_tags:manage"];
+
 /** Apply new built-in defaults to a stored override that predates them. */
 export function withLegacyRoleDefaults(
   roleKey: string,
@@ -617,6 +665,21 @@ export function withLegacyRoleDefaults(
         REQUISITION_PERMISSIONS.includes(permission) && !next.includes(permission),
     );
     if (defaults.length > 0) next = [...next, ...defaults];
+  }
+  if (
+    Number.isFinite(writtenAt) &&
+    writtenAt < ORG_CHART_PERMISSIONS_INTRODUCED_AT.getTime()
+  ) {
+    if (next.includes("members:read") && !next.includes("org_chart:view")) {
+      next = [...next, "org_chart:view"];
+    }
+    if (isBuiltinRole(roleKey) && next.includes("org_chart:view")) {
+      const defaults = BUILTIN_ROLE_PERMISSIONS[roleKey].filter(
+        (permission) =>
+          ORG_TAG_PERMISSIONS.includes(permission) && !next.includes(permission),
+      );
+      if (defaults.length > 0) next = [...next, ...defaults];
+    }
   }
   return next;
 }

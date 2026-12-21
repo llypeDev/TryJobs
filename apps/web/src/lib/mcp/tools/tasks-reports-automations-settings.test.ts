@@ -135,6 +135,14 @@ vi.mock("@/features/automations/run-repair", () => ({ getWorkflowRunDiagnosis: v
 vi.mock("@/features/automations/schema", () => ({ WORKFLOW_EVENTS: ["application.created"] }));
 vi.mock("@/features/automations/simulation-coverage", () => ({ SIMULATION_SCENARIOS: ["all_true", "all_false"] }));
 
+vi.mock("@/features/search/workspace-search", () => ({
+  resolveSearchActor: vi.fn(async () => ({
+    workspaceId: "ws-1",
+    userId: "user-1",
+    permissions: [],
+    scope: { jobAccess: "all", departments: [], regions: [] },
+  })),
+}));
 vi.mock("@/features/career-page/config", () => ({ normalizeCareerPageConfig: vi.fn() }));
 vi.mock("@/features/security/data", () => ({ getWorkspaceAuditLogs: m.getWorkspaceAuditLogs, getWorkspaceSecuritySettings: vi.fn() }));
 vi.mock("@/lib/ai/assistant-branding", () => ({ getAssistantBranding: vi.fn() }));

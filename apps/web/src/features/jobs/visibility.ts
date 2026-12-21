@@ -3,10 +3,13 @@ import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { jobs } from "@tryjobs/db";
 
 /**
- * Conditions a job must meet to appear publicly (career page, sitemap,
- * publishable API keys): open, not trashed, already published and not past
- * its closing date. Null dates preserve legacy open jobs that predate
- * publication scheduling.
+ * Conditions a job must meet to be reachable by the public: open, not
+ * trashed, already published and not past its closing date. Null dates
+ * preserve legacy open jobs that predate publication scheduling.
+ *
+ * This is the rule for opening one job by its own address and for applying to
+ * it. Anything that lists jobs uses {@link publicJobListingConditions}, which
+ * also leaves confidential jobs out.
  *
  * Kept in its own module, free of server-only dependencies, so services can
  * import it without loading the whole jobs data layer.
@@ -18,6 +21,16 @@ export function publicJobVisibilityConditions(now = new Date()) {
     or(isNull(jobs.publishedAt), lte(jobs.publishedAt, now)),
     or(isNull(jobs.validThrough), gte(jobs.validThrough, now)),
   );
+}
+
+/**
+ * Conditions a job must meet to be listed publicly: the career page, the
+ * sitemap, the job feeds and job sites, the candidate portal's list and
+ * publishable API keys. A confidential job is reachable by its own address but
+ * is never listed.
+ */
+export function publicJobListingConditions(now = new Date()) {
+  return and(publicJobVisibilityConditions(now), eq(jobs.confidential, false));
 }
 
 /**

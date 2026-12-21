@@ -18,6 +18,8 @@ import { jobVisibleUnderScope } from "@/features/search/scope";
 import type { Permission } from "@/features/workspaces/permissions";
 import { getRolePolicy } from "@/features/workspaces/permissions-server";
 
+import { loadConfidentialClearance } from "./confidential-clearance";
+
 /**
  * Who can do what on which job, for a user other than the current session
  * (an owner to assign, a teammate to ask for feedback). The same rule as
@@ -32,6 +34,8 @@ export type JobAccessTarget = {
   id: string;
   department: string | null;
   region: string | null;
+  /** Opens to its hiring team and to holders of `confidential_jobs:view`. */
+  confidential: boolean;
 };
 
 /** The policy of an active member, or null when the user is not an active member. */
@@ -66,6 +70,7 @@ export async function loadJobAccessTargets(
       id: jobs.id,
       department: jobs.department,
       region: jobs.jobLocationRegion,
+      confidential: jobs.confidential,
     })
     .from(jobs)
     .where(
@@ -115,14 +120,19 @@ export async function jobsAccessibleToMember(input: {
           input.targets.map((target) => target.id),
         )
       : new Set<string>();
+  const clearance = await loadConfidentialClearance(
+    input.workspaceId,
+    input.targets.filter((target) => target.confidential).map((target) => target.id),
+  );
   return new Set(
     input.targets
       .filter((target) =>
         jobVisibleUnderScope(
           policy.scope,
-          { department: target.department, region: target.region },
+          target,
           assigned.has(target.id),
           inUnits.has(target.id),
+          clearance(target.id, input.userId, policy.permissions),
         ),
       )
       .map((target) => target.id),
@@ -140,7 +150,7 @@ export async function listMembersWithJobAccess(input: {
   job: JobAccessTarget;
   permission: Permission;
 }): Promise<EligibleMember[]> {
-  const [members, team, answering] = await Promise.all([
+  const [members, team, answering, clearance] = await Promise.all([
     db
       .select({
         userId: member.userId,
@@ -167,6 +177,7 @@ export async function listMembersWithJobAccess(input: {
         ),
       ),
     usersAnsweringForJobUnit(input.workspaceId, input.job.id),
+    loadConfidentialClearance(input.workspaceId, input.job.confidential ? [input.job.id] : []),
   ]);
   const assigned = new Set(team.map((row) => row.userId));
   const policies = new Map<string, MemberPolicy>();
@@ -181,9 +192,10 @@ export async function listMembersWithJobAccess(input: {
     if (
       !jobVisibleUnderScope(
         policy.scope,
-        { department: input.job.department, region: input.job.region },
+        input.job,
         assigned.has(row.userId),
         answering.has(row.userId),
+        clearance(input.job.id, row.userId, policy.permissions),
       )
     ) {
       continue;
@@ -191,4 +203,28 @@ export async function listMembersWithJobAccess(input: {
     eligible.push({ userId: row.userId, name: row.name, email: row.email });
   }
   return eligible;
+}
+
+/**
+ * The users among `userIds` who can open the job. For telling people about a
+ * confidential job: a list built from "the team, or else everyone" must not
+ * reach a member the job is hidden from.
+ */
+export async function keepMembersWithJobAccess(input: {
+  workspaceId: string;
+  job: JobAccessTarget;
+  userIds: readonly string[];
+}): Promise<string[]> {
+  const unique = [...new Set(input.userIds)];
+  if (unique.length === 0) return [];
+  const allowed = new Set(
+    (
+      await listMembersWithJobAccess({
+        workspaceId: input.workspaceId,
+        job: input.job,
+        permission: "jobs:view",
+      })
+    ).map((entry) => entry.userId),
+  );
+  return unique.filter((userId) => allowed.has(userId));
 }

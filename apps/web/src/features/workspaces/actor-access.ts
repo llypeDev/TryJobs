@@ -75,15 +75,14 @@ export function actorHoldsPermission(
 
 /**
  * Predicate over a `job_id` column: the job exists in the workspace, is not in
- * the trash, and (for a restricted actor) lies inside the actor's scope. Every
+ * the trash, and is one the actor may open. Every
  * job-owned record (applications, interviews, offers) is judged through it.
  */
 export function jobInScopeSql(
   actor: ActorAccess,
   jobIdColumn: AnyColumn,
 ): SQL {
-  const scoped = jobScopeSql(actor);
-  return sql`exists (select 1 from ${jobs} where ${jobs.id} = ${jobIdColumn} and ${jobs.workspaceId} = ${actor.workspaceId} and ${jobs.deletedAt} is null${scoped ? sql` and ${scoped}` : sql``})`;
+  return sql`exists (select 1 from ${jobs} where ${jobs.id} = ${jobIdColumn} and ${jobs.workspaceId} = ${actor.workspaceId} and ${jobs.deletedAt} is null and ${jobScopeSql(actor)})`;
 }
 
 /** Scorecards follow their interview, else their application, else their candidate. */
@@ -97,8 +96,7 @@ export function scorecardScopeSql(
 ): SQL {
   const viaInterview = sql`exists (select 1 from ${interviews} where ${interviews.id} = ${columns.interviewId} and ${jobInScopeSql(actor, interviews.jobId)})`;
   const viaApplication = sql`exists (select 1 from ${applications} where ${applications.id} = ${columns.applicationId} and ${jobInScopeSql(actor, applications.jobId)})`;
-  const candidateScope = candidateScopeSql(actor, columns.candidateId);
-  return sql`(case when ${columns.interviewId} is not null then ${viaInterview} when ${columns.applicationId} is not null then ${viaApplication} else ${candidateScope ?? sql`true`} end)`;
+  return sql`(case when ${columns.interviewId} is not null then ${viaInterview} when ${columns.applicationId} is not null then ${viaApplication} else ${candidateScopeSql(actor, columns.candidateId)} end)`;
 }
 
 async function exists(

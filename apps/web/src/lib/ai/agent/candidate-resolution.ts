@@ -92,7 +92,6 @@ async function applicationsVisibleTo<T extends { jobId: string }>(
   actor: WorkspaceSearchActor,
   applications: readonly T[],
 ): Promise<T[]> {
-  if (isUnrestrictedScope(actor.scope)) return [...applications];
   const jobIds = [...new Set(applications.map((application) => application.jobId))];
   if (jobIds.length === 0) return [];
   const visibleRows = await db
@@ -102,7 +101,8 @@ async function applicationsVisibleTo<T extends { jobId: string }>(
       and(
         eq(jobs.workspaceId, actor.workspaceId),
         inArray(jobs.id, jobIds),
-        isNull(jobs.deletedAt),
+        // A job in the trash stays out for a restricted actor only.
+        isUnrestrictedScope(actor.scope) ? undefined : isNull(jobs.deletedAt),
         jobScopeSql(actor),
       ),
     );

@@ -49,6 +49,9 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
     "templates:manage",
     "reports:read",
     "members:read",
+    "org_chart:view",
+    "org_tags:apply",
+    "org_tags:manage",
     "dsar:manage",
     "documents:read",
     "documents:manage",
@@ -69,6 +72,8 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
     "tasks:read",
     "tasks:write",
     "members:read",
+    "org_chart:view",
+    "org_tags:apply",
     "reports:read",
     "documents:read",
     "mcp:use",
@@ -85,6 +90,7 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
     "tasks:write",
     "documents:read",
     "members:read",
+    "org_chart:view",
   ],
   sourcer: [
     "jobs:view",
@@ -96,6 +102,7 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
     "tasks:write",
     "documents:read",
     "members:read",
+    "org_chart:view",
   ],
   interviewer: [
     "jobs:view",
@@ -111,6 +118,7 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
 /** Permissions only owner/admin hold by default: nobody below gets them silently. */
 const ADMIN_ONLY: Permission[] = [
   "jobs:delete",
+  "confidential_jobs:view",
   "candidates:delete",
   "offers:approve",
   "requisitions:approve",
@@ -160,6 +168,8 @@ const REQUIRES: Partial<Record<Permission, Permission[]>> = {
   "members:invite": ["members:read"],
   "members:edit": ["members:read"],
   "members:remove": ["members:read"],
+  "org_tags:apply": ["org_chart:view"],
+  "org_tags:manage": ["org_chart:view"],
 };
 
 describe("built-in role x permission matrix", () => {

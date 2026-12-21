@@ -36,6 +36,8 @@ vi.mock("@tryjobs/db", () => ({
   jobHiringTeam: {},
   offers: {},
   interviews: {},
+  orgPeople: {},
+  orgUnits: {},
 }));
 
 import { GET } from "./route";

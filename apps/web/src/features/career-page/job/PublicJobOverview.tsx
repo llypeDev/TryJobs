@@ -36,7 +36,8 @@ export async function PublicJobOverview({
     await listCustomFieldDefinitions(workspace.id, { entity: "job" }),
     job.customFields,
   );
-  const jsonLd = config.seo.indexable
+  // No JobPosting data for a confidential job: it is what job search engines read.
+  const jsonLd = config.seo.indexable && !job.confidential
     ? jobPostingJsonLd(workspace, job, (await canonicalBoardLinks(workspace.slug)).jobUrl(job.slug))
     : null;
 

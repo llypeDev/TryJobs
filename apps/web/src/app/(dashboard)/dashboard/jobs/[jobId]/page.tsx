@@ -14,7 +14,8 @@ import { getCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { CustomFieldValuesList } from "@/features/custom-fields/CustomFieldValuesList";
 import { hasCustomFieldValues } from "@/features/custom-fields/shared";
 import { listJobHiringTeam } from "@/features/jobs/hiring-team-data";
-import { getJobOrgUnit } from "@/features/org-chart/job-unit";
+import { JobConfidentialControl } from "@/features/jobs/JobConfidentialControl";
+import { getJobOrgUnit, getJobReplacedPerson } from "@/features/org-chart/job-unit";
 import { JobOrgUnitControl } from "@/features/org-chart/JobOrgUnitControl";
 import { JobActionsMenu } from "@/features/jobs/JobActionsMenu";
 import { JobApprovalPanel } from "@/features/jobs/JobApprovalPanel";
@@ -118,6 +119,7 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
   ]);
   const approvers =
     canEdit && job.status === "draft" ? await listEligibleApprovers(workspace.id, job, user.id) : [];
+  const replaces = await getJobReplacedPerson(workspace.id, job.replacesPersonId);
   const requisition = job.requisitionId
     ? await getJobRequisitionSummary(await sessionRequisitionActor(), job.requisitionId)
     : null;
@@ -166,6 +168,12 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
             {orgUnit.hasChart ? (
               <JobOrgUnitControl jobId={job.id} unit={orgUnit.unit} canEdit={canEdit} />
             ) : null}
+            <JobConfidentialControl
+              jobId={job.id}
+              confidential={job.confidential}
+              replaces={replaces}
+              canEdit={canEdit}
+            />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {canSeeCandidates ? (

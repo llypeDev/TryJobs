@@ -39,6 +39,11 @@ const jobSchema = z.object({
   openings: z.number().int().optional(),
   /** Listed in the public XML job feeds when they are on. Omitted for publishable keys. */
   includeInJobFeeds: z.boolean().optional(),
+  /**
+   * A confidential job is never listed publicly and sends no webhooks. Do not
+   * show it to anyone outside its hiring team. Omitted for publishable keys.
+   */
+  confidential: z.boolean().optional(),
   /** Omitted for publishable keys. */
   closedAt: z.string().nullable().optional(),
   /** Omitted for publishable keys: filled, cancelled, on_hold, expired or other. */

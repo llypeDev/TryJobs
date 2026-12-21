@@ -17,6 +17,7 @@ import {
   notExists,
   or,
   sql,
+  not,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
@@ -72,6 +73,7 @@ import {
   actorHasPermission,
   candidateScopeSql,
   isUnrestrictedScope,
+  namesHiddenJobSql,
   jobScopeSql,
   type WorkspaceSearchActor,
 } from "@/features/search/scope";
@@ -446,11 +448,14 @@ function scopedJobIdsSubquery(actor: WorkspaceSearchActor) {
 
 /**
  * Applications the actor may see, as a predicate on `applications.jobId`.
- * Undefined for unrestricted actors. For a restricted actor the subquery holds
- * only the jobs inside their scope, so out-of-scope applications drop out.
+ * For an actor with access to every job, all but the ones on a confidential job
+ * hidden from them. For a restricted actor the subquery holds only the jobs
+ * inside their scope, so out-of-scope applications drop out.
  */
 function scopedApplicationJobPredicate(actor: WorkspaceSearchActor) {
-  if (!jobScopeSql(actor)) return undefined;
+  if (isUnrestrictedScope(actor.scope)) {
+    return not(namesHiddenJobSql(actor, applications.jobId));
+  }
   return inArray(applications.jobId, scopedJobIdsSubquery(actor));
 }
 
@@ -974,13 +979,25 @@ export async function listCandidateDirectoryFacets(): Promise<CandidateDirectory
   };
 }
 
-/** The jobs, among `jobIds`, that a restricted actor's job scope lets it see. */
+/**
+ * The jobs, among `jobIds`, that the actor may see named. An actor with access
+ * to every job loses only the confidential ones hidden from them: a trashed or
+ * purged job stays in the history.
+ */
 async function jobIdsInScope(
   actor: WorkspaceSearchActor,
   jobIds: readonly string[],
 ): Promise<Set<string>> {
   const unique = [...new Set(jobIds)];
   if (unique.length === 0) return new Set();
+  if (isUnrestrictedScope(actor.scope)) {
+    const hidden = await db
+      .select({ id: jobs.id })
+      .from(jobs)
+      .where(and(inArray(jobs.id, unique), namesHiddenJobSql(actor, jobs.id)));
+    const hiddenIds = new Set(hidden.map((row) => row.id));
+    return new Set(unique.filter((id) => !hiddenIds.has(id)));
+  }
   const rows = await db
     .select({ id: jobs.id })
     .from(jobs)
@@ -1070,8 +1087,9 @@ export async function getCandidateProfile(candidateId: string) {
     )
     .orderBy(desc(applications.appliedAt));
 
-  if (restricted && candidateApplications.length === 0) {
-    // No in-scope application: only a candidate this user created stays visible.
+  if (candidateApplications.length === 0) {
+    // Nothing in scope: a restricted actor keeps only a candidate they created,
+    // any other one whose applications are not all on hidden confidential jobs.
     const [visible] = await db
       .select({ id: candidates.id })
       .from(candidates)
@@ -1080,6 +1098,21 @@ export async function getCandidateProfile(candidateId: string) {
     if (!visible) return null;
   }
   const scopedApplicationIds = new Set(candidateApplications.map((application) => application.id));
+  // Applications on confidential jobs hidden from this actor.
+  const hiddenApplicationIds = new Set(
+    (
+      await db
+        .select({ id: applications.id })
+        .from(applications)
+        .where(
+          and(
+            eq(applications.workspaceId, workspace.id),
+            eq(applications.candidateId, candidate.id),
+            namesHiddenJobSql(actor, applications.jobId),
+          ),
+        )
+    ).map((row) => row.id),
+  );
   const reasonLabels = candidateApplications.some(
     (application) => application.status === "rejected" && application.rejectionReasonCode,
   )
@@ -1088,7 +1121,10 @@ export async function getCandidateProfile(candidateId: string) {
   // Rows tied to an application are kept only when that application is in the
   // profile; candidate-level rows (no application) are kept as before.
   const inProfileScope = (applicationId: string | null) =>
-    !restricted || applicationId === null || scopedApplicationIds.has(applicationId);
+    applicationId === null ||
+    (restricted
+      ? scopedApplicationIds.has(applicationId)
+      : !hiddenApplicationIds.has(applicationId));
 
   const applicationIdsForAnswers = candidateApplications.map(
     (application) => application.id,
@@ -1448,23 +1484,18 @@ export async function getCandidateProfile(candidateId: string) {
   // (a document request, a referral). A restricted actor keeps such an event
   // only when every link it carries is inside the actor's scope; an event with
   // no link is candidate-level and stays.
-  const eventJobsInScope = restricted
-    ? await jobIdsInScope(
-        actor,
-        events.flatMap((event) => {
-          const jobId = textFromMetadata(event.metadata, "jobId");
-          return jobId ? [jobId] : [];
-        }),
-      )
-    : null;
-  const visibleEvents = restricted
-    ? events.filter((event) => {
-        const applicationId = textFromMetadata(event.metadata, "applicationId");
-        if (applicationId && !scopedApplicationIds.has(applicationId)) return false;
-        const jobId = textFromMetadata(event.metadata, "jobId");
-        return !jobId || eventJobsInScope!.has(jobId);
-      })
-    : events;
+  const eventJobsInScope = await jobIdsInScope(
+    actor,
+    events.flatMap((event) => {
+      const jobId = textFromMetadata(event.metadata, "jobId");
+      return jobId ? [jobId] : [];
+    }),
+  );
+  const visibleEvents = events.filter((event) => {
+    if (!inProfileScope(textFromMetadata(event.metadata, "applicationId") || null)) return false;
+    const jobId = textFromMetadata(event.metadata, "jobId");
+    return !jobId || eventJobsInScope.has(jobId);
+  });
 
   const stageIds = events
     .map((event) => textFromMetadata(event.metadata, "toStageId"))
@@ -1843,14 +1874,12 @@ export async function getCandidateProfile(candidateId: string) {
 
   // A referral to a job outside the actor's scope names that job, so it is
   // hidden from a restricted actor. A referral with no job is candidate-level.
-  const referralJobsInScope = restricted
-    ? await jobIdsInScope(
-        actor,
-        referralRows.flatMap((row) => (row.jobId ? [row.jobId] : [])),
-      )
-    : null;
+  const referralJobsInScope = await jobIdsInScope(
+    actor,
+    referralRows.flatMap((row) => (row.jobId ? [row.jobId] : [])),
+  );
   const referrals = referralRows
-    .filter((row) => !restricted || !row.jobId || referralJobsInScope!.has(row.jobId))
+    .filter((row) => !row.jobId || referralJobsInScope.has(row.jobId))
     .map((row) => ({
     id: row.id,
     note: row.note,

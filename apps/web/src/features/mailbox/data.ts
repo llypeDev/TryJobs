@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, not, or, sql, type SQL } from "drizzle-orm";
 import {
   applications,
   candidates,
@@ -19,6 +19,7 @@ import { getWorkspaceContext } from "@/features/workspaces/context";
 import {
   candidateScopeSql,
   isUnrestrictedScope,
+  namesHiddenApplicationSql,
   jobScopeSql,
   type WorkspaceSearchActor,
 } from "@/features/search/scope";
@@ -117,11 +118,17 @@ export function normalizeInboxFilter(value: string | undefined): InboxFilter {
  * Threads a restricted actor may see. A linked thread needs an in-scope
  * candidate, and its application (when it names one) must be on an in-scope
  * job. An unlinked thread (no candidate) is visible only to its owner, so an
- * unassigned thread is never exposed to a scoped role. Unrestricted actors get
- * no predicate and see every thread, as before.
+ * unassigned thread is never exposed to a scoped role. An actor with access to
+ * every job sees every thread but the ones about a confidential job hidden from
+ * them.
  */
 export function mailThreadScopeSql(actor: WorkspaceSearchActor): SQL | undefined {
-  if (isUnrestrictedScope(actor.scope)) return undefined;
+  if (isUnrestrictedScope(actor.scope)) {
+    return and(
+      not(namesHiddenApplicationSql(actor, mailThreads.applicationId)),
+      candidateScopeSql(actor, mailThreads.candidateId),
+    );
+  }
   const scopedJob = jobScopeSql(actor);
   const applicationInScope = sql`exists (select 1 from ${applications} inner join ${jobs} on ${jobs.id} = ${applications.jobId} where ${applications.id} = ${mailThreads.applicationId} and ${applications.workspaceId} = ${actor.workspaceId} and ${jobs.workspaceId} = ${actor.workspaceId} and ${jobs.deletedAt} is null and ${scopedJob})`;
   return or(

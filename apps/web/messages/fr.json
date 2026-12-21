@@ -1534,7 +1534,8 @@
       "recruiter": "Recruteur",
       "unassigned": "Non assigné",
       "hires": "{hired} sur {openings}",
-      "hired": "{hired}/{openings} embauchés"
+      "hired": "{hired}/{openings} embauchés",
+      "confidential": "Confidential"
     },
     "list": {
       "title": "Emplois",
@@ -2038,7 +2039,8 @@
       "invalidInput": "Cette requête n’était pas valide. Actualisez la page et réessayez.",
       "notPermitted": "Vous n’avez pas l’autorisation de faire cela.",
       "lastRecruiter": "Un poste doit avoir au moins un recruteur. Ajoutez un autre recruteur avant de retirer ou de modifier celui-ci.",
-      "requisitionRequired": "Cet espace de travail exige une demande de recrutement approuvée avant la première publication d'une offre. Créez l'offre à partir d'une demande approuvée."
+      "requisitionRequired": "Cet espace de travail exige une demande de recrutement approuvée avant la première publication d'une offre. Créez l'offre à partir d'une demande approuvée.",
+      "replacedPersonOnTeam": "This job replaces that person, so they cannot join its hiring team."
     },
     "lifecycle": {
       "reasons": {
@@ -2226,6 +2228,27 @@
       "noDescription": "Aucune description pour l’instant.",
       "applicationHint": "Les questions auxquelles les candidats répondent en postulant, et les champs obligatoires.",
       "advancedHint": "Mots-clés, photos du bureau et autres paramètres de la page du poste."
+    },
+    "confidential": {
+      "badge": "Confidential",
+      "summary": "Seen by its hiring team and by roles that can view confidential jobs. Not listed publicly.",
+      "lift": "Lift confidentiality",
+      "make": "Make confidential",
+      "replaces": "Replaces",
+      "employeeNumber": "No. {id}",
+      "makeTitle": "Make this job confidential?",
+      "makeDescription": "From now on only its hiring team and roles that can view confidential jobs can open it, and you join the team. It leaves the career page, the job feeds and job sites, stops sending webhooks, chat notifications and automations, and gets a new address: links to the current page stop working.",
+      "makeConfirm": "Make confidential",
+      "liftTitle": "Lift confidentiality?",
+      "liftDescription": "The job goes back to the usual rules: members who see jobs of its unit, department or region can open it, and if it is open it appears on the career page and in the job feeds again.",
+      "liftConfirm": "Lift confidentiality",
+      "cancel": "Cancel",
+      "made": "Job is now confidential",
+      "lifted": "Confidentiality lifted",
+      "errors": {
+        "notPermitted": "You do not have permission to change this job.",
+        "jobNotFound": "Job not found."
+      }
     }
   },
   "emailPreference": {
@@ -3266,7 +3289,10 @@
         "backToTop": "Top of the chart",
         "notFoundTitle": "Person not found",
         "notFoundDescription": "They may have left the org chart in the last load.",
-        "viewUnit": "Open their unit"
+        "viewUnit": "Open their unit",
+        "topOwn": "Your team",
+        "topOwnDescription": "People who lead a team and report to no one inside the part of the chart you see.",
+        "unattachedOwnDescription": "{count, plural, one {# person has} other {# people have}} no manager in this part of the chart and no reports."
       },
       "units": {
         "all": "All units",
@@ -3297,7 +3323,8 @@
           "resultsCapped": "Showing the first {count}. Add to the search to narrow it down.",
           "emptyTitle": "No unit matches “{query}”",
           "emptyDescription": "Check the spelling, or search by the unit's code."
-        }
+        },
+        "allOwn": "Your units"
       },
       "importDialog": {
         "open": "Import",
@@ -3377,6 +3404,114 @@
           "memberNotFound": "Member not found.",
           "memberAlreadyLinked": "This member is already linked to someone else on the org chart.",
           "restrictedScope": "Your role cannot change this."
+        }
+      },
+      "notLinkedTitle": "You are not on the org chart yet",
+      "notLinkedDescription": "Your role shows you the part of the chart you answer for. Ask an administrator to link your account to your name on the chart.",
+      "viewTags": "Tags",
+      "tags": {
+        "title": "Tags",
+        "add": "Add tags",
+        "edit": "Edit tags",
+        "none": "No tags yet.",
+        "noCatalog": "No tags have been defined yet. Whoever manages people tags creates them in the Tags tab.",
+        "privacy": "Only the people above {name} on the chart and roles that see the whole chart can see these tags. {name} cannot.",
+        "dialogTitle": "Tags for {name}",
+        "dialogDescription": "Choose what applies to {name} today. They do not see their own tags.",
+        "archived": "Archived",
+        "limit": "A person can carry up to {count} tags.",
+        "save": "Save tags",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "saved": "Tags saved",
+        "filterLabel": "Tags",
+        "filterTitle": "{name} · {count, plural, one {# person} other {# people}}",
+        "filterEmptyTitle": "No one to show for this tag",
+        "filterEmptyDescription": "The tag may have been deleted, or nobody you can tag carries it.",
+        "errors": {
+          "notPermitted": "You do not have permission to tag people.",
+          "invalidInput": "Check the tags and try again.",
+          "nameTaken": "Another tag already has this name.",
+          "tagNotFound": "One of these tags no longer exists or was archived. Reload and try again.",
+          "personNotFound": "Person not found, or not someone who reports to you.",
+          "tooManyTags": "That is more tags than one person can carry.",
+          "catalogFull": "The workspace has reached the limit of tags."
+        }
+      },
+      "tagCatalog": {
+        "title": "People tags",
+        "description": "The marks a person on the org chart can carry, such as “Potential leader” or “In development”. A tag is seen only by the people above the person who carries it and by roles that see the whole chart.",
+        "new": "New tag",
+        "emptyTitle": "No tags yet",
+        "emptyDescription": "Create the tags managers will use to mark their people.",
+        "people": "{count, plural, =0 {No one} one {# person} other {# people}}",
+        "archived": "Archived",
+        "edit": "Edit",
+        "editSr": "Edit {name}",
+        "archive": "Archive",
+        "archiveSr": "Archive {name}",
+        "restore": "Restore",
+        "restoreSr": "Restore {name}",
+        "delete": "Delete",
+        "deleteSr": "Delete {name}",
+        "newTitle": "New tag",
+        "editTitle": "Edit tag",
+        "formDescription": "Keep the name short: it shows on the person's card.",
+        "name": "Name",
+        "namePlaceholder": "Potential leader",
+        "meaning": "What it means",
+        "meaningPlaceholder": "Ready to lead a team within a year.",
+        "meaningHelp": "Shown to managers when they choose a tag.",
+        "tone": "Color",
+        "tones": {
+          "neutral": "Gray",
+          "success": "Green",
+          "warning": "Amber",
+          "danger": "Red",
+          "accent": "Highlight"
+        },
+        "create": "Create tag",
+        "save": "Save",
+        "cancel": "Cancel",
+        "created": "Tag created",
+        "updated": "Tag saved",
+        "archivedDone": "Tag archived",
+        "restored": "Tag restored",
+        "deleted": "Tag deleted",
+        "deleteTitle": "Delete “{name}”?",
+        "deleteDescription": "{count, plural, =0 {No one carries this tag.} one {# person carries this tag and will lose it.} other {# people carry this tag and will lose it.}} To stop it from being given without taking it from anyone, archive it instead.",
+        "deleteConfirm": "Delete tag",
+        "errors": {
+          "notPermitted": "You do not have permission to manage people tags.",
+          "invalidInput": "Give the tag a name of up to 40 characters.",
+          "nameTaken": "Another tag already has this name.",
+          "tagNotFound": "This tag no longer exists. Reload the page.",
+          "personNotFound": "Person not found.",
+          "tooManyTags": "That is more tags than one person can carry.",
+          "catalogFull": "The workspace has reached the limit of 100 tags. Delete one you no longer use.",
+          "unknown": "Could not save. Try again."
+        }
+      },
+      "replacement": {
+        "title": "Replacement",
+        "open": "Open confidential replacement",
+        "none": "No replacement under way that you can see.",
+        "confidential": "Confidential",
+        "privacy": "{name} does not see this, and neither does anyone else in the unit.",
+        "confirmTitle": "Open the replacement of {name}?",
+        "confirmDescription": "A draft job for “{jobTitle}” is created in this person's unit, marked confidential. You finish and publish it yourself.",
+        "confirmDescriptionNoTitle": "A draft job is created in this person's unit, marked confidential. You finish and publish it yourself.",
+        "pointTeam": "Only the job's hiring team and roles that can view confidential jobs see it. You join the team, and so does the person you report to on the chart.",
+        "pointPublic": "It never appears on the career page, in job feeds or on job sites. Candidates reach it through the link you send them.",
+        "pointQuiet": "It sends no webhooks or chat notifications and starts no automation.",
+        "confirm": "Open replacement",
+        "cancel": "Cancel",
+        "opened": "Confidential replacement opened",
+        "errors": {
+          "notPermitted": "You do not have permission to open a replacement.",
+          "personNotFound": "Person not found, or not someone who reports to you.",
+          "createScopeRegions": "Your role is limited to some regions, so it cannot create jobs.",
+          "createScopeDepartment": "Your role is limited to some departments, so it cannot open a replacement from the org chart. Create the job from the Jobs page instead."
         }
       }
     }
@@ -14069,7 +14204,8 @@
         "analytics": "Analytics",
         "automations": "Automations",
         "aiAgents": "AI agents (MCP)",
-        "administration": "Administration"
+        "administration": "Administration",
+        "orgChart": "Org chart"
       },
       "items": {
         "jobs:create": {
@@ -14217,6 +14353,22 @@
         "security:manage": {
           "label": "Manage workspace security",
           "hint": "2FA enforcement, SSO, and security settings"
+        },
+        "org_chart:view": {
+          "label": "View the org chart",
+          "hint": "Roles limited to their own unit or to assigned jobs see only their part of it"
+        },
+        "org_tags:apply": {
+          "label": "Tag people",
+          "hint": "See and set tags on the people who report to them; roles with access to every job, on everyone"
+        },
+        "org_tags:manage": {
+          "label": "Manage people tags",
+          "hint": "Create, rename and retire the tags people can be given"
+        },
+        "confidential_jobs:view": {
+          "label": "View confidential jobs",
+          "hint": "Open confidential jobs without being on their hiring team, except the ones that replace them or a colleague"
         }
       },
       "roleDescriptions": {
@@ -16818,6 +16970,11 @@
       "slack_token_exchange_timed_out_please_try_again": "Slack token exchange timed out. Please try again.",
       "token_exchange_failed_please_try_again": "Token exchange failed. Please try again.",
       "failed_to_fetch_zoom_account_info": "Failed to fetch Zoom account info."
+    },
+    "orgChart": {
+      "replacement": {
+        "defaultTitle": "Replacement"
+      }
     }
   },
   "careerPagePresets": {

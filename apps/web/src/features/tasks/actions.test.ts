@@ -31,6 +31,11 @@ vi.mock("@tryjobs/db", () => ({
     delete: vi.fn(() => ({ where: () => ({ returning: async () => [{ id: "x" }] }) })),
   },
   tasks: {},
+  jobs: {},
+  jobHiringTeam: {},
+  applications: {},
+  member: {},
+  orgPeople: {},
   activityEvents: {},
   notifications: {},
 }));

@@ -14,7 +14,7 @@ import {
   type BoardApplyPrivacy,
 } from "@/features/job-boards/apply/questions";
 import { normalizeJobApplicationConfig } from "@/features/jobs/config";
-import { publicJobVisibilityConditions } from "@/features/jobs/visibility";
+import { publicJobListingConditions } from "@/features/jobs/visibility";
 import { renderedContentSections } from "@/features/jobs/serialize";
 import { requisitionReference } from "@/features/requisitions/shared";
 import { translatorFor } from "@/i18n/translator";
@@ -149,7 +149,7 @@ export async function loadJobFeed(workspaceSlug: string): Promise<LoadedJobFeed 
       .select({ job: jobs, requisitionNumber: jobRequisitions.number })
       .from(jobs)
       .leftJoin(jobRequisitions, eq(jobRequisitions.id, jobs.requisitionId))
-      .where(and(eq(jobs.workspaceId, workspace.id), publicJobVisibilityConditions()))
+      .where(and(eq(jobs.workspaceId, workspace.id), publicJobListingConditions()))
       .orderBy(desc(jobs.publishedAt), desc(jobs.createdAt)),
     getPublicBoardLinks(workspace.slug),
   ]);

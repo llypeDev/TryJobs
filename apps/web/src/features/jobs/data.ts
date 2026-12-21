@@ -47,7 +47,7 @@ import { jobScopeSql } from "@/features/search/scope";
 import { resolveSearchActor } from "@/features/search/workspace-search";
 import { normalizeCareerPageConfig } from "@/features/career-page/config";
 import type { JobFormValues } from "./validation";
-import { publicJobVisibilityConditions } from "./visibility";
+import { publicJobListingConditions, publicJobVisibilityConditions } from "./visibility";
 import { canonicalDepartments, resolveCanonicalDepartment } from "./department";
 import {
   applyJobStatusChange,
@@ -56,7 +56,7 @@ import {
 } from "./lifecycle";
 import { normalizeValidThrough } from "./valid-through";
 import { normalizeTimeZone } from "@/features/reports/window";
-import { generateUniqueJobSlug } from "./slug";
+import { generateUniqueJobSlug, unguessableJobSlug } from "./slug";
 export { generateUniqueJobSlug };
 
 // Branding is sourced from the Better Auth `organization` (name/slug/logo) plus
@@ -227,6 +227,7 @@ export async function listJobsWithStats() {
       openings: jobs.openings,
       closedReason: jobs.closedReason,
       validThrough: jobs.validThrough,
+      confidential: jobs.confidential,
       applicants: sql<number>`count(${applications.id})::int`,
       activeApplicants: sql<number>`count(*) filter (where ${applications.status} = 'active')::int`,
       hiredApplicants: sql<number>`count(*) filter (where ${applications.status} = 'hired')::int`,
@@ -308,7 +309,7 @@ export async function listOpenJobs() {
   return db
     .select()
     .from(jobs)
-    .where(publicJobVisibilityConditions())
+    .where(publicJobListingConditions())
     .orderBy(desc(jobs.publishedAt), desc(jobs.createdAt));
 }
 
@@ -335,7 +336,8 @@ export async function listOpenJobsForWorkspaceSlug(workspaceSlug: string) {
     .where(
       and(
         eq(jobs.workspaceId, workspace.id),
-        publicJobVisibilityConditions(),
+        // The public list: a confidential job is opened by its own address only.
+        publicJobListingConditions(),
       ),
     )
     .orderBy(desc(jobs.publishedAt), desc(jobs.createdAt));
@@ -470,6 +472,15 @@ export type CreateJobOptions = {
   customFields?: CustomFieldValues;
   /** The approved requisition this job is created from (checked by the caller). */
   requisitionId?: string;
+  /**
+   * Where the job sits on the org chart, whether it is confidential and whom
+   * it replaces. The caller has checked that the actor may place it there.
+   */
+  placement?: {
+    orgUnitId?: string | null;
+    confidential?: boolean;
+    replacesPersonId?: string | null;
+  };
 };
 
 export async function createJob(
@@ -483,7 +494,11 @@ export async function createJob(
   ]);
   const slug = await generateUniqueJobSlug(
     workspace.id,
-    values.slug ?? values.title,
+    // A confidential job is opened by whoever has its address, so the address
+    // must not be something a title lets you guess.
+    options.placement?.confidential
+      ? unguessableJobSlug(values.slug ?? values.title)
+      : (values.slug ?? values.title),
   );
 
   const addedToTeam: string[] = [];
@@ -519,6 +534,9 @@ export async function createJob(
         officePhotos: values.officePhotos,
         customFields: options.customFields ?? {},
         requisitionId: options.requisitionId ?? null,
+        orgUnitId: options.placement?.orgUnitId ?? null,
+        confidential: options.placement?.confidential ?? false,
+        replacesPersonId: options.placement?.replacesPersonId ?? null,
         applicationConfig: values.applicationConfig,
         boardConfig: values.boardConfig,
         createdById: user.id,

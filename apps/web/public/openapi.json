@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TryJobs API",
-    "version": "0.5.3"
+    "version": "0.11.0"
   },
   "servers": [
     {
@@ -187,6 +187,9 @@
                             "maximum": 9007199254740991
                           },
                           "includeInJobFeeds": {
+                            "type": "boolean"
+                          },
+                          "confidential": {
                             "type": "boolean"
                           },
                           "closedAt": {
@@ -579,6 +582,9 @@
                           "maximum": 9007199254740991
                         },
                         "includeInJobFeeds": {
+                          "type": "boolean"
+                        },
+                        "confidential": {
                           "type": "boolean"
                         },
                         "closedAt": {
@@ -1255,6 +1261,9 @@
                         "includeInJobFeeds": {
                           "type": "boolean"
                         },
+                        "confidential": {
+                          "type": "boolean"
+                        },
                         "closedAt": {
                           "type": [
                             "string",
@@ -1655,6 +1664,9 @@
                           "maximum": 9007199254740991
                         },
                         "includeInJobFeeds": {
+                          "type": "boolean"
+                        },
+                        "confidential": {
                           "type": "boolean"
                         },
                         "closedAt": {
@@ -2574,6 +2586,9 @@
                         "includeInJobFeeds": {
                           "type": "boolean"
                         },
+                        "confidential": {
+                          "type": "boolean"
+                        },
                         "closedAt": {
                           "type": [
                             "string",
@@ -2976,6 +2991,9 @@
                           "maximum": 9007199254740991
                         },
                         "includeInJobFeeds": {
+                          "type": "boolean"
+                        },
+                        "confidential": {
                           "type": "boolean"
                         },
                         "closedAt": {

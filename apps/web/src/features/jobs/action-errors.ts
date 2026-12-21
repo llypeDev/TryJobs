@@ -36,6 +36,7 @@ export const JOB_ACTION_ERROR_CODES = [
   "invalidInput",
   "notPermitted",
   "lastRecruiter",
+  "replacedPersonOnTeam",
 ] as const;
 
 export type JobActionErrorKey = (typeof JOB_ACTION_ERROR_CODES)[number];

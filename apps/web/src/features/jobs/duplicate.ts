@@ -43,10 +43,19 @@ export async function duplicateJob(input: {
   const scope = await checkJobCreateScope(values.department);
   if (!scope.ok) return scope;
 
-  // Custom field values are copied as stored; the copy is a draft to edit.
+  // Custom field values are copied as stored; the copy is a draft to edit. A
+  // copy of a confidential job is confidential too, in the same unit: the
+  // title and description it carries are the ones being kept quiet.
   const job = await createJob(values, {
     source: input.source,
     customFields: sanitizeStoredValues(source.job.customFields),
+    placement: source.job.confidential
+      ? {
+          orgUnitId: source.job.orgUnitId,
+          confidential: true,
+          replacesPersonId: source.job.replacesPersonId,
+        }
+      : undefined,
   });
   await logAuditEvent({
     workspaceId: context.organization.id,
