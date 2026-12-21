@@ -44,6 +44,14 @@ test.describe("native document signing", () => {
     ).not.toBeNull();
     const uploadedDocument = await readNativeSigningState(documentName);
     expect(uploadedDocument.document?.id).toBeTruthy();
+    // Firefox 142 predates these methods. Keep exercising the compatibility
+    // build when Playwright upgrades its bundled browser.
+    await page.addInitScript(() => {
+      for (const prototype of [Map.prototype, WeakMap.prototype]) {
+        Reflect.deleteProperty(prototype, "getOrInsertComputed");
+        Reflect.deleteProperty(prototype, "getOrInsert");
+      }
+    });
     await page.goto(`/dashboard/documents/${uploadedDocument.document!.id}`, {
       waitUntil: "domcontentloaded",
       timeout: 90_000,
@@ -57,6 +65,7 @@ test.describe("native document signing", () => {
     // fields added after "Add signer" go to the new (active) signer.
     const placementDialog = page.getByRole("dialog").last();
     await expect(placementDialog.getByRole("heading", { name: "Prepare for signing" })).toBeVisible();
+    await expect(placementDialog.locator('[data-page="1"] canvas[data-pdf-rendered="true"]')).toBeVisible({ timeout: 30_000 });
     await expect(placementDialog.getByRole("region", { name: "Fields" }).getByRole("button", { name: "Remove field 1", exact: true })).toBeVisible({ timeout: 30_000 });
     await placementDialog.getByRole("button", { name: "Add signer", exact: true }).click();
     await placementDialog.getByRole("button", { name: "Signature", exact: true }).click();

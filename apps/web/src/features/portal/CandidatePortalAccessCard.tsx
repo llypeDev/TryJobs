@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { issueCandidatePortalCodeAction } from "@/features/portal/admin-actions";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/notification-island/toast";
+import { copyText } from "@/lib/utils";
 
 type Issued = { kind: "access" | "reset"; url: string; expiresAt: string };
 
@@ -33,7 +34,7 @@ export function CandidatePortalAccessCard({ candidateId }: { candidateId: string
   async function copy() {
     if (!issued) return;
     try {
-      await navigator.clipboard.writeText(issued.url);
+      await copyText(issued.url);
       toast.success(t("linkCopied"));
     } catch {
       toast.error(t("copyFailed"));

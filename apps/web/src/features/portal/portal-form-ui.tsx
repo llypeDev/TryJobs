@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { useTranslations } from "next-intl";
 
-import { cn } from "@/lib/utils";
+import { cn, copyText } from "@/lib/utils";
 
 export const portalInputClass = cn(
   "h-11 w-full rounded-xl border border-border bg-card px-3.5 text-base sm:text-sm text-foreground",
@@ -91,7 +91,7 @@ export function RecoveryCodesPanel({
   const text = codes.join("\n");
   async function copy() {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
     } catch {
       /* the codes stay selectable on screen */
     }

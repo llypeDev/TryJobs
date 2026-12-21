@@ -18,7 +18,7 @@ export TRYJOBS_INITIAL_ADMIN_EMAIL=owner@example.com
 opennextjs-cloudflare build "$@"
 pdfjs_assets=.open-next/assets/_tryjobs/pdfjs
 mkdir -p "$pdfjs_assets"
-cp node_modules/pdfjs-dist/build/pdf.min.mjs node_modules/pdfjs-dist/build/pdf.worker.min.mjs "$pdfjs_assets/"
+cp node_modules/pdfjs-dist/legacy/build/pdf.min.mjs node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs "$pdfjs_assets/"
 
 locale_assets=.open-next/assets/_tryjobs/locales
 mkdir -p "$locale_assets"

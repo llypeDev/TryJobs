@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type RefObject } from "react";
 
-
+import { loadPdfJs } from "@/lib/pdfjs-client";
 
 export type PdfPage = { number: number; width: number; height: number; rotation: number };
 
@@ -40,14 +40,8 @@ export function usePdfPageRenderer(
     let disposeTask: (() => Promise<void>) | undefined;
     void (async () => {
       try {
-        const pdfjs = await import("pdfjs-dist");
+        const pdfjs = await loadPdfJs();
         if (cancelled) return;
-        // Turbopack reports import.meta.url as file:///ROOT/… Firefox blocks that
-        // from localhost even though it is not a real disk path.
-        const workerBase = import.meta.url;
-        pdfjs.GlobalWorkerOptions.workerSrc = !workerBase || workerBase.startsWith("file:")
-          ? "/api/pdfjs/pdf.worker.min.mjs"
-          : new URL("pdfjs-dist/build/pdf.worker.min.mjs", workerBase).toString();
         const loadingTask = pdfjs.getDocument({ url: fileUrl });
         disposeTask = createPdfTaskDisposer(loadingTask);
         const pdf = await loadingTask.promise;
@@ -82,12 +76,8 @@ export function usePdfPageRenderer(
     void (async () => {
       try {
         if (pages.length === 0 || !rootRef.current) return;
-        const pdfjs = await import("pdfjs-dist");
+        const pdfjs = await loadPdfJs();
         if (cancelled) return;
-        const workerBase = import.meta.url;
-        pdfjs.GlobalWorkerOptions.workerSrc = !workerBase || workerBase.startsWith("file:")
-          ? "/api/pdfjs/pdf.worker.min.mjs"
-          : new URL("pdfjs-dist/build/pdf.worker.min.mjs", workerBase).toString();
         const loadingTask = pdfjs.getDocument({ url: fileUrl });
         disposeTask = createPdfTaskDisposer(loadingTask);
         const pdf = await loadingTask.promise;

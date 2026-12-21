@@ -20,9 +20,11 @@ COPY packages/validators/package.json packages/validators/package.json
 COPY tooling/tryjobs/package.json tooling/tryjobs/package.json
 RUN pnpm install --frozen-lockfile
 COPY . .
+# Release Webpack's heap before Next starts type checking on Linux builders.
+# Runners that cannot start a worker can opt out with --build-arg.
+ARG TRYJOBS_DISABLE_WEBPACK_BUILD_WORKER=0
 ENV NEXT_TELEMETRY_DISABLED=1 \
-    NODE_OPTIONS=--max-old-space-size=4096 \
-    TRYJOBS_DISABLE_WEBPACK_BUILD_WORKER=1 \
+    NODE_OPTIONS=--max-old-space-size=5120 \
     TRYJOBS_URL=https://build.invalid \
     DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build \
     BETTER_AUTH_SECRET=build-only-better-auth-secret-000000000000 \

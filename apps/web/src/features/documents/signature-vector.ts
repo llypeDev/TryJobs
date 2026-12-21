@@ -19,6 +19,8 @@
  *   scope) per the approved plan.
  */
 
+import { loadPdfJs } from "@/lib/pdfjs-client";
+
 // Matches `NATIVE_FIELD_TEXT_MAX_LENGTH` in `lib/esign/native/bake.ts`.
 export const VECTOR_TEXT_MAX_LENGTH = 200;
 export const VECTOR_MAX_CURVES = 200;
@@ -100,7 +102,7 @@ export type VectorExtractor = {
 };
 
 async function defaultExtractor(): Promise<VectorExtractor> {
-  const pdfjs = await import("pdfjs-dist");
+  const pdfjs = await loadPdfJs();
   return pdfjs.SignatureExtractor as unknown as VectorExtractor;
 }
 
