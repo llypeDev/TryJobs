@@ -9889,6 +9889,9 @@
         "taglineHelp": "Facultatif. Affiché sur votre page carrières publique.",
         "defaultBanner": "Bannière par défaut",
         "defaultBannerHint": "Bannière de secours pour votre page carrières · 1500×500",
+        "portalBanner": "Image du portail candidat",
+        "portalBannerHint": "Image verticale · 1200×1500 · PNG, JPG ou WEBP · 5 Mo max.",
+        "portalBannerHelp": "Remplit le panneau de marque de la page de connexion du portail candidat, derrière votre logo, le nom de l’entreprise et le slogan. Gardez l’essentiel au centre : les bords sont rognés selon l’écran. Sans image, la bannière par défaut est utilisée.",
         "hideTryJobsTitle": "Retirer la mention TryJobs",
         "hideTryJobsDescription": "Masque « Propulsé par TryJobs » partout où les candidats le voient : page carrières, pages d’offres, formulaire de candidature, portail candidat et sa connexion, pages légales, page de signature et e-mails.",
         "saveBrand": "Enregistrer la marque"

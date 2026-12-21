@@ -1,0 +1,1 @@
+ALTER TABLE "workspace_settings" ADD COLUMN "portal_hero_image_url" text;

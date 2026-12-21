@@ -10020,6 +10020,9 @@
         "taglineHelp": "Optional. Shown on your public careers page.",
         "defaultBanner": "Default banner",
         "defaultBannerHint": "Fallback banner for your careers page · 1500×500",
+        "portalBanner": "Candidate portal image",
+        "portalBannerHint": "Upright image · 1200×1500 · PNG, JPG or WEBP · up to 5MB",
+        "portalBannerHelp": "Fills the brand panel of the candidate portal's sign-in page, behind your logo, company name and tagline. Keep what matters in the middle: the edges are cut to fit each screen. Without an image, the default banner is used.",
         "hideTryJobsTitle": "Remove TryJobs branding",
         "hideTryJobsDescription": "Hides “Powered by TryJobs” everywhere candidates see it: careers page, job pages, application form, candidate portal and its sign-in, legal pages, signing page and emails.",
         "saveBrand": "Save brand"

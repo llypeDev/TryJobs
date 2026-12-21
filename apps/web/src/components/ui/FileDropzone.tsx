@@ -18,7 +18,8 @@ export function FileDropzone({
 }: {
   value: string | null;
   onChange: (url: string | null) => void;
-  aspect?: "square" | "banner";
+  /** "banner" and "portrait" show the whole image; "square" fills the frame. */
+  aspect?: "square" | "banner" | "portrait";
   /** "avatar" = compact fixed-size square with a hover edit affordance, for logos sitting next to other fields. */
   variant?: "default" | "avatar";
   disabled?: boolean;
@@ -106,7 +107,7 @@ export function FileDropzone({
             {...preview.imageProps}
             className={cn(
               "size-full",
-              aspect === "banner" ? "object-contain p-2" : "object-cover",
+              aspect === "square" ? "object-cover" : "object-contain p-2",
             )}
           />
           {!disabled && (

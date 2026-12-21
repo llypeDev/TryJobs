@@ -9889,6 +9889,9 @@
         "taglineHelp": "Optioneel. Wordt getoond op je openbare werkenbijpagina.",
         "defaultBanner": "Standaardbanner",
         "defaultBannerHint": "Terugvalbanner voor je werkenbijpagina · 1500×500",
+        "portalBanner": "Afbeelding voor het kandidatenportaal",
+        "portalBannerHint": "Staande afbeelding · 1200×1500 · PNG, JPG of WEBP · tot 5 MB",
+        "portalBannerHelp": "Vult het merkpaneel van de inlogpagina van het kandidatenportaal, achter je logo, bedrijfsnaam en slogan. Houd het belangrijkste in het midden: de randen worden per scherm bijgesneden. Zonder afbeelding wordt de standaardbanner gebruikt.",
         "hideTryJobsTitle": "TryJobs-branding verwijderen",
         "hideTryJobsDescription": "Verbergt ‘Powered by TryJobs’ overal waar kandidaten het zien: vacaturesite, vacaturepagina’s, sollicitatieformulier, kandidatenportaal en de aanmelding daarvan, juridische pagina’s, ondertekeningspagina en e-mails.",
         "saveBrand": "Merk opslaan"

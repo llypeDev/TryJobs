@@ -9889,6 +9889,9 @@
         "taglineHelp": "Optional. Wird auf deiner öffentlichen Karriereseite angezeigt.",
         "defaultBanner": "Standard-Banner",
         "defaultBannerHint": "Ersatz-Banner für deine Karriereseite · 1500×500",
+        "portalBanner": "Bild für das Kandidatenportal",
+        "portalBannerHint": "Hochformat · 1200×1500 · PNG, JPG oder WEBP · bis 5 MB",
+        "portalBannerHelp": "Füllt den Markenbereich der Anmeldeseite des Kandidatenportals, hinter Logo, Firmenname und Slogan. Wichtiges gehört in die Mitte: Die Ränder werden je nach Bildschirm abgeschnitten. Ohne Bild wird das Standardbanner verwendet.",
         "hideTryJobsTitle": "TryJobs-Branding entfernen",
         "hideTryJobsDescription": "Blendet „Powered by TryJobs“ überall aus, wo Kandidaten es sehen: Karriereseite, Stellenseiten, Bewerbungsformular, Kandidatenportal samt Anmeldung, Rechtsseiten, Signaturseite und E-Mails.",
         "saveBrand": "Marke speichern"

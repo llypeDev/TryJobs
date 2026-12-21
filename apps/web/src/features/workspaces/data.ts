@@ -48,6 +48,8 @@ export type WorkspaceBranding = {
   websiteUrl: string | null;
   primaryColor: string | null;
   heroImageUrl: string | null;
+  /** Portal sign-in image; the page falls back to `heroImageUrl`. */
+  portalHeroImageUrl: string | null;
   boardStyle: BoardStyle;
   logoStyle: LogoStyle;
   sidebarLogoStyle: LogoStyle;
@@ -160,6 +162,7 @@ async function getWorkspaceBranding(
     websiteUrl: settings?.websiteUrl ?? null,
     primaryColor: settings?.primaryColor ?? null,
     heroImageUrl: settings?.heroImageUrl ?? null,
+    portalHeroImageUrl: settings?.portalHeroImageUrl ?? null,
     boardStyle: normalizeBoardStyle(settings?.boardStyle),
     logoStyle: normalizeLogoStyle(settings?.logoStyle),
     sidebarLogoStyle: normalizeLogoStyle(settings?.sidebarLogoStyle),
