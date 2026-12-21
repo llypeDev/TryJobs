@@ -5,10 +5,11 @@ and the [documentation](https://docs.tryjobs.dev); this page is only about what
 comes next. Saved report views and task queues, the Email & messages settings,
 import preview and merge, proactive AI briefs, custom fields and job
 requisitions shipped in 0.7.0, the settings for each job site in 0.8.0,
-Brazilian Portuguese by default in 0.9.0, and candidate sign-up plus
-applications from Indeed and Talent.com in 0.10.0.
+Brazilian Portuguese by default in 0.9.0, candidate sign-up plus
+applications from Indeed and Talent.com in 0.10.0, and the org chart with job
+access by unit in 0.11.0.
 
-_Last reviewed: 2026-12-18. Current release: 0.10.0._
+_Last reviewed: 2026-12-21. Current release: 0.11.0._
 
 Plans change as we learn. Work in progress is tracked in
 [issues](https://github.com/llypeDev/TryJobs/issues) and

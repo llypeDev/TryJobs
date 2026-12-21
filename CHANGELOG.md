@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-21
+
+This release adds an org chart loaded from a file exported from your HR system, and lets a role limit job access to the member's own unit. The candidate portal's sign-in page can now have its own image and its own tags. Nothing changes for existing roles or sign-in pages until you set these up. Four additive database migrations (`0180` to `0183`) run automatically on start.
+
 ### Added
 
 - **Org chart.** Under **People → Org chart**, load your company's units and reporting lines from a JSON file exported from your HR system, then browse who reports to whom and how many people each unit has, and search people and units by name or code. A new load updates the chart in place and marks whoever left as inactive. Importing needs **Change member roles**. Two additive database migrations (`0181`, `0182`) run automatically on start.
@@ -1287,7 +1291,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.11.0
 [0.10.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.10.0
 [0.9.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.9.1
 [0.9.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.9.0
