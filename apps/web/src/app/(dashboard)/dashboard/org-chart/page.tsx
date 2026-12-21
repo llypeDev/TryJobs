@@ -108,7 +108,7 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
           </nav>
 
           {view === "units" ? (
-            <OrgUnitsView unitId={orgChartId(query.unit)} />
+            <OrgUnitsView unitId={orgChartId(query.unit)} query={search} />
           ) : (
             <OrgPeopleView
               personId={orgChartId(query.person)}

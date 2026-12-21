@@ -14,7 +14,9 @@ import {
 
 import { requirePermission } from "@/features/workspaces/permissions-server";
 
+import { trailsFor } from "./job-unit";
 import type { OrgUnitKind } from "./snapshot";
+import { escapeLike, unitSearchSql } from "./unit-search";
 
 /**
  * Reads for the org chart. Every function requires `members:read` itself, so
@@ -47,6 +49,8 @@ export type OrgUnitRow = {
 /** Lists longer than this are cut; the page says how many there are in all. */
 export const ORG_LIST_LIMIT = 300;
 export const ORG_SEARCH_LIMIT = 50;
+/** Units listed under a unit. A company can have hundreds of branches: past this, search. */
+export const ORG_UNIT_LIST_LIMIT = 100;
 /** How far up a reporting line is followed. A loop cannot get past a load, but a cap costs nothing. */
 const MAX_CHAIN = 40;
 
@@ -286,7 +290,7 @@ export async function listOrgLinkableMembers(): Promise<OrgLinkableMember[]> {
 }
 
 function likePattern(query: string): string {
-  return `%${query.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+  return `%${escapeLike(query)}%`;
 }
 
 /** Find active people by name, employee number or job title. */
@@ -331,6 +335,64 @@ async function subtreeHeadcounts(workspaceId: string): Promise<Map<string, numbe
     }
   }
   return totals;
+}
+
+export type OrgUnitSearchRow = OrgUnitRow & {
+  /** Names of the units above, top first: tells two "Sales" apart. */
+  trail: string[];
+};
+
+/** Find active units by name or code, anywhere on the chart. */
+export async function searchOrgUnits(query: string): Promise<OrgUnitSearchRow[]> {
+  const { organization } = await requirePermission("members:read");
+  const workspaceId = organization.id;
+  const term = query.trim().slice(0, 100);
+  if (term.length < 2) return [];
+  const match = unitSearchSql(term);
+  const rows = await db
+    .select({
+      id: orgUnits.id,
+      externalId: orgUnits.externalId,
+      name: orgUnits.name,
+      kind: orgUnits.kind,
+      path: orgUnits.path,
+    })
+    .from(orgUnits)
+    .where(
+      and(eq(orgUnits.workspaceId, workspaceId), eq(orgUnits.active, true), match.where),
+    )
+    .orderBy(...match.orderBy)
+    .limit(ORG_SEARCH_LIMIT);
+  if (rows.length === 0) return [];
+
+  const [trails, headcounts, childCounts] = await Promise.all([
+    trailsFor(workspaceId, rows),
+    subtreeHeadcounts(workspaceId),
+    db
+      .select({ parentId: orgUnits.parentId, total: count() })
+      .from(orgUnits)
+      .where(
+        and(
+          eq(orgUnits.workspaceId, workspaceId),
+          eq(orgUnits.active, true),
+          inArray(
+            orgUnits.parentId,
+            rows.map((row) => row.id),
+          ),
+        ),
+      )
+      .groupBy(orgUnits.parentId),
+  ]);
+  const childCountByParent = new Map(childCounts.map((row) => [row.parentId, row.total]));
+  return rows.map((row) => ({
+    id: row.id,
+    externalId: row.externalId,
+    name: row.name,
+    kind: row.kind as OrgUnitKind,
+    headcount: headcounts.get(row.id) ?? 0,
+    childCount: childCountByParent.get(row.id) ?? 0,
+    trail: trails.get(row.id) ?? [],
+  }));
 }
 
 export type OrgUnitFocus = {
@@ -394,7 +456,7 @@ export async function getOrgUnitFocus(unitId: string | null): Promise<OrgUnitFoc
       .from(orgUnits)
       .where(childrenWhere)
       .orderBy(asc(orgUnits.name))
-      .limit(ORG_LIST_LIMIT * 4),
+      .limit(ORG_UNIT_LIST_LIMIT),
     db.select({ total: count() }).from(orgUnits).where(childrenWhere),
     subtreeHeadcounts(workspaceId),
     childCounts,

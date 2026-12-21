@@ -1,11 +1,9 @@
 import Link from "next/link";
 import type { Route } from "next";
-import { Search, UserRound, X } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
 
 import {
   ORG_SEARCH_LIMIT,
@@ -15,9 +13,10 @@ import {
   searchOrgPeople,
   type OrgPersonCard as OrgPersonCardData,
 } from "./data";
-import { ORG_CHART_PATH, orgUnitHref } from "./href";
+import { ORG_CHART_PATH, orgPersonHref, orgUnitHref } from "./href";
 import { OrgPersonCard } from "./OrgPersonCard";
 import { OrgPersonMemberLink } from "./OrgPersonMemberLink";
+import { OrgSearchForm } from "./OrgSearchForm";
 
 const grid = "grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3";
 
@@ -62,41 +61,14 @@ export async function OrgPeopleView({
 
   return (
     <div className="space-y-5">
-      <form
-        action={ORG_CHART_PATH}
-        method="get"
-        role="search"
-        className="flex max-w-xl items-center gap-2"
-      >
-        <label htmlFor="org-chart-search" className="sr-only">
-          {t("search.label")}
-        </label>
-        <div className="relative flex-1">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-quiet-mist"
-          />
-          <Input
-            id="org-chart-search"
-            name="q"
-            type="search"
-            defaultValue={query}
-            placeholder={t("search.placeholder")}
-            maxLength={100}
-            className="pl-9"
-          />
-        </div>
-        <Button type="submit" variant="outline">
-          {t("search.submit")}
-        </Button>
-        {query ? (
-          <Button asChild variant="ghost" size="icon" aria-label={t("search.clear")}>
-            <Link href={ORG_CHART_PATH as Route}>
-              <X aria-hidden className="size-4" />
-            </Link>
-          </Button>
-        ) : null}
-      </form>
+      <OrgSearchForm
+        id="org-chart-search"
+        label={t("search.label")}
+        placeholder={t("search.placeholder")}
+        query={query}
+        clearHref={(personId ? orgPersonHref(personId) : ORG_CHART_PATH) as Route}
+        hidden={personId ? { person: personId } : {}}
+      />
 
       {searching ? (
         <SearchResults query={query} />

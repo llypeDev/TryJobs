@@ -5,12 +5,125 @@ import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusPill } from "@/components/ui/status-pill";
 
-import { getOrgUnitFocus } from "./data";
+import {
+  ORG_SEARCH_LIMIT,
+  getOrgUnitFocus,
+  searchOrgUnits,
+  type OrgUnitRow,
+} from "./data";
 import { orgUnitHref } from "./href";
 import { OrgPersonCard } from "./OrgPersonCard";
+import { OrgSearchForm } from "./OrgSearchForm";
 
-/** The structure view: a unit, the units below it and the people placed in it. */
-export async function OrgUnitsView({ unitId }: { unitId: string | null }) {
+/** Units as rows: name and code, type, units below and people. */
+async function UnitsTable({ rows }: { rows: (OrgUnitRow & { trail?: string[] })[] }) {
+  const t = await getTranslations("pages.dashboardOrgChart.units");
+  return (
+    <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-mist-border bg-card">
+      <table className="w-full text-sm">
+        <thead className="text-left text-xs text-soft-ink">
+          <tr className="border-b border-mist-border">
+            <th scope="col" className="px-4 py-2.5 font-medium">{t("columns.unit")}</th>
+            <th scope="col" className="px-4 py-2.5 font-medium">{t("columns.kind")}</th>
+            <th scope="col" className="px-4 py-2.5 text-right font-medium">{t("columns.subunits")}</th>
+            <th scope="col" className="px-4 py-2.5 text-right font-medium">{t("columns.headcount")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr
+              key={row.id}
+              className="border-b border-mist-border last:border-0 hover:bg-row-wash"
+            >
+              <td className="px-4 py-2.5">
+                <Link
+                  href={orgUnitHref(row.id)}
+                  className="font-medium text-near-ink hover:underline"
+                >
+                  {row.name}
+                </Link>
+                <p className="text-xs tabular-nums text-soft-ink">
+                  {[...(row.trail ?? []), row.externalId].join(" › ")}
+                </p>
+              </td>
+              <td className="px-4 py-2.5 text-soft-ink">{t(`kind.${row.kind}`)}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums text-soft-ink">
+                {row.childCount}
+              </td>
+              <td className="px-4 py-2.5 text-right tabular-nums">{row.headcount}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+async function UnitSearchResults({ query }: { query: string }) {
+  const t = await getTranslations("pages.dashboardOrgChart.units.search");
+  const rows = await searchOrgUnits(query);
+  if (rows.length === 0) {
+    return (
+      <EmptyState
+        variant="filtered"
+        icon={Building2}
+        title={t("emptyTitle", { query })}
+        description={t("emptyDescription")}
+      />
+    );
+  }
+  return (
+    <section className="space-y-3">
+      <p className="text-small text-soft-ink" role="status">
+        {rows.length >= ORG_SEARCH_LIMIT
+          ? t("resultsCapped", { count: ORG_SEARCH_LIMIT })
+          : t("results", { count: rows.length })}
+      </p>
+      <UnitsTable rows={rows} />
+    </section>
+  );
+}
+
+/**
+ * The structure view: search, or a unit with the units below it and the people
+ * placed in it. A company can have hundreds of branches in one list, so the
+ * search is how a unit is found by name or code.
+ */
+export async function OrgUnitsView({
+  unitId,
+  query,
+}: {
+  unitId: string | null;
+  query: string;
+}) {
+  const t = await getTranslations("pages.dashboardOrgChart.units");
+  const search = (
+    <OrgSearchForm
+      id="org-chart-unit-search"
+      label={t("search.label")}
+      placeholder={t("search.placeholder")}
+      query={query}
+      clearHref={orgUnitHref(unitId)}
+      hidden={{ view: "units", ...(unitId ? { unit: unitId } : {}) }}
+    />
+  );
+  if (query.length >= 2) {
+    return (
+      <div className="space-y-5">
+        {search}
+        <UnitSearchResults query={query} />
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-5">
+      {search}
+      <UnitFocus unitId={unitId} />
+    </div>
+  );
+}
+
+async function UnitFocus({ unitId }: { unitId: string | null }) {
   const t = await getTranslations("pages.dashboardOrgChart.units");
   const tPeople = await getTranslations("pages.dashboardOrgChart.people");
   const focus = await getOrgUnitFocus(unitId);
@@ -79,44 +192,10 @@ export async function OrgUnitsView({ unitId }: { unitId: string | null }) {
               <span className="font-normal tabular-nums text-soft-ink">{childrenTotal}</span>
             </h3>
           ) : null}
-          <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-mist-border bg-card">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-soft-ink">
-                <tr className="border-b border-mist-border">
-                  <th scope="col" className="px-4 py-2.5 font-medium">{t("columns.unit")}</th>
-                  <th scope="col" className="px-4 py-2.5 font-medium">{t("columns.kind")}</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">{t("columns.subunits")}</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">{t("columns.headcount")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {children.map((child) => (
-                  <tr
-                    key={child.id}
-                    className="border-b border-mist-border last:border-0 hover:bg-row-wash"
-                  >
-                    <td className="px-4 py-2.5">
-                      <Link
-                        href={orgUnitHref(child.id)}
-                        className="font-medium text-near-ink hover:underline"
-                      >
-                        {child.name}
-                      </Link>
-                      <p className="text-xs tabular-nums text-soft-ink">{child.externalId}</p>
-                    </td>
-                    <td className="px-4 py-2.5 text-soft-ink">{t(`kind.${child.kind}`)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-soft-ink">
-                      {child.childCount}
-                    </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{child.headcount}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <UnitsTable rows={children} />
           {childrenTotal > children.length ? (
             <p className="text-small text-soft-ink">
-              {tPeople("listCapped", { shown: children.length, total: childrenTotal })}
+              {t("listCapped", { shown: children.length, total: childrenTotal })}
             </p>
           ) : null}
         </section>

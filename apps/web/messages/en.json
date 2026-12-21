@@ -3288,7 +3288,16 @@
         "noPeopleHere": "No one is placed directly in this unit.",
         "inactive": "Inactive",
         "notFoundTitle": "Unit not found",
-        "notFoundDescription": "It may have left the org chart in the last load."
+        "notFoundDescription": "It may have left the org chart in the last load.",
+        "listCapped": "Showing {shown} of {total}. Search to find a unit by name or code.",
+        "search": {
+          "label": "Search units",
+          "placeholder": "Unit name or code",
+          "results": "{count, plural, one {# unit found} other {# units found}}",
+          "resultsCapped": "Showing the first {count}. Add to the search to narrow it down.",
+          "emptyTitle": "No unit matches “{query}”",
+          "emptyDescription": "Check the spelling, or search by the unit's code."
+        }
       },
       "importDialog": {
         "open": "Import",

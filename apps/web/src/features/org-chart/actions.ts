@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, asc, eq, ilike, inArray, ne, or } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 
 import { db, jobs, member, orgPeople, orgUnits } from "@tryjobs/db";
 
@@ -17,6 +17,7 @@ import { logAuditEvent } from "@/lib/audit-log";
 
 import { ORG_CHART_PATH, orgChartId } from "./href";
 import { trailsFor, type OrgUnitOption } from "./job-unit";
+import { unitSearchSql } from "./unit-search";
 
 export type OrgChartActionResult =
   | { ok: true }
@@ -39,16 +40,12 @@ const refuse = (
   message?: string,
 ): OrgChartActionResult => ({ ok: false, code, ...(message ? { message } : {}) });
 
-function likePattern(query: string): string {
-  return `%${query.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
-}
-
 /** Units to place a job in, by name or code. For people who can edit jobs. */
 export async function searchOrgUnitsAction(query: string): Promise<OrgUnitOption[]> {
   const { organization } = await requirePermission("jobs:edit");
   const term = String(query ?? "").trim().slice(0, 100);
   if (term.length < 2) return [];
-  const pattern = likePattern(term);
+  const match = unitSearchSql(term);
   const rows = await db
     .select({
       id: orgUnits.id,
@@ -61,10 +58,10 @@ export async function searchOrgUnitsAction(query: string): Promise<OrgUnitOption
       and(
         eq(orgUnits.workspaceId, organization.id),
         eq(orgUnits.active, true),
-        or(ilike(orgUnits.name, pattern), ilike(orgUnits.externalId, pattern)),
+        match.where,
       ),
     )
-    .orderBy(asc(orgUnits.path), asc(orgUnits.name))
+    .orderBy(...match.orderBy)
     .limit(25);
   const trails = await trailsFor(organization.id, rows);
   return rows.map((row) => ({
