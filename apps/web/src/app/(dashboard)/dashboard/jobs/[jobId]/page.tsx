@@ -14,6 +14,8 @@ import { getCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { CustomFieldValuesList } from "@/features/custom-fields/CustomFieldValuesList";
 import { hasCustomFieldValues } from "@/features/custom-fields/shared";
 import { listJobHiringTeam } from "@/features/jobs/hiring-team-data";
+import { getJobOrgUnit } from "@/features/org-chart/job-unit";
+import { JobOrgUnitControl } from "@/features/org-chart/JobOrgUnitControl";
 import { JobActionsMenu } from "@/features/jobs/JobActionsMenu";
 import { JobApprovalPanel } from "@/features/jobs/JobApprovalPanel";
 import {
@@ -92,6 +94,7 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
     canApprove,
     canManageTeam,
     customFieldDefinitions,
+    orgUnit,
   ] = await Promise.all([
     getJobOverviewCounts(jobId),
     getJobStageBreakdown(jobId),
@@ -111,6 +114,7 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
     can("jobs:approve"),
     can("hiring_team:manage"),
     getCustomFieldDefinitions(workspace.id, "job"),
+    getJobOrgUnit(jobId),
   ]);
   const approvers =
     canEdit && job.status === "draft" ? await listEligibleApprovers(workspace.id, job, user.id) : [];
@@ -158,6 +162,9 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
             ) : null}
             {!job.includeInJobFeeds ? (
               <p className="text-[13px] text-soft-ink">{t("notInJobFeeds")}</p>
+            ) : null}
+            {orgUnit.hasChart ? (
+              <JobOrgUnitControl jobId={job.id} unit={orgUnit.unit} canEdit={canEdit} />
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">

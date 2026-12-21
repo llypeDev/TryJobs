@@ -1,0 +1,153 @@
+import Link from "next/link";
+import { Building2, ChevronRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatusPill } from "@/components/ui/status-pill";
+
+import { getOrgUnitFocus } from "./data";
+import { orgUnitHref } from "./href";
+import { OrgPersonCard } from "./OrgPersonCard";
+
+/** The structure view: a unit, the units below it and the people placed in it. */
+export async function OrgUnitsView({ unitId }: { unitId: string | null }) {
+  const t = await getTranslations("pages.dashboardOrgChart.units");
+  const tPeople = await getTranslations("pages.dashboardOrgChart.people");
+  const focus = await getOrgUnitFocus(unitId);
+  if (!focus) {
+    return (
+      <EmptyState
+        variant="filtered"
+        icon={Building2}
+        title={t("notFoundTitle")}
+        description={t("notFoundDescription")}
+        action={{ href: orgUnitHref(null), label: t("all") }}
+      />
+    );
+  }
+  const { unit, trail, children, childrenTotal, people, peopleTotal } = focus;
+
+  return (
+    <div className="space-y-6">
+      {unit ? (
+        <div className="space-y-2">
+          <nav aria-label={t("trail")}>
+            <ol className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-small text-soft-ink">
+              <li>
+                <Link href={orgUnitHref(null)} className="hover:text-near-ink hover:underline">
+                  {t("all")}
+                </Link>
+              </li>
+              {trail.map((ancestor) => (
+                <li key={ancestor.id} className="inline-flex items-center gap-x-1">
+                  <ChevronRight aria-hidden className="size-3.5 text-quiet-mist" />
+                  <Link
+                    href={orgUnitHref(ancestor.id)}
+                    className="hover:text-near-ink hover:underline"
+                  >
+                    {ancestor.name}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 className="text-lg font-semibold text-near-ink">{unit.name}</h2>
+            <StatusPill tone="neutral" size="sm" dot={false}>
+              {t(`kind.${unit.kind}`)}
+            </StatusPill>
+            {unit.active ? null : (
+              <StatusPill tone="warning" size="sm">
+                {t("inactive")}
+              </StatusPill>
+            )}
+          </div>
+          <p className="text-small text-soft-ink">
+            {[
+              t("headcount", { count: unit.headcount }),
+              tPeople("employeeNumber", { id: unit.externalId }),
+            ].join(" · ")}
+          </p>
+        </div>
+      ) : null}
+
+      {children.length > 0 ? (
+        <section className="space-y-3">
+          {unit ? (
+            <h3 className="text-[15px] font-semibold text-near-ink">
+              {t("subunits")}{" "}
+              <span className="font-normal tabular-nums text-soft-ink">{childrenTotal}</span>
+            </h3>
+          ) : null}
+          <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-mist-border bg-card">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs text-soft-ink">
+                <tr className="border-b border-mist-border">
+                  <th scope="col" className="px-4 py-2.5 font-medium">{t("columns.unit")}</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">{t("columns.kind")}</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">{t("columns.subunits")}</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">{t("columns.headcount")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {children.map((child) => (
+                  <tr
+                    key={child.id}
+                    className="border-b border-mist-border last:border-0 hover:bg-row-wash"
+                  >
+                    <td className="px-4 py-2.5">
+                      <Link
+                        href={orgUnitHref(child.id)}
+                        className="font-medium text-near-ink hover:underline"
+                      >
+                        {child.name}
+                      </Link>
+                      <p className="text-xs tabular-nums text-soft-ink">{child.externalId}</p>
+                    </td>
+                    <td className="px-4 py-2.5 text-soft-ink">{t(`kind.${child.kind}`)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-soft-ink">
+                      {child.childCount}
+                    </td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{child.headcount}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {childrenTotal > children.length ? (
+            <p className="text-small text-soft-ink">
+              {tPeople("listCapped", { shown: children.length, total: childrenTotal })}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {unit ? (
+        <section className="space-y-3">
+          <h3 className="text-[15px] font-semibold text-near-ink">
+            {t("peopleHere")}{" "}
+            <span className="font-normal tabular-nums text-soft-ink">{peopleTotal}</span>
+          </h3>
+          {people.length > 0 ? (
+            <>
+              <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                {people.map((person) => (
+                  <li key={person.id} className="min-w-0">
+                    <OrgPersonCard person={person} />
+                  </li>
+                ))}
+              </ul>
+              {peopleTotal > people.length ? (
+                <p className="text-small text-soft-ink">
+                  {tPeople("listCapped", { shown: people.length, total: peopleTotal })}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="text-small text-soft-ink">{t("noPeopleHere")}</p>
+          )}
+        </section>
+      ) : null}
+    </div>
+  );
+}

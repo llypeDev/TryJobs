@@ -29,6 +29,7 @@ import {
   getWorkspaceContextOrNull,
   type WorkspaceContext,
 } from "@/features/workspaces/context";
+import { jobsInMemberUnits } from "@/features/org-chart/scope";
 import { isUnrestrictedScope } from "@/features/search/scope";
 import {
   BUILTIN_ROLES,
@@ -202,8 +203,13 @@ export async function requireJobPermission(
     )
     .limit(1);
 
-  if (!assignment) throw new Error("You are not assigned to this job.");
-  return context;
+  if (assignment) return context;
+  // `unit` access also reaches jobs placed in the member's part of the org chart.
+  if (policy.scope.jobAccess === "unit") {
+    const inUnits = await jobsInMemberUnits(context.organization.id, context.user.id, [jobId]);
+    if (inUnits.has(jobId)) return context;
+  }
+  throw new Error("You are not assigned to this job.");
 }
 
 /** Resolve an application to its job, then enforce job-scoped access. */

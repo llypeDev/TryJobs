@@ -77,6 +77,22 @@ describe("jobVisibleUnderScope", () => {
     ).toBe(true);
   });
 
+  it("lets unit access through on a hiring-team row or a job in the member's units", () => {
+    const scope = { ...ALL, jobAccess: "unit" as const };
+    const job = { department: null, region: null };
+    expect(jobVisibleUnderScope(scope, job, false, false)).toBe(false);
+    expect(jobVisibleUnderScope(scope, job, true, false)).toBe(true);
+    expect(jobVisibleUnderScope(scope, job, false, true)).toBe(true);
+    // The org chart never widens a role limited to assigned jobs.
+    expect(
+      jobVisibleUnderScope({ ...ALL, jobAccess: "assigned" }, job, false, true),
+    ).toBe(false);
+    // Department and region lists still apply on top.
+    expect(
+      jobVisibleUnderScope({ ...scope, departments: ["Sales"] }, job, false, true),
+    ).toBe(false);
+  });
+
   it("does not let a region match satisfy a department list", () => {
     const scope = { ...ALL, departments: ["Engineering"] };
     expect(
@@ -105,6 +121,17 @@ describe("SQL scope predicates", () => {
     expect(params).toEqual(
       expect.arrayContaining(["engineering", "emea", "user-1", "ws-1"]),
     );
+  });
+
+  it("adds the org chart to the assigned check for unit access, and only then", () => {
+    const unit = compile(jobScopeSql(actor({ ...ALL, jobAccess: "unit" }))!);
+    expect(unit.sql).toContain('"job_hiring_team"');
+    expect(unit.sql).toContain('"org_units"');
+    expect(unit.sql).toContain('"jobs"."org_unit_id"');
+    expect(isUnrestrictedScope({ ...ALL, jobAccess: "unit" })).toBe(false);
+
+    const assigned = compile(jobScopeSql(actor({ ...ALL, jobAccess: "assigned" }))!);
+    expect(assigned.sql).not.toContain('"org_units"');
   });
 
   it("routes candidate visibility through an in-scope application", () => {

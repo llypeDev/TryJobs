@@ -174,7 +174,8 @@
       "sections": "Seções de {label}",
       "offers": "Propostas",
       "reviewQueue": "Fila de revisão",
-      "requisitions": "Requisições"
+      "requisitions": "Requisições",
+      "orgChart": "Organograma"
     },
     "commandMenu": {
       "jobs": "Vagas",
@@ -3228,6 +3229,147 @@
       "doneTitle": "Inscrição cancelada",
       "doneBody": "Você não receberá mais mensagens em massa ou automáticas desta empresa.",
       "unavailable": "Temporariamente indisponível."
+    },
+    "dashboardOrgChart": {
+      "title": "Organograma",
+      "metaPeople": "{count, plural, one {# pessoa} other {# pessoas}}",
+      "metaUnits": "{count, plural, one {# unidade} other {# unidades}}",
+      "metaUpdated": "Atualizado em {date}",
+      "views": "Visões do organograma",
+      "viewPeople": "Pessoas",
+      "viewUnits": "Unidades",
+      "emptyTitle": "Ainda não há organograma",
+      "emptyDescription": "Importe um arquivo do seu sistema de RH para ver as unidades da empresa e quem responde a quem.",
+      "emptyDescriptionReadOnly": "Quem pode editar membros pode importá-lo do sistema de RH.",
+      "search": {
+        "label": "Buscar pessoas",
+        "placeholder": "Nome, matrícula ou cargo",
+        "submit": "Buscar",
+        "clear": "Limpar busca",
+        "results": "{count, plural, one {# pessoa encontrada} other {# pessoas encontradas}}",
+        "resultsCapped": "Mostrando as primeiras {count}. Complete a busca para reduzir a lista.",
+        "emptyTitle": "Ninguém corresponde a “{query}”",
+        "emptyDescription": "Confira a grafia ou busque pela matrícula."
+      },
+      "people": {
+        "top": "Topo do organograma",
+        "topDescription": "Pessoas que não respondem a ninguém e têm equipe.",
+        "unattached": "Fora de uma linha de chefia",
+        "unattachedDescription": "{count, plural, one {# pessoa está} other {# pessoas estão}} sem chefe e sem subordinados na última carga.",
+        "reportingLine": "Linha de chefia",
+        "directReports": "Subordinados diretos",
+        "noReports": "Ninguém responde a {name}.",
+        "listCapped": "Mostrando {shown} de {total}.",
+        "reports": "{count, plural, one {# subordinado direto} other {# subordinados diretos}}",
+        "employeeNumber": "Nº {id}",
+        "noUnit": "Sem unidade",
+        "backToTop": "Topo do organograma",
+        "notFoundTitle": "Pessoa não encontrada",
+        "notFoundDescription": "Ela pode ter saído do organograma na última carga.",
+        "viewUnit": "Abrir a unidade"
+      },
+      "units": {
+        "all": "Todas as unidades",
+        "trail": "Caminho da unidade",
+        "kind": {
+          "company": "Empresa",
+          "branch": "Filial",
+          "department": "Departamento"
+        },
+        "columns": {
+          "unit": "Unidade",
+          "kind": "Tipo",
+          "subunits": "Unidades abaixo",
+          "headcount": "Pessoas"
+        },
+        "headcount": "{count, plural, one {# pessoa} other {# pessoas}}",
+        "subunits": "Unidades abaixo",
+        "peopleHere": "Pessoas nesta unidade",
+        "noPeopleHere": "Ninguém está lotado diretamente nesta unidade.",
+        "inactive": "Inativa",
+        "notFoundTitle": "Unidade não encontrada",
+        "notFoundDescription": "Ela pode ter saído do organograma na última carga."
+      },
+      "importDialog": {
+        "open": "Importar",
+        "title": "Importar organograma",
+        "description": "Envie o arquivo JSON exportado do seu sistema de RH. Ele substitui o organograma atual: pessoas e unidades que não estiverem no arquivo ficam inativas.",
+        "choose": "Escolher arquivo",
+        "fileHint": "Um arquivo JSON com a lista de unidades e a lista de pessoas.",
+        "preview": "Este arquivo tem {units, plural, one {# unidade} other {# unidades}} e {people, plural, one {# pessoa} other {# pessoas}}.",
+        "submit": "Importar",
+        "importing": "Importando…",
+        "cancel": "Cancelar",
+        "close": "Fechar",
+        "done": "Organograma importado",
+        "summaryPeople": "Pessoas: {created, number} novas, {updated, number} atualizadas, {deactivated, number} marcadas como inativas.",
+        "summaryUnits": "Unidades: {created, number} novas, {updated, number} atualizadas, {deactivated, number} marcadas como inativas.",
+        "warningsTitle": "Corrigido durante a carga",
+        "warnings": {
+          "unit_parent_not_found": "{count, plural, one {# unidade aponta} other {# unidades apontam}} para uma unidade superior que não está no arquivo e {count, plural, one {foi} other {foram}} para o nível mais alto.",
+          "unit_cycle": "{count, plural, one {# ciclo} other {# ciclos}} entre unidades, {count, plural, one {cortado} other {cortados}} em um vínculo cada.",
+          "person_unit_not_found": "{count, plural, one {# pessoa aponta} other {# pessoas apontam}} para uma unidade que não está no arquivo e {count, plural, one {ficou} other {ficaram}} sem unidade.",
+          "manager_not_found": "{count, plural, one {# pessoa aponta} other {# pessoas apontam}} para um chefe que não está no arquivo e {count, plural, one {ficou} other {ficaram}} sem chefe.",
+          "manager_is_self": "{count, plural, one {# pessoa consta} other {# pessoas constam}} como chefe de si mesma e {count, plural, one {ficou} other {ficaram}} sem chefe.",
+          "manager_cycle": "{count, plural, one {# ciclo de chefia} other {# ciclos de chefia}}, {count, plural, one {cortado} other {cortados}} em um vínculo cada."
+        },
+        "errors": {
+          "unauthorized": "Sua sessão terminou. Entre de novo e repita.",
+          "forbidden": "Você precisa da permissão de editar membros para importar o organograma.",
+          "demo": "A importação está desligada na demonstração.",
+          "invalid_json": "Este arquivo não é um JSON válido.",
+          "too_large": "Este arquivo é grande demais para importar.",
+          "invalid": "O arquivo não está no formato esperado.",
+          "empty": "O arquivo não tem unidades nem pessoas.",
+          "duplicate_unit_id": "Duas unidades têm o mesmo id. Cada unidade precisa do seu.",
+          "duplicate_person_id": "Duas pessoas têm o mesmo id. Cada pessoa precisa do seu.",
+          "unknown": "A importação falhou. Nada foi alterado. Tente de novo."
+        },
+        "membersLinked": "{count, plural, one {# pessoa foi vinculada} other {# pessoas foram vinculadas}} a um membro do espaço de trabalho pelo e-mail."
+      },
+      "link": {
+        "label": "Membro do espaço de trabalho",
+        "none": "Não é membro do espaço de trabalho",
+        "help": "Define quais vagas o membro vê quando o papel dele é limitado à própria unidade.",
+        "signsInAs": "Entra como {name}",
+        "linked": "Membro vinculado",
+        "unlinked": "Vínculo removido",
+        "errors": {
+          "notPermitted": "Você não tem permissão para alterar este vínculo.",
+          "jobNotFound": "Vaga não encontrada.",
+          "unitNotFound": "Unidade não encontrada.",
+          "personNotFound": "Pessoa não encontrada.",
+          "memberNotFound": "Membro não encontrado.",
+          "memberAlreadyLinked": "Este membro já está vinculado a outra pessoa do organograma.",
+          "restrictedScope": "Seu papel é limitado a algumas vagas, então não pode alterar quem está vinculado ao organograma."
+        }
+      },
+      "jobUnit": {
+        "label": "Unidade:",
+        "none": "fora do organograma",
+        "choose": "Escolher",
+        "change": "Alterar",
+        "title": "Colocar esta vaga no organograma",
+        "description": "Membros com o papel limitado à própria unidade veem as vagas colocadas nela ou abaixo dela.",
+        "searchLabel": "Buscar unidades",
+        "searchPlaceholder": "Nome ou código da unidade",
+        "searchHint": "Digite pelo menos dois caracteres.",
+        "searching": "Buscando…",
+        "noResults": "Nenhuma unidade corresponde.",
+        "clear": "Tirar do organograma",
+        "cancel": "Cancelar",
+        "saved": "Unidade salva",
+        "cleared": "Unidade removida",
+        "errors": {
+          "notPermitted": "Você não tem permissão para alterar esta vaga.",
+          "jobNotFound": "Vaga não encontrada.",
+          "unitNotFound": "Unidade não encontrada.",
+          "personNotFound": "Pessoa não encontrada.",
+          "memberNotFound": "Membro não encontrado.",
+          "memberAlreadyLinked": "Este membro já está vinculado a outra pessoa do organograma.",
+          "restrictedScope": "Seu papel não pode alterar isto."
+        }
+      }
     }
   },
   "ui": {
@@ -10501,7 +10643,8 @@
         "scopeSelectedFilters": "filtros selecionados",
         "scopedSummary": "Limitada a {access}{departments, plural, =0 {} other { · {departments, plural, one {# departamento} other {# departamentos}}}}{regions, plural, =0 {} other { · {regions, plural, one {# região} other {# regiões}}}}",
         "membersWithRole": "Membros com esta função",
-        "roleFallback": "Função"
+        "roleFallback": "Função",
+        "scopeUnitJobs": "vagas atribuídas e da própria unidade"
       },
       "roleEditor": {
         "newRole": "Nova função",
@@ -10529,7 +10672,9 @@
         "regions": "Regiões",
         "regionsPlaceholder": "Sul, Sudeste",
         "allMatchingJobs": "Todas as vagas correspondentes",
-        "assignedJobsOnly": "Somente vagas atribuídas"
+        "assignedJobsOnly": "Somente vagas atribuídas",
+        "unitJobs": "Atribuídas e da própria unidade",
+        "unitJobsHelp": "Usa o organograma. O membro vê as vagas colocadas na sua filial e nas filiais de quem responde a ele, além das vagas a que foi atribuído. Cada membro precisa estar vinculado à sua pessoa no organograma, e cada vaga colocada em uma unidade."
       },
       "signatureSettingsCard": {
         "toggles": {

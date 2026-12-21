@@ -76,7 +76,7 @@ export function RolesManager({ roles }: { roles: RoleSummary[] }) {
           ? 100
           : Math.round((role.permissions.length / TOTAL_PERMISSIONS) * 100);
         const scoped =
-          role.scope.jobAccess === "assigned" ||
+          role.scope.jobAccess !== "all" ||
           role.scope.departments.length > 0 ||
           role.scope.regions.length > 0;
 
@@ -147,7 +147,9 @@ export function RolesManager({ roles }: { roles: RoleSummary[] }) {
                   access:
                     role.scope.jobAccess === "assigned"
                       ? t("scopeAssignedJobs")
-                      : t("scopeSelectedFilters"),
+                      : role.scope.jobAccess === "unit"
+                        ? t("scopeUnitJobs")
+                        : t("scopeSelectedFilters"),
                   departments: role.scope.departments.length,
                   regions: role.scope.regions.length,
                 })}
@@ -333,6 +335,7 @@ export function RoleEditor({
                 <SelectTrigger id="role-job-access"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">{t("allMatchingJobs")}</SelectItem>
+                  <SelectItem value="unit">{t("unitJobs")}</SelectItem>
                   <SelectItem value="assigned">{t("assignedJobsOnly")}</SelectItem>
                 </SelectContent>
               </Select>
@@ -346,6 +349,9 @@ export function RoleEditor({
               <Input id="role-regions" value={regions} onChange={(e) => setRegions(e.target.value)} placeholder={t("regionsPlaceholder")} disabled={readOnly} />
             </div>
           </div>
+          {jobAccess === "unit" ? (
+            <p className="text-xs text-muted-foreground">{t("unitJobsHelp")}</p>
+          ) : null}
         </div>
 
         <div className="space-y-4">

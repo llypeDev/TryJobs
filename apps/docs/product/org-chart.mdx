@@ -1,0 +1,136 @@
+---
+title: "Org chart"
+description: "Load your company's units and reporting lines from your HR system, browse who reports to whom, and limit a role to the jobs of the member's own branch."
+---
+
+The org chart shows the structure of your company inside TryJobs: its units
+(companies, branches and departments) and its people, each with a job title, a
+unit and a manager. It is loaded from your HR system as a file. TryJobs does not
+edit it: the HR system stays the source, and each new load replaces the last.
+
+The org chart is under **People → Org chart**. Anyone who can view members can
+open it.
+
+## What you can do with it
+
+- **Browse reporting lines.** Open a person to see the line of managers above
+  them and the people who report to them. Search by name, employee number or
+  job title.
+- **Browse units.** The **Units** view walks from each company down to its
+  branches and departments, with the number of people in each.
+- **Limit a role to the member's own branch.** A store manager then sees the
+  jobs of their store and nothing else. See [Limit job access by
+  unit](#limit-job-access-by-unit).
+
+## Load the org chart
+
+Select **Import** and choose a JSON file. Importing needs the **Change member
+roles** permission and a role that is not limited to some jobs, because the
+chart decides what other members can see.
+
+The file lists every unit and every person as the HR system has them today:
+
+```json
+{
+  "source": "HR system name",
+  "units": [
+    { "id": "1", "name": "Example Retail", "kind": "company" },
+    { "id": "1.0002", "parentId": "1", "name": "Store 2", "kind": "branch" },
+    { "id": "1.0002.001", "parentId": "1.0002", "name": "Sales", "kind": "department" }
+  ],
+  "people": [
+    {
+      "id": "100200",
+      "name": "Ada Example",
+      "jobTitle": "Store Manager",
+      "unitId": "1.0002.001",
+      "managerId": "100017",
+      "email": "ada@example.com"
+    }
+  ]
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `units[].id` | Yes | The unit's key in the HR system. Must be unique. |
+| `units[].parentId` | No | The `id` of the unit above. Leave it out for a company. |
+| `units[].name` | Yes | The name shown in TryJobs. |
+| `units[].kind` | No | `company`, `branch` or `department`. Defaults to `company` for a unit with no parent and `department` otherwise. |
+| `people[].id` | Yes | The employee number. Must be unique. |
+| `people[].name` | Yes | The person's name. |
+| `people[].jobTitle` | No | Their job title. |
+| `people[].unitId` | No | The `id` of the unit they sit in. |
+| `people[].managerId` | No | The `id` of the person they report to. |
+| `people[].email` | No | Their work email. Used only to link the person to a workspace member. |
+
+Send only what the chart needs. The file should not carry identity documents,
+salaries, home addresses or anything else about the person.
+
+### What a load changes
+
+Rows are matched by `id`, so loading again updates the chart in place:
+
+- a unit or person already on the chart is updated;
+- a new one is added;
+- one that is no longer in the file is marked inactive and leaves the chart.
+  Jobs placed in an inactive unit keep pointing at it.
+
+A load either applies in full or not at all. The dialog reports how many units
+and people were added, updated and marked inactive.
+
+### What a load repairs
+
+HR data is rarely perfect, so a load repairs these instead of refusing the file,
+and tells you how many of each it found:
+
+- a unit whose parent is not in the file goes to the top level;
+- a person whose unit or manager is not in the file is left without one;
+- a person listed as their own manager is left without a manager;
+- a loop (A reports to B, who reports to A) is cut at one link.
+
+A file with two units, or two people, sharing an `id` is refused.
+
+## Limit job access by unit
+
+A role can be limited to the jobs of the member's own part of the org chart.
+Three things make it work.
+
+<Steps>
+  <Step title="Set the role's job access">
+    In **Settings → Members & roles → Roles**, edit the role (or create one,
+    such as `Store manager`) and set **Jobs** to **Assigned jobs and own unit**.
+  </Step>
+  <Step title="Link each member to their person">
+    Open the person on the org chart and choose their **Workspace member**. A
+    load also links a person by itself when the `email` in the file belongs to
+    exactly one member and to no other person.
+  </Step>
+  <Step title="Place each job in a unit">
+    On the job's overview, next to **Unit**, select **Choose** and pick the
+    branch or department the job belongs to. This needs **Edit jobs**.
+  </Step>
+</Steps>
+
+A member with that role then sees:
+
+- the jobs they are on the hiring team of, as with **Assigned jobs only**;
+- the jobs placed in their own branch, or in their own unit when no branch sits
+  above it;
+- the jobs placed in the branches of the people who report to them, directly or
+  through other managers.
+
+So a store manager sees the jobs of their store, and a regional manager sees the
+jobs of every store whose manager reports to them. Candidates, applications,
+interviews, offers and tasks follow the job, as with every other job scope.
+
+A member who is not linked to a person, and a job that is not placed in a unit,
+get nothing from this rule. Department and region limits on the role still
+apply on top.
+
+<Note>
+  Linking a person to a member decides what that member can see, so it follows
+  the same rule as changing their role: you can only link a member whose role
+  is below yours, and only when your own role is not limited to some jobs. Each
+  change is written to the audit log.
+</Note>

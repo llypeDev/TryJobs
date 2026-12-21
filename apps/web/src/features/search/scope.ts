@@ -11,6 +11,7 @@ import {
   tasks,
 } from "@tryjobs/db";
 
+import { jobInMemberUnitsSql } from "@/features/org-chart/scope";
 import type {
   Permission,
   RoleScope,
@@ -46,12 +47,15 @@ export function isUnrestrictedScope(scope: RoleScope): boolean {
  * Pure mirror of the job-level rule in `requireJobPermission`: department and
  * region lists are case-insensitive allow-lists (empty means unrestricted, a
  * missing value never matches a non-empty list), and `assigned` access also
- * needs a hiring-team row. `isAssigned` is that membership.
+ * needs a hiring-team row. `isAssigned` is that membership. `unit` access
+ * passes on a hiring-team row too, or when the job sits in the part of the org
+ * chart the member answers for: `inMemberUnits`, which only `unit` reads.
  */
 export function jobVisibleUnderScope(
   scope: RoleScope,
   job: { department: string | null; region: string | null },
   isAssigned: boolean,
+  inMemberUnits = false,
 ): boolean {
   if (isUnrestrictedScope(scope)) return true;
   const allowedBy = (allowed: readonly string[], value: string | null) =>
@@ -63,7 +67,8 @@ export function jobVisibleUnderScope(
       ));
   if (!allowedBy(scope.departments, job.department)) return false;
   if (!allowedBy(scope.regions, job.region)) return false;
-  return scope.jobAccess === "all" || isAssigned;
+  if (scope.jobAccess === "all" || isAssigned) return true;
+  return scope.jobAccess === "unit" && inMemberUnits;
 }
 
 function lowerIn(column: AnyColumn, values: readonly string[]): SQL {
@@ -86,9 +91,12 @@ function restrictedJobClauses(actor: WorkspaceSearchActor): SQL[] {
   if (actor.scope.regions.length > 0) {
     clauses.push(lowerIn(jobs.jobLocationRegion, actor.scope.regions));
   }
-  if (actor.scope.jobAccess === "assigned") {
+  if (actor.scope.jobAccess !== "all") {
+    const assigned = sql`exists (select 1 from ${jobHiringTeam} where ${jobHiringTeam.jobId} = ${jobs.id} and ${jobHiringTeam.userId} = ${actor.userId} and ${jobHiringTeam.workspaceId} = ${actor.workspaceId})`;
     clauses.push(
-      sql`exists (select 1 from ${jobHiringTeam} where ${jobHiringTeam.jobId} = ${jobs.id} and ${jobHiringTeam.userId} = ${actor.userId} and ${jobHiringTeam.workspaceId} = ${actor.workspaceId})`,
+      actor.scope.jobAccess === "unit"
+        ? sql`(${assigned} or ${jobInMemberUnitsSql(actor.workspaceId, actor.userId)})`
+        : assigned,
     );
   }
   return clauses;

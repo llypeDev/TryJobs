@@ -60,11 +60,24 @@ export type Permission = (typeof PERMISSIONS)[number];
  * this separate from the permission key prevents a role matrix from exploding
  * into combinations such as `jobs:view:engineering:emea`.
  */
+export const JOB_ACCESS_LEVELS = ["all", "unit", "assigned"] as const;
+
+/**
+ * Which jobs a role reaches, widest first:
+ * - `all`: every job (inside the department and region lists);
+ * - `unit`: jobs the member is assigned to, plus jobs placed in the part of the
+ *   org chart the member answers for (see `features/org-chart/scope.ts`);
+ * - `assigned`: only jobs the member is on the hiring team of.
+ */
+export type JobAccess = (typeof JOB_ACCESS_LEVELS)[number];
+
 export type RoleScope = {
-  jobAccess: "all" | "assigned";
+  jobAccess: JobAccess;
   departments: string[];
   regions: string[];
 };
+
+const JOB_ACCESS_RANK: Record<JobAccess, number> = { assigned: 0, unit: 1, all: 2 };
 
 export const unrestrictedRoleScope = (): RoleScope => ({
   jobAccess: "all",
@@ -118,8 +131,8 @@ export function normalizeRoleScope(raw: unknown): RoleScope {
   const jobAccess =
     value.jobAccess === undefined
       ? "all"
-      : value.jobAccess === "all" || value.jobAccess === "assigned"
-        ? value.jobAccess
+      : (JOB_ACCESS_LEVELS as readonly unknown[]).includes(value.jobAccess)
+        ? (value.jobAccess as JobAccess)
         : undefined;
   const departments = normalizeScopeList(value.departments);
   const regions = normalizeScopeList(value.regions);
@@ -132,7 +145,7 @@ export function normalizeRoleScope(raw: unknown): RoleScope {
 
 /** True when the target role would expose more tenant resources than the actor. */
 export function scopeExceedsPrivilege(actor: RoleScope, target: RoleScope) {
-  if (actor.jobAccess === "assigned" && target.jobAccess === "all") return true;
+  if (JOB_ACCESS_RANK[target.jobAccess] > JOB_ACCESS_RANK[actor.jobAccess]) return true;
   const subset = (held: string[], requested: string[]) =>
     held.length > 0 &&
     (requested.length === 0 ||

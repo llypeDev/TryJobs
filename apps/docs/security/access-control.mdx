@@ -50,7 +50,8 @@ role editor is in **Settings → Members & roles → Roles → New role**. The
     rejected.
   </Step>
   <Step title="Set the access scope">
-    Choose **All matching jobs** or **Assigned jobs only**. You can also enter
+    Choose **All matching jobs**, **Assigned jobs and own unit** or **Assigned
+    jobs only**. You can also enter
     comma-separated department and region values, for example:
 
     ```text
@@ -161,6 +162,10 @@ scope.
 Layer scopes on top of a role's permissions to restrict job-scoped resources:
 
 - **All matching jobs**: access every job that matches the department and region filters.
+- **Assigned jobs and own unit**: access jobs where the member is on the hiring
+  team, plus the jobs placed in the member's own branch of the
+  [org chart](/product/org-chart) and in the branches of the people who report
+  to them.
 - **Assigned jobs only**: access only jobs where the member is on the hiring team.
 - **Departments**: allow only matching job departments.
 - **Regions**: allow only matching job regions.
@@ -168,6 +173,8 @@ Layer scopes on top of a role's permissions to restrict job-scoped resources:
 Use **Assigned jobs only** for recruiters who should work only on their
 requisitions. Add department or region constraints for geographic or functional
 divisions. A job with no department or region does not match a non-empty filter.
+Use **Assigned jobs and own unit** for branch or store managers who should see
+the jobs of their own branch without being added to each one.
 
 ## MFA and session controls
 

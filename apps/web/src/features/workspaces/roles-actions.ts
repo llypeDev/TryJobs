@@ -18,6 +18,7 @@ import {
   requirePermission,
 } from "@/features/workspaces/permissions-server";
 import {
+  JOB_ACCESS_LEVELS,
   PERMISSIONS,
   isBuiltinRole,
   normalizeRoleScope,
@@ -34,7 +35,7 @@ export type RoleActionResult = { ok: boolean; error?: string };
 
 const permissionEnum = z.enum(PERMISSIONS);
 const roleScopeSchema = z.object({
-  jobAccess: z.enum(["all", "assigned"]).default("all"),
+  jobAccess: z.enum(JOB_ACCESS_LEVELS).default("all"),
   departments: z.array(z.string().trim().min(1).max(120)).max(100).default([]),
   regions: z.array(z.string().trim().min(1).max(120)).max(100).default([]),
 });

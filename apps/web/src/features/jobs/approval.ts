@@ -20,6 +20,7 @@ import {
   requirePermission,
 } from "@/features/workspaces/permissions-server";
 import { roleIsAllPowerful } from "@/features/workspaces/permissions";
+import { usersAnsweringForJobUnit } from "@/features/org-chart/scope";
 import { jobVisibleUnderScope } from "@/features/search/scope";
 import { logAuditEvent } from "@/lib/audit-log";
 import { createNotification } from "@/server/notify/inbox";
@@ -63,7 +64,7 @@ export async function listEligibleApprovers(
   job: Pick<Job, "id" | "department" | "jobLocationRegion">,
   excludeUserId?: string,
 ): Promise<ApproverOption[]> {
-  const [members, team] = await Promise.all([
+  const [members, team, answering] = await Promise.all([
     db
       .select({
         userId: member.userId,
@@ -84,6 +85,7 @@ export async function listEligibleApprovers(
           eq(jobHiringTeam.jobId, job.id),
         ),
       ),
+    usersAnsweringForJobUnit(workspaceId, job.id),
   ]);
   const assigned = new Set(team.map((row) => row.userId));
   const policies = new Map<string, Awaited<ReturnType<typeof getRolePolicy>>>();
@@ -102,6 +104,7 @@ export async function listEligibleApprovers(
         policy.scope,
         { department: job.department, region: job.jobLocationRegion },
         assigned.has(row.userId),
+        answering.has(row.userId),
       )
     ) {
       continue;
