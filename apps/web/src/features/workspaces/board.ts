@@ -84,6 +84,7 @@ export const boardBrandingSchema = z.object({
     .transform((value) => (value && value.length > 0 ? value : null))
     .pipe(z.union([hexColor, z.null()])),
   heroImageUrl: optionalUrl,
+  portalHeroImageUrl: optionalUrl,
   boardStyle: z.enum(boardStyles).default("hero"),
   logoStyle: z.enum(logoStyles).default("bordered"),
   hideTryJobsBranding: z.boolean().default(false),

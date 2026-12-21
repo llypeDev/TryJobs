@@ -1282,6 +1282,13 @@
       "when": 1797865623137,
       "tag": "0182_minor_black_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1797869065612,
+      "tag": "0183_portal_login_image",
+      "breakpoints": true
     }
   ]
 }

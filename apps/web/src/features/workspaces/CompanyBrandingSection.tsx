@@ -129,6 +129,9 @@ export function CompanyBrandingSection({
   const [tagline, setTagline] = useState(workspace.tagline ?? "");
   const [websiteUrl, setWebsiteUrl] = useState(workspace.websiteUrl ?? "");
   const [heroImageUrl, setHeroImageUrl] = useState(workspace.heroImageUrl ?? "");
+  const [portalHeroImageUrl, setPortalHeroImageUrl] = useState(
+    workspace.portalHeroImageUrl ?? "",
+  );
   const [primaryColor, setPrimaryColor] = useState(
     workspace.primaryColor ?? DEFAULT_BOARD_PRIMARY_COLOR,
   );
@@ -167,6 +170,7 @@ export function CompanyBrandingSection({
     tagline !== (workspace.tagline ?? "") ||
     websiteUrl !== (workspace.websiteUrl ?? "") ||
     heroImageUrl !== (workspace.heroImageUrl ?? "") ||
+    portalHeroImageUrl !== (workspace.portalHeroImageUrl ?? "") ||
     primaryColor !== savedPrimaryColor ||
     hideTryJobsBranding !== workspace.hideTryJobsBranding;
 
@@ -183,6 +187,7 @@ export function CompanyBrandingSection({
     setTagline(workspace.tagline ?? "");
     setWebsiteUrl(workspace.websiteUrl ?? "");
     setHeroImageUrl(workspace.heroImageUrl ?? "");
+    setPortalHeroImageUrl(workspace.portalHeroImageUrl ?? "");
     setPrimaryColor(savedPrimaryColor);
     setHideTryJobsBranding(workspace.hideTryJobsBranding);
   }
@@ -342,6 +347,11 @@ export function CompanyBrandingSection({
           <input type="hidden" name="heroImageUrl" value={heroImageUrl} />
           <input
             type="hidden"
+            name="portalHeroImageUrl"
+            value={portalHeroImageUrl}
+          />
+          <input
+            type="hidden"
             name="description"
             value={workspace.description ?? ""}
           />
@@ -420,6 +430,20 @@ export function CompanyBrandingSection({
               disabled={!canEdit}
               hint={t("defaultBannerHint")}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label>{t("portalBanner")}</Label>
+            <FileDropzone
+              value={portalHeroImageUrl || null}
+              onChange={(url) => setPortalHeroImageUrl(url ?? "")}
+              aspect="portrait"
+              disabled={!canEdit}
+              hint={t("portalBannerHint")}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t("portalBannerHelp")}
+            </p>
           </div>
 
           <SettingRow

@@ -139,6 +139,7 @@ export async function reconcileCandidateDeletion(input: {
         logo: organization.logo,
         logoEmail: organization.logoEmail,
         heroImageUrl: workspaceSettings.heroImageUrl,
+        portalHeroImageUrl: workspaceSettings.portalHeroImageUrl,
         sidebarLogoUrl: workspaceSettings.sidebarLogoUrl,
         sidebarLogoDarkUrl: workspaceSettings.sidebarLogoDarkUrl,
       })
@@ -183,6 +184,7 @@ export async function reconcileCandidateDeletion(input: {
       row.logo,
       row.logoEmail,
       row.heroImageUrl,
+      row.portalHeroImageUrl,
       row.sidebarLogoUrl,
       row.sidebarLogoDarkUrl,
     ]) {

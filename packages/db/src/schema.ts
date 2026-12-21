@@ -972,6 +972,10 @@ export const workspaceSettings = pgTable("workspace_settings", {
     .default(true)
     .notNull(),
   portalLoginTags: jsonb("portal_login_tags").$type<string[]>(),
+  // Image behind the brand panel of the portal sign-in page. That panel is
+  // upright, so the wide career banner (heroImageUrl) crops badly there; it is
+  // still the fallback when this is unset.
+  portalHeroImageUrl: text("portal_hero_image_url"),
   // Keep the hiring team private unless a workspace explicitly opts in.
   portalShowHiringTeam: boolean("portal_show_hiring_team")
     .default(false)

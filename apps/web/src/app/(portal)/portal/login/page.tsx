@@ -37,6 +37,7 @@ async function getOrgBranding(workspaceId: string) {
       tagline: workspaceSettings.tagline,
       primaryColor: workspaceSettings.primaryColor,
       heroImageUrl: workspaceSettings.heroImageUrl,
+      portalHeroImageUrl: workspaceSettings.portalHeroImageUrl,
       hideTryJobsBranding: workspaceSettings.hideTryJobsBranding,
       loginTagsEnabled: workspaceSettings.portalLoginTagsEnabled,
       loginTags: workspaceSettings.portalLoginTags,
@@ -67,6 +68,7 @@ async function getOrgBranding(workspaceId: string) {
       tagline: null,
       primaryColor: null,
       heroImageUrl: null,
+      portalHeroImageUrl: null,
       hideTryJobsBranding: false,
       loginTagsEnabled: true,
       loginTags: null,
@@ -100,6 +102,8 @@ export default async function PortalLoginPage() {
   ]);
 
   const accentColor = org.primaryColor ?? "#18181b";
+  // The panel is upright; the career banner is wide and only a fallback.
+  const panelImageUrl = org.portalHeroImageUrl ?? org.heroImageUrl;
   const departments = resolvePortalLoginTags({
     // A workspace with no settings row yet has the tags on.
     enabled: org.loginTagsEnabled ?? true,
@@ -117,12 +121,12 @@ export default async function PortalLoginPage() {
       {/* Left panel , branding hero */}
       <div className="relative flex min-h-[220px] flex-col items-center justify-center overflow-hidden px-10 py-16 lg:min-h-screen lg:w-[46%] lg:items-start">
         {/* Background: hero image or gradient */}
-        {org.heroImageUrl ? (
+        {panelImageUrl ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- external URL from workspace */}
             <img
-              src={org.heroImageUrl}
-              alt={org.name}
+              src={panelImageUrl}
+              alt=""
               className="absolute inset-0 size-full object-cover"
             />
             <div className="absolute inset-0 bg-black/30" />

@@ -636,7 +636,7 @@ describe("settings helpers", () => {
 describe("settings tools", () => {
   const branding = {
     name: "Acme", slug: "acme", logoUrl: "/uploads/logo.png", tagline: "Old tagline", description: "d", websiteUrl: "https://acme.test",
-    primaryColor: "#111111", heroImageUrl: null, boardStyle: "classic", logoStyle: "bordered", sidebarLogoStyle: "bordered",
+    primaryColor: "#111111", heroImageUrl: null, portalHeroImageUrl: null, boardStyle: "classic", logoStyle: "bordered", sidebarLogoStyle: "bordered",
     sidebarLogoUrl: null, sidebarLogoDarkUrl: null, hideTryJobsBranding: false, gravatarEnabled: false, timezone: "UTC",
   };
 
@@ -649,6 +649,18 @@ describe("settings tools", () => {
     expect(form.get("name")).toBe("Acme Inc");
     expect(form.get("logoUrl")).toBe("/uploads/logo.png");
     expect(form.get("timezone")).toBe("UTC");
+  });
+
+  it("keeps both banner images when changing another branding field", async () => {
+    m.getWorkspaceSettingsData.mockResolvedValue({
+      branding: { ...branding, heroImageUrl: "/uploads/hero.png", portalHeroImageUrl: "/uploads/portal.jpg" },
+    });
+    m.updateWorkspaceBoardBrandingAction.mockResolvedValue({ success: true });
+    await call("settings_company_update", { tagline: "New tagline" });
+    const form = m.updateWorkspaceBoardBrandingAction.mock.calls[0][1] as FormData;
+    expect(form.get("tagline")).toBe("New tagline");
+    expect(form.get("heroImageUrl")).toBe("/uploads/hero.png");
+    expect(form.get("portalHeroImageUrl")).toBe("/uploads/portal.jpg");
   });
 
   it("rejects an invalid time zone before calling any action", async () => {

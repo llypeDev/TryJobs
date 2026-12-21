@@ -9898,6 +9898,9 @@
         "taglineHelp": "Opcional. Exibido na sua página pública de carreiras.",
         "defaultBanner": "Banner padrão",
         "defaultBannerHint": "Banner de reserva da página de carreiras · 1500×500",
+        "portalBanner": "Imagem do portal do candidato",
+        "portalBannerHint": "Imagem vertical · 1200×1500 · PNG, JPG ou WEBP · até 5 MB",
+        "portalBannerHelp": "Preenche o painel da marca na página de login do portal do candidato, atrás do logo, do nome da empresa e do slogan. Deixe o que importa no centro: as bordas são cortadas conforme a tela. Sem imagem, o banner padrão é usado.",
         "hideTryJobsTitle": "Remover a marca TryJobs",
         "hideTryJobsDescription": "Oculta \"Powered by TryJobs\" em tudo o que os candidatos veem: página de carreiras, páginas de vagas, formulário de candidatura, portal do candidato e seu login, páginas legais, página de assinatura e e-mails.",
         "saveBrand": "Salvar marca"
