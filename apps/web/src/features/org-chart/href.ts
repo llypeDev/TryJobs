@@ -1,0 +1,18 @@
+import type { Route } from "next";
+
+export const ORG_CHART_PATH = "/dashboard/org-chart";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A query value that is safe to compare with a uuid column, or null. */
+export function orgChartId(value: string | string[] | undefined): string | null {
+  return typeof value === "string" && UUID.test(value) ? value.toLowerCase() : null;
+}
+
+export function orgPersonHref(personId: string): Route {
+  return `${ORG_CHART_PATH}?person=${personId}` as Route;
+}
+
+export function orgUnitHref(unitId: string | null): Route {
+  return (unitId ? `${ORG_CHART_PATH}?view=units&unit=${unitId}` : `${ORG_CHART_PATH}?view=units`) as Route;
+}

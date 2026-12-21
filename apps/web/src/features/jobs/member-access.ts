@@ -10,6 +10,10 @@ import {
   user,
 } from "@tryjobs/db";
 
+import {
+  jobsInMemberUnits,
+  usersAnsweringForJobUnit,
+} from "@/features/org-chart/scope";
 import { jobVisibleUnderScope } from "@/features/search/scope";
 import type { Permission } from "@/features/workspaces/permissions";
 import { getRolePolicy } from "@/features/workspaces/permissions-server";
@@ -18,7 +22,8 @@ import { getRolePolicy } from "@/features/workspaces/permissions-server";
  * Who can do what on which job, for a user other than the current session
  * (an owner to assign, a teammate to ask for feedback). The same rule as
  * `requireJobPermission`: the role holds the permission, the job is inside the
- * role's department/region lists, and `assigned` access needs a hiring-team row.
+ * role's department/region lists, `assigned` access needs a hiring-team row, and
+ * `unit` access needs that row or a job in the member's part of the org chart.
  */
 
 export type MemberPolicy = Awaited<ReturnType<typeof getRolePolicy>>;
@@ -102,6 +107,14 @@ export async function jobsAccessibleToMember(input: {
         )
     ).map((row) => row.jobId),
   );
+  const inUnits =
+    policy.scope.jobAccess === "unit"
+      ? await jobsInMemberUnits(
+          input.workspaceId,
+          input.userId,
+          input.targets.map((target) => target.id),
+        )
+      : new Set<string>();
   return new Set(
     input.targets
       .filter((target) =>
@@ -109,6 +122,7 @@ export async function jobsAccessibleToMember(input: {
           policy.scope,
           { department: target.department, region: target.region },
           assigned.has(target.id),
+          inUnits.has(target.id),
         ),
       )
       .map((target) => target.id),
@@ -126,7 +140,7 @@ export async function listMembersWithJobAccess(input: {
   job: JobAccessTarget;
   permission: Permission;
 }): Promise<EligibleMember[]> {
-  const [members, team] = await Promise.all([
+  const [members, team, answering] = await Promise.all([
     db
       .select({
         userId: member.userId,
@@ -152,6 +166,7 @@ export async function listMembersWithJobAccess(input: {
           eq(jobHiringTeam.jobId, input.job.id),
         ),
       ),
+    usersAnsweringForJobUnit(input.workspaceId, input.job.id),
   ]);
   const assigned = new Set(team.map((row) => row.userId));
   const policies = new Map<string, MemberPolicy>();
@@ -168,6 +183,7 @@ export async function listMembersWithJobAccess(input: {
         policy.scope,
         { department: input.job.department, region: input.job.region },
         assigned.has(row.userId),
+        answering.has(row.userId),
       )
     ) {
       continue;

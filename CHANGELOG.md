@@ -15,6 +15,8 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ### Added
 
+- **Org chart.** Under **People → Org chart**, load your company's units and reporting lines from a JSON file exported from your HR system, then browse who reports to whom and how many people each unit has. A new load updates the chart in place and marks whoever left as inactive. Importing needs **Change member roles**. Two additive database migrations (`0181`, `0182`) run automatically on start.
+- **Roles can be limited to the member's own unit.** A role's job access has a third level, **Assigned jobs and own unit**: the member sees the jobs placed in their own branch of the org chart and in the branches of the people who report to them, plus the jobs they are assigned to. It takes three steps: set the role, link each member to their person on the org chart, and place each job in a unit from its overview. Existing roles are unchanged.
 - **Tags on the candidate portal's sign-in page can be edited or turned off.** Under **Settings → Candidate portal → Portal options**, write up to six tags of your own or switch them off. With none written they stay as before: the departments of your open jobs. One additive database migration (`0180`) runs automatically on start.
 
 ### Fixed

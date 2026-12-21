@@ -1459,7 +1459,7 @@ export const customRoles = pgTable(
     // permission set. Empty arrays mean unrestricted access for that axis.
     scope: jsonb("scope")
       .$type<{
-        jobAccess?: "all" | "assigned";
+        jobAccess?: "all" | "unit" | "assigned";
         departments?: string[];
         regions?: string[];
       }>()
@@ -1662,6 +1662,11 @@ export const jobs = pgTable(
       (): AnyPgColumn => jobRequisitions.id,
       { onDelete: "set null" },
     ),
+    // Where the job sits on the org chart. Role scope `unit` reads it: a member
+    // limited to their own unit sees the jobs placed in or below it.
+    orgUnitId: uuid("org_unit_id").references((): AnyPgColumn => orgUnits.id, {
+      onDelete: "set null",
+    }),
     createdById: text("created_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -1688,6 +1693,7 @@ export const jobs = pgTable(
       table.createdAt,
     ),
     index("jobs_created_by_idx").on(table.createdById),
+    index("jobs_org_unit_idx").on(table.orgUnitId),
   ],
 );
 
@@ -4784,6 +4790,137 @@ export const jobHiringTeam = pgTable(
     index("job_hiring_team_user_idx").on(table.userId),
   ],
 );
+
+/**
+ * Org chart. The company's structure (orgUnits) and its reporting lines
+ * (orgPeople), loaded from the HR system as a full snapshot. Rows are matched
+ * by `externalId` (the HR system's own key), so a later load updates in place.
+ * A unit or person missing from a load is marked inactive, never deleted, so
+ * whatever points at it keeps its history.
+ */
+export const orgUnits = pgTable(
+  "org_units",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    externalId: text("external_id").notNull(),
+    parentId: uuid("parent_id").references((): AnyPgColumn => orgUnits.id, {
+      onDelete: "set null",
+    }),
+    name: text("name").notNull(),
+    // 'company' | 'branch' | 'department'
+    kind: text("kind").default("department").notNull(),
+    // Ids from the root down to this unit, as "/<id>/<id>/". A unit's subtree
+    // is every row whose path starts with its own.
+    path: text("path").notNull(),
+    active: boolean("active").default(true).notNull(),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("org_units_workspace_external_idx").on(
+      table.workspaceId,
+      table.externalId,
+    ),
+    index("org_units_workspace_parent_idx").on(table.workspaceId, table.parentId),
+    check(
+      "org_units_kind_check",
+      sql`${table.kind} in ('company', 'branch', 'department')`,
+    ),
+  ],
+);
+
+export type OrgUnit = typeof orgUnits.$inferSelect;
+export type NewOrgUnit = typeof orgUnits.$inferInsert;
+
+export const orgPeople = pgTable(
+  "org_people",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    // The employee number in the HR system.
+    externalId: text("external_id").notNull(),
+    name: text("name").notNull(),
+    jobTitle: text("job_title"),
+    email: text("email"),
+    unitId: uuid("unit_id").references(() => orgUnits.id, {
+      onDelete: "set null",
+    }),
+    managerId: uuid("manager_id").references((): AnyPgColumn => orgPeople.id, {
+      onDelete: "set null",
+    }),
+    // The workspace member this person signs in as, when they use TryJobs.
+    memberId: text("member_id").references(() => member.id, {
+      onDelete: "set null",
+    }),
+    active: boolean("active").default(true).notNull(),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("org_people_workspace_external_idx").on(
+      table.workspaceId,
+      table.externalId,
+    ),
+    index("org_people_workspace_manager_idx").on(
+      table.workspaceId,
+      table.managerId,
+    ),
+    index("org_people_workspace_unit_idx").on(table.workspaceId, table.unitId),
+    uniqueIndex("org_people_workspace_member_idx")
+      .on(table.workspaceId, table.memberId)
+      .where(sql`${table.memberId} is not null`),
+  ],
+);
+
+export type OrgPerson = typeof orgPeople.$inferSelect;
+export type NewOrgPerson = typeof orgPeople.$inferInsert;
+
+/** One load of the org chart: who ran it and what it changed. */
+export const orgImports = pgTable(
+  "org_imports",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    // Free label for where the data came from, e.g. the HR system's name.
+    source: text("source"),
+    summary: jsonb("summary").$type<OrgImportSummary>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("org_imports_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export type OrgImportCounts = {
+  total: number;
+  created: number;
+  updated: number;
+  deactivated: number;
+};
+
+export type OrgImportSummary = {
+  units: OrgImportCounts;
+  people: OrgImportCounts;
+  /** Count per warning code, e.g. `manager_not_found`. */
+  warnings: Record<string, number>;
+  /** People matched to a workspace member by email during this load. */
+  membersLinked?: number;
+};
+
+export type OrgImport = typeof orgImports.$inferSelect;
 
 // Candidate communications (email thread)
 export const candidateMessages = pgTable(

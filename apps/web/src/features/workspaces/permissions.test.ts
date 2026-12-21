@@ -266,6 +266,7 @@ describe("workspace roles", () => {
     const saved = [
       { jobAccess: "all", departments: [], regions: [] },
       { jobAccess: "assigned", departments: [], regions: [] },
+      { jobAccess: "unit", departments: [], regions: [] },
       { jobAccess: "all", departments: ["Engineering", "Sales"], regions: [] },
       { jobAccess: "all", departments: [], regions: ["EMEA"] },
       { jobAccess: "assigned", departments: ["Engineering"], regions: ["EMEA", "APAC"] },
@@ -327,6 +328,22 @@ describe("workspace roles", () => {
     expect(
       scopeExceedsPrivilege(actor, { ...actor, regions: [] }),
     ).toBe(true);
+  });
+
+  it("orders job access as assigned, then unit, then all", () => {
+    const scope = (jobAccess: "all" | "unit" | "assigned") => ({
+      jobAccess,
+      departments: [],
+      regions: [],
+    });
+    // Nobody grants a wider level than their own.
+    expect(scopeExceedsPrivilege(scope("assigned"), scope("unit"))).toBe(true);
+    expect(scopeExceedsPrivilege(scope("assigned"), scope("all"))).toBe(true);
+    expect(scopeExceedsPrivilege(scope("unit"), scope("all"))).toBe(true);
+    // The same level or a narrower one is fine.
+    expect(scopeExceedsPrivilege(scope("unit"), scope("unit"))).toBe(false);
+    expect(scopeExceedsPrivilege(scope("unit"), scope("assigned"))).toBe(false);
+    expect(scopeExceedsPrivilege(scope("all"), scope("unit"))).toBe(false);
   });
 
   it("normalizes unknown role keys only for built-in fallback surfaces", () => {

@@ -174,7 +174,8 @@
       "sections": "Bereiche von {label}",
       "offers": "Angebote",
       "reviewQueue": "Prüfwarteschlange",
-      "requisitions": "Stellenanforderungen"
+      "requisitions": "Stellenanforderungen",
+      "orgChart": "Org chart"
     },
     "commandMenu": {
       "jobs": "Stellen",
@@ -3228,6 +3229,147 @@
       "doneTitle": "You are unsubscribed",
       "doneBody": "You will no longer receive bulk or automated messages from this company.",
       "unavailable": "Temporarily unavailable."
+    },
+    "dashboardOrgChart": {
+      "title": "Org chart",
+      "metaPeople": "{count, plural, one {# person} other {# people}}",
+      "metaUnits": "{count, plural, one {# unit} other {# units}}",
+      "metaUpdated": "Updated {date}",
+      "views": "Org chart views",
+      "viewPeople": "People",
+      "viewUnits": "Units",
+      "emptyTitle": "No org chart yet",
+      "emptyDescription": "Import a file from your HR system to see the company's units and who reports to whom.",
+      "emptyDescriptionReadOnly": "Someone who can edit members can import it from your HR system.",
+      "search": {
+        "label": "Search people",
+        "placeholder": "Name, employee number or job title",
+        "submit": "Search",
+        "clear": "Clear search",
+        "results": "{count, plural, one {# person found} other {# people found}}",
+        "resultsCapped": "Showing the first {count}. Add to the search to narrow it down.",
+        "emptyTitle": "No one matches “{query}”",
+        "emptyDescription": "Check the spelling, or search by employee number."
+      },
+      "people": {
+        "top": "Top of the chart",
+        "topDescription": "People who report to no one and have a team.",
+        "unattached": "Not on a reporting line",
+        "unattachedDescription": "{count, plural, one {# person has} other {# people have}} no manager and no reports in the last load.",
+        "reportingLine": "Reporting line",
+        "directReports": "Direct reports",
+        "noReports": "No one reports to {name}.",
+        "listCapped": "Showing {shown} of {total}.",
+        "reports": "{count, plural, one {# direct report} other {# direct reports}}",
+        "employeeNumber": "No. {id}",
+        "noUnit": "No unit",
+        "backToTop": "Top of the chart",
+        "notFoundTitle": "Person not found",
+        "notFoundDescription": "They may have left the org chart in the last load.",
+        "viewUnit": "Open their unit"
+      },
+      "units": {
+        "all": "All units",
+        "trail": "Unit path",
+        "kind": {
+          "company": "Company",
+          "branch": "Branch",
+          "department": "Department"
+        },
+        "columns": {
+          "unit": "Unit",
+          "kind": "Type",
+          "subunits": "Units below",
+          "headcount": "People"
+        },
+        "headcount": "{count, plural, one {# person} other {# people}}",
+        "subunits": "Units below",
+        "peopleHere": "People in this unit",
+        "noPeopleHere": "No one is placed directly in this unit.",
+        "inactive": "Inactive",
+        "notFoundTitle": "Unit not found",
+        "notFoundDescription": "It may have left the org chart in the last load."
+      },
+      "importDialog": {
+        "open": "Import",
+        "title": "Import org chart",
+        "description": "Upload the JSON file exported from your HR system. It replaces the current chart: people and units that are not in the file are marked inactive.",
+        "choose": "Choose file",
+        "fileHint": "A JSON file with a list of units and a list of people.",
+        "preview": "This file has {units, plural, one {# unit} other {# units}} and {people, plural, one {# person} other {# people}}.",
+        "submit": "Import",
+        "importing": "Importing…",
+        "cancel": "Cancel",
+        "close": "Close",
+        "done": "Org chart imported",
+        "summaryPeople": "People: {created, number} new, {updated, number} updated, {deactivated, number} marked inactive.",
+        "summaryUnits": "Units: {created, number} new, {updated, number} updated, {deactivated, number} marked inactive.",
+        "warningsTitle": "Repaired while loading",
+        "warnings": {
+          "unit_parent_not_found": "{count, plural, one {# unit points} other {# units point}} to a parent that is not in the file, and went to the top level.",
+          "unit_cycle": "{count, plural, one {# loop} other {# loops}} between units, cut at one link each.",
+          "person_unit_not_found": "{count, plural, one {# person points} other {# people point}} to a unit that is not in the file, and has no unit.",
+          "manager_not_found": "{count, plural, one {# person points} other {# people point}} to a manager who is not in the file, and has no manager.",
+          "manager_is_self": "{count, plural, one {# person is} other {# people are}} listed as their own manager, and has no manager.",
+          "manager_cycle": "{count, plural, one {# reporting loop} other {# reporting loops}}, cut at one link each."
+        },
+        "errors": {
+          "unauthorized": "Your session ended. Sign in again and retry.",
+          "forbidden": "You need permission to edit members to import the org chart.",
+          "demo": "Importing is turned off in the demo.",
+          "invalid_json": "This file is not valid JSON.",
+          "too_large": "This file is too large to import.",
+          "invalid": "The file does not match the expected format.",
+          "empty": "The file has no units and no people.",
+          "duplicate_unit_id": "Two units share the same id. Each unit needs its own.",
+          "duplicate_person_id": "Two people share the same id. Each person needs their own.",
+          "unknown": "The import failed. Nothing was changed. Try again."
+        },
+        "membersLinked": "{count, plural, one {# person was} other {# people were}} linked to a workspace member by email."
+      },
+      "link": {
+        "label": "Workspace member",
+        "none": "Not a workspace member",
+        "help": "Decides which jobs a member sees when their role is limited to their own unit.",
+        "signsInAs": "Signs in as {name}",
+        "linked": "Member linked",
+        "unlinked": "Member unlinked",
+        "errors": {
+          "notPermitted": "You do not have permission to change this link.",
+          "jobNotFound": "Job not found.",
+          "unitNotFound": "Unit not found.",
+          "personNotFound": "Person not found.",
+          "memberNotFound": "Member not found.",
+          "memberAlreadyLinked": "This member is already linked to someone else on the org chart.",
+          "restrictedScope": "Your role is limited to some jobs, so it cannot change who is linked to the org chart."
+        }
+      },
+      "jobUnit": {
+        "label": "Unit:",
+        "none": "not on the org chart",
+        "choose": "Choose",
+        "change": "Change",
+        "title": "Place this job on the org chart",
+        "description": "Members whose role is limited to their own unit see the jobs placed in it or below it.",
+        "searchLabel": "Search units",
+        "searchPlaceholder": "Unit name or code",
+        "searchHint": "Type at least two characters.",
+        "searching": "Searching…",
+        "noResults": "No unit matches.",
+        "clear": "Remove from the org chart",
+        "cancel": "Cancel",
+        "saved": "Unit saved",
+        "cleared": "Unit removed",
+        "errors": {
+          "notPermitted": "You do not have permission to change this job.",
+          "jobNotFound": "Job not found.",
+          "unitNotFound": "Unit not found.",
+          "personNotFound": "Person not found.",
+          "memberNotFound": "Member not found.",
+          "memberAlreadyLinked": "This member is already linked to someone else on the org chart.",
+          "restrictedScope": "Your role cannot change this."
+        }
+      }
     }
   },
   "ui": {
@@ -10501,7 +10643,8 @@
         "scopeSelectedFilters": "ausgewählte Filter",
         "scopedSummary": "Beschränkt auf {access}{departments, plural, =0 {} other { · {departments, plural, one {# Abteilung} other {# Abteilungen}}}}{regions, plural, =0 {} other { · {regions, plural, one {# Region} other {# Regionen}}}}",
         "membersWithRole": "Mitglieder mit dieser Rolle",
-        "roleFallback": "Rolle"
+        "roleFallback": "Rolle",
+        "scopeUnitJobs": "assigned jobs and their own unit"
       },
       "roleEditor": {
         "newRole": "Neue Rolle",
@@ -10529,7 +10672,9 @@
         "regions": "Regionen",
         "regionsPlaceholder": "LATAM, EMEA",
         "allMatchingJobs": "Alle passenden Stellen",
-        "assignedJobsOnly": "Nur zugewiesene Stellen"
+        "assignedJobsOnly": "Nur zugewiesene Stellen",
+        "unitJobs": "Assigned jobs and own unit",
+        "unitJobsHelp": "Uses the org chart. A member sees the jobs placed in their branch and in the branches of the people who report to them, plus any job they are assigned to. Each member must be linked to their person on the org chart, and each job placed in a unit."
       },
       "signatureSettingsCard": {
         "toggles": {
