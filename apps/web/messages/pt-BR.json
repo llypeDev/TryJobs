@@ -3288,7 +3288,16 @@
         "noPeopleHere": "Ninguém está lotado diretamente nesta unidade.",
         "inactive": "Inativa",
         "notFoundTitle": "Unidade não encontrada",
-        "notFoundDescription": "Ela pode ter saído do organograma na última carga."
+        "notFoundDescription": "Ela pode ter saído do organograma na última carga.",
+        "listCapped": "Mostrando {shown} de {total}. Use a busca para achar uma unidade pelo nome ou pelo código.",
+        "search": {
+          "label": "Buscar unidades",
+          "placeholder": "Nome ou código da unidade",
+          "results": "{count, plural, one {# unidade encontrada} other {# unidades encontradas}}",
+          "resultsCapped": "Mostrando as primeiras {count}. Complete a busca para reduzir a lista.",
+          "emptyTitle": "Nenhuma unidade corresponde a “{query}”",
+          "emptyDescription": "Confira a grafia ou busque pelo código da unidade."
+        }
       },
       "importDialog": {
         "open": "Importar",

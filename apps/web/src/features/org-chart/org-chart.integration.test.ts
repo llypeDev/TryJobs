@@ -41,6 +41,7 @@ vi.mock("@/features/workspaces/context", () => ({
 
 import { requireJobPermission } from "@/features/workspaces/permissions-server";
 
+import { searchOrgUnits } from "./data";
 import { jobsInMemberUnits, usersAnsweringForJobUnit } from "./scope";
 import { planOrgSnapshot } from "./snapshot";
 import { importOrgSnapshot } from "./sync";
@@ -191,6 +192,50 @@ describe.skipIf(!runPipelineIntegration)("org chart: load and unit job access (d
     const again = await load(snapshot());
     expect(again.units).toEqual({ total: 7, created: 0, updated: 0, deactivated: 0 });
     expect(again.people).toEqual({ total: 4, created: 0, updated: 0, deactivated: 0 });
+  });
+
+  it("finds units by name or code, with where they sit and how many people they hold", async () => {
+    ctx.workspaceId = fx.workspaceId;
+    ctx.userId = fx.users.full;
+    ctx.roleKey = "owner";
+
+    const byName = await searchOrgUnits("store");
+    expect(byName.map((unit) => unit.name)).toEqual(["Store 1", "Store 2"]);
+    expect(byName[0]).toMatchObject({
+      kind: "branch",
+      trail: ["Acme"],
+      headcount: 2,
+      childCount: 2,
+    });
+
+    // Two units are called "Operations": the trail tells them apart.
+    const operations = await searchOrgUnits("OPERATIONS");
+    expect(operations.map((unit) => unit.trail)).toEqual([
+      ["Acme", "Store 1"],
+      ["Acme", "Store 2"],
+    ]);
+
+    const byCode = await searchOrgUnits("1.S1.SA");
+    expect(byCode.map((unit) => unit.name)).toEqual(["Sales"]);
+
+    // The unit whose code was typed comes before the ones below it, whose
+    // codes only start the same way; a name that merely contains the term is last.
+    const ranked = await searchOrgUnits("1.s1");
+    expect(ranked.map((unit) => unit.externalId)).toEqual(["1.s1", "1.s1.ops", "1.s1.sales"]);
+    const contained = await searchOrgUnits("office");
+    expect(contained.map((unit) => unit.name)).toEqual(["Head office desk"]);
+
+    // Too short to search, and wildcards are plain characters.
+    expect(await searchOrgUnits("s")).toEqual([]);
+    expect(await searchOrgUnits("%%")).toEqual([]);
+    expect(await searchOrgUnits("__")).toEqual([]);
+  });
+
+  it("keeps the unit search to people who can view members", async () => {
+    ctx.workspaceId = fx.workspaceId;
+    ctx.userId = fx.users.none;
+    ctx.roleKey = fx.roleKeys.none;
+    await expect(searchOrgUnits("store")).rejects.toThrow();
   });
 
   it("a store manager sees the jobs of their own store only", async () => {
