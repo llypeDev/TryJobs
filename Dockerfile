@@ -48,7 +48,9 @@ ENV NODE_ENV=production \
 WORKDIR /app
 # Alpine publishes security fixes before node:22-alpine is rebuilt with them.
 # Take the fixes already in the package repositories, so a patched BusyBox or
-# OpenSSL does not wait for the next base image.
+# OpenSSL does not wait for the next base image. A cached copy of this layer
+# holds old packages: the release workflow builds this stage without cache
+# (`no-cache-filters: runtime`); keep that when changing how the image is built.
 RUN apk upgrade --no-cache
 # The runtime only executes the bundled Node server. Removing npm keeps the
 # base image's package tree out of the production artifact and avoids shipping
