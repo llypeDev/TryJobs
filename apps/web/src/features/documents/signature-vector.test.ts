@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-// Real extractor through the legacy build: same algorithm as the browser
-// build, but without top-level DOM dependencies so it loads in node.
-// (The default `pdfjs-dist` entry needs DOMMatrix and crashes in node;
-// the client code keeps using the default entry via dynamic import.)
+// Exercise the same PDF.js compatibility build as the browser.
 import { SignatureExtractor as RealExtractor } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 import {

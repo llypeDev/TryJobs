@@ -21,6 +21,14 @@ test.describe("native document signing", () => {
     await expect(page).toHaveURL(/\/dashboard(?:\/|$)/, { timeout: 90_000 });
     await acceptCookieConsent(page);
 
+    // The document link uses client-side navigation. Simulate Firefox 142's
+    // missing Map methods before loading the documents page.
+    await page.addInitScript(() => {
+      for (const prototype of [Map.prototype, WeakMap.prototype]) {
+        Reflect.deleteProperty(prototype, "getOrInsertComputed");
+        Reflect.deleteProperty(prototype, "getOrInsert");
+      }
+    });
     await page.goto("/dashboard/documents", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Documents", exact: true }).first()).toBeVisible();
     const uploadDocumentButton = page.getByRole("button", {
@@ -44,11 +52,12 @@ test.describe("native document signing", () => {
     ).not.toBeNull();
     const uploadedDocument = await readNativeSigningState(documentName);
     expect(uploadedDocument.document?.id).toBeTruthy();
-    await page.goto(`/dashboard/documents/${uploadedDocument.document!.id}`, {
-      waitUntil: "domcontentloaded",
-      timeout: 90_000,
-    });
-    await expect(page.getByRole("heading", { name: documentName, exact: true })).toBeVisible();
+    // The database write precedes the upload dialog's router.refresh().
+    // Follow the refreshed link so Firefox has only one navigation to handle.
+    const documentLink = page.getByRole("link", { name: documentName });
+    await expect(documentLink).toHaveAttribute("href", `/dashboard/documents/${uploadedDocument.document!.id}`, { timeout: 30_000 });
+    await documentLink.click();
+    await expect(page.getByRole("heading", { name: documentName, exact: true })).toBeVisible({ timeout: 30_000 });
     await acceptCookieConsent(page);
     // The header button is a menu (several ways to sign); the status card sends directly.
     await page.getByRole("button", { name: "Send for signature", exact: true }).last().click();
@@ -57,6 +66,7 @@ test.describe("native document signing", () => {
     // fields added after "Add signer" go to the new (active) signer.
     const placementDialog = page.getByRole("dialog").last();
     await expect(placementDialog.getByRole("heading", { name: "Prepare for signing" })).toBeVisible();
+    await expect(placementDialog.locator('[data-page="1"] canvas[data-pdf-rendered="true"]')).toBeVisible({ timeout: 30_000 });
     await expect(placementDialog.getByRole("region", { name: "Fields" }).getByRole("button", { name: "Remove field 1", exact: true })).toBeVisible({ timeout: 30_000 });
     await placementDialog.getByRole("button", { name: "Add signer", exact: true }).click();
     await placementDialog.getByRole("button", { name: "Signature", exact: true }).click();

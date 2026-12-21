@@ -13,6 +13,12 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Fixed
+
+- Docker builds now release Webpack memory before type checking to reduce peak usage on Linux. If your builder cannot launch a worker, pass `--build-arg TRYJOBS_DISABLE_WEBPACK_BUILD_WORKER=1`.
+- PDF previews and document signing now work in Firefox 142.0.1 on Linux.
+- On local development networks without HTTPS, the candidate list opens even when the browser lacks `crypto.randomUUID`. Copying portal links, signing links and recovery codes also works without the Clipboard API.
+
 ## [0.11.0] - 2026-12-21
 
 This release adds an org chart loaded from a file exported from your HR system, and lets a role limit job access to the member's own unit. The candidate portal's sign-in page can now have its own image and its own tags. Nothing changes for existing roles or sign-in pages until you set these up. Four additive database migrations (`0180` to `0183`) run automatically on start.

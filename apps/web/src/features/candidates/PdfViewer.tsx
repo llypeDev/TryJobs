@@ -11,6 +11,7 @@ import { Download, Loader2, Maximize2, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { loadPdfJs } from "@/lib/pdfjs-client";
 import { cn } from "@/lib/utils";
 
 type PdfViewerProps = {
@@ -24,9 +25,6 @@ type LoadState =
   | { status: "loading" }
   | { status: "ready"; numPages: number }
   | { status: "error"; message: string };
-
-// pdfjs worker only needs wiring once per session.
-let workerConfigured = false;
 
 /**
  * In-app PDF viewer , renders résumés to <canvas> with pdfjs so the toolbar and
@@ -70,14 +68,8 @@ export function PdfViewer({
     (async () => {
       setState({ status: "loading" });
       try {
-        const pdfjs = await import("pdfjs-dist");
-        if (!workerConfigured) {
-          const workerBase = import.meta.url;
-          pdfjs.GlobalWorkerOptions.workerSrc = !workerBase || workerBase.startsWith("file:")
-            ? "/api/pdfjs/pdf.worker.min.mjs"
-            : new URL("pdfjs-dist/build/pdf.worker.min.mjs", workerBase).toString();
-          workerConfigured = true;
-        }
+        const pdfjs = await loadPdfJs();
+        if (cancelled) return;
 
         const pdf = await pdfjs.getDocument({ url: fileUrl }).promise;
         if (cancelled) {

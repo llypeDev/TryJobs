@@ -58,8 +58,8 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingIncludes: {
     "/api/pdfjs/*": [
-      "./node_modules/pdfjs-dist/build/pdf.min.mjs",
-      "./node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
+      "./node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
+      "./node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs",
     ],
     // Native signing embeds this font in offer letters and signed PDFs; it is
     // read from disk at runtime (src/lib/esign/native/unicode-font-node.ts).

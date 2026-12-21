@@ -24,6 +24,12 @@ test("calendar, candidate navigation, empty reports and filtered selection stay 
   await day.press("Space");
   await expect(day).toHaveAttribute("aria-selected", "false");
 
+  // Browsers omit randomUUID on a development server opened over LAN HTTP.
+  await page.addInitScript(() => {
+    if (location.pathname === "/dashboard/candidates") {
+      Object.defineProperty(crypto, "randomUUID", { value: undefined });
+    }
+  });
   await page.goto("/dashboard/candidates");
   const candidateLink = page.locator(`a[href="/dashboard/candidates/${FIXTURE.builderCandidateId}"]`).first();
   await expect(candidateLink).toBeVisible();

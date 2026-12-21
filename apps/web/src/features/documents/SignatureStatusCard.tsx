@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "@/lib/notification-island/toast";
+import { copyText } from "@/lib/utils";
 
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -89,7 +90,7 @@ export function useSignerActions(document: DocumentListItem) {
       return;
     }
     try {
-      await navigator.clipboard.writeText(result.url);
+      await copyText(result.url);
       toast.success(t("linkCopied"));
     } catch {
       toast.error(t("copyFailed"), {

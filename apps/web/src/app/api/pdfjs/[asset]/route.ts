@@ -29,7 +29,7 @@ export async function GET(
     if (!resource.ok) return new Response("PDF viewer asset unavailable", { status: 503 });
     body = resource.body;
   } else {
-    body = new Uint8Array(await readFile(path.join(process.cwd(), "node_modules", "pdfjs-dist", "build", asset)));
+    body = new Uint8Array(await readFile(path.join(process.cwd(), "node_modules", "pdfjs-dist", "legacy", "build", asset)));
   }
   return new Response(body, {
     headers: {

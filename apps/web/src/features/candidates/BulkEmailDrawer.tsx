@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/notification-island/toast";
+import { randomId } from "@/lib/utils";
 
 import {
   previewBulkCandidateEmail,
@@ -66,7 +67,7 @@ export function BulkEmailDrawer({
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   // One per open composer, so a double click queues the batch once.
-  const batchId = useRef<string>(crypto.randomUUID());
+  const batchId = useRef(randomId());
   const usableTemplates = templates.filter((template) => usableInBulkEmail({ ...template, type: template.type ?? "general" }));
   const textKey = `${subject}\u0000${body}`;
   const previewIsCurrent = preview !== null && previewedText === textKey;
@@ -113,7 +114,7 @@ export function BulkEmailDrawer({
             ? t("sent", { count: result.sent })
             : t("queued", { count: result.queued });
       toast.success(skipped.length > 0 ? `${base} ${skipped.join(" ")}` : base);
-      batchId.current = crypto.randomUUID();
+      batchId.current = randomId();
       setPreview(null);
       setPreviewedText(null);
       onOpenChange(false);

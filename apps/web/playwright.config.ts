@@ -28,8 +28,17 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: [["list"], ["html", { open: "never" }]],
+  projects: [
+    { name: "chromium", use: devices["Desktop Chrome"] },
+    {
+      name: "firefox",
+      use: devices["Desktop Firefox"],
+      // The hiring stories share a single workspace and create persistent data.
+      // Only repeat flows that can run against an already populated workspace.
+      testMatch: /(?:localization|native-signing)\.spec\.ts$/,
+    },
+  ],
   use: {
-    ...devices["Desktop Chrome"],
     baseURL: E2E_BASE_URL,
     // The stories look for English text, and the app opens in Portuguese until
     // someone picks a language.

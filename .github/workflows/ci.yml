@@ -226,8 +226,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/ci-dependencies
-      - name: Install Chromium
-        run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Install Chromium and Firefox
+        run: pnpm --filter web exec playwright install --with-deps chromium firefox
       - name: Run browser end-to-end suite
         run: pnpm --filter web e2e
       - name: Upload browser failure artifacts
