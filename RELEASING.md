@@ -81,6 +81,15 @@ section if you want notes specific to it) and tag `v0.5.0-beta.1`.
 
 ## Cut a CLI release
 
+> **Not published from this repository at the moment.** The `@tryjobs/cli`
+> package does not exist on npm, so every run of **Publish CLI** failed with a
+> 404, and the workflow was disabled in the repository's Actions settings on
+> 2026-12-18. An app release does not need it: skip the CLI steps below and the
+> **Publish CLI** check in step 5 above. To publish the CLI again, create the
+> package on npm under an account that owns the `@tryjobs` scope, register this
+> repository and `publish-cli.yml` as its trusted publisher, then enable the
+> workflow.
+
 The CLI is published to npm through Trusted Publishing, with no token.
 
 - **Together with an app release:** bump `tooling/tryjobs/package.json`, write its
