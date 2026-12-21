@@ -119,6 +119,11 @@ jobs:
           outputs: type=image,name=ghcr.io/llypedev/tryjobs,push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=${{ steps.platform.outputs.slug }}
           cache-to: type=gha,mode=max,scope=${{ steps.platform.outputs.slug }}
+          # The runtime stage runs `apk upgrade`. Served from cache, it would
+          # ship the packages of whenever the layer was first built, and a
+          # re-run after Alpine publishes a fix would still fail the scan
+          # below. The slow build stage keeps its cache.
+          no-cache-filters: runtime
           sbom: true
           provenance: mode=max
 
