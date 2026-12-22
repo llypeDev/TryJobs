@@ -204,6 +204,7 @@ export async function updateWorkspaceBoardBrandingAction(
       websiteUrl: formData.get("websiteUrl") ?? undefined,
       primaryColor: formData.get("primaryColor") ?? undefined,
       heroImageUrl: formData.get("heroImageUrl") ?? undefined,
+      jobHeroImageUrl: formData.get("jobHeroImageUrl") ?? undefined,
       portalHeroImageUrl: formData.get("portalHeroImageUrl") ?? undefined,
       boardStyle:
         typeof rawBoardStyle === "string" &&
@@ -231,6 +232,7 @@ export async function updateWorkspaceBoardBrandingAction(
       websiteUrl: parsed.data.websiteUrl,
       primaryColor: parsed.data.primaryColor,
       heroImageUrl: parsed.data.heroImageUrl,
+      jobHeroImageUrl: parsed.data.jobHeroImageUrl,
       portalHeroImageUrl: parsed.data.portalHeroImageUrl,
       boardStyle: parsed.data.boardStyle,
       logoStyle: parsed.data.logoStyle,

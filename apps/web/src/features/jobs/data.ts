@@ -73,6 +73,7 @@ const workspaceBrandingSelect = {
   websiteUrl: workspaceSettings.websiteUrl,
   primaryColor: workspaceSettings.primaryColor,
   heroImageUrl: workspaceSettings.heroImageUrl,
+  jobHeroImageUrl: workspaceSettings.jobHeroImageUrl,
   boardStyle: workspaceSettings.boardStyle,
   logoStyle: workspaceSettings.logoStyle,
   legalConfigured: workspaceSettings.legalConfigured,
@@ -95,6 +96,7 @@ type WorkspaceBrandingRow = {
   websiteUrl: string | null;
   primaryColor: string | null;
   heroImageUrl: string | null;
+  jobHeroImageUrl: string | null;
   boardStyle: string | null;
   logoStyle: string | null;
   legalConfigured: boolean | null;
@@ -117,6 +119,7 @@ export function toBoardBranding(
     websiteUrl: row.websiteUrl,
     primaryColor: normalizePrimaryColor(row.primaryColor),
     heroImageUrl: row.heroImageUrl,
+    jobHeroImageUrl: row.jobHeroImageUrl,
     boardStyle: normalizeBoardStyle(row.boardStyle),
     logoStyle: normalizeLogoStyle(row.logoStyle),
     legalConfigured: row.legalConfigured ?? false,

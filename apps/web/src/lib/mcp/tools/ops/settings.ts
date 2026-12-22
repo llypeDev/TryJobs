@@ -559,6 +559,7 @@ export const settingsTools: McpToolDefinition[] = [
             websiteUrl: input.websiteUrl ?? current.websiteUrl ?? "",
             primaryColor: input.primaryColor ?? current.primaryColor ?? "",
             heroImageUrl: current.heroImageUrl ?? "",
+            jobHeroImageUrl: current.jobHeroImageUrl ?? "",
             portalHeroImageUrl: current.portalHeroImageUrl ?? "",
             boardStyle: current.boardStyle,
             logoStyle: current.logoStyle,

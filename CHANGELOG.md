@@ -13,6 +13,14 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Added
+
+- **Job pages can have their own banner.** Upload it under **Settings → Company & brand → Brand & links → Job page banner** (wide, about 1920×480). It fills the top of every job page and application form on the Playful career template. Without it, job pages keep showing the career page's banner. One additive database migration (`0185`) runs automatically on start.
+
+### Fixed
+
+- On the Playful career template, job pages and application forms now show the banner and the logo at the same size as the career page. The banner was shorter there, which cut off its top and bottom, the logo sat small inside a white square, and the link back to the career page covered part of the image. That link is now next to the logo.
+
 ## [0.12.0] - 2026-12-22
 
 This release turns the org chart into a tool for managers: each one sees their own team, tags people and opens a confidential replacement from it. Confidential jobs are new and open only to the people involved. **Before updating, read the first two items under Changed:** members with limited job access see less of the org chart, and some head office managers reach fewer jobs. One additive database migration (`0184`) runs automatically on start.

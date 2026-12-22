@@ -24,6 +24,7 @@ const workspace: WorkspaceBoardBranding & { id: string } = {
   websiteUrl: "https://acme.test",
   primaryColor: "#4f46e5",
   heroImageUrl: null,
+  jobHeroImageUrl: null,
   boardStyle: "default" as WorkspaceBoardBranding["boardStyle"],
   logoStyle: "default" as WorkspaceBoardBranding["logoStyle"],
   legalConfigured: false,

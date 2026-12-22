@@ -21,6 +21,8 @@ export type WorkspaceBoardBranding = {
   websiteUrl: string | null;
   primaryColor: string;
   heroImageUrl: string | null;
+  /** Banner of the job pages; they fall back to the career page's banner. */
+  jobHeroImageUrl: string | null;
   boardStyle: BoardStyle;
   logoStyle: LogoStyle;
   legalConfigured: boolean;
@@ -84,6 +86,7 @@ export const boardBrandingSchema = z.object({
     .transform((value) => (value && value.length > 0 ? value : null))
     .pipe(z.union([hexColor, z.null()])),
   heroImageUrl: optionalUrl,
+  jobHeroImageUrl: optionalUrl,
   portalHeroImageUrl: optionalUrl,
   boardStyle: z.enum(boardStyles).default("hero"),
   logoStyle: z.enum(logoStyles).default("bordered"),

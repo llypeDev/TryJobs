@@ -2,6 +2,7 @@ import { Briefcase } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { WorkspaceBoardBranding } from "@/features/workspaces/board";
+import { PlayfulHero } from "@/features/career-page/templates/playful/PlayfulHero";
 import { PlayfulPositions } from "@/features/career-page/templates/playful/PlayfulPositions";
 import { PlayfulTestimonials } from "@/features/career-page/templates/playful/PlayfulTestimonials";
 import { PlayfulFaq } from "@/features/career-page/templates/playful/PlayfulFaq";
@@ -45,67 +46,17 @@ export function PlayfulTemplate({
   // workspace primary colour. Text on a fill always gets a readable ink.
   const accent = normalizeHex(config.theme.accent ?? workspace.primaryColor);
   const ctaColor = normalizeHex(config.cta.color ?? accent);
-  const overlayFrom = config.hero.overlayFrom ?? `${accent}E6`;
-  const overlayTo = config.hero.overlayTo ?? `${accent}00`;
   const headline = config.hero.headline || t("defaultHeadline");
-  const heroImage = config.hero.imageUrl ?? workspace.heroImageUrl;
-  const logo = workspace.logoUrl;
 
   return (
     <div className="text-zinc-900 dark:text-zinc-100">
-      {/* Hero band */}
-      <header className="relative">
-        <div
-          className="relative h-56 w-full overflow-hidden sm:h-72"
-          style={
-            heroImage
-              ? {
-                  backgroundImage: `url(${heroImage})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }
-              : { backgroundColor: accent }
-          }
-        >
-          {config.hero.overlay === "gradient" && (
-            <div
-              className="absolute inset-0"
-              style={{
-                background: `linear-gradient(90deg, ${overlayFrom} 0%, ${overlayTo} 100%)`,
-              }}
-            />
-          )}
-        </div>
-
-        {/* Overlapping logo card */}
-        <div className="mx-auto max-w-5xl px-6">
-          {/* An uploaded logo sets its own shape: it sits on the hero as is,
-              with only a soft shadow. The initial fallback keeps the framed card. */}
-          <div
-            className={
-              logo
-                ? "relative -mt-12 flex size-24 items-center justify-center sm:size-28"
-                : "relative -mt-12 flex size-24 items-center justify-center overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-900 sm:size-28"
-            }
-          >
-            {logo ? (
-              // eslint-disable-next-line @next/next/no-img-element -- workspace logo from storage
-              <img
-                src={logo}
-                alt={workspace.name}
-                className="size-full object-contain drop-shadow-lg"
-              />
-            ) : (
-              <span
-                className="text-3xl font-semibold"
-                style={{ color: accent }}
-              >
-                {workspace.name.charAt(0).toUpperCase()}
-              </span>
-            )}
-          </div>
-        </div>
-      </header>
+      <PlayfulHero
+        name={workspace.name}
+        logo={workspace.logoUrl}
+        image={config.hero.imageUrl ?? workspace.heroImageUrl}
+        accent={accent}
+        hero={config.hero}
+      />
 
       {/* Intro + Overview */}
       <section className="mx-auto max-w-5xl px-6 pt-8">
