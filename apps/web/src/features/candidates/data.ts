@@ -2,6 +2,7 @@ import "server-only";
 
 import type { CustomFieldValues } from "@tryjobs/db";
 
+import { applicationOriginSql } from "@/features/applications/origin-sql";
 import { deleteSelfIdentification } from "@/features/compliance/self-id-store";
 import { hasNoHiredApplication } from "@/features/candidates/lifecycle-sql";
 
@@ -68,6 +69,7 @@ import type {
   CandidateEducationEntry,
   CandidateExperienceEntry,
 } from "@tryjobs/db";
+import { readApplicationOrigin } from "@/lib/application-attribution";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import {
   actorHasPermission,
@@ -1055,6 +1057,7 @@ export async function getCandidateProfile(candidateId: string) {
       status: applications.status,
       appliedAt: applications.appliedAt,
       source: applications.source,
+      storedOrigin: applicationOriginSql,
       rejectionReasonCode: applications.rejectionReasonCode,
       rejectionNote: applications.rejectionNote,
       rejectedAt: applications.rejectedAt,
@@ -1932,10 +1935,13 @@ export async function getCandidateProfile(candidateId: string) {
         rejectionNote,
         rejectedAt,
         storedStageKind,
+        storedOrigin,
         jobDeletedAt,
         ...application
       }) => ({
         ...application,
+        /** How it arrived: through a job site's integration, a shared link… */
+        origin: readApplicationOrigin(storedOrigin),
         /** The job is in the trash: its applications are not offered for decisions. */
         jobTrashed: jobDeletedAt !== null,
         /** What the current stage means; decisions follow it, never the name. */

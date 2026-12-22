@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { SearchX, Briefcase } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useAttributionCarry } from "@/features/applications/use-attribution-carry";
 
 /**
  * Empty states for job lists, with the right copy for the right cause:
@@ -20,6 +21,7 @@ export function CareerEmpty({
   className?: string;
 }) {
   const t = useTranslations("features.careerPage.careerEmpty");
+  const carry = useAttributionCarry();
   const filtered = kind === "filtered";
   const Icon = filtered ? SearchX : Briefcase;
   return (
@@ -50,7 +52,7 @@ export function CareerEmpty({
       ) : null}
       {!filtered && portalEnabled ? (
         <a
-          href="/portal"
+          href={`/portal${carry}`}
           className="mt-5 inline-flex h-9 items-center rounded-[var(--career-r-btn,10px)] border border-hairline bg-pure-snow px-4 text-sm font-medium text-near-ink transition-colors hover:bg-row-wash"
         >
           {t("openPortal")}

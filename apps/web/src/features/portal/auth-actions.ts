@@ -80,6 +80,10 @@ const emailSchema = z.string().email().max(254).toLowerCase().trim();
 const nameSchema = z.string().trim().min(1).max(80);
 const codeSchema = z.string().trim().min(8).max(200);
 
+const PORTAL_HOME = "/portal/dashboard";
+/** A path and the tracking parameters it may carry. The value also goes into an emailed link. */
+const MAX_NEXT_LENGTH = 2000;
+
 async function userAgent(): Promise<string | undefined> {
   return (await headers()).get("user-agent")?.slice(0, 300) ?? undefined;
 }
@@ -178,6 +182,8 @@ export async function registerPortalPasswordAction(
  */
 export async function requestPortalSignupAction(input: {
   email: string;
+  /** Portal page to open once the account exists. */
+  next?: string;
 }): Promise<PortalAuthResult> {
   const t = await getTranslations("server.portal.auth");
   const parsed = emailSchema.safeParse(input.email);
@@ -216,7 +222,10 @@ export async function requestPortalSignupAction(input: {
       const existing = target.status === "existing" ? target.candidate : null;
       const locale = existing?.preferredEmailLocale ?? requestLocale;
       const token = await createSignupToken(workspaceId, email);
-      const url = `${getTryJobsPublicOrigin()}/portal/signup?token=${token}`;
+      const next = safeNext(input.next);
+      const url = `${getTryJobsPublicOrigin()}/portal/signup?token=${token}${
+        next === PORTAL_HOME ? "" : `&next=${encodeURIComponent(next)}`
+      }`;
       const delivery = magicLinkDelivery({
         nodeEnv: process.env.NODE_ENV,
         hasSender: true,
@@ -249,6 +258,7 @@ const signupCompleteSchema = z.object({
   password: z.string().max(256),
   firstName: z.string().trim().max(80).default(""),
   lastName: z.string().trim().max(80).default(""),
+  next: z.string().optional(),
 });
 
 /**
@@ -332,7 +342,7 @@ export async function completePortalSignupAction(
     action: created ? "portal.register" : "portal.password_set",
     metadata: created ? { method: "email_signup" } : { via: "email_signup" },
   });
-  return { ok: true, recoveryCodes, redirectTo: "/portal/dashboard" };
+  return { ok: true, recoveryCodes, redirectTo: safeNext(parsed.data.next) };
 }
 
 const loginSchema = z.object({
@@ -381,9 +391,10 @@ export async function loginPortalPasswordAction(
   return { ok: true, redirectTo: safeNext(parsed.data.next) };
 }
 
-function safeNext(next: string | undefined): string {
-  if (next && next.startsWith("/portal") && !next.startsWith("//")) return next;
-  return "/portal/dashboard";
+/** The portal page to open next, or its home when the value is not one of ours. */
+function safeNext(next: unknown): string {
+  if (typeof next === "string" && next.length <= MAX_NEXT_LENGTH && next.startsWith("/portal")) return next;
+  return PORTAL_HOME;
 }
 
 // ---------------------------------------------------------------------------

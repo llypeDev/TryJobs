@@ -30,6 +30,11 @@ import { ZoomConnectPanel } from "@/features/workspaces/ZoomConnectPanel";
 import { getJobBoard } from "@/features/job-boards/catalog";
 import { getJobBoardPanelData } from "@/features/job-boards/data";
 import { JobBoardPanel } from "@/features/job-boards/JobBoardPanel";
+import {
+  getReceivedApplications,
+  NO_APPLICATIONS,
+  OTHER_JOB_SITES,
+} from "@/features/job-boards/received";
 import { JobFeedsPanel } from "@/features/job-feeds/JobFeedsPanel";
 import { getJobFeedsPanelData } from "@/features/job-feeds/data";
 import {
@@ -126,7 +131,10 @@ export default async function IntegrationDetailPage({
   const board = getJobBoard(slug);
   if (board) {
     const { organization, role } = await getWorkspaceContext();
-    const data = await getJobBoardPanelData(organization.id, board);
+    const [data, received] = await Promise.all([
+      getJobBoardPanelData(organization.id, board),
+      getReceivedApplications(board.id),
+    ]);
     if (!data) notFound();
     const demoLocked = isDemoMode();
     const t = await getTranslations("pages.settingsIntegrationsSlug.page");
@@ -136,6 +144,7 @@ export default async function IntegrationDetailPage({
         <JobBoardPanel
           boardId={board.id}
           data={data}
+          received={received && (received.get(board.id) ?? NO_APPLICATIONS)}
           canEdit={(role === "owner" || role === "admin") && !demoLocked}
         />
       </div>
@@ -241,9 +250,19 @@ async function renderPanel(
 ): Promise<ReactNode | null> {
   switch (integration.slug) {
     case "job-feeds": {
-      const data = await getJobFeedsPanelData(ctx.organizationId);
+      const [data, received] = await Promise.all([
+        getJobFeedsPanelData(ctx.organizationId),
+        getReceivedApplications(),
+      ]);
       if (!data) return null;
-      return <JobFeedsPanel {...data} canEdit={ctx.canEdit} description={integration.detail} />;
+      return (
+        <JobFeedsPanel
+          {...data}
+          received={received && (received.get(OTHER_JOB_SITES) ?? NO_APPLICATIONS)}
+          canEdit={ctx.canEdit}
+          description={integration.detail}
+        />
+      );
     }
     case "cal": {
       const status = await getWorkspaceCalStatus(ctx.organizationId);

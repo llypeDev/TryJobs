@@ -14,6 +14,7 @@ import {
   type FeedApplyContext,
 } from "@/features/job-feeds/build";
 import { loadJobFeed } from "@/features/job-feeds/data";
+import { JOB_POST_MEDIUM } from "@/lib/application-attribution";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { getPublicBoardBase } from "@/lib/public-urls";
 
@@ -229,7 +230,7 @@ export async function getJobBoardPanelData(workspaceId: string, board: JobBoardD
     posts:
       board.mode === "manual"
         ? feed.jobs.map((job) => {
-            const url = trackedJobUrl(feed.context.jobUrl(job.slug), board.id);
+            const url = trackedJobUrl(feed.context.jobUrl(job.slug), board.id, JOB_POST_MEDIUM);
             return { id: job.id, title: job.title, location: job.location, url, text: jobPostText(job, feed.context, url) };
           })
         : [],

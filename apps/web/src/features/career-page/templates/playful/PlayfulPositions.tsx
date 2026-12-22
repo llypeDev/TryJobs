@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { useEnumLabels } from "@/lib/enum-labels";
+import { useAttributionCarry } from "@/features/applications/use-attribution-carry";
 import { applyFacets, filterMeta, jobLocation, jobType } from "@/features/career-page/job-filters";
 
 import type { Job } from "../../types";
@@ -37,6 +38,7 @@ export function PlayfulPositions({
 }) {
   const t = useTranslations("features.careerPage.playfulPositions");
   const labels = useEnumLabels();
+  const carry = useAttributionCarry();
 
   // Compute distinct values per enabled facet.
   const facetValues = useMemo(() => {
@@ -117,7 +119,7 @@ export function PlayfulPositions({
           {shown.map((job) => (
             <Link
               key={job.id}
-              href={`${boardRoot}/jobs/${job.slug}` as Route}
+              href={`${boardRoot}/jobs/${job.slug}${carry}` as Route}
               className="group grid grid-cols-1 items-center gap-1 py-4 sm:py-5 transition-colors duration-150 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50 sm:grid-cols-[1fr_auto_auto_auto] sm:gap-6 sm:px-2"
             >
               <span className="flex items-center gap-2 text-lg font-medium tracking-tight text-zinc-900 dark:text-zinc-100">

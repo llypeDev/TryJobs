@@ -2311,6 +2311,8 @@
       "stage": "Fase",
       "rejection": "Afwijzing",
       "source": "Bron",
+      "arrival": "Binnengekomen via",
+      "campaign": "Campagne",
       "applied": "Gesolliciteerd op",
       "applications": "Sollicitaties",
       "tags": "Labels",
@@ -11805,6 +11807,15 @@
       "on": "Aan",
       "off": "Uit",
       "enableSwitchLabel": "{name} in- of uitschakelen",
+      "received": {
+        "title": "Ontvangen sollicitaties",
+        "window": "Laatste {days} dagen",
+        "integration": "{count, plural, =0 {Er kwam geen sollicitatie binnen via deze integratie.} one {# sollicitatie kwam binnen via deze integratie.} other {# sollicitaties kwamen binnen via deze integratie.}}",
+        "last": "De laatste was op {date}.",
+        "other": "{count, plural, one {Nog # sollicitatie heeft {source} als bron, maar kwam binnen via een andere link.} other {Nog # sollicitaties hebben {source} als bron, maar kwamen binnen via andere links.}}",
+        "view": "Kandidaten met bron {source} bekijken",
+        "card": "{count, plural, one {# sollicitatie} other {# sollicitaties}} in de laatste {days} dagen"
+      },
       "howTitle": "Zo werkt het",
       "notes": {
         "linkedin": "LinkedIn leest alleen feeds van bedrijven en partners die het goedkeurt. Heeft je bedrijf LinkedIn Recruiter of Job Slots, vraag dan je accountmanager om de feed in te stellen. Zo niet, mail dan naar LL-BD@linkedin.com met je gemiddelde aantal openstaande vacatures, je landen en het feedadres. Basisvacatures zijn gratis, maar LinkedIn toont ze zonder promotie mogelijk niet allemaal.",
@@ -14195,6 +14206,14 @@
         "email": "E-mail",
         "event": "Evenement",
         "pandape_import": "Pandapé-import"
+      },
+      "applicationArrival": {
+        "site_apply": "Integratie (gesolliciteerd op de site)",
+        "job_feed": "Integratie (vacaturefeed)",
+        "job_post": "Integratie (handmatig geplaatst)",
+        "google_jobs": "Integratie (Google for Jobs)",
+        "tagged_link": "Andere gevolgde link",
+        "referrer": "Niet-gevolgde link op de site"
       }
     },
     "permissions": {

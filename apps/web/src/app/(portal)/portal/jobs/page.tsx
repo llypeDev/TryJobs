@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { desc, eq, and, inArray } from "drizzle-orm";
 import type { Route } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -19,6 +18,7 @@ import {
 } from "@/components/ui/icons/phosphor";
 import { StatusPill } from "@/components/ui/status-pill";
 import { PortalEmptyState } from "@/features/portal/PortalEmptyState";
+import { PortalLink } from "@/features/portal/PortalLink";
 
 export const dynamic = "force-dynamic";
 
@@ -123,8 +123,8 @@ export default async function PortalJobsPage() {
                     const applicationId = appliedByJob.get(job.id);
                     return (
                       <li key={job.id}>
-                        <Link
-                          href={(applicationId ? `/portal/applications/${applicationId}` : `/portal/jobs/${job.id}`) as Route}
+                        <PortalLink
+                          href={applicationId ? `/portal/applications/${applicationId}` : `/portal/jobs/${job.id}`}
                           className="group flex items-center gap-4 rounded-2xl border border-hairline bg-card p-4 transition-[border-color,box-shadow,transform] duration-200 hover:border-foreground/15 hover:shadow-[0_2px_12px_rgba(0,0,0,0.05)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.995] sm:p-5"
                         >
                           <div className="min-w-0 flex-1">
@@ -154,7 +154,7 @@ export default async function PortalJobsPage() {
                             </div>
                           </div>
                           <CaretRightIcon className="size-4 shrink-0 text-soft-ink transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-near-ink" />
-                        </Link>
+                        </PortalLink>
                       </li>
                     );
                   })}

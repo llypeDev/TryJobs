@@ -12,24 +12,16 @@ import Link from "next/link";
 import type { Route } from "next";
 import {
   Briefcase,
-  Building,
   Calendar,
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  FileInput,
-  FileSpreadsheet,
   Globe,
   Layers,
   Mail,
-  Megaphone,
   MessageSquareText,
-  MousePointerClick,
   Phone,
   Sparkles,
-  Upload,
-  UserPlus,
-  Users,
 } from "lucide-react";
 
 import type {
@@ -39,6 +31,7 @@ import type {
   ResumeExperienceItem,
 } from "@tryjobs/db";
 
+import { ApplicationSource } from "@/features/candidates/ApplicationSource";
 import {
   CandidateFileUpload,
   type CandidateFileItem,
@@ -47,6 +40,7 @@ import { EducationList } from "@/features/candidates/EducationList";
 import { ExperienceTimeline } from "@/features/candidates/ExperienceTimeline";
 import { ApplicationStatusBadge } from "@/components/ui/StatusBadge";
 import { useStageLabel } from "@/features/pipeline/use-labels";
+import type { ApplicationOrigin } from "@/lib/application-attribution";
 import { useEnumLabels } from "@/lib/enum-labels";
 import {
   RejectionReasonTag,
@@ -67,28 +61,9 @@ type Application = {
   status: string;
   appliedAt: string;
   source: string | null;
+  origin?: ApplicationOrigin;
   rejection?: ApplicationRejectionSummary | null;
   answers: Array<{ id: string; label: string; type: string; answer: string }>;
-};
-
-const APPLICATION_SOURCE_ICON: Record<string, typeof Briefcase> = {
-  public_form: Briefcase,
-  csv_import: FileSpreadsheet,
-  greenhouse_import: FileInput,
-  workable_import: FileInput,
-  ashby_import: FileInput,
-  lever_import: FileInput,
-  join_import: FileInput,
-  pandape_import: FileInput,
-  referral: Users,
-  linkedin: Briefcase,
-  career_page: Globe,
-  agency: Building,
-  direct_apply: MousePointerClick,
-  internal: UserPlus,
-  email: Mail,
-  event: Megaphone,
-  manual: Upload,
 };
 
 function SectionLabel({
@@ -176,10 +151,7 @@ function ApplicationDisclosure({
   const labels = useEnumLabels();
   const [open, setOpen] = useState(false);
   const hasAnswers = application.answers.length > 0;
-  const sourceKey = application.source?.trim().toLowerCase().replace(/[\s-]+/g, "_") ?? "";
-  const SourceIcon = application.source
-    ? (APPLICATION_SOURCE_ICON[sourceKey] ?? Megaphone)
-    : null;
+  const arrival = application.origin?.arrival;
 
   return (
     <div className="group/app space-y-0 py-4 first:pt-0 last:pb-0">
@@ -220,10 +192,11 @@ function ApplicationDisclosure({
         <ApplicationMetaItem icon={Calendar}>
           <ShortDate value={application.appliedAt} />
         </ApplicationMetaItem>
-        {SourceIcon && application.source ? (
-          <ApplicationMetaItem icon={SourceIcon}>
-            {labels.applicationSource(application.source)}
-          </ApplicationMetaItem>
+        {application.source ? (
+          <span className="inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+            <ApplicationSource source={application.source} />
+            {arrival ? <span className="truncate">· {labels.applicationArrival(arrival)}</span> : null}
+          </span>
         ) : null}
         {hasAnswers ? (
           <button

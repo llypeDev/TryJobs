@@ -1,8 +1,9 @@
-import Link from "next/link";
 import type { Route } from "next";
 
 import { cn } from "@/lib/utils";
 import { ArrowUpRightIcon } from "@/components/ui/icons/phosphor";
+
+import { PortalLink } from "./PortalLink";
 
 type PortalEmptyStateProps = {
   icon: React.ComponentType<{ className?: string }>;
@@ -36,13 +37,13 @@ export function PortalEmptyState({
         </p>
       )}
       {cta && (
-        <Link
+        <PortalLink
           href={cta.href}
           className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-near-ink px-4 py-2 text-sm font-semibold text-pure-snow transition-[background-color,transform] duration-150 hover:bg-near-ink/90 active:scale-[0.98]"
         >
           {cta.label}
           <ArrowUpRightIcon className="size-3.5" />
-        </Link>
+        </PortalLink>
       )}
     </div>
   );

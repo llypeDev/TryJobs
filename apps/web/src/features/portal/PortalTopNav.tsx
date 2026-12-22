@@ -7,6 +7,7 @@ import type { Route } from "next";
 import { useEffect, useState, type ReactNode } from "react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 
+import { usePortalAttributionCarry } from "@/features/applications/use-attribution-carry";
 import { cn } from "@/lib/utils";
 import { spring } from "@/lib/motion";
 import {
@@ -128,6 +129,9 @@ export function PortalTopNav({
 }: PortalTopNavProps) {
   const t = useTranslations("portal.nav");
   const pathname = usePathname();
+  // Every tab keeps where the candidate came from until they apply.
+  const carry = usePortalAttributionCarry();
+  const to = (href: string) => `${href}${carry}` as Route;
   const accent = orgColor ?? "#3f6212";
   const unread = unreadNotificationCount;
   const [scrolled, setScrolled] = useState(false);
@@ -147,7 +151,7 @@ export function PortalTopNav({
       >
         <header className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <Link
-            href={"/portal/dashboard" as Route}
+            href={to("/portal/dashboard")}
             className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
           >
             <OrgMark
@@ -167,7 +171,7 @@ export function PortalTopNav({
                   return (
                     <li key={item.href}>
                       <Link
-                        href={item.href}
+                        href={to(item.href)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
                           "relative inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[14px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink",
@@ -187,7 +191,7 @@ export function PortalTopNav({
 
           <div className="flex items-center justify-end gap-2">
             <Link
-              href={"/portal/notifications" as Route}
+              href={to("/portal/notifications")}
               aria-label={unread > 0 ? t("unreadNotifications", { count: unread }) : t("notifications")}
               className={cn(headerRoundButton, "max-md:hidden", isActive(pathname, "/portal/notifications") && "bg-pure-snow text-near-ink")}
             >
@@ -216,13 +220,13 @@ export function PortalTopNav({
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href={"/portal/profile" as Route}>
+                  <Link href={to("/portal/profile")}>
                     <UserCircleIcon className="size-4" />
                     {t("profilePrivacy")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href={"/portal/notifications" as Route}>
+                  <Link href={to("/portal/notifications")}>
                     <BellIcon className="size-4" />
                     {t("notifications")}
                     {unread > 0 ? <span className="ml-auto text-xs tabular-nums text-soft-ink">{unread}</span> : null}
@@ -238,13 +242,21 @@ export function PortalTopNav({
         </header>
       </div>
 
-      <PortalTabBar pathname={pathname} unread={unread} />
+      <PortalTabBar pathname={pathname} to={to} unread={unread} />
     </>
   );
 }
 
 /** Phone and small tablet: a bottom tab bar, thumb-reachable, above the home indicator. */
-function PortalTabBar({ pathname, unread }: { pathname: string; unread: number }) {
+function PortalTabBar({
+  pathname,
+  to,
+  unread,
+}: {
+  pathname: string;
+  to: (href: string) => Route;
+  unread: number;
+}) {
   const t = useTranslations("portal.nav");
   const items = [
     ...NAV_ITEMS.map((item) => ({ ...item, label: item.label === "openRoles" ? "roles" as const : item.label, badge: 0 })),
@@ -261,7 +273,7 @@ function PortalTabBar({ pathname, unread }: { pathname: string; unread: number }
           return (
             <li key={item.href}>
               <Link
-                href={item.href}
+                href={to(item.href)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 [-webkit-tap-highlight-color:transparent] active:scale-95",

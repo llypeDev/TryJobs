@@ -12,6 +12,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import type { ReceivedApplications } from "@/features/job-boards/received";
+import { ReceivedApplicationsCard } from "@/features/job-boards/ReceivedApplicationsCard";
 import { IntegrationHeader } from "@/features/workspaces/IntegrationDetailShell";
 import { toast } from "@/lib/notification-island/toast";
 import { copyText } from "@/lib/utils";
@@ -36,6 +38,7 @@ export function JobFeedsPanel({
   excluded,
   exampleSourceUrl,
   openJobs,
+  received,
   canEdit,
   description,
 }: {
@@ -45,6 +48,8 @@ export function JobFeedsPanel({
   excluded: { id: string; title: string; reason: JobFeedExclusion }[];
   exampleSourceUrl: string;
   openJobs: number;
+  /** Null when this person may not see candidates. */
+  received: ReceivedApplications | null;
   canEdit: boolean;
   description: string;
 }) {
@@ -98,6 +103,10 @@ export function JobFeedsPanel({
         <p className="rounded-lg border border-hairline bg-card-inset px-4 py-3 text-sm text-soft-ink">
           {t("offNotice")}
         </p>
+      ) : null}
+
+      {received && (settings.enabled || received.integration > 0) ? (
+        <ReceivedApplicationsCard received={received} />
       ) : null}
 
       <Card className="gap-3 p-6">

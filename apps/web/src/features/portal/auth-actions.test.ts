@@ -305,6 +305,23 @@ describe("requestPortalSignupAction", () => {
     expect(m.establishPortalSession).not.toHaveBeenCalled();
   });
 
+  it("puts the portal page to come back to in the link, and nothing from another site", async () => {
+    const next = "/portal/dashboard?utm_source=jooble&utm_medium=job_feed";
+    await requestPortalSignupAction({ email: "new@x.com", next });
+    await Promise.all(m.pending);
+    expect(m.createElement).toHaveBeenLastCalledWith("PortalSignupEmail", expect.objectContaining({
+      confirmUrl: `http://localhost:3000/portal/signup?token=signup-token&next=${encodeURIComponent(next)}`,
+    }));
+
+    for (const refused of ["https://evil.example", "//evil.example/portal", `/portal?${"x".repeat(2000)}`]) {
+      await requestPortalSignupAction({ email: "new@x.com", next: refused });
+      await Promise.all(m.pending);
+      expect(m.createElement).toHaveBeenLastCalledWith("PortalSignupEmail", expect.objectContaining({
+        confirmUrl: "http://localhost:3000/portal/signup?token=signup-token",
+      }));
+    }
+  });
+
   it("answers the same for new, known, removed and rate-limited addresses", async () => {
     const fresh = await requestPortalSignupAction({ email: "new@x.com" });
     m.resolvePortalSignupEmail.mockResolvedValue(existing(true));
@@ -390,6 +407,15 @@ describe("completePortalSignupAction", () => {
       email: "new@x.com",
       metadata: { method: "email_signup" },
     }));
+  });
+
+  it("opens the portal page the link named, never another site", async () => {
+    const next = "/portal/dashboard?utm_source=jooble";
+    expect(await completePortalSignupAction({ ...input, next })).toMatchObject({ ok: true, redirectTo: next });
+    expect(await completePortalSignupAction({ ...input, next: "https://evil.example" })).toMatchObject({
+      ok: true,
+      redirectTo: "/portal/dashboard",
+    });
   });
 
   it("gives an address that already applied a password without creating a second candidate", async () => {

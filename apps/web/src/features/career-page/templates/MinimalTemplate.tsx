@@ -7,6 +7,7 @@ import type { Route } from "next";
 import { ArrowUpRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useAttributionCarry } from "@/features/applications/use-attribution-carry";
 import type { WorkspaceBoardBranding } from "@/features/workspaces/board";
 import type { CareerPageConfig } from "@/features/career-page/config";
 import type { Job } from "@/features/career-page/types";
@@ -46,6 +47,7 @@ export function MinimalTemplate({
   const theme = careerTheme(config, workspace.primaryColor);
   const { accent, onAccent, accentText } = theme;
   const base = boardBase(boardRoot);
+  const carry = useAttributionCarry();
   const subhead = config.hero.subhead;
   const tFallbacks = useTranslations("labels.careerPage.fallbacks");
   const headline = config.hero.headline || tFallbacks("careersAt", { name: workspace.name });
@@ -240,7 +242,7 @@ export function MinimalTemplate({
                         style={{ animationDelay: `${Math.min(rowIdx, 8) * 30}ms` }}
                       >
                         <Link
-                          href={`${base}/jobs/${job.slug}` as Route}
+                          href={`${base}/jobs/${job.slug}${carry}` as Route}
                           className="group flex flex-col gap-1 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                         >
                           <span

@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import { CookiePreferencesButton } from "@/components/CookiePreferencesButton";
+import { useAttributionCarry } from "@/features/applications/use-attribution-carry";
 
 import { SocialIcon, socialLabel } from "./social-icons";
 import type { CareerPageConfig } from "./config";
@@ -25,6 +26,7 @@ export function CareerFooter({
 }) {
   const t = useTranslations("features.careerPage.careerFooter");
   const tSocial = useTranslations("labels.careerPage.social");
+  const carry = useAttributionCarry();
   const socials = config.footer.socials.filter((s) => s.url.trim());
   const legalLinks = config.footer.legalLinks ?? [];
   const year = new Date().getFullYear();
@@ -100,7 +102,7 @@ export function CareerFooter({
         <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           {portalEnabled ? (
             <a
-              href="/portal"
+              href={`/portal${carry}`}
               className="transition-colors hover:text-near-ink"
             >
               {t("candidatePortal")}

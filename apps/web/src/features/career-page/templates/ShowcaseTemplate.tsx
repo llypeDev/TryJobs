@@ -9,6 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useEnumLabels } from "@/lib/enum-labels";
 import { filterMeta, jobLocation, jobType } from "@/features/career-page/job-filters";
+import { useAttributionCarry } from "@/features/applications/use-attribution-carry";
 import type { WorkspaceBoardBranding } from "@/features/workspaces/board";
 import { safeImageUrl, type CareerPageConfig } from "@/features/career-page/config";
 import type { Job } from "@/features/career-page/types";
@@ -108,6 +109,8 @@ export function ShowcaseTemplate({
   const tMeta = useTranslations("labels.careerPage.jobMeta");
   const labels = useEnumLabels();
   const locale = useLocale();
+  const carry = useAttributionCarry();
+  const portalHref = `/portal${carry}`;
   const accent = config.theme.accent ?? workspace.primaryColor;
   const pal = accentPalette(accent);
   const sharp = config.theme.rounded === "sharp";
@@ -136,7 +139,7 @@ export function ShowcaseTemplate({
     : [];
   const hasProcess = visibleProcessSteps(config.process).length > 0;
   const faqItems = config.faq.enabled ? config.faq.items.filter((f) => f.q?.trim()) : [];
-  const ctaHref = config.cta.url?.trim() || workspace.websiteUrl || (portalEnabled ? "/portal" : "");
+  const ctaHref = config.cta.url?.trim() || workspace.websiteUrl || (portalEnabled ? portalHref : "");
   const showCta = config.cta.enabled && Boolean(config.cta.title.trim());
   const ctaFill = config.cta.color ?? accent;
   // Labels for the one-line department/group names and the "Other roles" bucket.
@@ -490,7 +493,7 @@ export function ShowcaseTemplate({
               <p className="mx-auto mt-1.5 max-w-sm text-[15px] text-soft-ink">{t("noOpenRolesBody")}</p>
               {portalEnabled && (
                 <a
-                  href="/portal"
+                  href={portalHref}
                   className={cn(
                     "mt-6 inline-flex h-10 items-center gap-1.5 rounded-full bg-near-ink px-5 text-sm font-medium text-pure-snow",
                     focusRing,
@@ -644,7 +647,7 @@ export function ShowcaseTemplate({
                                 style={{ animationDelay: `${Math.min(rowIdx, 8) * 30}ms` }}
                               >
                                 <Link
-                                  href={`${boardRoot}/jobs/${job.slug}` as Route}
+                                  href={`${boardRoot}/jobs/${job.slug}${carry}` as Route}
                                   className={cn(
                                     "group flex items-center gap-4 px-2 py-3 transition-[background-color,transform] duration-150 hover:bg-warm-paper active:scale-[0.995] motion-reduce:transition-none sm:px-3",
                                     inner,

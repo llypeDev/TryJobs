@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import en from "../../messages/en.json";
+import { APPLICATION_ARRIVALS, arrivedThroughIntegration } from "./application-attribution";
 import { enumLabels, type EnumTranslator } from "./enum-labels";
 
 /** A translator over the real English `labels.enums` catalog. */
@@ -32,6 +33,14 @@ describe("enum labels", () => {
     expect(labels.applicationSource("public_form")).toBe("Career page");
     expect(labels.applicationSource("career_fair")).toBe("Career fair");
     expect(labels.applicationSource("Company website")).toBe("Company website");
+  });
+
+  it("says whether an application came through an integration", () => {
+    for (const arrival of APPLICATION_ARRIVALS) {
+      expect(labels.applicationArrival(arrival).startsWith("Integration ("), arrival).toBe(
+        arrivedThroughIntegration(arrival),
+      );
+    }
   });
 
   it("orders the job meta line and does not repeat the workplace the location states", () => {

@@ -17,10 +17,16 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 - **Job pages can have their own banner.** Upload it under **Settings → Company & brand → Brand & links → Job page banner** (wide, about 1920×480). It fills the top of every job page and application form on the Playful career template. Without it, job pages keep showing the career page's banner. One additive database migration (`0185`) runs automatically on start.
 - **Design System in the account menu, under Documentation.** It opens `/design-system` on your own address: the colors, type, spacing, icons and motion TryJobs uses, its components with live examples in light and dark, and rules for screens and states. It also offers the design tokens as CSS, Tailwind, SCSS and JSON files, and the whole guide as one Markdown file, to give another system the same look. The site is in Portuguese, is part of the container image, opens without signing in and shows no workspace data.
+- **See which job site brought each application.** On the candidate's page, **Arrived through** now says, below the source, whether the application came through an integration (the site's feed, a link you posted by hand, an application made on the site, or Google for Jobs), through another tracked link, or through an untracked link on the site. The link's campaign shows there too. The list of candidates has a **Source** column, and each page under **Settings → Integrations → Job sites** says how many applications that site brought in the last 90 days. To tell them apart, links in feeds and the ones you copy for a site now also carry `utm_medium=job_feed` or `utm_medium=job_post`. Applications a feed brought before this version show **Another tracked link**.
 
 ### Fixed
 
 - On the Playful career template, job pages and application forms now show the banner and the logo at the same size as the career page. The banner was shorter there, which cut off its top and bottom, the logo sat small inside a white square, and the link back to the career page covered part of the image. That link is now next to the logo.
+- Applications keep the job site they came from when the candidate opens another job, goes back to the list of jobs, or signs in to the candidate portal before applying. They used to be recorded as **Career page** or **Candidate portal**.
+- Applications from Google for Jobs are now recorded with the source **Google**, not "Google jobs apply".
+- Remote jobs now tell Google for Jobs which countries they accept applicants from in the format Google's guide asks for. The country was in a different field, so a remote job could be left out of Google's results. A remote job with no eligible countries is published with its own **Country code for search**, because Google needs at least one.
+- **Copy link** on a job page copies the job's address without the tracking of the link it was opened from, so the people it is shared with are not counted under the wrong site.
+- The **Source** filter on the list of candidates shows each source's name, such as "Career page", instead of the value stored in the database.
 
 ## [0.12.0] - 2026-12-22
 

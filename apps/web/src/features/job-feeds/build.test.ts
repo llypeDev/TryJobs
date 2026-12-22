@@ -104,13 +104,19 @@ describe("xml primitives", () => {
     expect(feedSourceParam(null)).toBeNull();
   });
 
-  it("tags job URLs with utm_source only when asked", () => {
-    expect(trackedJobUrl("https://careers.example.test/jobs/a", null)).toBe("https://careers.example.test/jobs/a");
-    expect(trackedJobUrl("https://careers.example.test/jobs/a", "linkedin")).toBe(
-      "https://careers.example.test/jobs/a?utm_source=linkedin",
+  it("tags job URLs with the site and with how the link reached it", () => {
+    expect(trackedJobUrl("https://careers.example.test/jobs/a", "linkedin", "job_feed")).toBe(
+      "https://careers.example.test/jobs/a?utm_source=linkedin&utm_medium=job_feed",
     );
-    expect(trackedJobUrl("https://careers.example.test/jobs/a", "indeed", { source: "Indeed" })).toBe(
-      "https://careers.example.test/jobs/a?utm_source=indeed&source=Indeed",
+    expect(trackedJobUrl("https://careers.example.test/jobs/a", "catho", "job_post")).toBe(
+      "https://careers.example.test/jobs/a?utm_source=catho&utm_medium=job_post",
+    );
+    // The generic feed read without `?source=`: no site to name, but still from a feed.
+    expect(trackedJobUrl("https://careers.example.test/jobs/a", null, "job_feed")).toBe(
+      "https://careers.example.test/jobs/a?utm_medium=job_feed",
+    );
+    expect(trackedJobUrl("https://careers.example.test/jobs/a", "indeed", "job_feed", { source: "Indeed" })).toBe(
+      "https://careers.example.test/jobs/a?utm_source=indeed&utm_medium=job_feed&source=Indeed",
     );
   });
 
@@ -195,7 +201,7 @@ describe("buildIndeedFeed", () => {
     expect(xml).toContain("<date><![CDATA[2026-12-01T12:00:00Z]]></date>");
     expect(xml).toContain("<expirationdate><![CDATA[2027-01-15]]></expirationdate>");
     expect(xml).toContain(
-      "<url><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=indeed&source=Indeed]]></url>",
+      "<url><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=indeed&utm_medium=job_feed&source=Indeed]]></url>",
     );
     expect(xml).toContain("<remotetype><![CDATA[Hybrid remote]]></remotetype>");
     // Indeed asks the recruiting system to name itself and the hiring organization.
@@ -233,7 +239,7 @@ describe("buildIndeedFeed", () => {
       "indeed-apply-jobId": "11111111-2222-4333-8444-555555555555",
       "indeed-apply-jobCompanyName": "Acme Stores",
       "indeed-apply-jobLocation": "Porto Alegre, RS",
-      "indeed-apply-jobUrl": "https://careers.example.test/jobs/stock-coordinator?utm_source=indeed&source=Indeed",
+      "indeed-apply-jobUrl": "https://careers.example.test/jobs/stock-coordinator?utm_source=indeed&utm_medium=job_feed&source=Indeed",
       "indeed-apply-postUrl": "https://careers.example.test/api/job-boards/indeed/apply/acme",
       "indeed-apply-questions":
         "https://careers.example.test/api/job-boards/indeed/apply/acme/questions/11111111-2222-4333-8444-555555555555?v=v1",
@@ -276,7 +282,7 @@ describe("buildJoobleFeed", () => {
   it("writes Jooble's own elements and dates", () => {
     const xml = buildJoobleFeed([job()], { ...ctx, utmSource: "jooble" });
     expect(xml).toContain('<jobs><job id="11111111-2222-4333-8444-555555555555">');
-    expect(xml).toContain("<link><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=jooble]]></link>");
+    expect(xml).toContain("<link><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=jooble&utm_medium=job_feed]]></link>");
     expect(xml).toContain("<name><![CDATA[Stock coordinator]]></name>");
     expect(xml).toContain("<region><![CDATA[Porto Alegre, RS]]></region>");
     expect(xml).toContain("<company><![CDATA[Acme Stores]]></company>");
@@ -291,7 +297,7 @@ describe("buildTalentFeed", () => {
     const xml = buildTalentFeed([job()], { ...ctx, utmSource: "talentcom" });
     expect(xml).toContain("<dateposted><![CDATA[2026-12-01T12:00:00Z]]></dateposted>");
     expect(xml).toContain("<expirationdate><![CDATA[01-15-2027T23:59:59Z]]></expirationdate>");
-    expect(xml).toContain("?utm_source=talentcom&source=talent]]></url>");
+    expect(xml).toContain("?utm_source=talentcom&utm_medium=job_feed&source=talent]]></url>");
     expect(xml).toContain("<jobtype><![CDATA[Full time]]></jobtype><isremote><![CDATA[no]]></isremote>");
     expect(xml).toContain(
       "<salary><salary_max><![CDATA[4000]]></salary_max><salary_min><![CDATA[3000]]></salary_min><salary_currency><![CDATA[BRL]]></salary_currency><period><![CDATA[month]]></period><type><![CDATA[BASE_SALARY]]></type></salary>",
@@ -332,7 +338,7 @@ describe("buildGenericFeed", () => {
     expect(xml).toContain("<publisherurl><![CDATA[https://careers.example.test/]]></publisherurl>");
     expect(xml).toContain("<referencenumber><![CDATA[11111111-2222-4333-8444-555555555555]]></referencenumber>");
     expect(xml).toContain("<requisitionid><![CDATA[REQ-0007]]></requisitionid>");
-    expect(xml).toContain("<url><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=jooble]]></url>");
+    expect(xml).toContain("<url><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=jooble&utm_medium=job_feed]]></url>");
     expect(xml).toContain("<city><![CDATA[Porto Alegre]]></city><state><![CDATA[RS]]></state><country><![CDATA[BR]]></country>");
     expect(xml).toContain("<email><![CDATA[jobs@example.test]]></email>");
     expect(xml).toContain("<salary><![CDATA[R$ 3.000 – R$ 4.000/mo]]></salary>");
@@ -366,7 +372,7 @@ describe("buildLinkedInFeed", () => {
     expect(xml).toContain("<expectedJobCount>1</expectedJobCount>");
     expect(xml).toContain("<partnerJobId><![CDATA[11111111-2222-4333-8444-555555555555]]></partnerJobId>");
     expect(xml).toContain("<companyId>1234567</companyId>");
-    expect(xml).toContain("<applyUrl><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=linkedin]]></applyUrl>");
+    expect(xml).toContain("<applyUrl><![CDATA[https://careers.example.test/jobs/stock-coordinator?utm_source=linkedin&utm_medium=job_feed]]></applyUrl>");
     expect(xml).toContain("<workplaceTypes>On-site</workplaceTypes>");
     expect(xml).toContain("<jobtype>FULL_TIME</jobtype>");
     expect(xml).toContain("<experienceLevel>MID_SENIOR_LEVEL</experienceLevel>");

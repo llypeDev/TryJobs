@@ -2311,6 +2311,8 @@
       "stage": "Stage",
       "rejection": "Rejection",
       "source": "Source",
+      "arrival": "Arrived through",
+      "campaign": "Campaign",
       "applied": "Applied",
       "applications": "Applications",
       "tags": "Tags",
@@ -11805,6 +11807,15 @@
       "on": "On",
       "off": "Off",
       "enableSwitchLabel": "Turn {name} on or off",
+      "received": {
+        "title": "Applications received",
+        "window": "Last {days} days",
+        "integration": "{count, plural, =0 {No applications came through this integration.} one {# application came through this integration.} other {# applications came through this integration.}}",
+        "last": "The last one was on {date}.",
+        "other": "{count, plural, one {# other application has {source} as its source, but came through another link.} other {# other applications have {source} as their source, but came through other links.}}",
+        "view": "See candidates from {source}",
+        "card": "{count, plural, one {# application} other {# applications}} in the last {days} days"
+      },
       "howTitle": "How it works",
       "notes": {
         "linkedin": "LinkedIn only reads feeds from companies and partners it approves. If your company has LinkedIn Recruiter or Job Slots, ask your account manager to set up the feed. Otherwise, write to LL-BD@linkedin.com with your average number of open jobs, your countries and the feed address. Basic listings are free, but LinkedIn may not show all of them without promotion.",
@@ -14195,6 +14206,14 @@
         "email": "Email",
         "event": "Event",
         "pandape_import": "Pandapé import"
+      },
+      "applicationArrival": {
+        "site_apply": "Integration (applied on the site)",
+        "job_feed": "Integration (job feed)",
+        "job_post": "Integration (posted by hand)",
+        "google_jobs": "Integration (Google for Jobs)",
+        "tagged_link": "Another tracked link",
+        "referrer": "Untracked link on the site"
       }
     },
     "permissions": {

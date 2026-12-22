@@ -102,6 +102,20 @@ export async function publicJobMetadata(
   };
 }
 
+const COUNTRY_NAMES = new Intl.DisplayNames(["en"], { type: "region" });
+
+/**
+ * Countries a remote job accepts applicants from, by name as Google asks for
+ * them (jobs store ISO codes). Google needs at least one, so a job open to
+ * applicants from anywhere names its own country.
+ */
+function applicantCountries(job: Pick<Job, "remoteEligibleCountries" | "jobLocationCountry">) {
+  const isCode = (value: unknown): value is string => typeof value === "string" && /^[A-Z]{2}$/i.test(value);
+  const eligible = Array.isArray(job.remoteEligibleCountries) ? job.remoteEligibleCountries.filter(isCode) : [];
+  const codes = eligible.length ? eligible : [job.jobLocationCountry].filter(isCode);
+  return codes.map((code) => ({ "@type": "Country", name: COUNTRY_NAMES.of(code.toUpperCase()) }));
+}
+
 /**
  * schema.org JobPosting for a public job page. `url` is the job's canonical
  * URL (the same one the page declares as canonical and the sitemap lists), and
@@ -125,8 +139,8 @@ export function jobPostingJsonLd(workspace: WorkspaceBoardBranding, job: Job, ur
   if (job.validThrough) posting.validThrough = job.validThrough.toISOString();
   if (job.workplaceType === "remote") {
     posting.jobLocationType = "TELECOMMUTE";
-    const countries = Array.isArray(job.remoteEligibleCountries) ? job.remoteEligibleCountries.filter((value): value is string => typeof value === "string") : [];
-    if (countries.length) posting.applicantLocationRequirements = countries.map((addressCountry) => ({ "@type": "Country", addressCountry }));
+    const countries = applicantCountries(job);
+    if (countries.length) posting.applicantLocationRequirements = countries;
   } else if (job.location || job.jobLocationCountry) {
     posting.jobLocation = { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location ?? undefined, addressRegion: job.jobLocationRegion ?? undefined, addressCountry: job.jobLocationCountry ?? undefined } };
   }

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { SOURCE_DISPLAY_NAMES } from "@/lib/application-attribution";
+import { SOURCE_DISPLAY_NAMES, type ApplicationArrival } from "@/lib/application-attribution";
 import { useTranslations } from "next-intl";
 
 /**
@@ -74,6 +74,11 @@ export function applicationSourceLabel(t: EnumTranslator, value: string): string
   return /^[a-z0-9_]+$/.test(value) ? humanize(value) : value;
 }
 
+/** How the application reached TryJobs, next to its source ("Integration (job feed)"). */
+export function applicationArrivalLabel(t: EnumTranslator, value: ApplicationArrival): string {
+  return t(`applicationArrival.${value}`);
+}
+
 /** Spellings of each workplace type a free-text location may already contain. */
 const WORKPLACE_WORDS: Record<(typeof WORKPLACE_TYPES)[number], string[]> = {
   remote: ["remote"],
@@ -136,6 +141,7 @@ export type EnumLabels = {
   employmentType: (value: string) => string;
   workplaceType: (value: string) => string;
   applicationSource: (value: string) => string;
+  applicationArrival: (value: ApplicationArrival) => string;
   /** Workplace label unless the location already says it. */
   distinctWorkplace: (job: Pick<JobMetaInput, "location" | "workplaceType">) => string | null;
   jobMeta: (job: JobMetaInput) => string[];
@@ -147,6 +153,7 @@ export function enumLabels(t: EnumTranslator): EnumLabels {
     employmentType: (value) => employmentTypeLabel(t, value),
     workplaceType: (value) => workplaceTypeLabel(t, value),
     applicationSource: (value) => applicationSourceLabel(t, value),
+    applicationArrival: (value) => applicationArrivalLabel(t, value),
     distinctWorkplace: (job) => distinctWorkplaceLabel(t, job),
     jobMeta: (job) => jobMetaParts(t, job),
     jobPlace: (job) => jobPlaceLabel(t, job),

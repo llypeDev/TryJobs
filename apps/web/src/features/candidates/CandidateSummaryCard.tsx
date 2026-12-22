@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { InfoRow, InfoRows } from "@/components/ui/info-row";
 import { ShortDate } from "@/lib/date-hydration";
 import { stageLabel } from "@/features/pipeline/stage-label";
+import { ApplicationSource } from "@/features/candidates/ApplicationSource";
+import type { ApplicationOrigin } from "@/lib/application-attribution";
 import { useEnumLabels } from "@/lib/enum-labels";
 import {
   RejectionReasonTag,
@@ -19,6 +21,7 @@ export function CandidateSummaryCard({
   jobTitle,
   stageName,
   source,
+  origin,
   appliedAt,
   createdAt,
   tags,
@@ -28,6 +31,7 @@ export function CandidateSummaryCard({
   jobTitle: string | null;
   stageName: string | null;
   source: string | null;
+  origin: ApplicationOrigin | null;
   appliedAt: string | null;
   createdAt: string;
   tags: Array<{ id: string; label: string }>;
@@ -52,10 +56,11 @@ export function CandidateSummaryCard({
               value={<RejectionReasonTag rejection={rejection} showStatus={false} />}
             />
           ) : null}
-          <InfoRow
-            label={t("source")}
-            value={source ? labels.applicationSource(source) : null}
-          />
+          <InfoRow label={t("source")} value={source ? <ApplicationSource source={source} /> : null} />
+          {origin?.arrival ? (
+            <InfoRow label={t("arrival")} value={labels.applicationArrival(origin.arrival)} />
+          ) : null}
+          {origin?.campaign ? <InfoRow label={t("campaign")} value={origin.campaign} /> : null}
           <InfoRow
             label={t("applied")}
             value={appliedAt ? <ShortDate value={appliedAt} /> : null}

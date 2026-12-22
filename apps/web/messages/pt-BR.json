@@ -2311,6 +2311,8 @@
       "stage": "Etapa",
       "rejection": "Rejeição",
       "source": "Origem",
+      "arrival": "Chegou por",
+      "campaign": "Campanha",
       "applied": "Candidatura enviada",
       "applications": "Candidaturas",
       "tags": "Marcadores",
@@ -11805,6 +11807,15 @@
       "on": "Ligado",
       "off": "Desligado",
       "enableSwitchLabel": "Ligar ou desligar {name}",
+      "received": {
+        "title": "Candidaturas recebidas",
+        "window": "Últimos {days} dias",
+        "integration": "{count, plural, =0 {Nenhuma candidatura chegou por esta integração.} one {# candidatura chegou por esta integração.} other {# candidaturas chegaram por esta integração.}}",
+        "last": "A última foi em {date}.",
+        "other": "{count, plural, one {Outra candidatura tem origem {source}, mas chegou por outro link.} other {Outras # candidaturas têm origem {source}, mas chegaram por outros links.}}",
+        "view": "Ver candidatos com origem {source}",
+        "card": "{count, plural, one {# candidatura} other {# candidaturas}} nos últimos {days} dias"
+      },
       "howTitle": "Como funciona",
       "notes": {
         "linkedin": "O LinkedIn só lê feeds de empresas e parceiros que ele aprova. Se a sua empresa tem LinkedIn Recruiter ou Job Slots, peça ao gerente da conta para configurar o feed. Se não tem, escreva para LL-BD@linkedin.com com a média de vagas abertas, os países e o endereço do feed. Os anúncios básicos são gratuitos, mas o LinkedIn pode não mostrar todos sem promoção.",
@@ -14195,6 +14206,14 @@
         "email": "E-mail",
         "event": "Evento",
         "pandape_import": "Importação do Pandapé"
+      },
+      "applicationArrival": {
+        "site_apply": "Integração (candidatura no site)",
+        "job_feed": "Integração (feed de vagas)",
+        "job_post": "Integração (publicação manual)",
+        "google_jobs": "Integração (Google for Jobs)",
+        "tagged_link": "Outro link rastreado",
+        "referrer": "Link sem rastreio no site"
       }
     },
     "permissions": {

@@ -27,6 +27,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { JOB_BOARD_IDS } from "@/features/job-boards/catalog";
+import { jobBoardLogo } from "@/features/job-boards/JobBoardLogo";
 import { hostOf, knownSourceKey } from "@/lib/application-attribution";
 import { cn } from "@/lib/utils";
 
@@ -119,6 +121,8 @@ function simpleMark({ fill, d }: { fill: string; d: string }) {
 }
 
 const BRAND_MAP: Record<string, (p: LogoProps) => React.ReactElement> = {
+  // The job sites of the integrations page; the inline marks below win.
+  ...Object.fromEntries(JOB_BOARD_IDS.map((id) => [id, jobBoardLogo(id)])),
   linkedin: LinkedInLogo,
   indeed: IndeedLogo,
   glassdoor: GlassdoorLogo,

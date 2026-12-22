@@ -228,7 +228,7 @@ export function PortalLoginForm({ methods }: { methods: PortalLoginMethods }) {
     const get = formValues(e);
     const address = get("email").trim();
     run("other", async () => {
-      const r = await requestPortalSignupAction({ email: address });
+      const r = await requestPortalSignupAction({ email: address, next });
       if (!r.ok) return setError(r.error);
       setSentTo(address);
       setView("signup-sent");

@@ -100,6 +100,26 @@ describe("career page SEO", () => {
     expect(posting.identifier).toEqual({ "@type": "PropertyValue", name: "Syntrix", value: "job-1" });
   });
 
+  it("names the countries a remote job accepts applicants from", () => {
+    const posting = (overrides: Partial<Job>) =>
+      jobPostingJsonLd(branding(), { ...job, workplaceType: "remote", ...overrides }, "https://careers.example.test/jobs/platform-engineer");
+
+    const listed = posting({ remoteEligibleCountries: ["BR", "pt"] });
+    expect(listed.jobLocationType).toBe("TELECOMMUTE");
+    expect(listed.applicantLocationRequirements).toEqual([
+      { "@type": "Country", name: "Brazil" },
+      { "@type": "Country", name: "Portugal" },
+    ]);
+    expect(listed.jobLocation).toBeUndefined();
+
+    // Open to anywhere: Google still needs one country, so the job's own is named.
+    expect(posting({ remoteEligibleCountries: [], jobLocationCountry: "BR" }).applicantLocationRequirements).toEqual([
+      { "@type": "Country", name: "Brazil" },
+    ]);
+    // Values that are not country codes are left out instead of breaking the page.
+    expect(posting({ remoteEligibleCountries: ["Brazil", 7], jobLocationCountry: null })).not.toHaveProperty("applicantLocationRequirements");
+  });
+
   it("escapes script terminators in JSON-LD", () => {
     const serialized = serializeJsonLd({ description: "</script><script>alert(1)" });
 

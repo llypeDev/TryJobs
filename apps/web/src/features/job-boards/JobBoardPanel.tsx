@@ -31,6 +31,8 @@ import {
 } from "./catalog";
 import type { JobBoardPanelData } from "./data";
 import { jobBoardLogo } from "./JobBoardLogo";
+import type { ReceivedApplications } from "./received";
+import { ReceivedApplicationsCard } from "./ReceivedApplicationsCard";
 
 const STATUS_TONE: Record<JobBoardStatus, StatusPillTone> = {
   off: "neutral",
@@ -52,10 +54,13 @@ const STEPS = { feed: 4, manual: 3, automatic: 2 } as const;
 export function JobBoardPanel({
   boardId,
   data,
+  received,
   canEdit,
 }: {
   boardId: JobBoardId;
   data: JobBoardPanelData;
+  /** Null when this person may not see candidates. */
+  received: ReceivedApplications | null;
   canEdit: boolean;
 }) {
   const board = getJobBoard(boardId)!;
@@ -121,6 +126,10 @@ export function JobBoardPanel({
           ) : null
         }
       />
+
+      {received && (status !== "off" || received.integration + received.other > 0) ? (
+        <ReceivedApplicationsCard received={received} source={board.id} />
+      ) : null}
 
       <Card className="gap-4 p-6">
         <div className="space-y-1">

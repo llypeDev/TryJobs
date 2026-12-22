@@ -44,6 +44,7 @@ import {
   type ApplicationChoiceRow,
 } from "@/features/candidates/ApplicationChoiceDialog";
 import { toSafeCsv } from "@/lib/csv";
+import { ApplicationSource } from "@/features/candidates/ApplicationSource";
 import { candidateHref, directoryOrigin } from "@/features/candidates/origin";
 import { BulkEmailDrawer } from "@/features/candidates/BulkEmailDrawer";
 import {
@@ -93,6 +94,7 @@ import {
   HireWithoutOfferDialog,
   type HireWithoutOfferTarget,
 } from "@/features/applications/HireWithoutOfferDialog";
+import { useEnumLabels } from "@/lib/enum-labels";
 import { cn } from "@/lib/utils";
 
 export type CandidateRow = {
@@ -329,9 +331,14 @@ export function CandidatesTable({
   );
   const roles = useMemo(() => filterOptions?.roles ?? uniqueSorted(rows.map((r) => r.role)), [filterOptions?.roles, rows]);
   const stages = useMemo(() => filterOptions?.stages ?? uniqueSorted(rows.map((r) => r.stage)), [filterOptions?.stages, rows]);
+  const labels = useEnumLabels();
+  /** Stored source → its name, in the order of the names. */
   const sources = useMemo(
-    () => filterOptions?.sources ?? uniqueSorted(rows.map((r) => r.source)),
-    [filterOptions?.sources, rows],
+    () =>
+      (filterOptions?.sources ?? uniqueSorted(rows.map((r) => r.source)))
+        .map((value) => [value, labels.applicationSource(value)] as const)
+        .sort((a, b) => a[1].localeCompare(b[1])),
+    [filterOptions?.sources, labels, rows],
   );
   const tagOptions = useMemo(
     () => filterOptions?.tags ?? uniqueSorted(rows.flatMap((r) => r.tags)),
@@ -751,7 +758,8 @@ export function CandidatesTable({
               label={t("source")}
               value={source}
               onChange={(value) => { setSource(value); navigateWithFilter("source", value); }}
-              options={sources}
+              options={sources.map(([key]) => key)}
+              labelMap={Object.fromEntries(sources)}
             />
           ) : null}
           {tagOptions.length > 0 ? (
@@ -853,6 +861,7 @@ export function CandidatesTable({
                   <th scope="col" className={dirTh}>{t("candidate")}</th>
                   <th scope="col" className={cn(dirTh, "hidden md:table-cell")}>{t("department")}</th>
                   <th scope="col" className={cn(dirTh, "hidden md:table-cell")}>{t("stage")}</th>
+                  <th scope="col" className={cn(dirTh, "hidden xl:table-cell")}>{t("source")}</th>
                   <th scope="col" className={cn(dirTh, "hidden xl:table-cell")}>{tOwner("ownerColumn")}</th>
                   <th scope="col" className={cn(dirTh, "hidden lg:table-cell")}>{t("applied")}</th>
                   <th scope="col" className={dirTh}>{t("status")}</th>
@@ -960,6 +969,14 @@ export function CandidatesTable({
                             {tOwnership("overSla")}
                           </p>
                         ) : null}
+                      </td>
+
+                      <td className={cn(dirTd, "hidden max-w-44 text-[13px] text-near-ink xl:table-cell")}>
+                        {row.source ? (
+                          <ApplicationSource source={row.source} />
+                        ) : (
+                          <span className="text-quiet-mist">{t("none")}</span>
+                        )}
                       </td>
 
                       <td className={cn(dirTd, "hidden text-[13px] text-near-ink xl:table-cell")}>

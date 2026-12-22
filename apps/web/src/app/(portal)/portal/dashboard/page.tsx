@@ -15,6 +15,7 @@ import {
 import { listDocumentRequestsForPortal } from "@/features/documents/requests-data";
 import { BriefcaseIcon, GlobeIcon, ArrowUpRightIcon, CaretRightIcon } from "@/components/ui/icons/phosphor";
 import { PortalEmptyState } from "@/features/portal/PortalEmptyState";
+import { PortalLink } from "@/features/portal/PortalLink";
 import { PortalProfileCompletionCard } from "@/features/portal/PortalProfileCompletionCard";
 import { getPortalProfileCompletion } from "@/features/portal/profile-completion";
 import { listPortalApplications } from "@/features/portal/applications-data";
@@ -222,10 +223,10 @@ export default async function PortalDashboardPage() {
                 <p className="mt-3 line-clamp-4 text-[13.5px] leading-5 text-soft-ink">{settings.description}</p>
               ) : null}
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[13px] font-medium">
-                <Link href={"/portal/jobs" as Route} className="inline-flex items-center gap-1 text-near-ink hover:underline underline-offset-2">
+                <PortalLink href="/portal/jobs" className="inline-flex items-center gap-1 text-near-ink hover:underline underline-offset-2">
                   {t("openRoles")}
                   <CaretRightIcon className="size-3.5" />
-                </Link>
+                </PortalLink>
                 {settings?.websiteUrl ? (
                   <a
                     href={settings.websiteUrl}

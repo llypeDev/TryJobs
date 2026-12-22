@@ -111,7 +111,16 @@ export type SignupPanelView = {
  * the single-use token is spent when the candidate submits the form, so mail
  * scanners and link previews cannot burn it.
  */
-export function SignupPanel({ token, view }: { token: string; view: SignupPanelView }) {
+export function SignupPanel({
+  token,
+  next,
+  view,
+}: {
+  token: string;
+  /** Portal page to open once the account exists; the server checks it. */
+  next?: string;
+  view: SignupPanelView;
+}) {
   const router = useRouter();
   const t = useTranslations("features.portal.PortalCodeForms");
   // Signing in refreshes this page, and by then the link is spent: fresh props
@@ -137,6 +146,7 @@ export function SignupPanel({ token, view }: { token: string; view: SignupPanelV
         password,
         firstName: value("firstName"),
         lastName: value("lastName"),
+        next,
       });
       if (!r.ok) return setError(r.error);
       const redirectTo = r.redirectTo ?? "/portal/dashboard";

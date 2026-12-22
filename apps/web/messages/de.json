@@ -2311,6 +2311,8 @@
       "stage": "Phase",
       "rejection": "Absage",
       "source": "Quelle",
+      "arrival": "Eingegangen über",
+      "campaign": "Kampagne",
       "applied": "Beworben am",
       "applications": "Bewerbungen",
       "tags": "Tags",
@@ -11805,6 +11807,15 @@
       "on": "Ein",
       "off": "Aus",
       "enableSwitchLabel": "{name} ein- oder ausschalten",
+      "received": {
+        "title": "Eingegangene Bewerbungen",
+        "window": "Letzte {days} Tage",
+        "integration": "{count, plural, =0 {Über diese Integration ist keine Bewerbung eingegangen.} one {# Bewerbung ist über diese Integration eingegangen.} other {# Bewerbungen sind über diese Integration eingegangen.}}",
+        "last": "Die letzte kam am {date}.",
+        "other": "{count, plural, one {# weitere Bewerbung hat {source} als Quelle, kam aber über einen anderen Link.} other {# weitere Bewerbungen haben {source} als Quelle, kamen aber über andere Links.}}",
+        "view": "Kandidaten mit der Quelle {source} ansehen",
+        "card": "{count, plural, one {# Bewerbung} other {# Bewerbungen}} in den letzten {days} Tagen"
+      },
       "howTitle": "So funktioniert es",
       "notes": {
         "linkedin": "LinkedIn liest nur Feeds von Unternehmen und Partnern, die es freigibt. Mit LinkedIn Recruiter oder Job Slots richtet die Kundenbetreuung den Feed ein. Ohne Vertrag genügt eine E-Mail an LL-BD@linkedin.com mit der durchschnittlichen Zahl offener Stellen, den Ländern und der Feed-Adresse. Einfache Anzeigen sind kostenlos, aber LinkedIn zeigt ohne Bewerbung eventuell nicht alle an.",
@@ -14195,6 +14206,14 @@
         "email": "E-Mail",
         "event": "Veranstaltung",
         "pandape_import": "Pandapé-Import"
+      },
+      "applicationArrival": {
+        "site_apply": "Integration (Bewerbung auf der Jobbörse)",
+        "job_feed": "Integration (Job-Feed)",
+        "job_post": "Integration (manuell veröffentlicht)",
+        "google_jobs": "Integration (Google for Jobs)",
+        "tagged_link": "Anderer Tracking-Link",
+        "referrer": "Link auf der Website ohne Tracking"
       }
     },
     "permissions": {

@@ -58,6 +58,7 @@ import { GET as questionsRoute } from "@/app/api/job-boards/[board]/apply/[works
 import { POST as applyRoute } from "@/app/api/job-boards/[board]/apply/[workspaceSlug]/route";
 import { buildJobFeed } from "@/features/job-feeds/build";
 import { loadJobFeed } from "@/features/job-feeds/data";
+import { readApplicationOrigin } from "@/lib/application-attribution";
 
 import { saveJobBoardApplyAction, saveJobBoardSettingsAction } from "../actions";
 import { getJobBoard } from "../catalog";
@@ -226,6 +227,7 @@ describe.skipIf(!runPipelineIntegration)("applications made on a job site (datab
     expect(rows).toHaveLength(1);
     const { application, candidate } = rows[0]!;
     expect(application).toMatchObject({ source: "indeed", status: "active", coverLetter: "I would like to apply." });
+    expect(readApplicationOrigin(application.snapshot).arrival).toBe("site_apply");
     expect(candidate).toMatchObject({ firstName: "Ada", lastName: "Lovelace", email: email("ada"), phone: "5551234567" });
 
     const answers = await db.select().from(applicationAnswers).where(eq(applicationAnswers.applicationId, application.id));
@@ -330,6 +332,7 @@ describe.skipIf(!runPipelineIntegration)("applications made on a job site (datab
     const rows = await stored(jobId);
     expect(rows).toHaveLength(1);
     expect(rows[0]!.application.source).toBe("talentcom");
+    expect(readApplicationOrigin(rows[0]!.application.snapshot).arrival).toBe("site_apply");
     expect(rows[0]!.candidate).toMatchObject({ firstName: "Richard", lastName: "Roe" });
     const answers = await db.select().from(applicationAnswers).where(eq(applicationAnswers.applicationId, rows[0]!.application.id));
     expect(answers.map((answer) => answer.answer)).toEqual(["Morning"]);
