@@ -120,6 +120,8 @@ export const NOINDEX_PATH_PREFIXES = [
   "/oauth",
   "/portal",
   "/sign",
+  // Static site with the product's visual guide, for the people who build it.
+  "/design-system",
 ] as const;
 
 export const NOINDEX_HEADER = "noindex, nofollow";

@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "dist/**",
+    // Built by apps/design-system.
+    "public/design-system/**",
   ]),
 ]);
 

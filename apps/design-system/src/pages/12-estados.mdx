@@ -1,0 +1,33 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { DoDont } from "../blocks";
+
+<Meta title="Padrões/Estados" />
+
+# Estados
+
+Uma tela só está pronta quando todos os estados abaixo existem.
+
+| Estado | O que mostrar |
+| --- | --- |
+| Vazio | O que vai aparecer ali e o que fazer para começar, com um botão |
+| Sem resultado | Que os filtros esconderam tudo e um botão para limpá-los |
+| Carregando | Esqueleto com a forma do conteúdo, e não uma tela em branco |
+| Salvando | Indicador dentro do botão, que fica desativado |
+| Salvo | Aviso escuro no rodapé, por poucos segundos |
+| Erro em um campo | Mensagem embaixo do campo, em vermelho, com a borda na mesma cor |
+| Erro na página | Bloco de aviso no topo do conteúdo, com o que fazer |
+| Sem permissão | O que falta e quem pode liberar |
+
+## Mensagens
+
+Diga o que aconteceu e o próximo passo, em uma ou duas frases, sem culpar a pessoa e sem código técnico.
+
+<DoDont certo="“Não foi possível salvar a vaga. Confira a conexão e tente de novo.”" errado="“Erro 500: falha na requisição.”" />
+
+## Confirmação
+
+Peça confirmação quando a ação apaga, envia algo a alguém ou não tem volta. O título é uma pergunta com o nome do item, o texto conta a consequência e o botão repete o verbo.
+
+<DoDont certo="“Excluir a vaga Analista de dados?”, com o botão “Excluir vaga”." errado="“Tem certeza?”, com os botões “Sim” e “Não”." />
+
+Veja em [Confirmação](?path=/docs/componentes-janelas-e-menus-confirmação--guia).

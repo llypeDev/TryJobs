@@ -6,6 +6,7 @@ FROM node:22-alpine AS build
 WORKDIR /src
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY apps/design-system/package.json apps/design-system/package.json
 COPY apps/docs/package.json apps/docs/package.json
 COPY apps/marketing/package.json apps/marketing/package.json
 COPY apps/web/package.json apps/web/package.json
@@ -20,6 +21,9 @@ COPY packages/validators/package.json packages/validators/package.json
 COPY tooling/tryjobs/package.json tooling/tryjobs/package.json
 RUN pnpm install --frozen-lockfile
 COPY . .
+# Goes to apps/web/public/design-system. Before the web build, which looks for it
+# to decide where /design-system leads, and apart from it to keep memory low.
+RUN pnpm --filter @tryjobs/design-system build:site
 # Release Webpack's heap before Next starts type checking on Linux builders.
 # Runners that cannot start a worker can opt out with --build-arg.
 ARG TRYJOBS_DISABLE_WEBPACK_BUILD_WORKER=0

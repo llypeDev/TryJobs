@@ -1,0 +1,65 @@
+{
+  "text": {
+    "$type": "dimension",
+    "hero": {
+      "$value": "32px",
+      "$description": "Número ou título de destaque, peso 600"
+    },
+    "page": {
+      "$value": "28px",
+      "$description": "Título da página, peso 600"
+    },
+    "heading": {
+      "$value": "18px",
+      "$description": "Título de janela e painel lateral, peso 600"
+    },
+    "title": {
+      "$value": "15px",
+      "$description": "Título de cartão, peso 600"
+    },
+    "body": {
+      "$value": "14px",
+      "$description": "Texto, botão, campo e célula, peso 400 ou 500"
+    },
+    "small": {
+      "$value": "13px",
+      "$description": "Rótulo de campo, filtro e linha de apoio, peso 500"
+    },
+    "caption": {
+      "$value": "12px",
+      "$description": "Cabeçalho de tabela e etiqueta, peso 500"
+    },
+    "micro": {
+      "$value": "11px",
+      "$description": "Contador, peso 500"
+    }
+  },
+  "leading": {
+    "$type": "dimension",
+    "$description": "Altura de linha de cada tamanho de texto",
+    "hero": {
+      "$value": "38px"
+    },
+    "page": {
+      "$value": "36px"
+    },
+    "heading": {
+      "$value": "24px"
+    },
+    "title": {
+      "$value": "20px"
+    },
+    "body": {
+      "$value": "20px"
+    },
+    "small": {
+      "$value": "18px"
+    },
+    "caption": {
+      "$value": "16px"
+    },
+    "micro": {
+      "$value": "14px"
+    }
+  }
+}

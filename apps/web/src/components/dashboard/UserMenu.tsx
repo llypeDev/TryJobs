@@ -14,6 +14,7 @@ import {
   MessageSquare,
   Moon,
   Sun,
+  SwatchBook,
   UserPlus,
   UserRound,
 } from "lucide-react";
@@ -39,6 +40,7 @@ import { restoreSetupChecklistAction } from "@/features/onboarding/checklist-act
 const REPO_URL = "https://github.com/llypeDev/TryJobs";
 const ISSUES_URL = `${REPO_URL}/issues`;
 const DOCS_URL = "/documentacao";
+const DESIGN_SYSTEM_URL = "/design-system";
 
 type UserMenuProps = {
   user: { name: string; email: string; image: string | null; username: string | null };
@@ -308,6 +310,13 @@ export function UserMenu({
                 <a href={DOCS_URL} target="_blank" rel="noreferrer">
                   <BookOpen className="size-4 text-muted-foreground" />
                   <span className="flex-1">{t("documentation")}</span>
+                  <ExternalLink className="size-3 text-muted-foreground/60" />
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className={itemClass}>
+                <a href={DESIGN_SYSTEM_URL} target="_blank" rel="noreferrer">
+                  <SwatchBook className="size-4 text-muted-foreground" />
+                  <span className="flex-1">{t("designSystem")}</span>
                   <ExternalLink className="size-3 text-muted-foreground/60" />
                 </a>
               </DropdownMenuItem>

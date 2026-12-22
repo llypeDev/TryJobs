@@ -59,7 +59,8 @@ const SKIPPED_DIRECTORIES = new Set([
   "node_modules", ".next", ".open-next", ".wrangler", ".turbo", ".git", "dist", "build", "coverage",
   "test", "tests", "__tests__", "e2e", "test-support",
 ]);
-const SKIPPED_PATHS = new Set(["apps/docs", "docs"]);
+// The design system site is build output (apps/design-system).
+const SKIPPED_PATHS = new Set(["apps/docs", "apps/web/public/design-system", "docs"]);
 const SOURCE_FILE = /\.(?:[cm]?[jt]s|tsx)$/;
 const TEST_FILE = /\.(?:test|spec)\.|\.d\.ts$|\.integration\./;
 

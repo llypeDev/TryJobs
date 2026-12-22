@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 // The product version is the monorepo root package.json version (bumped on
@@ -44,6 +44,11 @@ const contentSecurityPolicyReportOnly = [
   "base-uri 'self'",
   "frame-ancestors 'self'",
 ].join("; ");
+// The design system site is a static build of apps/design-system. A checkout
+// that never built it forwards to the manual instead of answering 404.
+const designSystemUrl = existsSync(path.join(process.cwd(), "public/design-system/index.html"))
+  ? "/design-system/index.html"
+  : "https://docs.tryjobs.dev/developers/design-system";
 const workersBuild = process.env.TRYJOBS_WORKERS_BUILD === "1";
 
 const nextConfig: NextConfig = {
@@ -133,6 +138,11 @@ const nextConfig: NextConfig = {
       {
         source: "/documentacao",
         destination: "https://docs.tryjobs.dev",
+        permanent: false,
+      },
+      {
+        source: "/design-system",
+        destination: designSystemUrl,
         permanent: false,
       },
     ];

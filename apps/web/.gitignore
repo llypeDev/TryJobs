@@ -43,3 +43,6 @@ next-env.d.ts
 # Playwright output
 test-results/
 playwright-report/
+
+# Built by apps/design-system
+/public/design-system/

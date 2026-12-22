@@ -1,0 +1,51 @@
+{
+  "color": {
+    "$type": "color",
+    "surface": {
+      "$description": "Superfícies e linhas",
+      "warm-paper": { "$value": "#f5f5f4", "$description": "Fundo da aplicação" },
+      "pure-snow": { "$value": "#ffffff", "$description": "Cartão, menu, janela e campo" },
+      "card-inset": { "$value": "#f6f6f4", "$description": "Bloco dentro de cartão e cabeçalho de tabela" },
+      "row-wash": { "$value": "#f0f0ee", "$description": "Linha com o mouse em cima" },
+      "soft-kraft": { "$value": "#efefed", "$description": "Contador discreto e esqueleto de carregamento" },
+      "hairline-c": { "$value": "#ececea", "$description": "Divisória quase invisível" },
+      "mist-border": { "$value": "#e4e4e1", "$description": "Borda de campo e de botão com contorno" }
+    },
+    "ink": {
+      "$description": "Texto e ação",
+      "near-ink": { "$value": "#171717", "$description": "Texto principal e fundo do botão principal" },
+      "near-ink-hover": { "$value": "#2e2e2e", "$description": "Botão principal com o mouse em cima" },
+      "primary-foreground": { "$value": "#ffffff", "$description": "Texto sobre o botão principal" },
+      "soft-ink": { "$value": "#6a6a67", "$description": "Texto secundário, rótulo e ícone de apoio" },
+      "faint-ink": { "$value": "#767672", "$description": "Título de grupo em menu, só sobre branco" },
+      "quiet-mist": { "$value": "#9a9a96", "$description": "Texto de exemplo em campo e valor vazio" }
+    },
+    "signal": {
+      "$description": "Sinal verde-limão",
+      "chartreuse-signal": { "$value": "#b8f04a", "$description": "Contador de pendências, item ativo no menu Mais e IA" },
+      "chartreuse-ink": { "$value": "#23300a", "$description": "Texto sobre o verde-limão" },
+      "lime-wash": { "$value": "#f1fbdd", "$description": "Linha selecionada em tabela e aviso de sucesso" },
+      "lime-glow": { "$value": "#e4f6bf", "$description": "Início do degradê atrás do cabeçalho" },
+      "sage-wash": { "$value": "#eef9d6", "$description": "Etiqueta de sucesso e opção escolhida" },
+      "sage-ink-c": { "$value": "#3f5a0c", "$description": "Texto sobre sage-wash" }
+    },
+    "status": {
+      "$description": "Status",
+      "success-olive": { "$value": "#4d7c0f", "$description": "Sucesso: aberta, contratado, conectado" },
+      "warning-clay": { "$value": "#b45309", "$description": "Atenção: exige ação, parcial" },
+      "warning-ink": { "$value": "#9a4a08", "$description": "Texto de atenção sobre fundo tingido" },
+      "danger-rust": { "$value": "#d6453a", "$description": "Erro e botão destrutivo" },
+      "danger-ink": { "$value": "#b4322a", "$description": "Texto de erro sobre fundo tingido" },
+      "status-quiet": { "$value": "#e8eef2", "$description": "Fundo da etiqueta neutra" },
+      "status-quiet-ink": { "$value": "#5b6b76", "$description": "Neutro e informação: rascunho, pendente" }
+    },
+    "chart": {
+      "$description": "Gráficos",
+      "chart-1": { "$value": "{color.ink.near-ink}", "$description": "Primeira série" },
+      "chart-2": { "$value": "#8fcf2a", "$description": "Segunda série" },
+      "chart-3": { "$value": "{color.status.status-quiet-ink}", "$description": "Terceira série" },
+      "chart-4": { "$value": "{color.status.warning-clay}", "$description": "Quarta série" },
+      "chart-5": { "$value": "{color.status.danger-rust}", "$description": "Quinta série" }
+    }
+  }
+}

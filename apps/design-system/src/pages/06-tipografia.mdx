@@ -1,0 +1,28 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { DoDont, TypeTable } from "../blocks";
+
+<Meta title="Fundamentos/Tipografia" />
+
+# Tipografia
+
+A única família é a **Instrument Sans**, variável, de 400 a 700. Ela é servida pelo próprio sistema, sem chamada externa.
+
+## Escala
+
+<TypeTable />
+
+## Peso e espaçamento
+
+- **400** para texto corrido e célula de tabela.
+- **500** para botão, rótulo, nome em lista e valor em destaque.
+- **600** para título.
+- Títulos de 28 px ou mais usam espaçamento entre letras de `-0.03em`.
+
+## Regras
+
+- A tela tem um `h1`, com `text-page`.
+- Números que se comparam usam `tabular-nums`, para as colunas alinharem.
+- Só a primeira palavra do título leva maiúscula: “Banco de talentos”.
+- Texto corrido tem no máximo 70 caracteres por linha.
+
+<DoDont certo="Título em 15 px, peso 600, e linha de apoio em 13 px cinza." errado="Título em maiúsculas, com cor de destaque ou em outra fonte." />

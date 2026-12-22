@@ -1,0 +1,67 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Downloads } from "../blocks";
+
+<Meta title="Comece aqui/Usar em outro sistema" />
+
+# Usar em outro sistema
+
+Quatro passos bastam para um sistema novo começar com o visual do TryJobs. Os três primeiros valem para qualquer tecnologia.
+
+## 1. Baixe os arquivos
+
+<Downloads />
+
+## 2. Carregue os tokens
+
+Copie `tryjobs.css` para o projeto e a fonte para a pasta pública `/fonts`. Importe o CSS antes dos seus estilos:
+
+```css
+@import "./tryjobs.css";
+
+.cartao {
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--pure-snow);
+  box-shadow: var(--shadow-card);
+}
+```
+
+O arquivo já define o fundo da página, a fonte e o título. Se a fonte ficar em outro endereço, ajuste o caminho no `@font-face`.
+
+Com Tailwind 4, importe também o arquivo de classes:
+
+```css
+@import "tailwindcss";
+@import "./tryjobs.css";
+@import "./tryjobs.tailwind.css";
+```
+
+Assim funcionam classes como `bg-pure-snow`, `text-soft-ink`, `rounded-card` e `text-page`.
+
+## 3. Ligue o tema escuro
+
+Coloque a classe `dark` no elemento `html`. Todas as cores trocam sozinhas, desde que a tela use os tokens e não valores fixos.
+
+```html
+<html lang="pt-BR" class="dark">
+```
+
+## 4. Traga os componentes
+
+Em React com Tailwind, copie de `apps/web/src/components/ui` os componentes que precisar. A licença do TryJobs (MIT-0) permite copiar e alterar sem citar a origem. Eles usam Radix, `class-variance-authority` e Lucide. Alguns também leem textos do `next-intl`: nesses, troque a chamada por texto fixo se o seu sistema não tiver tradução.
+
+Em outra tecnologia, siga as medidas de cada página de **Componentes** e monte com os tokens.
+
+## Com uma IA
+
+Coloque `design-system.md` na raiz do outro projeto e acrescente esta linha ao arquivo de instruções da IA (`AGENTS.md`, `CLAUDE.md` ou equivalente):
+
+```text
+Toda tela segue o design-system.md. Use só os tokens listados nele e rode a conferência do final antes de entregar.
+```
+
+## O que muda de um sistema para outro
+
+- **Fica igual:** tokens, tipografia, medidas, componentes e regras de uso das cores.
+- **Troque:** logotipo, nome do produto e itens de menu.
+- **Decida uma vez:** se o verde-limão continua como sinal. Para usar outra cor de marca, troque os seis tokens do grupo **Sinal** nos dois temas e confira o contraste.

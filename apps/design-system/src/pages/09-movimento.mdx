@@ -1,0 +1,31 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { TokenTable } from "../blocks";
+
+<Meta title="Fundamentos/Movimento" />
+
+# Movimento
+
+As animações são curtas e mostram de onde uma coisa veio e para onde foi.
+
+## Durações
+
+<TokenTable category="motion" />
+
+## Curvas
+
+<TokenTable category="ease" />
+
+## Em cada peça
+
+| Peça | Entrada | Saída | Efeito |
+| --- | --- | --- | --- |
+| Menu e dica | 150 ms | 100 ms | Aparece crescendo do ponto de origem |
+| Janela | 180 ms | 140 ms | Aparece indo de 97% a 100% do tamanho |
+| Painel lateral | 220 ms | 160 ms | Desliza da borda direita |
+| Cartões da página | 220 ms | Sem saída | Entram em sequência, 40 ms entre eles, até 200 ms |
+
+## Regras
+
+- Anime só `opacity` e `transform`; o resto trava em computador lento.
+- A saída é mais rápida que a entrada.
+- Com `prefers-reduced-motion`, tudo aparece de uma vez. Só o indicador de carregamento continua girando.

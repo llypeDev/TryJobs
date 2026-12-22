@@ -1,0 +1,60 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { DoDont } from "../blocks";
+
+<Meta title="Padrões/Estrutura de tela" />
+
+# Estrutura de tela
+
+Toda tela tem o mesmo esqueleto: cabeçalho do sistema, menu da seção quando existe, título com ações e conteúdo em cartões.
+
+## Cabeçalho do sistema
+
+- Faixa com leve degradê de `lime-glow` até o fundo da tela.
+- À esquerda, a marca; no centro, o menu em pílulas, com a ativa em branco; à direita, busca, avisos e conta.
+- Abaixo de 1280 px, o menu vira um painel.
+
+## Título da página
+
+- `h1` à esquerda, em 28 px, com uma linha de apoio opcional.
+- Ações à direita: a principal preenchida e até duas com contorno. As outras ficam no menu de três pontos.
+- Em página de detalhe, um link de voltar fica acima do título.
+
+Veja em [Título da página](?path=/docs/componentes-navegação-título-da-página--guia).
+
+## Lista
+
+1. Um cartão só, com a barra de filtros, a linha de total e a tabela.
+2. A busca é o primeiro filtro, e os filtros ativos ganham borda preta.
+3. A linha inteira abre o registro. A seleção mostra a barra de ações em lote no rodapé.
+4. A primeira coluna é o nome, a última são as ações, e as do meio somem em telas estreitas.
+
+Veja em [Tabela](?path=/docs/componentes-dados-tabela--guia).
+
+## Detalhe
+
+Duas colunas: a larga com o conteúdo de trabalho e a estreita com os dados do registro. No celular, a estreita vai para baixo.
+
+## Formulário
+
+- Uma coluna, com os campos agrupados em cartões por assunto.
+- Rótulo acima do campo, dica abaixo e erro no lugar da dica.
+- Os botões ficam no fim: “Descartar” e “Salvar alterações”.
+
+## Configurações
+
+Menu lateral de 264 px, 32 px de distância e cartões com uma opção por linha: nome e explicação à esquerda, controle à direita.
+
+## Entrada
+
+Um cartão centralizado de até 460 px, título de 26 px, campos de 40 px de altura e um botão que ocupa a largura toda.
+
+## Página, painel ou janela
+
+| Use | Quando |
+| --- | --- |
+| Página | O trabalho tem várias partes ou precisa de endereço próprio |
+| Painel lateral | A pessoa precisa ver a lista enquanto edita um item |
+| Janela | A decisão é curta e interrompe o fluxo |
+| Menu | São ações rápidas sobre um item |
+
+<DoDont certo="Janela com uma pergunta e dois botões." errado="Janela que abre outra janela, ou formulário longo dentro de uma janela." />

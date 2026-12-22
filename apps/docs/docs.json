@@ -104,7 +104,8 @@
           "developers/mcp",
           "developers/webhooks",
           "developers/realtime",
-          "developers/automations"
+          "developers/automations",
+          "developers/design-system"
         ]
       },
       {

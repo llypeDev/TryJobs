@@ -1,0 +1,22 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "sm": { "$value": "8px", "$description": "Item de menu e dica" },
+    "btn": { "$value": "10px", "$description": "Botão, campo e quadro de ícone" },
+    "inner": { "$value": "12px", "$description": "Bloco dentro de cartão, menu e aviso" },
+    "card": { "$value": "16px", "$description": "Cartão, janela e painel lateral" }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "card": { "$value": "0 0 0 1px rgba(23, 23, 23, 0.04)", "$description": "Contorno de 1 px do cartão, sem projeção" },
+    "float": { "$value": "0 8px 30px rgba(23, 23, 23, 0.06)", "$description": "Menu, janela, dica e aviso flutuante" }
+  },
+  "page": {
+    "$type": "dimension",
+    "max": { "$value": "1600px", "$description": "Largura máxima do conteúdo" }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "header": { "$value": "64px", "$description": "Altura do cabeçalho no desktop" }
+  }
+}

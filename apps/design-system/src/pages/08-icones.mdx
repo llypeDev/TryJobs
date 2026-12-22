@@ -1,0 +1,25 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { DoDont } from "../blocks";
+
+<Meta title="Fundamentos/Ícones" />
+
+# Ícones
+
+Os ícones são da biblioteca aberta [Lucide](https://lucide.dev/icons/), em traço, com espessura de 1,8.
+
+| Onde | Tamanho |
+| --- | --- |
+| Botão, menu e campo | 16 px |
+| Cabeçalho do sistema | 18 px |
+| Junto de texto pequeno | 14 px |
+| Quadro de ícone do cartão | 16 px em um quadro de 32 px |
+
+## Regras
+
+- O ícone tem a cor do texto ao lado dele, ou `soft-ink` quando é apoio.
+- Cada cartão tem um ícone, no quadro antes do título.
+- Um botão só de ícone tem `aria-label` e dica com o mesmo texto.
+- Um ícone decorativo leva `aria-hidden`.
+- O mesmo ícone tem o mesmo sentido em todo o sistema.
+
+<DoDont certo="Lixeira com o texto “Excluir” ao lado, ou com nome acessível e dica." errado="Emoji, ícone colorido ou duas bibliotecas de ícones na mesma tela." />

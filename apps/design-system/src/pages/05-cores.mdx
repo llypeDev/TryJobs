@@ -1,0 +1,40 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { ColorTable, DoDont } from "../blocks";
+
+<Meta title="Fundamentos/Cores" />
+
+# Cores
+
+Cada cor tem um nome que diz o papel dela e um valor para cada tema. Clique no nome para copiar a variável.
+
+## Superfícies e linhas
+
+A tela é cinza quente e os cartões são brancos. Um bloco dentro do cartão usa `card-inset`, e não outro cartão.
+
+<ColorTable group="surface" />
+
+## Texto e ação
+
+<ColorTable group="ink" />
+
+`quiet-mist` tem contraste de 2,82 sobre branco: serve para texto de exemplo e valor vazio, nunca para informação que a pessoa precisa ler. `faint-ink` passa sobre branco (4,57), mas não sobre o fundo da tela (4,18).
+
+## Sinal
+
+<ColorTable group="signal" />
+
+O verde-limão tem contraste de 1,35 sobre branco, então nunca é cor de texto nem de ícone isolado em superfície clara. Texto sobre ele usa `chartreuse-ink`.
+
+<DoDont certo="Fundo verde-limão com texto chartreuse-ink." errado="Texto ou ícone verde-limão sobre cartão branco." />
+
+## Situação
+
+<ColorTable group="status" />
+
+As etiquetas usam a cor a 10% como fundo. Para texto corrido sobre esse fundo, prefira `warning-ink` e `danger-ink`, que passam de 4,5.
+
+## Gráficos
+
+Use as séries nesta ordem. Com uma série só, use a primeira. Escreva o nome da série perto da linha ou da barra, para que a cor não seja a única pista.
+
+<ColorTable group="chart" />

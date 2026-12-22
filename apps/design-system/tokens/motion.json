@@ -1,0 +1,14 @@
+{
+  "motion": {
+    "$type": "duration",
+    "instant": { "$value": "100ms", "$description": "Menu fechando e destaque de item" },
+    "fast": { "$value": "150ms", "$description": "Botão, chave e menu abrindo" },
+    "base": { "$value": "220ms", "$description": "Painel lateral e entrada de cartões" },
+    "slow": { "$value": "350ms", "$description": "Superfícies grandes. Nada passa disso" }
+  },
+  "ease": {
+    "$type": "cubicBezier",
+    "out": { "$value": "cubic-bezier(0.16, 1, 0.3, 1)", "$description": "Tudo que entra" },
+    "in-out": { "$value": "cubic-bezier(0.65, 0, 0.35, 1)", "$description": "O que vai e volta no mesmo lugar" }
+  }
+}
