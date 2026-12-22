@@ -157,7 +157,7 @@ describe("proxy path rules", () => {
   });
 
   it("marks sign-in and private paths noindex, never the career site", () => {
-    for (const path of ["/login", "/signup", "/forgot-password", "/reset-password", "/setup", "/enter", "/invite/x", "/join/x", "/no-workspace", "/setup-2fa", "/change-password", "/oauth/consent", "/portal/login", "/sign/x"]) {
+    for (const path of ["/login", "/signup", "/forgot-password", "/reset-password", "/setup", "/enter", "/invite/x", "/join/x", "/no-workspace", "/setup-2fa", "/change-password", "/oauth/consent", "/portal/login", "/sign/x", "/design-system/index.html"]) {
       expect(isNoindexPath(path), path).toBe(true);
     }
     for (const path of ["/", "/jobs/engineer", "/apply/engineer", "/board/beta", "/legal/privacy", "/robots.txt"]) {

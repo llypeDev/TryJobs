@@ -1,0 +1,50 @@
+{
+  "color": {
+    "$type": "color",
+    "surface": {
+      "warm-paper": { "$value": "#161614" },
+      "pure-snow": { "$value": "#1d1d1b" },
+      "card-inset": { "$value": "#232321" },
+      "row-wash": { "$value": "#232321" },
+      "soft-kraft": { "$value": "#262624" },
+      "hairline-c": { "$value": "#2c2c2a" },
+      "mist-border": { "$value": "#323230" }
+    },
+    "ink": {
+      "near-ink": { "$value": "#f2f2f0" },
+      "near-ink-hover": { "$value": "#ffffff" },
+      "primary-foreground": { "$value": "#171717" },
+      "soft-ink": { "$value": "#9c9c98" },
+      "faint-ink": { "$value": "#8b8b86" },
+      "quiet-mist": { "$value": "#74746f" }
+    },
+    "signal": {
+      "chartreuse-signal": { "$value": "#b8f04a" },
+      "chartreuse-ink": { "$value": "#23300a" },
+      "lime-wash": { "$value": "#1f2812" },
+      "lime-glow": { "$value": "#1c2410" },
+      "sage-wash": { "$value": "#263114" },
+      "sage-ink-c": { "$value": "#cdef8a" }
+    },
+    "status": {
+      "success-olive": { "$value": "#84cc16" },
+      "warning-clay": { "$value": "#e8964b" },
+      "warning-ink": { "$value": "#f0a866" },
+      "danger-rust": { "$value": "#e0715a" },
+      "danger-ink": { "$value": "#f08a75" },
+      "status-quiet": { "$value": "#24303a" },
+      "status-quiet-ink": { "$value": "#a9bcc9" }
+    },
+    "chart": {
+      "chart-1": { "$value": "#d8e8a8" },
+      "chart-2": { "$value": "#8fcf2a" },
+      "chart-3": { "$value": "{color.status.status-quiet-ink}" },
+      "chart-4": { "$value": "{color.status.warning-clay}" },
+      "chart-5": { "$value": "{color.status.danger-rust}" }
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "float": { "$value": "0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04)" }
+  }
+}

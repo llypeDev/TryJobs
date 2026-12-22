@@ -1,0 +1,15 @@
+export type Token = {
+  name: string;
+  category: string;
+  group: string;
+  description: string;
+  light: string;
+  dark: string;
+};
+
+export declare const outputDir: string;
+export declare function loadTokens(): Promise<Token[]>;
+export declare function buildTokens(): Promise<Token[]>;
+export declare function toCss(tokens: Token[]): string;
+export declare function toScss(tokens: Token[]): string;
+export declare function toTailwind(tokens: Token[]): string;

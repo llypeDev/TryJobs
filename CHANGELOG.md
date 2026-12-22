@@ -16,6 +16,7 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 ### Added
 
 - **Job pages can have their own banner.** Upload it under **Settings → Company & brand → Brand & links → Job page banner** (wide, about 1920×480). It fills the top of every job page and application form on the Playful career template. Without it, job pages keep showing the career page's banner. One additive database migration (`0185`) runs automatically on start.
+- **Design System in the account menu, under Documentation.** It opens `/design-system` on your own address: the colors, type, spacing, icons and motion TryJobs uses, its components with live examples in light and dark, and rules for screens and states. It also offers the design tokens as CSS, Tailwind, SCSS and JSON files, and the whole guide as one Markdown file, to give another system the same look. The site is in Portuguese, is part of the container image, opens without signing in and shows no workspace data.
 
 ### Fixed
 

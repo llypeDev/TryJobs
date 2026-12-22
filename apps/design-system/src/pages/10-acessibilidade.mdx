@@ -1,0 +1,50 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Fundamentos/Acessibilidade" />
+
+# Acessibilidade
+
+O alvo é o nível AA das WCAG 2.2. Os pares de cor abaixo passam por teste automático a cada mudança nos tokens.
+
+## Contraste
+
+| Texto | Fundo | Claro e escuro |
+| --- | --- | --- |
+| `near-ink` | `warm-paper` | Acima de 4,5 |
+| `soft-ink` | `warm-paper`, `pure-snow` e `card-inset` | Acima de 4,5 |
+| `faint-ink` | `pure-snow` | Acima de 4,5 |
+| `primary-foreground` | `near-ink` | Acima de 4,5 |
+| `chartreuse-ink` | `chartreuse-signal` | Acima de 4,5 |
+| `success-olive` e `sage-ink-c` | `sage-wash` | Acima de 4,5 |
+| `status-quiet-ink` | `status-quiet` | Acima de 4,5 |
+
+### Pontos abaixo do alvo no tema claro
+
+Estes casos existem hoje no produto. Em um sistema novo, comece pela alternativa.
+
+| Caso | Contraste | Use |
+| --- | --- | --- |
+| Etiqueta de erro: `danger-rust` sobre o próprio tom a 10% | 3,84 | `danger-ink` (5,33) |
+| Etiqueta de atenção: `warning-clay` sobre o próprio tom a 10% | 4,39 | `warning-ink` (5,47) |
+| Texto branco no botão destrutivo | 4,40 | Fundo `danger-ink` |
+| Texto `soft-ink` no bloco de aviso de atenção ou erro | 4,36 | `near-ink` |
+| Iniciais brancas na foto sem imagem, no tom verde-água | 2,42 | Um tom mais escuro da mesma cor |
+
+O filtro da tabela também não tem nome para o leitor de tela. Em um sistema novo, dê a ele um `aria-label` com o nome do filtro.
+
+## Teclado e foco
+
+- A ordem do foco segue a ordem da leitura.
+- O foco é um anel de 3 px em volta da peça. Nunca remova o contorno sem colocar outro.
+- `Esc` fecha menu, janela e painel, e o foco volta para o botão que os abriu.
+- Uma linha de tabela clicável também tem um link de verdade no nome.
+
+## Leitor de tela
+
+- Todo campo tem `label` ligado a ele; o texto de exemplo não substitui o rótulo.
+- O erro de um campo usa `aria-invalid` e `aria-describedby`.
+- Total de resultados e avisos usam `aria-live`, para serem lidos quando mudam.
+
+## Toque
+
+No celular, a área de toque tem pelo menos 40 px, mesmo quando o desenho é menor.

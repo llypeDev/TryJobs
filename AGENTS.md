@@ -13,6 +13,7 @@ pnpm + Turborepo monorepo on Node.js 22:
 | --- | --- |
 | `apps/web` | The product: Next.js app, REST API, MCP server (`/mcp`), candidate portal, career pages |
 | `apps/docs` | Public documentation site (Mintlify), served at https://docs.tryjobs.dev |
+| `apps/design-system` | Design System site (Storybook and Style Dictionary), served by the web app at `/design-system` |
 | `packages/db` | Drizzle schema and migrations. **Read [packages/db/AGENTS.md](packages/db/AGENTS.md) before touching it.** |
 | `packages/*` | Shared auth, api, emails, storage, ui, validators, config |
 | `tooling/tryjobs` | `@tryjobs/cli`, the installer and operations CLI (published to npm) |
@@ -59,6 +60,9 @@ a check cannot run (no Docker, no database), say so; never report it as passed.
 - **Docs.** User and operator documentation lives in `apps/docs` (MDX, English).
   Do not add new Markdown guides under `docs/`. CLI examples use the global
   install (`npm install -g @tryjobs/cli`, then `tryjobs <command>`), not `npx`.
+- **Visual changes.** A new or changed value in `apps/web/src/app/globals.css`
+  goes into `apps/design-system/tokens` too, and a new shared component gets a
+  story in `apps/design-system/src/stories`. The token test enforces the first.
 - **Interface text.** User-facing strings in `apps/web` go through the message
   catalogs; add the English string and let translators handle the rest.
 - **Toolchain.** Some version ranges differ on purpose (see "Intentional

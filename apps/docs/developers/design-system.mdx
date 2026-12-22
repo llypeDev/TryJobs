@@ -1,0 +1,47 @@
+---
+title: "Design System"
+description: "Browse the colors, type, components and screen patterns TryJobs uses, and export its design tokens to give another system the same look."
+---
+
+The Design System documents how TryJobs looks: colors, type, spacing, icons,
+motion, accessibility, screen patterns, and every shared component with live
+examples in light and dark. The site itself is in Portuguese.
+
+Open it from the account menu, under **Documentation**, or go to
+`/design-system` on your TryJobs address. It opens without signing in and shows
+no workspace data.
+
+## Use the look in another system
+
+Download the files from the first page of the site:
+
+| File | Use |
+| --- | --- |
+| `design-system.md` | The whole guide in one file, for another repository or an AI assistant |
+| `tryjobs.css` | CSS variables for both themes, plus the page base |
+| `tryjobs.tailwind.css` | Tailwind 4 classes such as `bg-near-ink` and `rounded-btn` |
+| `tryjobs.scss` | SCSS variables |
+| `tokens.json` | Name, value and purpose of each token, for scripts and other tools |
+
+The page **Usar em outro sistema** walks through the setup. TryJobs is licensed
+under MIT-0, so you can also copy its React components.
+
+## Run it from source
+
+The site lives in `apps/design-system`. It uses
+[Storybook](https://storybook.js.org) for pages and components and
+[Style Dictionary](https://styledictionary.com) for tokens.
+
+```bash
+pnpm design-system:dev     # http://localhost:6006, reloads as you edit
+pnpm design-system:build   # static site, served by TryJobs at /design-system
+```
+
+The container image already includes the site. In a source checkout,
+`/design-system` leads to this page until you run the build and restart TryJobs.
+
+## Change a value
+
+1. Change the value in `apps/web/src/app/globals.css`, which the product reads.
+2. Make the same change in `apps/design-system/tokens`.
+3. Run `pnpm --filter @tryjobs/design-system test`. It fails when the two differ.

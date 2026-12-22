@@ -14,6 +14,8 @@
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
+    "design-system:dev": "pnpm --filter @tryjobs/design-system dev",
+    "design-system:build": "pnpm --filter @tryjobs/design-system build:site",
     "docs:dev": "pnpm --dir apps/docs dev",
     "docs:validate": "pnpm --dir apps/docs validate",
     "docs:broken-links": "pnpm --dir apps/docs broken-links",
