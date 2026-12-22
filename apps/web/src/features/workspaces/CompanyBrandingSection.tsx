@@ -129,6 +129,7 @@ export function CompanyBrandingSection({
   const [tagline, setTagline] = useState(workspace.tagline ?? "");
   const [websiteUrl, setWebsiteUrl] = useState(workspace.websiteUrl ?? "");
   const [heroImageUrl, setHeroImageUrl] = useState(workspace.heroImageUrl ?? "");
+  const [jobHeroImageUrl, setJobHeroImageUrl] = useState(workspace.jobHeroImageUrl ?? "");
   const [portalHeroImageUrl, setPortalHeroImageUrl] = useState(
     workspace.portalHeroImageUrl ?? "",
   );
@@ -170,6 +171,7 @@ export function CompanyBrandingSection({
     tagline !== (workspace.tagline ?? "") ||
     websiteUrl !== (workspace.websiteUrl ?? "") ||
     heroImageUrl !== (workspace.heroImageUrl ?? "") ||
+    jobHeroImageUrl !== (workspace.jobHeroImageUrl ?? "") ||
     portalHeroImageUrl !== (workspace.portalHeroImageUrl ?? "") ||
     primaryColor !== savedPrimaryColor ||
     hideTryJobsBranding !== workspace.hideTryJobsBranding;
@@ -187,6 +189,7 @@ export function CompanyBrandingSection({
     setTagline(workspace.tagline ?? "");
     setWebsiteUrl(workspace.websiteUrl ?? "");
     setHeroImageUrl(workspace.heroImageUrl ?? "");
+    setJobHeroImageUrl(workspace.jobHeroImageUrl ?? "");
     setPortalHeroImageUrl(workspace.portalHeroImageUrl ?? "");
     setPrimaryColor(savedPrimaryColor);
     setHideTryJobsBranding(workspace.hideTryJobsBranding);
@@ -345,6 +348,7 @@ export function CompanyBrandingSection({
 
         <form action={brandingAction} className="space-y-6">
           <input type="hidden" name="heroImageUrl" value={heroImageUrl} />
+          <input type="hidden" name="jobHeroImageUrl" value={jobHeroImageUrl} />
           <input
             type="hidden"
             name="portalHeroImageUrl"
@@ -430,6 +434,20 @@ export function CompanyBrandingSection({
               disabled={!canEdit}
               hint={t("defaultBannerHint")}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label>{t("jobBanner")}</Label>
+            <FileDropzone
+              value={jobHeroImageUrl || null}
+              onChange={(url) => setJobHeroImageUrl(url ?? "")}
+              aspect="banner"
+              disabled={!canEdit}
+              hint={t("jobBannerHint")}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t("jobBannerHelp")}
+            </p>
           </div>
 
           <div className="space-y-2">

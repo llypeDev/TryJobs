@@ -12,9 +12,9 @@ import type { WorkspaceBoardBranding } from "@/features/workspaces/board";
 
 import type { CareerPageConfig } from "../config";
 import { boardBase } from "../job-filters";
-import { withAlpha } from "../color";
 import { careerTheme } from "../theme";
 import { CareerFooter } from "../CareerFooter";
+import { PlayfulHero } from "../templates/playful/PlayfulHero";
 import { buildJobMeta, formatCompensation, type JobLike } from "./jobMeta";
 import { attributionQuery } from "@/lib/application-attribution";
 
@@ -87,11 +87,10 @@ export function JobShell({
       : workspace.logoUrl;
   const showName = config.hero.showName || !logo;
 
-  const heroImage = config.hero.imageUrl ?? workspace.heroImageUrl;
-  // Gradient is an image wash only , never a stray fade over a plain accent.
-  const showGradient = config.hero.overlay === "gradient" && Boolean(heroImage);
-  const overlayFrom = config.hero.overlayFrom ?? withAlpha(accent, 0.9);
-  const overlayTo = config.hero.overlayTo ?? withAlpha(accent, 0);
+  // The job pages can have their own banner; without one they show the career
+  // page's.
+  const heroImage =
+    workspace.jobHeroImageUrl ?? config.hero.imageUrl ?? workspace.heroImageUrl;
   const radius = "rounded-[var(--career-r-btn,10px)]";
 
   // ── Animated tab indicator ──
@@ -176,63 +175,21 @@ export function JobShell({
   return (
     <div className="flex min-h-screen flex-col text-near-ink" style={theme.vars}>
       {variant === "playful" ? (
-        <header className="relative">
-          <div
-            className="relative h-40 w-full overflow-hidden sm:h-44"
-            style={
-              heroImage
-                ? {
-                    backgroundImage: `url(${heroImage})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                  }
-                : { backgroundColor: accent }
-            }
+        <PlayfulHero
+          name={workspace.name}
+          logo={workspace.logoUrl}
+          image={heroImage}
+          accent={accent}
+          hero={config.hero}
+        >
+          <Link
+            href={(boardRoot || "/") as Route}
+            className="mb-1 inline-flex min-w-0 items-center gap-1.5 py-1.5 text-sm font-medium text-soft-ink transition-colors hover:text-near-ink sm:mb-3"
           >
-            {showGradient && (
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: `linear-gradient(90deg, ${overlayFrom} 0%, ${overlayTo} 100%)`,
-                }}
-              />
-            )}
-            <div className={cn("absolute inset-x-0 top-0 mx-auto px-6 pt-5", widthClass)}>
-              <Link
-                href={(boardRoot || "/") as Route}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-opacity hover:opacity-90"
-                style={
-                  heroImage
-                    ? { color: "#ffffff", backgroundColor: "rgba(0, 0, 0, 0.45)" }
-                    : { color: onAccent }
-                }
-              >
-                <ArrowLeft className="size-4" strokeWidth={2} />
-                {workspace.name}
-              </Link>
-            </div>
-          </div>
-          <div className={cn("mx-auto px-6", widthClass)}>
-            {/* Logo plate is always white: workspace logos are drawn for a light ground. */}
-            <div className="relative -mt-9 flex size-[72px] items-center justify-center overflow-hidden rounded-[var(--career-r-card,16px)] border border-hairline bg-white shadow-lg">
-              {logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={logo}
-                  alt={workspace.name}
-                  className="size-full object-contain p-2"
-                />
-              ) : (
-                <span
-                  className="text-2xl font-semibold"
-                  style={{ color: "var(--career-accent)" }}
-                >
-                  {workspace.name.charAt(0).toUpperCase()}
-                </span>
-              )}
-            </div>
-          </div>
-        </header>
+            <ArrowLeft className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+            <span className="truncate">{workspace.name}</span>
+          </Link>
+        </PlayfulHero>
       ) : (
         <header className="border-b border-hairline">
           <div className={cn("mx-auto flex items-center gap-2 px-6 py-4", widthClass)}>

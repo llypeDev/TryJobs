@@ -1296,6 +1296,13 @@
       "when": 1797880443383,
       "tag": "0184_people_tags_confidential_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 185,
+      "version": "7",
+      "when": 1797939082186,
+      "tag": "0185_job_page_banner",
+      "breakpoints": true
     }
   ]
 }

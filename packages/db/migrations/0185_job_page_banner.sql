@@ -1,0 +1,1 @@
+ALTER TABLE "workspace_settings" ADD COLUMN "job_hero_image_url" text;

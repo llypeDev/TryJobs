@@ -682,6 +682,9 @@ export const workspaceSettings = pgTable("workspace_settings", {
   websiteUrl: text("website_url"),
   primaryColor: text("primary_color"),
   heroImageUrl: text("hero_image_url"),
+  // Banner of the job pages (career templates with an image band). Unset means
+  // the career page's own banner.
+  jobHeroImageUrl: text("job_hero_image_url"),
   boardStyle: boardStyleEnum("board_style").default("hero").notNull(),
   logoStyle: logoStyleEnum("logo_style").default("bordered").notNull(),
   sidebarLogoStyle: logoStyleEnum("sidebar_logo_style")
