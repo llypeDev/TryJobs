@@ -1,6 +1,6 @@
 import "server-only";
 
-import { inArray } from "drizzle-orm";
+import { and, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { db, jobs } from "@tryjobs/db";
@@ -34,7 +34,8 @@ import {
   getMyDashboardTasks,
   getPipelineOverview,
 } from "@/features/dashboard/widgets";
-import { isUnrestrictedScope } from "@/features/search/scope";
+import { isUnrestrictedScope, namesHiddenJobSql } from "@/features/search/scope";
+import { resolveSearchActor } from "@/features/search/workspace-search";
 import { getRolePolicy, requirePermission } from "@/features/workspaces/permissions-server";
 import { listScheduledReports } from "@/server/reports/scheduled";
 import { serializeBrief } from "@/features/briefs/serialize";
@@ -325,7 +326,20 @@ export const reportsTools: McpToolDefinition[] = [
         ? await db.select({ id: jobs.id, title: jobs.title }).from(jobs).where(inArray(jobs.id, ids))
         : [];
       const titleById = new Map(titles.map((row) => [row.id, row.title]));
+      // A confidential job the caller cannot open is not listed.
+      const actor = await resolveSearchActor();
+      const hidden = ids.length
+        ? new Set(
+            (
+              await db
+                .select({ id: jobs.id })
+                .from(jobs)
+                .where(and(inArray(jobs.id, ids), namesHiddenJobSql(actor, jobs.id)))
+            ).map((row) => row.id),
+          )
+        : new Set<string>();
       const rows = ids
+        .filter((id) => !hidden.has(id))
         .map((id) => ({ jobId: id, title: titleById.get(id) ?? null, hires: byJob.get(id) ?? 0, url: appLink(ctx.appOrigin, `/dashboard/jobs/${id}`) }))
         .sort((a, b) => b.hires - a.hires);
       return { window: windowOut(range), totalHires: rows.reduce((sum, row) => sum + row.hires, 0), jobs: rows };
@@ -476,11 +490,13 @@ export const reportsTools: McpToolDefinition[] = [
     }),
     async run(input) {
       const { workspaceId } = await reportsContext();
+      const viewer = await resolveSearchActor();
       if (input.entityId && !input.entityType) throw new McpToolError("entityType is required with entityId.", "invalid_input");
       const rows = await guarded(
         () =>
           listActivityEventsForApi({
             workspaceId,
+            viewer,
             entityType: input.entityType,
             entityId: input.entityId,
             type: input.type,

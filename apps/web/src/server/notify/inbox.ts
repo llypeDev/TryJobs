@@ -15,6 +15,7 @@ import {
   withNotificationCopy,
   type NotificationCopy,
 } from "@/features/notifications/copy";
+import { confidentialJobOfEvent } from "@/features/jobs/confidential";
 
 type NotifyParams = {
   database?: typeof db;
@@ -70,6 +71,20 @@ export async function createNotification(params: NotifyParams): Promise<void> {
 // ---------------------------------------------------------------------------
 // Recipient resolution
 // ---------------------------------------------------------------------------
+
+/**
+ * Of `userIds`, the members who can open a confidential job. The access rule
+ * is loaded only when a confidential job comes up: it brings in the role
+ * policy, which this module, imported from everywhere, does not otherwise need.
+ */
+async function membersWhoCanOpen(
+  workspaceId: string,
+  job: NonNullable<Awaited<ReturnType<typeof confidentialJobOfEvent>>>,
+  userIds: string[],
+): Promise<string[]> {
+  const { keepMembersWithJobAccess } = await import("@/features/jobs/member-access");
+  return keepMembersWithJobAccess({ workspaceId, job, userIds });
+}
 
 async function getWorkspaceMemberIds(workspaceId: string): Promise<string[]> {
   const rows = await db
@@ -144,9 +159,13 @@ export async function notifyInboundEmail(params: {
 }): Promise<void> {
   try {
     let recipientIds: string[];
+    const confidential = params.jobId
+      ? await confidentialJobOfEvent(params.workspaceId, { jobId: params.jobId })
+      : null;
     if (params.jobId) {
       recipientIds = await getJobTeamMemberIds(params.workspaceId, params.jobId);
-      if (recipientIds.length === 0) {
+      // A confidential job never falls back to telling everyone.
+      if (recipientIds.length === 0 && !confidential) {
         recipientIds = await getWorkspaceMemberIds(params.workspaceId);
       }
     } else {
@@ -155,6 +174,9 @@ export async function notifyInboundEmail(params: {
     if (params.threadId) {
       const ownerId = await getThreadOwnerId(params.workspaceId, params.threadId);
       if (ownerId) recipientIds.push(ownerId);
+    }
+    if (confidential) {
+      recipientIds = await membersWhoCanOpen(params.workspaceId, confidential, recipientIds);
     }
 
     await createNotification({
@@ -439,6 +461,18 @@ async function resolveRecipients(
   const { jobId } = extractIds(data);
 
   let ids: string[];
+
+  // An event of a confidential job is told to its hiring team and to the
+  // owners and admins, and of those only to the ones who can open the job. It
+  // never falls back to every member, not even when the job goes live.
+  const confidential = await confidentialJobOfEvent(workspaceId, data);
+  if (confidential) {
+    ids = await membersWhoCanOpen(workspaceId, confidential, [
+      ...(await getJobTeamMemberIds(workspaceId, confidential.id)),
+      ...(await getWorkspaceAdminIds(workspaceId)),
+    ]);
+    return actorId ? ids.filter((id) => id !== actorId) : ids;
+  }
 
   if (jobId && event !== "job.published") {
     ids = await getJobTeamMemberIds(workspaceId, jobId);

@@ -112,7 +112,11 @@ export async function GET(request: Request) {
       },
     });
 
-    const fetched = await getWorkspaceAuditLogs(context.organization.id, filters);
+    const fetched = await getWorkspaceAuditLogs(
+      context.organization.id,
+      access.actor,
+      filters,
+    );
     const truncated = fetched.length > AUDIT_EXPORT_ROW_LIMIT;
     const logs = truncated ? fetched.slice(0, AUDIT_EXPORT_ROW_LIMIT) : fetched;
     if (format === "json") {

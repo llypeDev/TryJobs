@@ -92,7 +92,9 @@ export async function publicJobMetadata(
   return {
     title,
     description,
-    robots: robots(config.seo.indexable),
+    // A confidential job is opened by whoever has its address: search engines
+    // are told to stay out, whatever the career page allows.
+    robots: robots(config.seo.indexable && !job.confidential),
     alternates: { canonical: url },
     icons: favicon ? { icon: favicon } : undefined,
     openGraph: { type: "website", url, title, description, siteName: workspace.name, locale: OG_LOCALE[config.language], images: image ? [{ url: image }] : undefined },

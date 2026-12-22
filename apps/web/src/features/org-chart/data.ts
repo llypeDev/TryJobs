@@ -4,24 +4,40 @@ import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from "driz
 
 import {
   db,
+  jobs,
   member,
   orgImports,
   orgPeople,
+  orgPersonTags,
   orgUnits,
   user,
   type OrgImportSummary,
 } from "@tryjobs/db";
 
+import { jobScopeSql } from "@/features/search/scope";
+import { resolveSearchActor } from "@/features/search/workspace-search";
 import { requirePermission } from "@/features/workspaces/permissions-server";
 
 import { trailsFor } from "./job-unit";
+import {
+  getViewerPersonId,
+  peopleBelowViewer,
+  personBelowViewerSql,
+  personInReachSql,
+  requireOrgReach,
+  unitPathInReachSql,
+  type OrgReach,
+} from "./reach";
 import type { OrgUnitKind } from "./snapshot";
+import { listAssignableOrgTags, listOrgTagUsage, tagsForPeople, type OrgTagUsage } from "./tags";
+import type { OrgTagOption } from "./tags-shared";
 import { escapeLike, unitSearchSql } from "./unit-search";
 
 /**
- * Reads for the org chart. Every function requires `members:read` itself, so
- * the page guard is never the only check. The chart is workspace-wide: it shows
- * who reports to whom, not candidate or job data, so role scope does not apply.
+ * Reads for the org chart. Every function requires `org_chart:view` itself, so
+ * the page guard is never the only check, and cuts what it returns to the part
+ * of the chart the member reaches (see `reach.ts`): a role with access to every
+ * job reads the whole chart, a narrower one reads the member's own unit.
  */
 
 export type OrgPersonCard = {
@@ -33,6 +49,8 @@ export type OrgPersonCard = {
   unitName: string | null;
   /** Active people who report directly to this person. */
   reportCount: number;
+  /** The person's tags, when the viewer may see them: empty otherwise. */
+  tags: OrgTagOption[];
 };
 
 export type OrgUnitRow = {
@@ -64,9 +82,9 @@ const personColumns = {
   managerId: orgPeople.managerId,
 } as const;
 
-type PersonRow = Omit<OrgPersonCard, "reportCount"> & { managerId: string | null };
+type PersonRow = Omit<OrgPersonCard, "reportCount" | "tags"> & { managerId: string | null };
 
-const toCard = (row: PersonRow, reportCount: number): OrgPersonCard => ({
+const toCard = (row: PersonRow, reportCount: number, tags: OrgTagOption[]): OrgPersonCard => ({
   id: row.id,
   externalId: row.externalId,
   name: row.name,
@@ -74,32 +92,40 @@ const toCard = (row: PersonRow, reportCount: number): OrgPersonCard => ({
   unitId: row.unitId,
   unitName: row.unitName,
   reportCount,
+  tags,
 });
 
 async function withReportCounts(
-  workspaceId: string,
+  reach: OrgReach,
   rows: readonly PersonRow[],
 ): Promise<OrgPersonCard[]> {
+  const workspaceId = reach.workspaceId;
   if (rows.length === 0) return [];
-  const counts = await db
-    .select({ managerId: orgPeople.managerId, total: count() })
-    .from(orgPeople)
-    .where(
-      and(
-        eq(orgPeople.workspaceId, workspaceId),
-        eq(orgPeople.active, true),
-        inArray(
-          orgPeople.managerId,
-          rows.map((row) => row.id),
+  const ids = rows.map((row) => row.id);
+  const [counts, tags] = await Promise.all([
+    db
+      .select({ managerId: orgPeople.managerId, total: count() })
+      .from(orgPeople)
+      .where(
+        and(
+          eq(orgPeople.workspaceId, workspaceId),
+          eq(orgPeople.active, true),
+          inArray(orgPeople.managerId, ids),
+          personInReachSql(reach),
         ),
-      ),
-    )
-    .groupBy(orgPeople.managerId);
+      )
+      .groupBy(orgPeople.managerId),
+    tagsForPeople(reach, ids),
+  ]);
   const byManager = new Map(counts.map((row) => [row.managerId, row.total]));
-  return rows.map((row) => toCard(row, byManager.get(row.id) ?? 0));
+  return rows.map((row) => toCard(row, byManager.get(row.id) ?? 0, tags.get(row.id) ?? []));
 }
 
 export type OrgChartOverview = {
+  /** Whether the member reads the whole chart or only their own part of it. */
+  reach: OrgReach["kind"];
+  /** The person the member is on the chart. A member limited to their own part needs one to see anything. */
+  viewerPersonId: string | null;
   people: number;
   units: number;
   lastImport: {
@@ -111,17 +137,29 @@ export type OrgChartOverview = {
 };
 
 export async function getOrgChartOverview(): Promise<OrgChartOverview> {
-  const { organization } = await requirePermission("members:read");
-  const workspaceId = organization.id;
-  const [[people], [units], [lastImport]] = await Promise.all([
+  const reach = await requireOrgReach();
+  const workspaceId = reach.workspaceId;
+  const [[people], [units], [lastImport], viewerPersonId] = await Promise.all([
     db
       .select({ total: count() })
       .from(orgPeople)
-      .where(and(eq(orgPeople.workspaceId, workspaceId), eq(orgPeople.active, true))),
+      .where(
+        and(
+          eq(orgPeople.workspaceId, workspaceId),
+          eq(orgPeople.active, true),
+          personInReachSql(reach),
+        ),
+      ),
     db
       .select({ total: count() })
       .from(orgUnits)
-      .where(and(eq(orgUnits.workspaceId, workspaceId), eq(orgUnits.active, true))),
+      .where(
+        and(
+          eq(orgUnits.workspaceId, workspaceId),
+          eq(orgUnits.active, true),
+          unitPathInReachSql(reach),
+        ),
+      ),
     db
       .select({
         createdAt: orgImports.createdAt,
@@ -134,8 +172,11 @@ export async function getOrgChartOverview(): Promise<OrgChartOverview> {
       .where(eq(orgImports.workspaceId, workspaceId))
       .orderBy(desc(orgImports.createdAt))
       .limit(1),
+    getViewerPersonId(reach),
   ]);
   return {
+    reach: reach.kind,
+    viewerPersonId,
     people: people?.total ?? 0,
     units: units?.total ?? 0,
     lastImport: lastImport ?? null,
@@ -143,7 +184,10 @@ export async function getOrgChartOverview(): Promise<OrgChartOverview> {
 }
 
 export type OrgPeopleRoots = {
-  /** People with no manager who have at least one report: the tops of the chart. */
+  /**
+   * People with no manager who have at least one report: the tops of the chart.
+   * For a member limited to their own part, "no manager" means none inside it.
+   */
   leaders: OrgPersonCard[];
   /** People with no manager and no reports: on the chart, attached to nobody. */
   unattached: OrgPersonCard[];
@@ -151,13 +195,24 @@ export type OrgPeopleRoots = {
 };
 
 export async function getOrgPeopleRoots(): Promise<OrgPeopleRoots> {
-  const { organization } = await requirePermission("members:read");
-  const workspaceId = organization.id;
-  const hasReports = sql`exists (select 1 from ${orgPeople} as report where report.manager_id = ${orgPeople.id} and report.active)`;
+  const reach = await requireOrgReach();
+  const workspaceId = reach.workspaceId;
+  const reportInReach = personInReachSql(reach, {
+    id: sql`report.id`,
+    unitId: sql`report.unit_id`,
+  });
+  const hasReports = sql`exists (select 1 from ${orgPeople} as report where report.manager_id = ${orgPeople.id} and report.active${reportInReach ? sql` and ${reportInReach}` : sql``})`;
+  const managerInReach = personInReachSql(reach, {
+    id: sql`boss.id`,
+    unitId: sql`boss.unit_id`,
+  });
   const rootWhere = and(
     eq(orgPeople.workspaceId, workspaceId),
     eq(orgPeople.active, true),
-    isNull(orgPeople.managerId),
+    personInReachSql(reach),
+    managerInReach
+      ? sql`(${orgPeople.managerId} is null or not exists (select 1 from ${orgPeople} as boss where boss.id = ${orgPeople.managerId} and boss.active and ${managerInReach}))`
+      : isNull(orgPeople.managerId),
   );
   const [leaders, unattached, [unattachedTotal]] = await Promise.all([
     db
@@ -179,9 +234,13 @@ export async function getOrgPeopleRoots(): Promise<OrgPeopleRoots> {
       .from(orgPeople)
       .where(and(rootWhere, sql`not ${hasReports}`)),
   ]);
+  const [leaderCards, unattachedCards] = await Promise.all([
+    withReportCounts(reach, leaders),
+    withReportCounts(reach, unattached),
+  ]);
   return {
-    leaders: await withReportCounts(workspaceId, leaders),
-    unattached: unattached.map((row) => toCard(row, 0)),
+    leaders: leaderCards,
+    unattached: unattachedCards,
     unattachedTotal: unattachedTotal?.total ?? 0,
   };
 }
@@ -196,18 +255,73 @@ export type OrgPersonFocus = {
   chain: OrgPersonCard[];
   reports: OrgPersonCard[];
   reportsTotal: number;
+  /**
+   * The viewer may act on this person: they report to the viewer, or the viewer
+   * reaches the whole chart and is not this person.
+   */
+  canAct: boolean;
+  /** The viewer may see and set this person's tags. */
+  canTag: boolean;
+  /** The tags the viewer can give this person. Empty unless they may tag them. */
+  assignableTags: OrgTagOption[];
+  /** The viewer may open this person's replacement. */
+  canReplace: boolean;
+  /** Replacements of this person still under way, among the jobs the viewer can open. */
+  replacements: OrgPersonReplacement[];
 };
 
+export type OrgPersonReplacement = {
+  jobId: string;
+  title: string;
+  status: "draft" | "open" | "closed";
+  confidential: boolean;
+};
+
+/**
+ * Jobs opened to replace a person that are not closed yet. Job access decides
+ * what comes back, not the org chart: a confidential replacement is listed only
+ * for its hiring team and for roles that reach every job.
+ */
+async function openReplacementsOf(personId: string): Promise<OrgPersonReplacement[]> {
+  const actor = await resolveSearchActor();
+  if (!actor.permissions.includes("jobs:view")) return [];
+  return db
+    .select({
+      jobId: jobs.id,
+      title: jobs.title,
+      status: jobs.status,
+      confidential: jobs.confidential,
+    })
+    .from(jobs)
+    .where(
+      and(
+        eq(jobs.workspaceId, actor.workspaceId),
+        eq(jobs.replacesPersonId, personId),
+        isNull(jobs.deletedAt),
+        sql`${jobs.status} <> 'closed'`,
+        jobScopeSql(actor),
+      ),
+    )
+    .orderBy(desc(jobs.createdAt))
+    .limit(10);
+}
+
 export async function getOrgPersonFocus(personId: string): Promise<OrgPersonFocus | null> {
-  const { organization } = await requirePermission("members:read");
-  const workspaceId = organization.id;
+  const reach = await requireOrgReach();
+  const workspaceId = reach.workspaceId;
 
   const loadPerson = async (id: string): Promise<PersonRow | null> => {
     const [row] = await db
       .select(personColumns)
       .from(orgPeople)
       .leftJoin(orgUnits, eq(orgUnits.id, orgPeople.unitId))
-      .where(and(eq(orgPeople.workspaceId, workspaceId), eq(orgPeople.id, id)))
+      .where(
+        and(
+          eq(orgPeople.workspaceId, workspaceId),
+          eq(orgPeople.id, id),
+          personInReachSql(reach),
+        ),
+      )
       .limit(1);
     return row ?? null;
   };
@@ -230,8 +344,20 @@ export async function getOrgPersonFocus(personId: string): Promise<OrgPersonFocu
     eq(orgPeople.workspaceId, workspaceId),
     eq(orgPeople.active, true),
     eq(orgPeople.managerId, person.id),
+    personInReachSql(reach),
   );
-  const [reports, [reportsTotal], [linkedMember]] = await Promise.all([
+  // Which account a person signs in with is for whoever reads the whole chart.
+  const loadLinkedMember =
+    reach.kind === "all"
+      ? db
+          .select({ id: member.id, name: user.name, email: user.email })
+          .from(orgPeople)
+          .innerJoin(member, eq(member.id, orgPeople.memberId))
+          .innerJoin(user, eq(user.id, member.userId))
+          .where(and(eq(orgPeople.workspaceId, workspaceId), eq(orgPeople.id, person.id)))
+          .limit(1)
+      : Promise.resolve([] as OrgLinkedMember[]);
+  const [reports, [reportsTotal], [linkedMember], below] = await Promise.all([
     db
       .select(personColumns)
       .from(orgPeople)
@@ -240,19 +366,17 @@ export async function getOrgPersonFocus(personId: string): Promise<OrgPersonFocu
       .orderBy(asc(orgPeople.name))
       .limit(ORG_LIST_LIMIT),
     db.select({ total: count() }).from(orgPeople).where(reportsWhere),
-    db
-      .select({ id: member.id, name: user.name, email: user.email })
-      .from(orgPeople)
-      .innerJoin(member, eq(member.id, orgPeople.memberId))
-      .innerJoin(user, eq(user.id, member.userId))
-      .where(and(eq(orgPeople.workspaceId, workspaceId), eq(orgPeople.id, person.id)))
-      .limit(1),
+    loadLinkedMember,
+    peopleBelowViewer(reach, [person.id]),
   ]);
+  const canAct = below.has(person.id);
 
-  const [focusCard, chain, reportCards] = await Promise.all([
-    withReportCounts(workspaceId, [person]),
-    withReportCounts(workspaceId, above),
-    withReportCounts(workspaceId, reports),
+  const [focusCard, chain, reportCards, assignableTags, replacements] = await Promise.all([
+    withReportCounts(reach, [person]),
+    withReportCounts(reach, above),
+    withReportCounts(reach, reports),
+    canAct ? listAssignableOrgTags(reach) : [],
+    openReplacementsOf(person.id),
   ]);
   return {
     person: focusCard[0]!,
@@ -260,6 +384,50 @@ export async function getOrgPersonFocus(personId: string): Promise<OrgPersonFocu
     chain,
     reports: reportCards,
     reportsTotal: reportsTotal?.total ?? 0,
+    canAct,
+    canTag: canAct && reach.canTag,
+    assignableTags,
+    canReplace: canAct && reach.canCreateJobs,
+    replacements,
+  };
+}
+
+/** The tags in use among the people the viewer may act on, to filter the chart by. */
+export async function getOrgTagFilters(): Promise<OrgTagUsage[]> {
+  return listOrgTagUsage(await requireOrgReach());
+}
+
+export type OrgPeopleByTag = {
+  tag: OrgTagOption;
+  people: OrgPersonCard[];
+  total: number;
+};
+
+/** The people the viewer may act on who carry one tag. Null when the viewer cannot see it. */
+export async function listOrgPeopleByTag(tagId: string): Promise<OrgPeopleByTag | null> {
+  const reach = await requireOrgReach();
+  if (!reach.canTag) return null;
+  const workspaceId = reach.workspaceId;
+  const [tag] = (await listOrgTagUsage(reach)).filter((row) => row.id === tagId);
+  if (!tag) return null;
+  const carries = sql`exists (select 1 from ${orgPersonTags} where ${orgPersonTags.personId} = ${orgPeople.id} and ${orgPersonTags.tagId} = ${tagId} and ${orgPersonTags.workspaceId} = ${workspaceId})`;
+  const where = and(
+    eq(orgPeople.workspaceId, workspaceId),
+    eq(orgPeople.active, true),
+    carries,
+    personBelowViewerSql(reach),
+  );
+  const rows = await db
+    .select(personColumns)
+    .from(orgPeople)
+    .leftJoin(orgUnits, eq(orgUnits.id, orgPeople.unitId))
+    .where(where)
+    .orderBy(asc(orgPeople.name))
+    .limit(ORG_LIST_LIMIT);
+  return {
+    tag: { id: tag.id, name: tag.name, description: tag.description, tone: tag.tone, archived: tag.archived },
+    people: await withReportCounts(reach, rows),
+    total: tag.peopleCount,
   };
 }
 
@@ -295,8 +463,8 @@ function likePattern(query: string): string {
 
 /** Find active people by name, employee number or job title. */
 export async function searchOrgPeople(query: string): Promise<OrgPersonCard[]> {
-  const { organization } = await requirePermission("members:read");
-  const workspaceId = organization.id;
+  const reach = await requireOrgReach();
+  const workspaceId = reach.workspaceId;
   const term = query.trim().slice(0, 100);
   if (term.length < 2) return [];
   const pattern = likePattern(term);
@@ -313,11 +481,12 @@ export async function searchOrgPeople(query: string): Promise<OrgPersonCard[]> {
           ilike(orgPeople.externalId, pattern),
           ilike(orgPeople.jobTitle, pattern),
         ),
+        personInReachSql(reach),
       ),
     )
     .orderBy(asc(orgPeople.name))
     .limit(ORG_SEARCH_LIMIT);
-  return withReportCounts(workspaceId, rows);
+  return withReportCounts(reach, rows);
 }
 
 /** Active headcount of every unit's subtree, from one pass over the people. */
@@ -344,8 +513,8 @@ export type OrgUnitSearchRow = OrgUnitRow & {
 
 /** Find active units by name or code, anywhere on the chart. */
 export async function searchOrgUnits(query: string): Promise<OrgUnitSearchRow[]> {
-  const { organization } = await requirePermission("members:read");
-  const workspaceId = organization.id;
+  const reach = await requireOrgReach();
+  const workspaceId = reach.workspaceId;
   const term = query.trim().slice(0, 100);
   if (term.length < 2) return [];
   const match = unitSearchSql(term);
@@ -359,7 +528,12 @@ export async function searchOrgUnits(query: string): Promise<OrgUnitSearchRow[]>
     })
     .from(orgUnits)
     .where(
-      and(eq(orgUnits.workspaceId, workspaceId), eq(orgUnits.active, true), match.where),
+      and(
+        eq(orgUnits.workspaceId, workspaceId),
+        eq(orgUnits.active, true),
+        match.where,
+        unitPathInReachSql(reach),
+      ),
     )
     .orderBy(...match.orderBy)
     .limit(ORG_SEARCH_LIMIT);
@@ -396,7 +570,10 @@ export async function searchOrgUnits(query: string): Promise<OrgUnitSearchRow[]>
 }
 
 export type OrgUnitFocus = {
-  /** Null at the top level, where `children` are the companies. */
+  /**
+   * Null at the top level, where `children` are the companies, or the topmost
+   * units the member reaches when they are limited to their own part.
+   */
   unit: (OrgUnitRow & { active: boolean }) | null;
   /** Units above, top first. */
   trail: { id: string; name: string }[];
@@ -408,8 +585,9 @@ export type OrgUnitFocus = {
 };
 
 export async function getOrgUnitFocus(unitId: string | null): Promise<OrgUnitFocus | null> {
-  const { organization } = await requirePermission("members:read");
-  const workspaceId = organization.id;
+  const reach = await requireOrgReach();
+  const workspaceId = reach.workspaceId;
+  const inReach = unitPathInReachSql(reach);
 
   const unitColumns = {
     id: orgUnits.id,
@@ -433,16 +611,21 @@ export async function getOrgUnitFocus(unitId: string | null): Promise<OrgUnitFoc
     const [row] = await db
       .select(unitColumns)
       .from(orgUnits)
-      .where(and(eq(orgUnits.workspaceId, workspaceId), eq(orgUnits.id, unitId)))
+      .where(and(eq(orgUnits.workspaceId, workspaceId), eq(orgUnits.id, unitId), inReach))
       .limit(1);
     if (!row) return null;
     unit = row;
   }
 
+  const parentInReach = unitPathInReachSql(reach, sql`parent.path`);
+  const topLevel = parentInReach
+    ? sql`(${orgUnits.parentId} is null or not exists (select 1 from ${orgUnits} as parent where parent.id = ${orgUnits.parentId} and ${parentInReach}))`
+    : isNull(orgUnits.parentId);
   const childrenWhere = and(
     eq(orgUnits.workspaceId, workspaceId),
     eq(orgUnits.active, true),
-    unit ? eq(orgUnits.parentId, unit.id) : isNull(orgUnits.parentId),
+    inReach,
+    unit ? eq(orgUnits.parentId, unit.id) : topLevel,
   );
   const childCounts = db
     .select({ parentId: orgUnits.parentId, total: count() })
@@ -483,7 +666,11 @@ export async function getOrgUnitFocus(unitId: string | null): Promise<OrgUnitFoc
         .select({ id: orgUnits.id, name: orgUnits.name })
         .from(orgUnits)
         .where(
-          and(eq(orgUnits.workspaceId, workspaceId), inArray(orgUnits.id, ancestorIds)),
+          and(
+            eq(orgUnits.workspaceId, workspaceId),
+            inArray(orgUnits.id, ancestorIds),
+            inReach,
+          ),
         );
       const nameById = new Map(ancestors.map((row) => [row.id, row.name]));
       trail = ancestorIds
@@ -494,6 +681,7 @@ export async function getOrgUnitFocus(unitId: string | null): Promise<OrgUnitFoc
       eq(orgPeople.workspaceId, workspaceId),
       eq(orgPeople.active, true),
       eq(orgPeople.unitId, unit.id),
+      personInReachSql(reach),
     );
     const [rows, [total]] = await Promise.all([
       db
@@ -505,7 +693,7 @@ export async function getOrgUnitFocus(unitId: string | null): Promise<OrgUnitFoc
         .limit(ORG_LIST_LIMIT),
       db.select({ total: count() }).from(orgPeople).where(peopleWhere),
     ]);
-    people = await withReportCounts(workspaceId, rows);
+    people = await withReportCounts(reach, rows);
     peopleTotal = total?.total ?? 0;
   }
 

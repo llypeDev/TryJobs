@@ -9,23 +9,55 @@ import { db, jobs, member, orgPeople, orgUnits } from "@tryjobs/db";
  * they answer for.
  *
  * The member is the workspace member linked to a person on the chart
- * (`org_people.member_id`). They answer for:
+ * (`org_people.member_id`). Their team is that person and everyone who reports
+ * to them, directly or through others. They answer for:
  *
- * - the branch they sit in, or their own unit when no branch is above it, and
- * - the same for everyone who reports to them, directly or through others.
+ * - every branch they lead: one where more than half of the active people are
+ *   in their team, and
+ * - the unit each person of their team sits in, their own included.
  *
  * So a store manager gets their store, a regional manager gets the stores of
- * the managers below them, and a member with no person on the chart gets
- * nothing from this rule. A job counts when its unit is one of those or sits
- * below one. A job with no unit never counts.
+ * the managers below them, and a manager at head office gets their own area and
+ * not the hundreds of people who happen to share the building. A member with no
+ * person on the chart gets nothing from this rule. A job counts when its unit is
+ * one of those or sits below one. A job with no unit never counts.
  */
+
+/** Active people of the workspace with the branches their unit sits in or under. */
+function branchSeatsSql(workspaceId: string): SQL {
+  return sql`
+    select seated.id as person_id, branch.id as branch_id, branch.path as branch_path
+    from ${orgPeople} as seated
+    inner join ${orgUnits} as seat on seat.id = seated.unit_id
+    inner join ${orgUnits} as branch
+      on branch.id = any(string_to_array(trim(both '/' from seat.path), '/')::uuid[])
+    where seated.workspace_id = ${workspaceId} and seated.active and branch.kind = 'branch'`;
+}
 
 /**
  * The unit paths the member answers for, as `like` patterns in one array. It
  * does not refer to the outer query, so Postgres works it out once per
- * statement however many jobs are being filtered.
+ * statement however many jobs are being filtered. `led` keeps the branches the
+ * member leads and leaves out the single units.
  */
-function memberUnitPatternsSql(workspaceId: string, userId: string): SQL {
+export function memberUnitPatternsSql(
+  workspaceId: string,
+  userId: string,
+  part: "all" | "led" = "all",
+): SQL {
+  const seats =
+    part === "led"
+      ? sql``
+      : sql`
+    union
+    select seat.path || '%'
+    from team
+    inner join ${orgUnits} as seat on seat.id = team.unit_id
+    where not exists (
+      select 1 from branch_seats
+      inner join led on led.branch_id = branch_seats.branch_id
+      where branch_seats.person_id = team.id
+    )`;
   return sql`array(
     with recursive team as (
       select person.id, person.unit_id
@@ -41,13 +73,16 @@ function memberUnitPatternsSql(workspaceId: string, userId: string): SQL {
       from ${orgPeople} as report
       inner join team on report.manager_id = team.id
       where report.workspace_id = ${workspaceId} and report.active
+    ),
+    branch_seats as materialized (${branchSeatsSql(workspaceId)}),
+    led as (
+      select branch_seats.branch_id, branch_seats.branch_path
+      from branch_seats
+      left join team on team.id = branch_seats.person_id
+      group by 1, 2
+      having count(team.id) * 2 > count(*)
     )
-    select distinct root.path || '%'
-    from team
-    inner join ${orgUnits} as seat on seat.id = team.unit_id
-    inner join ${orgUnits} as root
-      on root.id = any(string_to_array(trim(both '/' from seat.path), '/')::uuid[])
-    where root.kind = 'branch' or root.id = seat.id
+    select led.branch_path || '%' from led${seats}
   )`;
 }
 
@@ -81,8 +116,9 @@ export async function jobsInMemberUnits(
 /**
  * The users who answer for a job's unit: the reverse of
  * {@link jobInMemberUnitsSql}, for the places that ask "who can see this job"
- * about every member at once. Starts from the people who sit in the job's
- * branch, or in a unit above the job's, and walks up their reporting lines.
+ * about every member at once. Walks up from the people who sit in the job's
+ * branch, or in the job's unit or one above it, to the linked members above
+ * them, then keeps the ones the rule holds for.
  */
 export async function usersAnsweringForJobUnit(
   workspaceId: string,
@@ -90,7 +126,7 @@ export async function usersAnsweringForJobUnit(
 ): Promise<Set<string>> {
   const rows = await db.execute<{ user_id: string }>(sql`
     with recursive above as (
-      select root.id, root.kind, root.path
+      select root.id, root.kind
       from ${jobs}
       inner join ${orgUnits} as job_unit on job_unit.id = ${jobs.orgUnitId}
       inner join ${orgUnits} as root
@@ -99,27 +135,55 @@ export async function usersAnsweringForJobUnit(
         and ${jobs.workspaceId} = ${workspaceId}
         and job_unit.workspace_id = ${workspaceId}
     ),
+    branch_seats as materialized (
+      select seats.person_id, seats.branch_id
+      from (${branchSeatsSql(workspaceId)}) as seats
+      where seats.branch_id in (select id from above where kind = 'branch')
+    ),
     line as (
       select person.id, person.manager_id, person.member_id
       from ${orgPeople} as person
-      inner join ${orgUnits} as seat on seat.id = person.unit_id
       where person.workspace_id = ${workspaceId}
         and person.active
-        and exists (
-          select 1 from above
-          where above.id = seat.id
-             or (above.kind = 'branch' and seat.path like above.path || '%')
+        and (
+          person.unit_id in (select id from above)
+          or person.id in (select person_id from branch_seats)
         )
       union
       select manager.id, manager.manager_id, manager.member_id
       from ${orgPeople} as manager
       inner join line on manager.id = line.manager_id
       where manager.workspace_id = ${workspaceId} and manager.active
+    ),
+    lead_member as (
+      select distinct line.id, linked.user_id
+      from line
+      inner join ${member} as linked on linked.id = line.member_id
+      where linked.organization_id = ${workspaceId} and linked.status = 'active'
+    ),
+    team as (
+      select lead_member.user_id, person.id, person.unit_id
+      from lead_member
+      inner join ${orgPeople} as person on person.id = lead_member.id
+      union
+      select team.user_id, report.id, report.unit_id
+      from ${orgPeople} as report
+      inner join team on report.manager_id = team.id
+      where report.workspace_id = ${workspaceId} and report.active
+    ),
+    branch_size as (
+      select branch_id, count(*) as people from branch_seats group by branch_id
     )
-    select distinct linked.user_id
-    from line
-    inner join ${member} as linked on linked.id = line.member_id
-    where linked.organization_id = ${workspaceId} and linked.status = 'active'
+    select team.user_id
+    from team
+    where team.unit_id in (select id from above)
+    union
+    select team.user_id
+    from team
+    inner join branch_seats on branch_seats.person_id = team.id
+    inner join branch_size on branch_size.branch_id = branch_seats.branch_id
+    group by team.user_id, branch_seats.branch_id, branch_size.people
+    having count(*) * 2 > branch_size.people
   `);
   return new Set(Array.from(rows, (row) => row.user_id));
 }

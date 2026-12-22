@@ -8,7 +8,7 @@ import { formatCompensation } from "@/features/career-page/job/jobMeta";
 import { enumLabels } from "@/lib/enum-labels";
 
 import { applications, db, jobs } from "@tryjobs/db";
-import { publicJobVisibilityConditions } from "@/features/jobs/visibility";
+import { publicJobListingConditions } from "@/features/jobs/visibility";
 import { PORTAL_SESSION_COOKIE, resolvePortalSession } from "@/lib/portal-auth";
 import { PortalShell } from "@/features/portal/PortalShellServer";
 import {
@@ -54,7 +54,7 @@ export default async function PortalJobsPage() {
     .where(
       and(
         eq(jobs.workspaceId, session.workspaceId),
-        publicJobVisibilityConditions(),
+        publicJobListingConditions(),
       ),
     )
     .orderBy(desc(jobs.publishedAt));

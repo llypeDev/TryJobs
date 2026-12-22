@@ -20,6 +20,7 @@ import {
 import type { StageKind } from "@tryjobs/db/stage-kind";
 
 import { publicJobVisibilityConditions } from "./data";
+import { publicJobListingConditions } from "./visibility";
 import { generateUniqueJobSlug } from "./slug";
 import {
   applyJobStatusChange,
@@ -107,7 +108,7 @@ export async function listJobsForApi(input: {
         eq(jobs.workspaceId, input.workspaceId),
         isNull(jobs.deletedAt),
         jobScopeSql(input.viewer),
-        input.publicOnly ? publicJobVisibilityConditions() : undefined,
+        input.publicOnly ? publicJobListingConditions() : undefined,
         input.status ? eq(jobs.status, input.status) : undefined,
         beforeCursor(jobs, input.cursor),
       ),
@@ -130,6 +131,8 @@ export async function getJobForApi(input: {
         eq(jobs.id, input.jobId),
         eq(jobs.workspaceId, input.workspaceId),
         isNull(jobs.deletedAt),
+        // One job by its id is a direct address: a confidential job answers here
+        // and is left out of the list above.
         input.publicOnly ? publicJobVisibilityConditions() : undefined,
       ),
     )

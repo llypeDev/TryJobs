@@ -789,8 +789,6 @@ type WriteCaller = { workspaceId: string; userId: string; roleKey: string };
  */
 async function taskInCallerScope(caller: WriteCaller, taskId: string): Promise<boolean> {
   const policy = await getRolePolicy(caller.workspaceId, caller.roleKey);
-  // An unrestricted caller sees every task in the workspace (no scope predicate).
-  if (isUnrestrictedScope(policy.scope)) return true;
   const actor: WorkspaceSearchActor = {
     workspaceId: caller.workspaceId,
     userId: caller.userId,

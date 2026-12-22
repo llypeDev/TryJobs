@@ -28,6 +28,7 @@ export const GET = withApi(
     const limit = q.limit ?? parseLimit(null);
     const rows = await listActivityEventsForApi({
       workspaceId: auth.workspaceId,
+      viewer: auth.access,
       entityType: q.entityType,
       entityId: q.entityId,
       type: q.type,

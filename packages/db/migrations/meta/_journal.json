@@ -1289,6 +1289,13 @@
       "when": 1797869065612,
       "tag": "0183_portal_login_image",
       "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1797880443383,
+      "tag": "0184_people_tags_confidential_jobs",
+      "breakpoints": true
     }
   ]
 }

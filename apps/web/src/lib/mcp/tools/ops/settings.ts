@@ -21,6 +21,7 @@ import {
 } from "@/features/rejection-reasons/actions";
 import { listRejectionReasons } from "@/features/rejection-reasons/data";
 import { isUnrestrictedScope } from "@/features/search/scope";
+import { resolveSearchActor } from "@/features/search/workspace-search";
 import {
   cancelWorkspaceInvitationAction,
   inviteWorkspaceMembersAction,
@@ -486,7 +487,7 @@ export const settingsTools: McpToolDefinition[] = [
       if (!isUnrestrictedScope(policy.scope)) {
         throw new McpToolError("The audit log requires an unrestricted role scope.", "forbidden");
       }
-      const rows = await getWorkspaceAuditLogs(context.organization.id, {
+      const rows = await getWorkspaceAuditLogs(context.organization.id, await resolveSearchActor(), {
         query: input.query,
         action: input.action,
         resourceType: input.resourceType,

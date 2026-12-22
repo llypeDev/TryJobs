@@ -22,6 +22,8 @@ import {
 import { roleIsAllPowerful } from "@/features/workspaces/permissions";
 import { usersAnsweringForJobUnit } from "@/features/org-chart/scope";
 import { jobVisibleUnderScope } from "@/features/search/scope";
+import { loadConfidentialClearance } from "./confidential-clearance";
+import { keepMembersWithJobAccess } from "./member-access";
 import { logAuditEvent } from "@/lib/audit-log";
 import { createNotification } from "@/server/notify/inbox";
 
@@ -61,10 +63,10 @@ export type ApproverOption = { userId: string; name: string; email: string };
 /** Members who can approve this job: active, holding `jobs:approve`, able to see it. */
 export async function listEligibleApprovers(
   workspaceId: string,
-  job: Pick<Job, "id" | "department" | "jobLocationRegion">,
+  job: Pick<Job, "id" | "department" | "jobLocationRegion" | "confidential">,
   excludeUserId?: string,
 ): Promise<ApproverOption[]> {
-  const [members, team, answering] = await Promise.all([
+  const [members, team, answering, clearance] = await Promise.all([
     db
       .select({
         userId: member.userId,
@@ -86,6 +88,7 @@ export async function listEligibleApprovers(
         ),
       ),
     usersAnsweringForJobUnit(workspaceId, job.id),
+    loadConfidentialClearance(workspaceId, job.confidential ? [job.id] : []),
   ]);
   const assigned = new Set(team.map((row) => row.userId));
   const policies = new Map<string, Awaited<ReturnType<typeof getRolePolicy>>>();
@@ -102,9 +105,14 @@ export async function listEligibleApprovers(
     if (
       !jobVisibleUnderScope(
         policy.scope,
-        { department: job.department, region: job.jobLocationRegion },
+        {
+          department: job.department,
+          region: job.jobLocationRegion,
+          confidential: job.confidential,
+        },
         assigned.has(row.userId),
         answering.has(row.userId),
+        clearance(job.id, row.userId, policy.permissions),
       )
     ) {
       continue;
@@ -139,7 +147,14 @@ async function loadRequest(workspaceId: string, requestId: string) {
   return request ?? null;
 }
 
-async function oversightIds(workspaceId: string): Promise<string[]> {
+/**
+ * Owners and admins, who follow every approval. For a confidential job only
+ * the ones who can open it: an admin role can be limited like any other.
+ */
+async function oversightIds(
+  workspaceId: string,
+  job: Pick<Job, "id" | "department" | "jobLocationRegion" | "confidential">,
+): Promise<string[]> {
   const rows = await db
     .select({ userId: member.userId })
     .from(member)
@@ -149,7 +164,18 @@ async function oversightIds(workspaceId: string): Promise<string[]> {
         sql`${member.role} in ('owner', 'admin')`,
       ),
     );
-  return rows.map((row) => row.userId);
+  const ids = rows.map((row) => row.userId);
+  if (!job.confidential) return ids;
+  return keepMembersWithJobAccess({
+    workspaceId,
+    job: {
+      id: job.id,
+      department: job.department,
+      region: job.jobLocationRegion,
+      confidential: job.confidential,
+    },
+    userIds: ids,
+  });
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -206,7 +232,7 @@ export async function requestJobApproval(input: {
     return { ok: true, request: existing, existing: true };
   }
 
-  const oversight = await oversightIds(workspaceId);
+  const oversight = await oversightIds(workspaceId, job);
   await createNotification({
     workspaceId,
     recipientIds: [input.approverId, ...oversight].filter((id) => id !== ctx.user.id),
@@ -313,7 +339,7 @@ export async function decideJobApproval(input: {
     severity: input.decision === "rejected" ? "warning" : "info",
     metadata: { requestId: request.id, comment },
   });
-  const oversight = await oversightIds(workspaceId);
+  const oversight = await oversightIds(workspaceId, job);
   await createNotification({
     workspaceId,
     recipientIds: [request.requesterId, ...oversight].filter((id) => id !== ctx.user.id),

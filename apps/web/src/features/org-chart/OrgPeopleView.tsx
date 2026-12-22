@@ -1,21 +1,28 @@
 import Link from "next/link";
 import type { Route } from "next";
-import { UserRound } from "lucide-react";
+import { Tags, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/ui/empty-state";
+import { StatusPill } from "@/components/ui/status-pill";
+import { cn } from "@/lib/utils";
 
 import {
   ORG_SEARCH_LIMIT,
   getOrgPeopleRoots,
   getOrgPersonFocus,
+  getOrgTagFilters,
   listOrgLinkableMembers,
+  listOrgPeopleByTag,
   searchOrgPeople,
+  type OrgChartOverview,
   type OrgPersonCard as OrgPersonCardData,
 } from "./data";
-import { ORG_CHART_PATH, orgPersonHref, orgUnitHref } from "./href";
+import { ORG_CHART_PATH, orgPersonHref, orgTagHref, orgUnitHref } from "./href";
 import { OrgPersonCard } from "./OrgPersonCard";
 import { OrgPersonMemberLink } from "./OrgPersonMemberLink";
+import { OrgPersonReplacementControl } from "./OrgPersonReplacementControl";
+import { OrgPersonTagsControl } from "./OrgPersonTagsControl";
 import { OrgSearchForm } from "./OrgSearchForm";
 
 const grid = "grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3";
@@ -48,13 +55,19 @@ function PeopleGrid({ people }: { people: OrgPersonCardData[] }) {
 /** The reporting-line view: search, the top of the chart, or one person in focus. */
 export async function OrgPeopleView({
   personId,
+  tagId,
   query,
   canLink,
+  reach,
 }: {
   personId: string | null;
+  /** Show the people who carry this tag instead of the chart. */
+  tagId: string | null;
   query: string;
   /** The viewer may say which workspace member a person signs in as. */
   canLink: boolean;
+  /** Whether the viewer reads the whole chart or their own part of it. */
+  reach: OrgChartOverview["reach"];
 }) {
   const t = await getTranslations("pages.dashboardOrgChart");
   const searching = query.length >= 2;
@@ -72,10 +85,12 @@ export async function OrgPeopleView({
 
       {searching ? (
         <SearchResults query={query} />
+      ) : tagId ? (
+        <TaggedPeople tagId={tagId} />
       ) : personId ? (
         <PersonFocus personId={personId} canLink={canLink} />
       ) : (
-        <ChartTop />
+        <ChartTop reach={reach} />
       )}
     </div>
   );
@@ -106,14 +121,90 @@ async function SearchResults({ query }: { query: string }) {
   );
 }
 
-async function ChartTop() {
+/**
+ * The tags in use among the people the viewer may act on, as links that list
+ * who carries each one. Renders nothing for a viewer who sees no tags.
+ */
+async function TagFilters({ activeTagId }: { activeTagId: string | null }) {
+  const t = await getTranslations("pages.dashboardOrgChart.tags");
+  const usage = await getOrgTagFilters();
+  if (usage.length === 0) return null;
+  return (
+    <nav aria-label={t("filterLabel")} className="flex flex-wrap items-center gap-1.5">
+      <span className="mr-1 flex items-center gap-1.5 text-small text-soft-ink">
+        <Tags aria-hidden className="size-3.5" />
+        {t("filterLabel")}
+      </span>
+      {usage.map((tag) => {
+        const active = tag.id === activeTagId;
+        return (
+          <Link
+            key={tag.id}
+            href={active ? (ORG_CHART_PATH as Route) : orgTagHref(tag.id)}
+            aria-current={active ? "true" : undefined}
+            className={cn(
+              "rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink",
+              active ? "ring-2 ring-near-ink" : "hover:opacity-80",
+            )}
+          >
+            <StatusPill tone={tag.tone} size="md">
+              {tag.name}
+              <span className="tabular-nums opacity-70">{tag.peopleCount}</span>
+            </StatusPill>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+async function TaggedPeople({ tagId }: { tagId: string }) {
+  const t = await getTranslations("pages.dashboardOrgChart.tags");
+  const tPeople = await getTranslations("pages.dashboardOrgChart.people");
+  const result = await listOrgPeopleByTag(tagId);
+  if (!result) {
+    return (
+      <EmptyState
+        variant="filtered"
+        icon={Tags}
+        title={t("filterEmptyTitle")}
+        description={t("filterEmptyDescription")}
+        action={{ href: ORG_CHART_PATH as Route, label: tPeople("backToTop") }}
+      />
+    );
+  }
+  return (
+    <div className="space-y-5">
+      <TagFilters activeTagId={tagId} />
+      <section className="space-y-3">
+        <SectionHeading
+          title={t("filterTitle", { name: result.tag.name, count: result.total })}
+          hint={result.tag.description ?? undefined}
+        />
+        <PeopleGrid people={result.people} />
+        {result.total > result.people.length ? (
+          <p className="text-small text-soft-ink">
+            {tPeople("listCapped", { shown: result.people.length, total: result.total })}
+          </p>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+async function ChartTop({ reach }: { reach: OrgChartOverview["reach"] }) {
   const t = await getTranslations("pages.dashboardOrgChart.people");
   const roots = await getOrgPeopleRoots();
+  const own = reach === "own";
   return (
     <div className="space-y-7">
+      <TagFilters activeTagId={null} />
       {roots.leaders.length > 0 ? (
         <section className="space-y-3">
-          <SectionHeading title={t("top")} hint={t("topDescription")} />
+          <SectionHeading
+            title={own ? t("topOwn") : t("top")}
+            hint={own ? t("topOwnDescription") : t("topDescription")}
+          />
           <PeopleGrid people={roots.leaders} />
         </section>
       ) : null}
@@ -121,7 +212,11 @@ async function ChartTop() {
         <section className="space-y-3">
           <SectionHeading
             title={t("unattached")}
-            hint={t("unattachedDescription", { count: roots.unattachedTotal })}
+            hint={
+              own
+                ? t("unattachedOwnDescription", { count: roots.unattachedTotal })
+                : t("unattachedDescription", { count: roots.unattachedTotal })
+            }
           />
           <PeopleGrid people={roots.unattached} />
           {roots.unattachedTotal > roots.unattached.length ? (
@@ -156,7 +251,17 @@ async function PersonFocus({ personId, canLink }: { personId: string; canLink: b
       />
     );
   }
-  const { person, member, chain, reports, reportsTotal } = focus;
+  const {
+    person,
+    member,
+    chain,
+    reports,
+    reportsTotal,
+    canTag,
+    assignableTags,
+    canReplace,
+    replacements,
+  } = focus;
   return (
     <div className="space-y-7">
       <section aria-label={t("reportingLine")} className="mx-auto w-full max-w-md">
@@ -182,6 +287,23 @@ async function PersonFocus({ personId, canLink }: { personId: string; canLink: b
             </Link>
           ) : null}
         </div>
+        {canTag ? (
+          <OrgPersonTagsControl
+            personId={person.id}
+            personName={person.name}
+            tags={person.tags}
+            options={assignableTags}
+          />
+        ) : null}
+        {canReplace || replacements.length > 0 ? (
+          <OrgPersonReplacementControl
+            personId={person.id}
+            personName={person.name}
+            jobTitle={person.jobTitle}
+            canOpen={canReplace}
+            replacements={replacements}
+          />
+        ) : null}
         {members ? (
           <OrgPersonMemberLink personId={person.id} current={member} members={members} />
         ) : null}

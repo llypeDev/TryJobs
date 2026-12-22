@@ -85,7 +85,7 @@ describe("audit log export", () => {
     expect(csv).toContain("created_at,action,severity");
     expect(csv).toContain("mailbox.reply.sent");
     expect(mocks.getWorkspaceAuditLogs).toHaveBeenCalledWith(
-      "ws-1",
+      "ws-1", expect.anything(),
       expect.objectContaining({ query: "mailbox", severity: "info" }),
     );
     expect(mocks.logAuditEvent).toHaveBeenCalledWith(
@@ -164,7 +164,7 @@ describe("audit log export", () => {
 
     expect(response.status).toBe(200);
     expect(mocks.getWorkspaceAuditLogs).toHaveBeenCalledWith(
-      "ws-1",
+      "ws-1", expect.anything(),
       expect.objectContaining({ limit: 50_001 }),
     );
   });
@@ -219,7 +219,7 @@ describe("audit log export", () => {
       new NextRequest("https://app.example.test/api/security/audit-logs/export?format=json"),
     );
 
-    expect(mocks.getWorkspaceAuditLogs).toHaveBeenCalledWith("ws-1", expect.objectContaining({ limit: 50_001 }));
+    expect(mocks.getWorkspaceAuditLogs).toHaveBeenCalledWith("ws-1", expect.anything(), expect.objectContaining({ limit: 50_001 }));
     const body = await response.json();
     expect(body.truncated).toBe(true);
     expect(body.logs).toHaveLength(50_000);

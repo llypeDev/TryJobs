@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, inArray, isNull, max, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, max, not, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 
 import {
   db,
@@ -14,6 +14,7 @@ import {
   type JobRequisitionApproval,
 } from "@tryjobs/db";
 
+import { namesHiddenJobSql } from "@/features/search/scope";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import { getMemberPolicy, getRolePolicy } from "@/features/workspaces/member-permissions";
 import type { Permission, RoleScope } from "@/features/workspaces/permissions";
@@ -162,7 +163,8 @@ async function pendingRound(requisitionId: string): Promise<JobRequisitionApprov
   return round ?? null;
 }
 
-async function liveJobFor(workspaceId: string, requisitionId: string) {
+/** The live job of a requisition. With a viewer, null when it is a confidential one hidden from them. */
+async function liveJobFor(workspaceId: string, requisitionId: string, viewer?: RequisitionActor) {
   const [job] = await db
     .select({ id: jobs.id, title: jobs.title, status: jobs.status })
     .from(jobs)
@@ -171,6 +173,7 @@ async function liveJobFor(workspaceId: string, requisitionId: string) {
         eq(jobs.workspaceId, workspaceId),
         eq(jobs.requisitionId, requisitionId),
         isNull(jobs.deletedAt),
+        viewer ? not(namesHiddenJobSql(viewer, jobs.id)) : undefined,
       ),
     )
     .limit(1);
@@ -311,17 +314,17 @@ export async function getRequisition(
   if (!has(actor, "requisitions:view")) return fail("notPermitted");
   const requisition = await loadRequisition(actor, id);
   if (!requisition) return fail("requisitionNotFound");
-  return { ok: true, detail: await buildDetail(requisition) };
+  return { ok: true, detail: await buildDetail(actor, requisition) };
 }
 
-async function buildDetail(requisition: JobRequisition): Promise<RequisitionDetail> {
+async function buildDetail(actor: RequisitionActor, requisition: JobRequisition): Promise<RequisitionDetail> {
   const [roundRows, job] = await Promise.all([
     db
       .select()
       .from(jobRequisitionApprovals)
       .where(eq(jobRequisitionApprovals.requisitionId, requisition.id))
       .orderBy(asc(jobRequisitionApprovals.createdAt)),
-    liveJobFor(requisition.workspaceId, requisition.id),
+    liveJobFor(requisition.workspaceId, requisition.id, actor),
   ]);
   const names = await userNames([
     requisition.requestedById,

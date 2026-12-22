@@ -61,6 +61,7 @@ export async function loadFeedbackReminderTarget(input: {
       jobId: jobs.id,
       jobDepartment: jobs.department,
       jobRegion: jobs.jobLocationRegion,
+      jobConfidential: jobs.confidential,
       jobTitle: jobs.title,
       dueAt: interviewFeedbackRequests.dueAt,
       status: interviewFeedbackRequests.status,
@@ -95,7 +96,14 @@ export async function loadFeedbackReminderTarget(input: {
     workspaceId: input.workspaceId,
     userId: input.actorUserId,
     permission: "collab:write",
-    targets: [{ id: row.jobId, department: row.jobDepartment, region: row.jobRegion }],
+    targets: [
+      {
+        id: row.jobId,
+        department: row.jobDepartment,
+        region: row.jobRegion,
+        confidential: row.jobConfidential,
+      },
+    ],
   });
   if (!accessible.has(row.jobId)) throw notFound();
   if (row.status !== "pending") throw ApiError.conflict("This feedback has already been given or the request was closed.");

@@ -44,8 +44,9 @@ vi.mock("@/features/career-page/config", () => ({
 vi.mock("@/lib/public-workspace", () => ({
   getPublicWorkspaceSlug: async () => "acme",
 }));
-vi.mock("@/features/jobs/data", () => ({
-  publicJobVisibilityConditions: m.visibility,
+// The listing rule: public, and not confidential.
+vi.mock("@/features/jobs/visibility", () => ({
+  publicJobListingConditions: m.visibility,
 }));
 vi.mock("@/lib/public-origin", () => ({
   getTryJobsPublicOrigin: () => "https://ats.example.test",
@@ -56,7 +57,7 @@ import sitemap from "./sitemap";
 describe("sitemap", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("lists jobs through the public visibility rules (no future or expired jobs)", async () => {
+  it("lists jobs through the public listing rules (no future, expired or confidential jobs)", async () => {
     const entries = await sitemap();
     expect(m.visibility).toHaveBeenCalled();
     expect(JSON.stringify(m.jobWhere.mock.calls[0]?.[0])).toContain("PUBLIC_VISIBILITY");

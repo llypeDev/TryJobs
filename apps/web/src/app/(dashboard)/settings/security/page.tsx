@@ -1,5 +1,6 @@
 import { isDemoMode } from "@tryjobs/config";
 import { getTranslations } from "next-intl/server";
+import { resolveSearchActor } from "@/features/search/workspace-search";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import { can, requirePagePermission } from "@/features/workspaces/permissions-server";
 import { getWorkspaceAuditLogs, getWorkspaceSecuritySettings } from "@/features/security/data";
@@ -25,7 +26,7 @@ export default async function SecuritySettingsPage() {
   const [securitySettings, auditLogRows, providerStatus, existingConfigs, ssoProviders, scimTokens, configuredLoginMethods, enabledLoginMethods] =
     await Promise.all([
       getWorkspaceSecuritySettings(organization.id),
-      getWorkspaceAuditLogs(organization.id),
+      resolveSearchActor().then((viewer) => getWorkspaceAuditLogs(organization.id, viewer)),
       getOAuthProviderStatus(),
       listOAuthProvidersAction(),
       listSSOProvidersAction(),

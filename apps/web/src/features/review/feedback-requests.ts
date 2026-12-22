@@ -24,6 +24,7 @@ import {
   listMembersWithJobAccess,
   loadJobAccessTargets,
   type EligibleMember,
+  type JobAccessTarget,
 } from "@/features/jobs/member-access";
 import { withNotificationCopy } from "@/features/notifications/copy";
 import { logAuditEvent } from "@/lib/audit-log";
@@ -70,7 +71,7 @@ export const FEEDBACK_REQUEST_CLOSED_MESSAGE =
 async function loadApplicationTarget(
   workspaceId: string,
   applicationId: string,
-): Promise<{ application: ApplicationTarget; job: { id: string; department: string | null; region: string | null } }> {
+): Promise<{ application: ApplicationTarget; job: JobAccessTarget }> {
   const [row] = await db
     .select({
       id: applications.id,

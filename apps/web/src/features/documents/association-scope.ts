@@ -1,12 +1,13 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, not } from "drizzle-orm";
 
 import { applications, candidates, db, jobs, offers } from "@tryjobs/db";
 
 import {
   candidateScopeSql,
   isUnrestrictedScope,
+  namesHiddenJobSql,
   jobScopeSql,
   type WorkspaceSearchActor,
 } from "@/features/search/scope";
@@ -24,8 +25,9 @@ function targetKey(target: DocumentAssociationTarget): string {
  * Resolves which document association targets the actor may see. A target is
  * visible when the record it points at sits inside the actor's scope, judged by
  * the same predicates the candidate and job lists use. Workspace-level
- * associations have no record and are always visible. Unrestricted actors skip
- * the queries entirely.
+ * associations have no record and are always visible. An actor with access to
+ * every job sees every target but the ones about a confidential job hidden from
+ * them.
  */
 export async function visibleAssociationTargets(
   actor: WorkspaceSearchActor,
@@ -33,7 +35,10 @@ export async function visibleAssociationTargets(
 ): Promise<Set<string>> {
   const visible = new Set<string>();
   if (isUnrestrictedScope(actor.scope)) {
-    for (const target of targets) visible.add(targetKey(target));
+    const hidden = await hiddenAssociationTargets(actor, targets);
+    for (const target of targets) {
+      if (!hidden.has(targetKey(target))) visible.add(targetKey(target));
+    }
     return visible;
   }
 
@@ -108,6 +113,65 @@ export async function visibleAssociationTargets(
   }
 
   return visible;
+}
+
+/** The targets that belong to a confidential job hidden from the actor. */
+async function hiddenAssociationTargets(
+  actor: WorkspaceSearchActor,
+  targets: DocumentAssociationTarget[],
+): Promise<Set<string>> {
+  const idsFor = (type: DocumentAssociationTarget["targetType"]) => [
+    ...new Set(
+      targets.flatMap((target) =>
+        target.targetType === type && target.targetId ? [target.targetId] : [],
+      ),
+    ),
+  ];
+  const [candidateIds, jobIds, applicationIds, offerIds] = [
+    idsFor("candidate"),
+    idsFor("job"),
+    idsFor("application"),
+    idsFor("offer"),
+  ];
+  const [candidateRows, jobRows, applicationRows, offerRows] = await Promise.all([
+    candidateIds.length > 0
+      ? db
+          .select({ id: candidates.id })
+          .from(candidates)
+          .where(
+            and(inArray(candidates.id, candidateIds), not(candidateScopeSql(actor, candidates.id))),
+          )
+      : [],
+    jobIds.length > 0
+      ? db
+          .select({ id: jobs.id })
+          .from(jobs)
+          .where(and(inArray(jobs.id, jobIds), namesHiddenJobSql(actor, jobs.id)))
+      : [],
+    applicationIds.length > 0
+      ? db
+          .select({ id: applications.id })
+          .from(applications)
+          .where(
+            and(
+              inArray(applications.id, applicationIds),
+              namesHiddenJobSql(actor, applications.jobId),
+            ),
+          )
+      : [],
+    offerIds.length > 0
+      ? db
+          .select({ id: offers.id })
+          .from(offers)
+          .where(and(inArray(offers.id, offerIds), namesHiddenJobSql(actor, offers.jobId)))
+      : [],
+  ]);
+  return new Set([
+    ...candidateRows.map((row) => targetKey({ targetType: "candidate", targetId: row.id })),
+    ...jobRows.map((row) => targetKey({ targetType: "job", targetId: row.id })),
+    ...applicationRows.map((row) => targetKey({ targetType: "application", targetId: row.id })),
+    ...offerRows.map((row) => targetKey({ targetType: "offer", targetId: row.id })),
+  ]);
 }
 
 /** Whether one association is inside the actor's scope, given the visible set. */

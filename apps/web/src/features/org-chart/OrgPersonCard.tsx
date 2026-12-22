@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 import type { OrgPersonCard as OrgPersonCardData } from "./data";
 import { orgPersonHref } from "./href";
+import { OrgTagPills } from "./OrgTagPills";
 
 /**
  * One person on the chart: who they are, where they sit and how many people
@@ -43,6 +44,8 @@ export async function OrgPersonCard({
         <span className="mt-0.5 block truncate text-caption text-quiet-mist">
           {[person.unitName ?? t("noUnit"), t("employeeNumber", { id: person.externalId })].join(" · ")}
         </span>
+        {/* Present only for a viewer who may see this person's tags. The one in focus lists them in full below. */}
+        {focused ? null : <OrgTagPills tags={person.tags} max={2} className="mt-1.5" />}
       </span>
       {person.reportCount > 0 ? (
         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-soft-kraft px-2 py-0.5 text-caption font-medium tabular-nums text-soft-ink">

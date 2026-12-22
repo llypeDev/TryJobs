@@ -4,7 +4,8 @@ import { and, desc, eq, ilike, isNull, or } from "drizzle-orm";
 
 import { db, jobs } from "@tryjobs/db";
 
-import { getWorkspaceContext } from "@/features/workspaces/context";
+import { jobScopeSql } from "@/features/search/scope";
+import { resolveSearchActor } from "@/features/search/workspace-search";
 import {
   rankJobMatches,
   type JobMatch,
@@ -42,7 +43,7 @@ function shouldResolveTopMatch(matches: JobMatch[]): boolean {
 }
 
 async function searchJobs(query: string): Promise<JobSearchItem[]> {
-  const { organization: workspace } = await getWorkspaceContext();
+  const actor = await resolveSearchActor();
   const like = `%${query}%`;
   return db
     .select({
@@ -56,8 +57,10 @@ async function searchJobs(query: string): Promise<JobSearchItem[]> {
     .from(jobs)
     .where(
       and(
-        eq(jobs.workspaceId, workspace.id),
+        eq(jobs.workspaceId, actor.workspaceId),
         isNull(jobs.deletedAt),
+        // The jobs the caller may open: a name is never resolved to another one.
+        jobScopeSql(actor),
         or(
           ilike(jobs.title, like),
           ilike(jobs.slug, like),

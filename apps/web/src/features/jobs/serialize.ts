@@ -47,6 +47,7 @@ export function serializeJob(job: Job) {
     validThrough: job.validThrough?.toISOString() ?? null,
     openings: job.openings,
     includeInJobFeeds: job.includeInJobFeeds,
+    confidential: job.confidential,
     closedAt: job.closedAt?.toISOString() ?? null,
     closedReason: job.closedReason,
     publishedAt: job.publishedAt?.toISOString() ?? null,

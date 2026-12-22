@@ -138,7 +138,7 @@ export const primaryNav: NavItem[] = [
         messageKey: "orgChart",
         href: "/dashboard/org-chart" as Route,
         icon: Network,
-        requiredPermission: "members:read",
+        requiredPermission: "org_chart:view",
       },
     ],
   },

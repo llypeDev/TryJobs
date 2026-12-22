@@ -30,7 +30,7 @@ import {
   type WorkspaceContext,
 } from "@/features/workspaces/context";
 import { jobsInMemberUnits } from "@/features/org-chart/scope";
-import { isUnrestrictedScope } from "@/features/search/scope";
+import { confidentialAccessSql, isUnrestrictedScope } from "@/features/search/scope";
 import {
   BUILTIN_ROLES,
   effectiveRoleKey,
@@ -163,6 +163,7 @@ export async function requireJobPermission(
       id: jobs.id,
       department: jobs.department,
       region: jobs.jobLocationRegion,
+      confidential: jobs.confidential,
     })
     .from(jobs)
     .where(
@@ -175,6 +176,26 @@ export async function requireJobPermission(
     )
     .limit(1);
   if (!job) throw new Error("Job not found.");
+
+  // Confidentiality first: it binds every role, the owner included.
+  if (job.confidential) {
+    const [open] = await db
+      .select({ id: jobs.id })
+      .from(jobs)
+      .where(
+        and(
+          eq(jobs.id, jobId),
+          confidentialAccessSql({
+            workspaceId: context.organization.id,
+            userId: context.user.id,
+            permissions: policy.permissions,
+            scope: policy.scope,
+          }),
+        ),
+      )
+      .limit(1);
+    if (!open) throw new Error("You do not have access to this job.");
+  }
 
   const matchesScope = (allowed: string[], value: string | null) =>
     allowed.length === 0 ||
@@ -633,7 +654,10 @@ export async function listWorkspaceRoles(): Promise<WorkspaceRoleSummary[]> {
     .map((row) => ({
       key: row.key,
       name: row.name,
-      permissions: filterPerms(row.permissions),
+      // What the role holds today, legacy defaults included, as `getRolePolicy`
+      // resolves it: the editor must show the permissions a save would keep,
+      // or saving an old role would drop one nobody chose to remove.
+      permissions: withLegacyRoleDefaults(row.key, filterPerms(row.permissions), row.updatedAt),
       scope: normalizeRoleScope(row.scope),
       isBuiltin: false,
       isOwner: false,

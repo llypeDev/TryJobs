@@ -1,6 +1,6 @@
 ---
 title: "Org chart"
-description: "Load your company's units and reporting lines from your HR system, browse who reports to whom, and limit a role to the jobs of the member's own branch."
+description: "Load your company's units and reporting lines from your HR system, browse who reports to whom, tag people, open a confidential replacement, and limit a role to the member's own branch."
 ---
 
 The org chart shows the structure of your company inside TryJobs: its units
@@ -8,8 +8,9 @@ The org chart shows the structure of your company inside TryJobs: its units
 unit and a manager. It is loaded from your HR system as a file. TryJobs does not
 edit it: the HR system stays the source, and each new load replaces the last.
 
-The org chart is under **People → Org chart**. Anyone who can view members can
-open it.
+The org chart is under **People → Org chart**. It needs the **View the org
+chart** permission. How much of it a member sees depends on their role: see
+[Who sees what](#who-sees-what).
 
 ## What you can do with it
 
@@ -21,8 +22,42 @@ open it.
   to 100 units below it; search by name or code to find any other. The unit
   whose name or code you typed comes first, then the ones that start with it.
 - **Limit a role to the member's own branch.** A store manager then sees the
-  jobs of their store and nothing else. See [Limit job access by
-  unit](#limit-job-access-by-unit).
+  jobs of their store, and their store on the chart, and nothing else. See
+  [Limit job access by unit](#limit-job-access-by-unit).
+- **Tag people.** Mark someone as a potential leader, or as in development,
+  with tags your own team defines. See [People tags](#people-tags).
+- **Open a confidential replacement.** Start hiring for someone's position
+  from their card, without the unit finding out. See [Open a confidential
+  replacement](#open-a-confidential-replacement).
+
+## Who sees what
+
+A role with access to every job sees the whole chart. A role limited in any way
+(**Assigned jobs and own unit**, **Assigned jobs only**, or a department or
+region list) sees the part the member answers for. That is their **team**, the
+people who report to them directly or through other managers, plus every branch
+they **lead**: one where more than half of the active people are in their team.
+
+- A store manager leads their store, so they see all of it: its units and its
+  people. Their own manager, who sits outside the store, is not shown.
+- A regional manager sees every store whose manager reports to them.
+- A manager at head office, or in a distribution center they do not run, sees
+  their own team and the units it sits in, not everyone else in the building.
+- Someone with no team sees themself.
+
+A member with a limited role who is not [linked to a person](#limit-job-access-by-unit)
+on the chart sees nothing, and is told why.
+
+Seeing a person is not the same as acting on them. Tagging someone and opening
+their replacement are for the people **above** them:
+
+| The member | Can act on |
+| --- | --- |
+| Has a limited role | The people who report to them, directly or through other managers |
+| Has a role with access to every job | Anyone on the chart except themself |
+
+Nobody acts on themself, on their own manager, or on a colleague who merely
+sits in the same unit.
 
 ## Load the org chart
 
@@ -117,10 +152,9 @@ Three things make it work.
 A member with that role then sees:
 
 - the jobs they are on the hiring team of, as with **Assigned jobs only**;
-- the jobs placed in their own branch, or in their own unit when no branch sits
-  above it;
-- the jobs placed in the branches of the people who report to them, directly or
-  through other managers.
+- the jobs placed in a branch they lead, one where more than half of the active
+  people report to them, directly or through other managers;
+- the jobs placed in the units they and their team sit in.
 
 So a store manager sees the jobs of their store, and a regional manager sees the
 jobs of every store whose manager reports to them. Candidates, applications,
@@ -135,4 +169,89 @@ apply on top.
   the same rule as changing their role: you can only link a member whose role
   is below yours, and only when your own role is not limited to some jobs. Each
   change is written to the audit log.
+</Note>
+
+## People tags
+
+A tag is a mark on a person: "Potential leader", "In development", "Ready to
+move". The tags are yours. Nothing is built in: whoever holds **Manage people
+tags** creates them in the **Tags** tab of the org chart, with a name, an
+optional line on what the tag means, and a color.
+
+To tag someone, open them on the chart and select **Add tags**. This needs the
+**Tag people** permission, and the person must be someone you can
+[act on](#who-sees-what). A person carries up to 10 tags.
+
+**Who sees a tag.** Only the members who could have given it: the people above
+the person on the chart, and roles with access to every job, as long as they
+hold **Tag people**. The person never sees their own tags, on their card or
+anywhere else, and neither do their colleagues.
+
+Where tags show:
+
+- on the person's card, wherever the chart lists them, for those who may see
+  them;
+- as filters above the chart: select a tag to list the people who carry it,
+  among the people you can act on.
+
+**Retiring a tag.** Archive a tag to stop it from being given. The people who
+carry it keep it, and it can be restored. Deleting a tag takes it from everyone.
+
+Tags are not loaded from the HR system and a new load of the chart does not
+touch them. A person who leaves the chart keeps their tags and shows them again
+if they come back.
+
+## Open a confidential replacement
+
+When someone is going to be replaced and the unit should not know yet, open the
+replacement from the org chart.
+
+<Steps>
+  <Step title="Open the person">
+    Find them on the chart. They must be someone you can
+    [act on](#who-sees-what), and you need **Create jobs**.
+  </Step>
+  <Step title="Select Open confidential replacement">
+    TryJobs creates a draft job with the person's job title, placed in their
+    unit and marked confidential, and takes you to it.
+  </Step>
+  <Step title="Finish the job and publish it">
+    Write the description as you would for any job. Mind what the title and
+    text give away: candidates read them.
+  </Step>
+</Steps>
+
+A confidential job is kept quiet in these ways:
+
+- **Inside TryJobs**, only its hiring team and roles with **View confidential
+  jobs** can open it. You join the team when you open the replacement, and so
+  does the person you report to on the chart. Access to every job, or being in
+  the same unit, department or region, does not show it.
+- **The person being replaced never sees it**, whatever their role, and cannot be
+  added to its hiring team. **View confidential jobs** does not open it to their
+  colleagues either: people in the same unit, or with the same manager. A
+  colleague who has to take part joins the hiring team.
+- **Outside**, it is never listed: not on the career page, the candidate
+  portal's list, the sitemap, the job feeds or job sites. Its public page works
+  only for whoever has the link, has an address that cannot be guessed, and is
+  hidden from search engines.
+- **It announces nothing.** It sends no webhooks and no Slack, Discord, Telegram
+  or other chat notifications, and starts no automation. In-app notifications
+  go only to members who can open the job.
+- **The person replaced** is named on the job's overview, which only the people
+  above can open. The person's own card shows nothing about it to them.
+
+Send the job's link to the candidates you want, add them yourself, or pick them
+from the talent pool.
+
+To make any other job confidential, or to lift confidentiality when the change
+is public, use **Make confidential** or **Lift confidentiality** on the job's
+overview. See [Confidential jobs](/product/jobs#confidential-jobs).
+
+<Note>
+  These rules work through the links between people and members. A person who
+  signs in to TryJobs and is not [linked](#limit-job-access-by-unit) to their
+  name on the chart cannot be recognised as the one being replaced. By default
+  only Owner and Admin hold **View confidential jobs**; grant it to the
+  recruiters who handle these openings.
 </Note>

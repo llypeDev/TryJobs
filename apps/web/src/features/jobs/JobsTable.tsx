@@ -5,9 +5,10 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
-import { Search } from "lucide-react";
+import { Lock, Search } from "lucide-react";
 
 import { JobStatusBadge } from "@/components/ui/StatusBadge";
+import { StatusPill } from "@/components/ui/status-pill";
 import {
   JobActionsMenu,
   type JobActionsPermissions,
@@ -47,6 +48,8 @@ export type JobRow = {
   newApplicants: number;
   openings: number;
   createdAt: Date;
+  /** Shown as a mark beside the status: the viewer is one of the few who see this job. */
+  confidential?: boolean;
 };
 
 type SortKey = "recent" | "oldest" | "applicants" | "title";
@@ -261,7 +264,14 @@ export function JobsTable({
                   </span>
                 </Td>
                 <Td>
-                  <JobStatusBadge status={job.status} />
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <JobStatusBadge status={job.status} />
+                    {job.confidential ? (
+                      <StatusPill tone="warning" size="sm" icon={Lock}>
+                        {t("confidential")}
+                      </StatusPill>
+                    ) : null}
+                  </span>
                 </Td>
                 <Td className="w-12 text-right">
                   <JobActionsMenu

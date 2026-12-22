@@ -104,6 +104,7 @@ Permissions follow the pattern `resource:action`. The available permissions are:
 | `candidates:delete` | Move candidates to the trash, restore them and purge their data |
 | `candidates:export` | Download CSV exports that contain candidate personal data |
 | `hiring_team:manage` | Add or remove hiring team members for a job |
+| `confidential_jobs:view` | Open [confidential jobs](#confidential-jobs) without being on their hiring team (owners and admins hold it by default) |
 | `collab:write` | Notes, scorecards, interview scheduling, and candidate messaging |
 | `interviews:manage` `interviews:feedback` | Schedule interviews and submit feedback |
 | `tasks:read` `tasks:write` | Task management |
@@ -113,6 +114,9 @@ Permissions follow the pattern `resource:action`. The available permissions are:
 | `templates:manage` | Email and offer templates. Opens **Settings → Email & messages** at its Messages and Templates tabs, even without `settings:edit` |
 | `reports:read` | Pipeline and analytics reports |
 | `members:read` `members:invite` `members:edit` `members:remove` | Team management |
+| `org_chart:view` | Open the [org chart](/product/org-chart). A role limited to some jobs sees only the member's own part of it |
+| `org_tags:apply` | See and set [people tags](/product/org-chart#people-tags) on the people the member can act on |
+| `org_tags:manage` | Create, rename, archive and delete the tags people can be given |
 | `invite_links:manage` | Invite-link lifecycle |
 | `settings:edit` | Workspace settings |
 | `integrations:manage` | Integration credentials and connections |
@@ -142,6 +146,19 @@ built-in role you tuned before requisitions existed receives the same defaults.
 Custom roles of your own get none of them: grant them in **Settings → Members &
 roles** to the roles that should use requisitions.
 
+### Org chart permissions
+
+The org chart used to open with `members:read`. It now has permissions of its
+own. Every role that held `members:read` keeps the chart: `org_chart:view` is
+added to it, and the role editor shows it ticked. Built-in roles get the tag
+permissions by default: Recruiter can tag people and manage the tags, Hiring
+manager can tag people, and Owner and Admin can do both. Custom roles of your
+own get the tag permissions only when you grant them.
+
+What changes for a role limited to some jobs: it used to see the whole chart
+and now sees the member's own part. See
+[Who sees what](/product/org-chart#who-sees-what).
+
 ### Who can export sensitive records
 
 Exporting the consent report and the audit log requires `dsar:manage`, not
@@ -163,9 +180,9 @@ Layer scopes on top of a role's permissions to restrict job-scoped resources:
 
 - **All matching jobs**: access every job that matches the department and region filters.
 - **Assigned jobs and own unit**: access jobs where the member is on the hiring
-  team, plus the jobs placed in the member's own branch of the
-  [org chart](/product/org-chart) and in the branches of the people who report
-  to them.
+  team, plus the jobs placed in the branches of the
+  [org chart](/product/org-chart#limit-job-access-by-unit) they lead and in the
+  units their team sits in.
 - **Assigned jobs only**: access only jobs where the member is on the hiring team.
 - **Departments**: allow only matching job departments.
 - **Regions**: allow only matching job regions.
@@ -175,6 +192,26 @@ requisitions. Add department or region constraints for geographic or functional
 divisions. A job with no department or region does not match a non-empty filter.
 Use **Assigned jobs and own unit** for branch or store managers who should see
 the jobs of their own branch without being added to each one.
+
+### Confidential jobs
+
+A [confidential job](/product/jobs#confidential-jobs) opens to its hiring team
+and to roles with **View confidential jobs** (`confidential_jobs:view`). This
+holds for every scope above, **All matching jobs** included. The permission
+lifts confidentiality and nothing else: a role limited to a unit still sees only
+the confidential jobs of that unit.
+
+When the job replaces someone on the [org chart](/product/org-chart#open-a-confidential-replacement):
+
+- the person being replaced never sees it, whatever their role, Owner included;
+- the permission does not reach it for their colleagues, the people in the same
+  unit or with the same manager. They need to be on the hiring team.
+
+Only Owner and Admin hold the permission by default. An Admin role you tuned
+before it existed does not receive it: an Owner grants it.
+
+Workspace-wide reports count confidential jobs in their totals and do not name
+them.
 
 ## MFA and session controls
 

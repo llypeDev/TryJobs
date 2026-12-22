@@ -625,6 +625,8 @@ export async function resolveAutomationResources(
       const conditions = [
         eq(jobs.workspaceId, input.workspaceId),
         isNull(jobs.deletedAt),
+        // Automations do not run for confidential jobs; see features/jobs/confidential.ts.
+        eq(jobs.confidential, false),
       ];
       if (query) {
         conditions.push(

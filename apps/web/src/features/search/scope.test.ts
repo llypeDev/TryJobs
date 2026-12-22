@@ -40,46 +40,46 @@ describe("isUnrestrictedScope", () => {
 describe("jobVisibleUnderScope", () => {
   it("allows every job for an unrestricted scope, even without a department", () => {
     expect(
-      jobVisibleUnderScope(ALL, { department: null, region: null }, false),
+      jobVisibleUnderScope(ALL, { department: null, region: null, confidential: false }, false),
     ).toBe(true);
   });
 
   it("matches department case-insensitively and rejects a missing department", () => {
     const scope = { ...ALL, departments: ["engineering"] };
     expect(
-      jobVisibleUnderScope(scope, { department: "Engineering", region: null }, false),
+      jobVisibleUnderScope(scope, { department: "Engineering", region: null, confidential: false }, false),
     ).toBe(true);
     expect(
-      jobVisibleUnderScope(scope, { department: "Sales", region: null }, false),
+      jobVisibleUnderScope(scope, { department: "Sales", region: null, confidential: false }, false),
     ).toBe(false);
     expect(
-      jobVisibleUnderScope(scope, { department: null, region: null }, false),
+      jobVisibleUnderScope(scope, { department: null, region: null, confidential: false }, false),
     ).toBe(false);
   });
 
   it("applies region as its own allow-list alongside department", () => {
     const scope = { ...ALL, departments: ["Engineering"], regions: ["EMEA"] };
     expect(
-      jobVisibleUnderScope(scope, { department: "Engineering", region: "emea" }, false),
+      jobVisibleUnderScope(scope, { department: "Engineering", region: "emea", confidential: false }, false),
     ).toBe(true);
     expect(
-      jobVisibleUnderScope(scope, { department: "Engineering", region: "APAC" }, false),
+      jobVisibleUnderScope(scope, { department: "Engineering", region: "APAC", confidential: false }, false),
     ).toBe(false);
   });
 
   it("requires hiring-team membership for assigned job access", () => {
     const scope = { ...ALL, jobAccess: "assigned" as const };
     expect(
-      jobVisibleUnderScope(scope, { department: null, region: null }, false),
+      jobVisibleUnderScope(scope, { department: null, region: null, confidential: false }, false),
     ).toBe(false);
     expect(
-      jobVisibleUnderScope(scope, { department: null, region: null }, true),
+      jobVisibleUnderScope(scope, { department: null, region: null, confidential: false }, true),
     ).toBe(true);
   });
 
   it("lets unit access through on a hiring-team row or a job in the member's units", () => {
     const scope = { ...ALL, jobAccess: "unit" as const };
-    const job = { department: null, region: null };
+    const job = { department: null, region: null, confidential: false };
     expect(jobVisibleUnderScope(scope, job, false, false)).toBe(false);
     expect(jobVisibleUnderScope(scope, job, true, false)).toBe(true);
     expect(jobVisibleUnderScope(scope, job, false, true)).toBe(true);
@@ -93,19 +93,48 @@ describe("jobVisibleUnderScope", () => {
     ).toBe(false);
   });
 
+  it("opens a confidential job to its hiring team, or by clearance, for every role", () => {
+    const job = { department: "Sales", region: "EMEA", confidential: true };
+    const unit = { ...ALL, jobAccess: "unit" as const };
+    // Access to every job is not access to this one.
+    expect(jobVisibleUnderScope(ALL, job, false)).toBe(false);
+    expect(jobVisibleUnderScope(ALL, job, true)).toBe(true);
+    expect(jobVisibleUnderScope(ALL, job, false, false, "permitted")).toBe(true);
+    // Clearance lifts confidentiality and nothing else: the scope still decides.
+    expect(jobVisibleUnderScope(unit, job, false, true)).toBe(false);
+    expect(jobVisibleUnderScope(unit, job, true, false)).toBe(true);
+    expect(jobVisibleUnderScope(unit, job, false, true, "permitted")).toBe(true);
+    expect(jobVisibleUnderScope(unit, job, false, false, "permitted")).toBe(false);
+    expect(jobVisibleUnderScope({ ...ALL, departments: ["Finance"] }, job, true)).toBe(false);
+    // The person it replaces is out, on the team or not, whatever the role.
+    expect(jobVisibleUnderScope(ALL, job, true, true, "excluded")).toBe(false);
+    // None of this touches an ordinary job.
+    expect(jobVisibleUnderScope(ALL, { ...job, confidential: false }, false, false, "excluded")).toBe(true);
+  });
+
   it("does not let a region match satisfy a department list", () => {
     const scope = { ...ALL, departments: ["Engineering"] };
     expect(
-      jobVisibleUnderScope(scope, { department: null, region: "Engineering" }, false),
+      jobVisibleUnderScope(scope, { department: null, region: "Engineering", confidential: false }, false),
     ).toBe(false);
   });
 });
 
 describe("SQL scope predicates", () => {
-  it("emits no predicate for an unrestricted actor", () => {
-    expect(jobScopeSql(actor(ALL))).toBeUndefined();
-    expect(candidateScopeSql(actor(ALL), candidates.id)).toBeUndefined();
-    expect(taskScopeSql(actor(ALL))).toBeUndefined();
+  it("asks an unrestricted actor only about confidential jobs", () => {
+    const job = compile(jobScopeSql(actor(ALL)));
+    expect(job.sql).toContain('"jobs"."confidential" = false or');
+    expect(job.sql).toContain('"job_hiring_team"');
+    expect(job.sql).toContain('"jobs"."replaces_person_id"');
+    // No department, region or org chart rule comes with it.
+    expect(job.sql).not.toContain('"jobs"."department"');
+    expect(job.sql).not.toContain('"org_units"');
+    for (const scope of [
+      candidateScopeSql(actor(ALL), candidates.id),
+      taskScopeSql(actor(ALL))!,
+    ]) {
+      expect(compile(scope).sql).toContain('"jobs"."confidential" and not');
+    }
   });
 
   it("restricts jobs with lowercase department and region lists and the assigned check", () => {

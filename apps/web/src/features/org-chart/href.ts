@@ -13,6 +13,12 @@ export function orgPersonHref(personId: string): Route {
   return `${ORG_CHART_PATH}?person=${personId}` as Route;
 }
 
+export function orgTagHref(tagId: string): Route {
+  return `${ORG_CHART_PATH}?tag=${tagId}` as Route;
+}
+
+export const ORG_TAGS_HREF = `${ORG_CHART_PATH}?view=tags` as Route;
+
 export function orgUnitHref(unitId: string | null): Route {
   return (unitId ? `${ORG_CHART_PATH}?view=units&unit=${unitId}` : `${ORG_CHART_PATH}?view=units`) as Route;
 }

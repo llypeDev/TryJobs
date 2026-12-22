@@ -12,6 +12,8 @@ import {
   user as authUsers,
 } from "@tryjobs/db";
 
+import { jobScopeSql } from "@/features/search/scope";
+import { resolveSearchActor } from "@/features/search/workspace-search";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import { can } from "@/features/workspaces/permissions-server";
 import type { DocumentRequestItem } from "./requests-shared";
@@ -163,6 +165,7 @@ export async function listDocumentRequestsForPortal(input: {
 /** Open applications a recruiter can attach a request to, for the request dialog. */
 export async function listCandidateApplicationsForRequest(candidateId: string) {
   const { organization } = await getWorkspaceContext();
+  const actor = await resolveSearchActor();
   return db
     .select({ id: applications.id, jobTitle: jobs.title, status: applications.status })
     .from(applications)
@@ -180,6 +183,7 @@ export async function listCandidateApplicationsForRequest(candidateId: string) {
         eq(jobs.id, applications.jobId),
         eq(jobs.workspaceId, organization.id),
         isNull(jobs.deletedAt),
+        jobScopeSql(actor),
       ),
     )
     .where(

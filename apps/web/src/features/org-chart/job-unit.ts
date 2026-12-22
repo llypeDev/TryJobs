@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, inArray } from "drizzle-orm";
 
-import { db, jobs, orgUnits } from "@tryjobs/db";
+import { db, jobs, orgPeople, orgUnits } from "@tryjobs/db";
 
 import { requireJobPermission } from "@/features/workspaces/permissions-server";
 
@@ -84,3 +84,20 @@ export async function getJobOrgUnit(jobId: string): Promise<JobOrgUnit> {
   };
 }
 
+/**
+ * The person a job replaces, by name. For the job's own page: whoever can open
+ * the job is meant to know whom it replaces, so no org-chart reach applies.
+ * Callers have already checked access to the job.
+ */
+export async function getJobReplacedPerson(
+  workspaceId: string,
+  personId: string | null,
+): Promise<{ name: string; externalId: string } | null> {
+  if (!personId) return null;
+  const [person] = await db
+    .select({ name: orgPeople.name, externalId: orgPeople.externalId })
+    .from(orgPeople)
+    .where(and(eq(orgPeople.workspaceId, workspaceId), eq(orgPeople.id, personId)))
+    .limit(1);
+  return person ?? null;
+}

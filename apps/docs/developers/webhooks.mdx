@@ -102,6 +102,11 @@ app.post(
 
 ## Event types
 
+Events of a [confidential job](/product/jobs#confidential-jobs) are not
+delivered: not the job's own events, and not those of its applications,
+interviews, offers, scorecards or tasks. Nothing is queued for them, so they do
+not arrive later if the job stops being confidential.
+
 | Event | When it fires |
 | --- | --- |
 | `application.created` | An application was created, from any channel (career page, public API, candidate portal, REST API, MCP, talent pool, import or **Add candidate**). The payload always has `application` (with `source`), `candidate` (`id`, `email`, `name`), `job` (`id`, `title`) and `source`. |

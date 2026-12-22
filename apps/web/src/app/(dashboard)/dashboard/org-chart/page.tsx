@@ -6,10 +6,17 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getOrgChartOverview } from "@/features/org-chart/data";
-import { ORG_CHART_PATH, orgChartId, orgUnitHref } from "@/features/org-chart/href";
+import {
+  ORG_CHART_PATH,
+  ORG_TAGS_HREF,
+  orgChartId,
+  orgUnitHref,
+} from "@/features/org-chart/href";
 import { OrgChartImportButton } from "@/features/org-chart/OrgChartImportButton";
 import { OrgPeopleView } from "@/features/org-chart/OrgPeopleView";
+import { OrgTagsManager } from "@/features/org-chart/OrgTagsManager";
 import { OrgUnitsView } from "@/features/org-chart/OrgUnitsView";
+import { listOrgTagCatalog } from "@/features/org-chart/tags";
 import { isUnrestrictedScope } from "@/features/search/scope";
 import {
   getRolePolicy,
@@ -24,17 +31,23 @@ type OrgChartPageProps = {
     view?: string | string[];
     person?: string | string[];
     unit?: string | string[];
+    tag?: string | string[];
     q?: string | string[];
   }>;
 };
 
-/** Org chart: the company's units and who reports to whom, as last loaded from the HR system. */
+/**
+ * Org chart: the company's units and who reports to whom, as last loaded from
+ * the HR system. A member whose role is limited to their own unit sees that
+ * part of it only (see `features/org-chart/reach.ts`).
+ */
 export default async function OrgChartPage({ searchParams }: OrgChartPageProps) {
-  const context = await requirePagePermission("members:read");
+  const context = await requirePagePermission("org_chart:view");
   const t = await getTranslations("pages.dashboardOrgChart");
   const format = await getFormatter();
   const query = await searchParams;
-  const view = query.view === "units" ? "units" : "people";
+  const requestedView =
+    query.view === "units" ? "units" : query.view === "tags" ? "tags" : "people";
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
 
   const [overview, policy] = await Promise.all([
@@ -45,11 +58,20 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
   // with `unit` job access sees, so they need an unrestricted scope as well.
   const canImport =
     policy.permissions.includes("members:edit") && isUnrestrictedScope(policy.scope);
+  const canManageTags = policy.permissions.includes("org_tags:manage");
+  // The catalog is its own permission: asking for it without one lands on the chart.
+  const view = requestedView === "tags" && !canManageTags ? "people" : requestedView;
   const isEmpty = overview.people === 0 && overview.units === 0;
+  // A member limited to their own part sees nothing until someone says which
+  // person on the chart they are.
+  const notLinked = overview.reach === "own" && !overview.viewerPersonId;
 
   const tabs: Array<{ key: string; label: string; to: Route; active: boolean }> = [
     { key: "people", label: t("viewPeople"), to: ORG_CHART_PATH as Route, active: view === "people" },
     { key: "units", label: t("viewUnits"), to: orgUnitHref(null), active: view === "units" },
+    ...(canManageTags
+      ? [{ key: "tags", label: t("viewTags"), to: ORG_TAGS_HREF, active: view === "tags" }]
+      : []),
   ];
 
   return (
@@ -77,7 +99,13 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
         }
       />
 
-      {isEmpty ? (
+      {isEmpty && notLinked ? (
+        <EmptyState
+          icon={Network}
+          title={t("notLinkedTitle")}
+          description={t("notLinkedDescription")}
+        />
+      ) : isEmpty ? (
         <EmptyState
           icon={Network}
           title={t("emptyTitle")}
@@ -107,13 +135,21 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
             ))}
           </nav>
 
-          {view === "units" ? (
-            <OrgUnitsView unitId={orgChartId(query.unit)} query={search} />
+          {view === "tags" ? (
+            <OrgTagsManager tags={await listOrgTagCatalog()} />
+          ) : view === "units" ? (
+            <OrgUnitsView
+              unitId={orgChartId(query.unit)}
+              query={search}
+              reach={overview.reach}
+            />
           ) : (
             <OrgPeopleView
               personId={orgChartId(query.person)}
+              tagId={orgChartId(query.tag)}
               query={search}
               canLink={canImport}
+              reach={overview.reach}
             />
           )}
         </>

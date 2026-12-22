@@ -181,7 +181,15 @@ export async function getBuilderData(workflowId?: string) {
     db
       .select({ id: jobs.id, title: jobs.title })
       .from(jobs)
-      .where(and(eq(jobs.workspaceId, workspaceId), isNull(jobs.deletedAt)))
+      // Automations do not run for confidential jobs, and this list is not cut
+      // by role scope: they have no place in it.
+      .where(
+        and(
+          eq(jobs.workspaceId, workspaceId),
+          isNull(jobs.deletedAt),
+          eq(jobs.confidential, false),
+        ),
+      )
       .orderBy(asc(jobs.title))
       .limit(40),
     db
@@ -425,6 +433,7 @@ export async function searchBuilderOptions(input: {
         and(
           eq(jobs.workspaceId, workspaceId),
           isNull(jobs.deletedAt),
+          eq(jobs.confidential, false),
           exactId
             ? eq(jobs.id, exactId)
             : needle

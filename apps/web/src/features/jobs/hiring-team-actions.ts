@@ -9,6 +9,8 @@ import {
   jobs,
   member as workspaceMembers,
 } from "@tryjobs/db";
+
+import { replacedUserId } from "./confidential-clearance";
 import { requireJobPermission } from "@/features/workspaces/permissions-server";
 import { logAuditEvent } from "@/lib/audit-log";
 import { getTranslations } from "@/i18n/server";
@@ -76,6 +78,10 @@ export async function addHiringTeamMember(input: {
     )
     .limit(1);
   if (!member) return failure("memberNotInWorkspace");
+  // The person a job replaces never sees it, so the team is not theirs to join.
+  if ((await replacedUserId(context.organization.id, input.jobId)) === input.userId) {
+    return failure("replacedPersonOnTeam");
+  }
 
   try {
     await db.transaction(async (tx) => {

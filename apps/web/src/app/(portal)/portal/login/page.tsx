@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { and, eq, sql } from "drizzle-orm";
 
 import { db, jobs, organization, workspaceSettings } from "@tryjobs/db";
-import { publicJobVisibilityConditions } from "@/features/jobs/visibility";
+import { publicJobListingConditions } from "@/features/jobs/visibility";
 import { isDemoMode } from "@tryjobs/config";
 import { DemoPortalEntry } from "@/features/demo/DemoPortalEntry";
 import { PortalLoginForm } from "@/features/portal/PortalLoginForm";
@@ -53,7 +53,7 @@ async function getOrgBranding(workspaceId: string) {
   const deptRows = await db
     .selectDistinct({ department: jobs.department })
     .from(jobs)
-    .where(and(eq(jobs.workspaceId, workspaceId), publicJobVisibilityConditions()))
+    .where(and(eq(jobs.workspaceId, workspaceId), publicJobListingConditions()))
     .orderBy(sql`${jobs.department} asc nulls last`)
     .limit(6);
 

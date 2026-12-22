@@ -1671,6 +1671,16 @@ export const jobs = pgTable(
     orgUnitId: uuid("org_unit_id").references((): AnyPgColumn => orgUnits.id, {
       onDelete: "set null",
     }),
+    // A confidential job is reached through its hiring team, or by a role with
+    // access to every job: never through a unit, department or region. It is
+    // kept off the career page, the job feeds and the job boards.
+    confidential: boolean("confidential").default(false).notNull(),
+    // The person on the org chart this job replaces, when it was opened as a
+    // replacement. Shown only where the job itself is.
+    replacesPersonId: uuid("replaces_person_id").references(
+      (): AnyPgColumn => orgPeople.id,
+      { onDelete: "set null" },
+    ),
     createdById: text("created_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -1698,6 +1708,9 @@ export const jobs = pgTable(
     ),
     index("jobs_created_by_idx").on(table.createdById),
     index("jobs_org_unit_idx").on(table.orgUnitId),
+    index("jobs_replaces_person_idx")
+      .on(table.replacesPersonId)
+      .where(sql`${table.replacesPersonId} is not null`),
   ],
 );
 
@@ -4925,6 +4938,71 @@ export type OrgImportSummary = {
 };
 
 export type OrgImport = typeof orgImports.$inferSelect;
+
+/**
+ * People tags. The workspace's own catalog of marks a person on the org chart
+ * can carry ("Potential leader", "In development"). The catalog is data, not
+ * code: whoever manages tags creates, renames and archives them. An archived
+ * tag can no longer be given, and the people who carry it keep it.
+ */
+export const orgTags = pgTable(
+  "org_tags",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // What the tag means, shown to the people who give it.
+    description: text("description"),
+    // 'neutral' | 'success' | 'warning' | 'danger' | 'accent': how the tag is tinted.
+    tone: text("tone").default("neutral").notNull(),
+    archived: boolean("archived").default(false).notNull(),
+    createdById: text("created_by_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("org_tags_workspace_name_idx").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    check(
+      "org_tags_tone_check",
+      sql`${table.tone} in ('neutral', 'success', 'warning', 'danger', 'accent')`,
+    ),
+  ],
+);
+
+export type OrgTag = typeof orgTags.$inferSelect;
+
+/** A tag on a person, and who gave it. */
+export const orgPersonTags = pgTable(
+  "org_person_tags",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    personId: uuid("person_id")
+      .notNull()
+      .references(() => orgPeople.id, { onDelete: "cascade" }),
+    tagId: uuid("tag_id")
+      .notNull()
+      .references(() => orgTags.id, { onDelete: "cascade" }),
+    createdById: text("created_by_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("org_person_tags_person_tag_idx").on(table.personId, table.tagId),
+    index("org_person_tags_workspace_tag_idx").on(table.workspaceId, table.tagId),
+  ],
+);
 
 // Candidate communications (email thread)
 export const candidateMessages = pgTable(

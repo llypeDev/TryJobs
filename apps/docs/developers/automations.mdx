@@ -187,6 +187,13 @@ The receiver must return `2xx` within 10 seconds. Failed requests are retried
 by the scheduler using the durable webhook policy. The same event ID and
 delivery ID are retained across retries so receivers can deduplicate safely.
 
+## Confidential jobs
+
+A workflow does not start for an event of a
+[confidential job](/product/jobs#confidential-jobs), whatever its trigger, and
+the builder does not offer those jobs. A workflow can post to a channel or call
+another system, and a confidential job is not to be announced.
+
 ## Role scope and email recipients
 
 A workflow acts as its creator. Before **any** action runs, TryJobs checks that the
