@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-22
+
+This release turns the org chart into a tool for managers: each one sees their own team, tags people and opens a confidential replacement from it. Confidential jobs are new and open only to the people involved. **Before updating, read the first two items under Changed:** members with limited job access see less of the org chart, and some head office managers reach fewer jobs. One additive database migration (`0184`) runs automatically on start.
+
 ### Added
 
 - **Confidential jobs, and confidential replacements from the org chart.** Open a person on the org chart and select **Open confidential replacement**: TryJobs creates a draft job with their job title in their unit, marked confidential, with you and the person you report to on its hiring team. A confidential job is opened only by its hiring team and by roles with the new **View confidential jobs** permission (Owner and Admin by default), not by access to every job, a unit, a department or a region. The person being replaced never sees it, whatever their role, and the permission does not open it to their colleagues. It is left off the career page, the candidate portal's list, the sitemap, the job feeds and job sites, its public page has an address that cannot be guessed and is hidden from search engines, and it sends no webhooks or chat notifications and starts no automation. Any job can be made confidential, or have it lifted, from its overview. The REST API returns `confidential` on jobs to secret keys.
@@ -22,7 +26,7 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 - **A role limited to some jobs now sees only its own part of the org chart.** A member whose role is limited to assigned jobs, to their own unit, or to some departments or regions sees the people who report to them and the branches they lead, instead of the whole chart. Roles with access to every job see the whole chart, as before. A limited member who is not linked to a person on the chart sees nothing until an administrator links them.
 - **"Own unit" follows who leads the branch.** With **Assigned jobs and own unit**, a member reaches a whole branch when more than half of its active people report to them. Otherwise they reach the units their own team sits in. Store and regional managers are unaffected; a manager at head office no longer sees every job of head office. If someone loses access they need, check who reports to them in the HR system, or add them to the job's hiring team.
-- **The org chart has its own permission, View the org chart.** It used to open with **View members & invitations**. Every role that had that permission keeps the chart, so nobody loses access on upgrade; to take the chart from a role, untick the new permission.
+- **The org chart has its own permission, View the org chart.** It used to open with **View members & invitations**. Every role that had that permission keeps the chart, so nobody loses access on upgrade; to take the chart from a role, untick the new permission. If you edit a role on an older version from 23 December 2026 (UTC) on and update later, open that role after updating and check this permission.
 - One additive database migration (`0184`) runs automatically on start.
 
 ### Fixed
@@ -1310,7 +1314,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.12.0
 [0.11.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.11.0
 [0.10.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.10.0
 [0.9.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.9.1
