@@ -8,6 +8,7 @@ import {
   describeTrigger,
   describeWorkflow,
   graphActionCount,
+  type PreviewNames,
 } from "./preview";
 import type { Action, ConditionNode, Trigger } from "../schema";
 import type { WorkflowGraphV2 } from "../definition/schema-v2";
@@ -24,7 +25,28 @@ describe("preview — describeTrigger", () => {
   it("appends the filter when present", () => {
     expect(
       describeTrigger({ event: "application.created", filter: { jobId: "job-1" } }, t),
-    ).toBe('a candidate applies where jobId is "job-1"');
+    ).toBe('a candidate applies where job is "job-1"');
+  });
+
+  it("names the stage and the job a filter stores, instead of keys and ids", () => {
+    const names: PreviewNames = {
+      stage: (name) => (name === "Interview" ? "Entrevista" : name),
+      job: (id) => (id === "job-1" ? "Store manager" : undefined),
+    };
+    const filter = { jobId: "job-1", toStageId: "3f2b8c1e-0000-4000-8000-000000000000", toStageName: "Interview" };
+    expect(describeTrigger({ event: "application.stage_changed", filter }, t, names)).toContain(
+      'job is "Store manager" and stage is "Entrevista"',
+    );
+    const unknown = { jobId: "9d1c8c1e-0000-4000-8000-000000000000" };
+    expect(describeTrigger({ event: "application.created", filter: unknown }, t, names)).toBe(
+      "a candidate applies where job is one specific job",
+    );
+  });
+
+  it("keeps a filter key it does not know", () => {
+    expect(describeTrigger({ event: "application.created", filter: { channel: "x" } }, t)).toBe(
+      'a candidate applies where channel is "x"',
+    );
   });
 
   it("ignores an empty filter object", () => {
@@ -45,7 +67,7 @@ describe("preview — describeConditions", () => {
       op: "eq",
       value: "Ada",
     };
-    expect(describeConditions([leaf], t)).toBe('candidate.firstName equals "Ada"');
+    expect(describeConditions([leaf], t)).toBe('first name equals "Ada"');
   });
 
   it("renders an AND group", () => {
@@ -56,7 +78,7 @@ describe("preview — describeConditions", () => {
         { type: "leaf", field: { kind: "ai", path: "score" }, op: "lt", value: 40 },
       ],
     };
-    expect(describeConditions([node], t)).toBe('job.seniority equals "junior" and ai.score is less than 40');
+    expect(describeConditions([node], t)).toBe('seniority equals "junior" and AI match score is less than 40');
   });
 
   it("renders is_set without a value", () => {
@@ -66,7 +88,7 @@ describe("preview — describeConditions", () => {
       op: "is_set",
       value: null,
     };
-    expect(describeConditions([leaf], t)).toBe("candidate.email is set");
+    expect(describeConditions([leaf], t)).toBe("email is set");
   });
 
   it("truncates long values with an ellipsis inside the quotes", () => {
@@ -87,6 +109,14 @@ describe("preview — describeAction", () => {
   it("summarizes move_stage by target", () => {
     const a: Action = { type: "move_stage", config: { toStageName: "Phone screen" }, continueOnError: false };
     expect(describeAction(a, t)).toBe("move to Phone screen");
+  });
+
+  it("shows a built-in stage and a status in the reader's language", () => {
+    const names: PreviewNames = { stage: () => "Entrevista", status: () => "Reprovado" };
+    const move: Action = { type: "move_stage", config: { toStageName: "Interview" }, continueOnError: false };
+    const status: Action = { type: "set_status", config: { status: "rejected" }, continueOnError: false };
+    expect(describeAction(move, t, names)).toBe("move to Entrevista");
+    expect(describeAction(status, t, names)).toBe("set status to Reprovado");
   });
 
   it("summarizes set_status", () => {
@@ -127,7 +157,7 @@ describe("preview — describeWorkflow (full sentence)", () => {
       },
       t,
     );
-    expect(out).toBe('When a candidate applies, if ai.score is at least 80, then add the "vip" tag.');
+    expect(out).toBe('When a candidate applies, if AI match score is at least 80, then add the "vip" tag.');
   });
 
   it("omits the if clause when there are no conditions", () => {

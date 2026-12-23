@@ -31,7 +31,9 @@ function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-72 origin-(--radix-popover-content-transform-origin) p-4 outline-hidden",
+          // Never taller than the space next to the trigger. A searchable list
+          // shrinks inside it, so there is one scrollbar and not two.
+          "z-50 max-h-(--radix-popover-content-available-height) w-72 origin-(--radix-popover-content-transform-origin) overflow-y-auto p-4 outline-hidden has-[>[data-slot=command]]:flex has-[>[data-slot=command]]:flex-col has-[>[data-slot=command]]:overflow-hidden",
           floatingSurface,
           floatingMotion,
           className

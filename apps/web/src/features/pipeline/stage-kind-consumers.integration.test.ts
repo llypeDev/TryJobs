@@ -252,7 +252,7 @@ describe.skipIf(!runPipelineIntegration)("stage kind consumers", () => {
       const hiredStage = (await stagesOf(other.jobId)).find(
         (stage) => stage.id === app.currentStageId,
       );
-      expect(hiredStage).toMatchObject({ kind: "hired", name: "Hired", archivedAt: null });
+      expect(hiredStage).toMatchObject({ kind: "hired", name: "Contratado", archivedAt: null });
       const history = await historyOf(applicationId);
       expect(history.at(-1)).toMatchObject({
         fromStageId: other.stages.interview!.id,
@@ -306,7 +306,7 @@ describe.skipIf(!runPipelineIntegration)("stage kind consumers", () => {
       const withdrawnStage = (await stagesOf(other.jobId)).find(
         (stage) => stage.id === app.currentStageId,
       );
-      expect(withdrawnStage).toMatchObject({ kind: "withdrawn", name: "Withdrawn" });
+      expect(withdrawnStage).toMatchObject({ kind: "withdrawn", name: "Desistência" });
     });
 
     it("reactivation returns the application to the stage it was rejected from", async () => {
@@ -431,12 +431,12 @@ describe.skipIf(!runPipelineIntegration)("stage kind consumers", () => {
 
       const stages = await stagesOf(job.id);
       expect(stages.map((stage) => [stage.name, stage.kind])).toEqual([
-        ["Applied", "applied"],
-        ["Screening", "screening"],
-        ["Interview", "interview"],
-        ["Offer", "offer"],
-        ["Hired", "hired"],
-        ["Rejected", "rejected"],
+        ["Candidatura", "applied"],
+        ["Triagem", "screening"],
+        ["Entrevista", "interview"],
+        ["Proposta", "offer"],
+        ["Contratado", "hired"],
+        ["Reprovado", "rejected"],
       ]);
     });
 
@@ -513,8 +513,8 @@ describe.skipIf(!runPipelineIntegration)("stage kind consumers", () => {
 
       expect(data.kind).toBe("ready");
       if (data.kind !== "ready") return;
-      expect(data.stages.map((stage) => stage.name)).not.toContain("Screening");
-      expect(data.stages.find((stage) => stage.name === "Hired")?.kind).toBe("hired");
+      expect(data.stages.map((stage) => stage.name)).not.toContain("Triagem");
+      expect(data.stages.find((stage) => stage.name === "Contratado")?.kind).toBe("hired");
       expect(data.stages.every((stage) => typeof stage.kind === "string")).toBe(true);
     });
   });

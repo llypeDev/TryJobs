@@ -5,7 +5,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db, notifications, user as authUsers } from "@tryjobs/db";
 
 import { getWorkspaceContext } from "@/features/workspaces/context";
-import { getTranslations } from "@/i18n/server";
+import { getLocale, getTranslations } from "@/i18n/server";
 
 import { localizeNotification } from "./copy";
 
@@ -49,11 +49,11 @@ export async function listNotifications(limit = 50): Promise<NotificationItem[]>
     .orderBy(desc(notifications.createdAt))
     .limit(limit);
 
-  const t = await getTranslations("labels.notifications");
+  const [t, locale] = await Promise.all([getTranslations("labels.notifications"), getLocale()]);
   return rows.map((row) => ({
     id: row.id,
     type: row.type,
-    ...localizeNotification(row, t),
+    ...localizeNotification(row, t, locale),
     href: row.href,
     actorName: row.actorName,
     actorAvatar: row.actorAvatar,

@@ -10,7 +10,7 @@ import tokens from "../../generated/tokens/tokens.json";
  */
 
 type Token = (typeof tokens)[number];
-export type ColorGroup = "surface" | "ink" | "signal" | "status" | "chart";
+export type ColorGroup = "surface" | "ink" | "signal" | "status" | "chart" | "stage" | "overlay";
 export type TokenCategory = "radius" | "shadow" | "motion" | "ease" | "page" | "spacing";
 
 function Frame({ head, children }: { head: string[]; children: ReactNode }) {

@@ -17,6 +17,7 @@ import { explainConnect, sourcePorts } from "../state/commands";
 import type { EditorState } from "../state/editor-reducer";
 import { asLiteral, literalValue } from "./bindings";
 import { BindingPicker } from "./BindingPicker";
+import { usePreviewNames } from "../use-preview-names";
 import { BuilderSelect } from "./BuilderSelect";
 import { ScopedSearchSelect } from "./ScopedSearchSelect";
 import { useDebouncedCommit } from "./use-debounced-commit";
@@ -33,11 +34,18 @@ import {
   updateWorkflowWebhookEndpointPayloadSchemaAction,
 } from "../../actions";
 import { WebhookSchemaEditor } from "./WebhookSchemaEditor";
+import { stageNameKey } from "@tryjobs/db/stage-kind";
 import { useStageLabel } from "@/features/pipeline/use-labels";
 
 /** The stored name of a picked stage. The list shows it translated, but a filter compares the stored one. */
 function storedStageName(id: string, label: string | undefined, stageNames: readonly string[]): string {
   return stageNames.includes(id) ? id : (label ?? id);
+}
+
+/** The listed name a saved one means: a rule saved with "Interview" selects "Entrevista". */
+function listedStageName(saved: string, stageNames: readonly string[]): string {
+  const key = stageNameKey(saved);
+  return (saved && stageNames.find((name) => stageNameKey(name) === key)) || saved;
 }
 
 export type InspectorBuilderData = {
@@ -140,6 +148,7 @@ function InspectorEmptyState({
 }) {
   const t = useTranslations("features.automations.NodeInspector.overview");
   const tl = useTranslations("labels.automations");
+  const names = usePreviewNames();
   const nodes = state.graph.nodes;
   const edges = state.graph.edges;
   const triggerNode = nodes.find((n) => n.type === "trigger");
@@ -155,7 +164,7 @@ function InspectorEmptyState({
         </p>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3">
+      <div className="relative min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3">
         {/* Trigger status card */}
         <div className="rounded-xl border border-border bg-pure-snow p-3 shadow-xs">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-soft-ink">
@@ -167,7 +176,7 @@ function InspectorEmptyState({
                 {triggerNode ? triggerMeta(triggerNode.event, tl).label : t("noTrigger")}
               </p>
               <p className="text-[11px] text-soft-ink truncate">
-                {triggerNode ? nodeCaption(triggerNode, tl) : t("chooseTrigger")}
+                {triggerNode ? nodeCaption(triggerNode, tl, names) : t("chooseTrigger")}
               </p>
             </div>
             {triggerNode && onSelectNode && (
@@ -216,7 +225,7 @@ function InspectorEmptyState({
                       {nodeTitle(n, tl)}
                     </p>
                     <p className="truncate text-[10px] text-soft-ink">
-                      {nodeCaption(n, tl)}
+                      {nodeCaption(n, tl, names)}
                     </p>
                   </div>
                   <span className="text-soft-ink/60 text-xs">›</span>
@@ -260,6 +269,7 @@ function InspectorForm({
 }) {
   const t = useTranslations("features.automations.NodeInspector.form");
   const tl = useTranslations("labels.automations");
+  const names = usePreviewNames(Object.fromEntries(builderData.jobs.map((job) => [job.id, job.title])));
   const nodeRef = useRef(node);
   useEffect(() => {
     nodeRef.current = node;
@@ -300,7 +310,7 @@ function InspectorForm({
                 {tl(meta.kindKey)}
               </span>
             </div>
-            <p className="mt-0.5 text-[11px] text-soft-ink truncate">{nodeCaption(node, tl)}</p>
+            <p className="mt-0.5 text-[11px] text-soft-ink truncate">{nodeCaption(node, tl, names)}</p>
           </div>
         </div>
         {onClose ? (
@@ -314,7 +324,7 @@ function InspectorForm({
           </button>
         ) : null}
       </div>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3">
+      <div className="relative min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3">
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-foreground">{t("stepName")}</span>
           <input
@@ -393,7 +403,7 @@ function InspectorForm({
                         </span>
                         <ArrowRight className="size-3 text-soft-ink shrink-0" />
                         <span className="truncate text-xs font-medium text-foreground">
-                          {connectedTarget.name ?? nodeCaption(connectedTarget, tl)}
+                          {connectedTarget.name ?? nodeCaption(connectedTarget, tl, names)}
                         </span>
                       </div>
                       <button
@@ -428,8 +438,8 @@ function InspectorForm({
                         return (
                           <option key={target.id} value={target.id} disabled={Boolean(blocked)}>
                             {blocked
-                              ? t("blockedTarget", { name: target.name ?? nodeCaption(target, tl), reason: tl(blocked.key, blocked.values) })
-                              : (target.name ?? nodeCaption(target, tl))}
+                              ? t("blockedTarget", { name: target.name ?? nodeCaption(target, tl, names), reason: tl(blocked.key, blocked.values) })
+                              : (target.name ?? nodeCaption(target, tl, names))}
                           </option>
                         );
                       })}
@@ -595,7 +605,7 @@ function TriggerFields({
           <span className="mb-1 block text-xs font-medium text-foreground">{t("whenTheyReach")}</span>
           <ScopedSearchSelect
             kind="stages"
-            value={jobId ? stageId : stageName}
+            value={jobId ? stageId : listedStageName(stageName, builderData.stageNames)}
             jobId={jobId || undefined}
             placeholder={t("anyStage")}
             emptyLabel={t("anyStage")}
@@ -923,7 +933,7 @@ function ConfigFieldEditor({
         <FieldLabel field={field} />
         <ScopedSearchSelect
           kind="stages"
-          value={usingData ? "" : current}
+          value={usingData ? "" : listedStageName(current, builderData.stageNames)}
           placeholder={t("selectStage")}
           emptyLabel={t("selectStage")}
           allowEmpty={!field.required}

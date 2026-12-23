@@ -7,10 +7,13 @@ import { defaultHiringComplianceSettings, type SelfIdentificationSettings } from
 import {
   DECLINED,
   SELF_ID_CONSENT_FIELD,
+  SELF_ID_SOURCES,
+  officialSelfIdLabel,
   parseSelfIdAnswers,
   resolveSelfIdForm,
   selfIdFieldName,
   selfIdLanguageFor,
+  selfIdTopicsFor,
 } from "./self-id-form";
 
 const settings = (region: SelfIdentificationSettings["region"]): SelfIdentificationSettings => ({
@@ -68,6 +71,96 @@ describe("voluntary self-identification answers", () => {
     expect(form?.questions.map((q) => q.key)).toEqual(["gender"]);
     expect(form?.officialWording).toBe(false);
     expect(resolveSelfIdForm({ ...custom, custom: { ...custom.custom, gender: { ...custom.custom.gender, enabled: false } } })).toBeNull();
+  });
+});
+
+describe("Brazil preset", () => {
+  const br = settings("br");
+
+  it("asks gender, race or color, and disability in Portuguese, whatever the career site language", () => {
+    for (const locale of [undefined, "pt-BR", "en", "fr"]) {
+      const form = resolveSelfIdForm(br, locale);
+      expect(form?.language).toBe("pt");
+      expect(form?.officialWording).toBe(true);
+      expect(form?.questions.map((question) => question.dimension)).toEqual(["gender", "ethnicity", "disability"]);
+    }
+  });
+
+  it("uses the census question with its five categories, in the census order", () => {
+    const race = resolveSelfIdForm(br)!.questions.find((question) => question.dimension === "ethnicity")!;
+    expect(race.label).toBe("A sua cor ou raça é:");
+    expect(race.options.map((option) => option.label)).toEqual(["Branca", "Preta", "Amarela", "Parda", "Indígena"]);
+    expect(race.options.find((option) => option.value === "parda")?.description).toContain(
+      "mistura de duas ou mais opções de cor ou raça",
+    );
+  });
+
+  it("quotes the legal definition of a person with a disability", () => {
+    const disability = resolveSelfIdForm(br)!.questions.find((question) => question.dimension === "disability")!;
+    expect(disability.definitions?.[0]).toContain(
+      "impedimento de longo prazo de natureza física, mental, intelectual ou sensorial",
+    );
+  });
+
+  it("stores each answer under its own code and names it in the report", () => {
+    expect(parse("br", { gender: "woman", race: "parda", disability: "no_disability" })).toEqual({
+      ok: true,
+      demographics: { gender: "woman", ethnicity: "parda", disability: "no_disability", veteranStatus: null },
+    });
+    expect(parse("br", { race: "parda" }, false)).toMatchObject({ ok: false, error: "consentRequired" });
+    expect(parse("br", { race: DECLINED }, false)).toMatchObject({ ok: true, demographics: { ethnicity: DECLINED } });
+    expect(parse("br", { race: "white" })).toMatchObject({ ok: false, error: "invalidAnswer" });
+    expect(["branca", "preta", "amarela", "parda", "indigena"].map(officialSelfIdLabel)).toEqual([
+      "Branca",
+      "Preta",
+      "Amarela",
+      "Parda",
+      "Indígena",
+    ]);
+  });
+});
+
+describe("topics a workspace switches off", () => {
+  it("leaves the question and its source out, and ignores an answer to it", () => {
+    const form = resolveSelfIdForm({ ...settings("br"), skipped: ["ethnicity"] })!;
+    expect(form.questions.map((question) => question.key)).toEqual(["gender", "disability"]);
+    expect(form.sources.map((source) => source.label)).toEqual([
+      "Lei nº 13.146/2015 (Lei Brasileira de Inclusão), art. 2º",
+    ]);
+    const answers: Record<string, string> = {
+      [selfIdFieldName("gender")]: "man",
+      [selfIdFieldName("race")]: "branca",
+      [SELF_ID_CONSENT_FIELD]: "true",
+    };
+    expect(parseSelfIdAnswers(form, (field) => answers[field])).toMatchObject({
+      demographics: { gender: "man", ethnicity: null },
+    });
+  });
+
+  it("drops both questions of a topic that has two", () => {
+    const form = resolveSelfIdForm({ ...settings("us"), skipped: ["ethnicity"] })!;
+    expect(form.questions.map((question) => question.key)).toEqual(["gender", "veteran"]);
+    expect(resolveSelfIdForm({ ...settings("ca"), skipped: ["ethnicity"] }, "fr")?.questions.map((q) => q.key)).toEqual([
+      "gender",
+      "disability",
+    ]);
+  });
+
+  it("asks nothing when every topic is off, and does not touch the workspace's own questions", () => {
+    const all = ["gender", "ethnicity", "disability", "veteranStatus"] as const;
+    expect(resolveSelfIdForm({ ...settings("br"), skipped: [...all] })).toBeNull();
+    expect(resolveSelfIdForm({ ...settings("custom"), skipped: [...all] })?.questions).toHaveLength(1);
+  });
+
+  it("lists every topic of a set for the settings page, and cites a source for each quoted one", () => {
+    for (const region of ["br", "us", "uk", "ca"] as const) {
+      const topics = selfIdTopicsFor(region).map((topic) => topic.dimension);
+      expect(topics).toHaveLength(3);
+      for (const source of SELF_ID_SOURCES[region]) {
+        for (const topic of source.topics ?? []) expect(topics).toContain(topic);
+      }
+      expect(resolveSelfIdForm(settings(region))?.sources).toEqual(SELF_ID_SOURCES[region]);
+    }
   });
 });
 

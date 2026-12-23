@@ -11,9 +11,19 @@ import { ThreadChips } from "@/features/mailbox/InboxThreadMeta";
 import { threadPersonName } from "@/features/mailbox/inbox-filters";
 import type { InboxThread } from "@/features/mailbox/data";
 
+/**
+ * The message as one line. A block that does not end like a sentence, such as
+ * the heading of an email, is set apart from the text that follows it.
+ */
 function snippet(value: string | null, fallback: string) {
-  const flat = (value ?? "").replace(/\s+/g, " ").trim();
-  return flat || fallback;
+  let line = "";
+  for (const raw of (value ?? "").split(/\n\s*\n/)) {
+    const block = raw.replace(/\s+/g, " ").trim();
+    if (!block) continue;
+    if (line) line += /[.!?:;,…]$/.test(line) ? " " : " · ";
+    line += block;
+  }
+  return line || fallback;
 }
 
 function ThreadRow({ thread, selected, unread, onSelect }: { thread: InboxThread; selected: boolean; unread: boolean; onSelect: (thread: InboxThread) => void }) {
@@ -133,7 +143,7 @@ export function InboxConversationList({
   }
 
   return (
-    <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 transition-opacity duration-150", loading && "opacity-60")} aria-busy={loading}>
+    <div className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 transition-opacity duration-150", loading && "opacity-60")} aria-busy={loading}>
       <ul role="list" aria-label={t("conversations")}>
         {threads.map((thread) => (
           <ThreadRow key={thread.id} thread={thread} selected={thread.id === selectedId} unread={unreadFor(thread)} onSelect={onSelect} />

@@ -1,5 +1,5 @@
 import type { Action, ActionType, Trigger } from "./schema";
-import { UNTITLED_WORKFLOW_NAME } from "./schema";
+import { isUntitledWorkflow } from "./schema";
 import type { WorkflowGraphV2 } from "./definition/schema-v2";
 import { validateGraph } from "./definition/validate";
 import { validateEraseCandidatePublishRules } from "./erase-policy";
@@ -125,7 +125,7 @@ function validateTriggerActionCompatibility(
 }
 
 function nameIssue(name: string): WorkflowValidationIssue[] {
-  return name.trim() && name.trim() !== UNTITLED_WORKFLOW_NAME
+  return !isUntitledWorkflow(name)
     ? []
     : [
         {

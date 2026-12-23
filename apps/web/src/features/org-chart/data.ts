@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, lte, or, sql } from "drizzle-orm";
 
 import {
   db,
@@ -18,7 +18,10 @@ import { jobScopeSql } from "@/features/search/scope";
 import { resolveSearchActor } from "@/features/search/workspace-search";
 import { requirePermission } from "@/features/workspaces/permissions-server";
 
+import { shortBranchName } from "./branch-name";
 import { trailsFor } from "./job-unit";
+import { orgJobTitlesInReach, readOrgLevels } from "./levels";
+import { orgLevelMatcher, sortByOrgLevel, type OrgLevel } from "./levels-shared";
 import {
   getViewerPersonId,
   peopleBelowViewer,
@@ -46,7 +49,12 @@ export type OrgPersonCard = {
   name: string;
   jobTitle: string | null;
   unitId: string | null;
-  unitName: string | null;
+  /**
+   * Where they sit, as a card shows it: the branch, without the company's name
+   * in front, and then the unit. Store managers all sit in a department of the
+   * same name, so the unit alone would not tell them apart.
+   */
+  place: string[];
   /** Active people who report directly to this person. */
   reportCount: number;
   /** The person's tags, when the viewer may see them: empty otherwise. */
@@ -69,6 +77,12 @@ export const ORG_LIST_LIMIT = 300;
 export const ORG_SEARCH_LIMIT = 50;
 /** Units listed under a unit. A company can have hundreds of branches: past this, search. */
 export const ORG_UNIT_LIST_LIMIT = 100;
+/** People shown on each level at the top of the chart. The rest are one click away. */
+export const ORG_LEVEL_PREVIEW = 6;
+/** A level with no more people than this is shown whole. */
+const ORG_LEVEL_WHOLE = 12;
+/** People on each page of one level. */
+export const ORG_LEVEL_PAGE = 60;
 /** How far up a reporting line is followed. A loop cannot get past a load, but a cap costs nothing. */
 const MAX_CHAIN = 40;
 
@@ -79,21 +93,66 @@ const personColumns = {
   jobTitle: orgPeople.jobTitle,
   unitId: orgPeople.unitId,
   unitName: orgUnits.name,
+  unitPath: orgUnits.path,
   managerId: orgPeople.managerId,
 } as const;
 
-type PersonRow = Omit<OrgPersonCard, "reportCount" | "tags"> & { managerId: string | null };
+type PersonRow = Omit<OrgPersonCard, "place" | "reportCount" | "tags"> & {
+  unitName: string | null;
+  unitPath: string | null;
+  managerId: string | null;
+};
 
-const toCard = (row: PersonRow, reportCount: number, tags: OrgTagOption[]): OrgPersonCard => ({
+const toCard = (
+  row: PersonRow,
+  branch: { id: string; name: string } | undefined,
+  reportCount: number,
+  tags: OrgTagOption[],
+): OrgPersonCard => ({
   id: row.id,
   externalId: row.externalId,
   name: row.name,
   jobTitle: row.jobTitle,
   unitId: row.unitId,
-  unitName: row.unitName,
+  place: [branch?.name, branch?.id === row.unitId ? null : row.unitName].filter(
+    (name): name is string => Boolean(name),
+  ),
   reportCount,
   tags,
 });
+
+/** The branch each unit path runs through, by path: the nearest one, named short. */
+async function branchesByPath(
+  workspaceId: string,
+  paths: readonly (string | null)[],
+): Promise<Map<string, { id: string; name: string }>> {
+  const idsOf = (path: string) => path.split("/").filter(Boolean);
+  const unique = [...new Set(paths.filter((path): path is string => path !== null))];
+  if (unique.length === 0) return new Map();
+  const rows = await db
+    .select({ id: orgUnits.id, name: orgUnits.name, kind: orgUnits.kind })
+    .from(orgUnits)
+    .where(
+      and(
+        eq(orgUnits.workspaceId, workspaceId),
+        inArray(orgUnits.id, [...new Set(unique.flatMap(idsOf))]),
+        inArray(orgUnits.kind, ["company", "branch"] satisfies OrgUnitKind[]),
+      ),
+    );
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const branches = new Map<string, { id: string; name: string }>();
+  for (const path of unique) {
+    const above = idsOf(path).flatMap((id) => byId.get(id) ?? []);
+    const branch = above.findLast((unit) => unit.kind === "branch");
+    if (!branch) continue;
+    const company = above.findLast((unit) => unit.kind === "company");
+    branches.set(path, {
+      id: branch.id,
+      name: shortBranchName(branch.name, company?.name ?? null),
+    });
+  }
+  return branches;
+}
 
 async function withReportCounts(
   reach: OrgReach,
@@ -102,7 +161,7 @@ async function withReportCounts(
   const workspaceId = reach.workspaceId;
   if (rows.length === 0) return [];
   const ids = rows.map((row) => row.id);
-  const [counts, tags] = await Promise.all([
+  const [counts, tags, branches] = await Promise.all([
     db
       .select({ managerId: orgPeople.managerId, total: count() })
       .from(orgPeople)
@@ -116,9 +175,20 @@ async function withReportCounts(
       )
       .groupBy(orgPeople.managerId),
     tagsForPeople(reach, ids),
+    branchesByPath(
+      workspaceId,
+      rows.map((row) => row.unitPath),
+    ),
   ]);
   const byManager = new Map(counts.map((row) => [row.managerId, row.total]));
-  return rows.map((row) => toCard(row, byManager.get(row.id) ?? 0, tags.get(row.id) ?? []));
+  return rows.map((row) =>
+    toCard(
+      row,
+      row.unitPath ? branches.get(row.unitPath) : undefined,
+      byManager.get(row.id) ?? 0,
+      tags.get(row.id) ?? [],
+    ),
+  );
 }
 
 export type OrgChartOverview = {
@@ -183,16 +253,158 @@ export async function getOrgChartOverview(): Promise<OrgChartOverview> {
   };
 }
 
+export type OrgLevelSection = {
+  id: string;
+  name: string;
+  /** Everyone on this level, shown here or not. */
+  total: number;
+  /** The first of them by name, or all of them when they are few. */
+  people: OrgPersonCard[];
+};
+
 export type OrgPeopleRoots = {
+  /**
+   * The levels the workspace defined that have someone on them, top first.
+   * Empty when no job title the member reaches falls in a level.
+   */
+  levels: OrgLevelSection[];
+  /** People whose job title is on no level. 0 when there are no levels to show. */
+  outsideLevels: number;
   /**
    * People with no manager who have at least one report: the tops of the chart.
    * For a member limited to their own part, "no manager" means none inside it.
+   * Whoever is already on the first level shown is left out.
    */
   leaders: OrgPersonCard[];
   /** People with no manager and no reports: on the chart, attached to nobody. */
   unattached: OrgPersonCard[];
   unattachedTotal: number;
 };
+
+/** A level with someone on it, and which of the job titles in use it gathers. */
+type FilledLevel = { level: OrgLevel; titles: string[]; total: number };
+
+/** The workspace's levels as they fall on the job titles the member reaches. */
+async function fillLevels(
+  reach: OrgReach,
+): Promise<{ levels: OrgLevel[]; filled: FilledLevel[]; outside: number }> {
+  const [{ levels }, titles] = await Promise.all([
+    readOrgLevels(reach.workspaceId),
+    orgJobTitlesInReach(reach),
+  ]);
+  const levelOf = orgLevelMatcher(levels);
+  const all = levels.map((level): FilledLevel => ({ level, titles: [], total: 0 }));
+  let outside = 0;
+  for (const row of titles) {
+    const index = levelOf(row.title);
+    if (index === null || row.title === null) {
+      outside += row.people;
+      continue;
+    }
+    all[index]!.titles.push(row.title);
+    all[index]!.total += row.people;
+  }
+  return { levels, filled: all.filter((level) => level.total > 0), outside };
+}
+
+/** The first people of each level, by name, read in one query. */
+async function levelSections(
+  reach: OrgReach,
+  filled: readonly FilledLevel[],
+): Promise<OrgLevelSection[]> {
+  if (filled.length === 0) return [];
+  const placement = filled.flatMap(({ titles }, level) =>
+    titles.map((title) => ({ title, level })),
+  );
+  const ranked = db
+    .select({
+      id: orgPeople.id,
+      level: sql<number>`placed.level`.as("level"),
+      position:
+        sql<number>`(row_number() over (partition by placed.level order by ${orgPeople.name}, ${orgPeople.id}))::int`.as(
+          "position",
+        ),
+    })
+    .from(orgPeople)
+    .innerJoin(
+      sql`jsonb_to_recordset(${JSON.stringify(placement)}::jsonb) as placed(title text, level int)`,
+      sql`placed.title = ${orgPeople.jobTitle}`,
+    )
+    .where(
+      and(
+        eq(orgPeople.workspaceId, reach.workspaceId),
+        eq(orgPeople.active, true),
+        personInReachSql(reach),
+      ),
+    )
+    .as("ranked");
+  const rows = await db
+    .select({ ...personColumns, level: ranked.level, position: ranked.position })
+    .from(ranked)
+    .innerJoin(orgPeople, eq(orgPeople.id, ranked.id))
+    .leftJoin(orgUnits, eq(orgUnits.id, orgPeople.unitId))
+    .where(lte(ranked.position, ORG_LEVEL_WHOLE))
+    .orderBy(ranked.level, ranked.position);
+  const shown = rows.filter(
+    (row) =>
+      filled[row.level]!.total <= ORG_LEVEL_WHOLE || row.position <= ORG_LEVEL_PREVIEW,
+  );
+  const cards = await withReportCounts(reach, shown);
+  return filled.map(({ level, total }, index) => ({
+    id: level.id,
+    name: level.name,
+    total,
+    people: cards.filter((_, position) => shown[position]!.level === index),
+  }));
+}
+
+export type OrgPeopleByLevel = {
+  level: { id: string; name: string };
+  people: OrgPersonCard[];
+  total: number;
+  /** From 1. A page past the end gives the last one. */
+  page: number;
+  pages: number;
+};
+
+/** The people on one level, by name, a page at a time. Null when there is no such level. */
+export async function listOrgPeopleByLevel(
+  levelId: string,
+  page = 1,
+): Promise<OrgPeopleByLevel | null> {
+  const reach = await requireOrgReach();
+  const { levels, filled } = await fillLevels(reach);
+  const level = levels.find((item) => item.id === levelId);
+  if (!level) return null;
+  const found = filled.find((item) => item.level.id === levelId);
+  const total = found?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / ORG_LEVEL_PAGE));
+  const current = Math.min(Math.max(1, Math.trunc(page) || 1), pages);
+  const rows = found
+    ? await db
+        .select(personColumns)
+        .from(orgPeople)
+        .leftJoin(orgUnits, eq(orgUnits.id, orgPeople.unitId))
+        .where(
+          and(
+            eq(orgPeople.workspaceId, reach.workspaceId),
+            eq(orgPeople.active, true),
+            inArray(orgPeople.jobTitle, found.titles),
+            personInReachSql(reach),
+          ),
+        )
+        .orderBy(asc(orgPeople.name), asc(orgPeople.id))
+        .limit(ORG_LEVEL_PAGE)
+        .offset((current - 1) * ORG_LEVEL_PAGE)
+    : [];
+  return {
+    level: { id: level.id, name: level.name },
+    people: await withReportCounts(reach, rows),
+    total,
+    page: current,
+    pages,
+  };
+}
 
 export async function getOrgPeopleRoots(): Promise<OrgPeopleRoots> {
   const reach = await requireOrgReach();
@@ -214,7 +426,8 @@ export async function getOrgPeopleRoots(): Promise<OrgPeopleRoots> {
       ? sql`(${orgPeople.managerId} is null or not exists (select 1 from ${orgPeople} as boss where boss.id = ${orgPeople.managerId} and boss.active and ${managerInReach}))`
       : isNull(orgPeople.managerId),
   );
-  const [leaders, unattached, [unattachedTotal]] = await Promise.all([
+  const [{ levels, filled, outside }, leaders, unattached, [unattachedTotal]] = await Promise.all([
+    fillLevels(reach),
     db
       .select(personColumns)
       .from(orgPeople)
@@ -234,11 +447,21 @@ export async function getOrgPeopleRoots(): Promise<OrgPeopleRoots> {
       .from(orgPeople)
       .where(and(rootWhere, sql`not ${hasReports}`)),
   ]);
-  const [leaderCards, unattachedCards] = await Promise.all([
-    withReportCounts(reach, leaders),
+  const levelOf = orgLevelMatcher(levels);
+  const firstShown = filled[0] ? levels.indexOf(filled[0].level) : null;
+  const [sections, leaderCards, unattachedCards] = await Promise.all([
+    levelSections(reach, filled),
+    withReportCounts(
+      reach,
+      sortByOrgLevel(leaders, levels).filter(
+        (person) => firstShown === null || levelOf(person.jobTitle) !== firstShown,
+      ),
+    ),
     withReportCounts(reach, unattached),
   ]);
   return {
+    levels: sections,
+    outsideLevels: filled.length > 0 ? outside : 0,
     leaders: leaderCards,
     unattached: unattachedCards,
     unattachedTotal: unattachedTotal?.total ?? 0,
@@ -253,6 +476,7 @@ export type OrgPersonFocus = {
   member: OrgLinkedMember | null;
   /** Reporting line above the person, top of the company first. */
   chain: OrgPersonCard[];
+  /** The people who report to them, by level and then by name. */
   reports: OrgPersonCard[];
   reportsTotal: number;
   /**
@@ -357,7 +581,7 @@ export async function getOrgPersonFocus(personId: string): Promise<OrgPersonFocu
           .where(and(eq(orgPeople.workspaceId, workspaceId), eq(orgPeople.id, person.id)))
           .limit(1)
       : Promise.resolve([] as OrgLinkedMember[]);
-  const [reports, [reportsTotal], [linkedMember], below] = await Promise.all([
+  const [reports, [reportsTotal], [linkedMember], below, { levels }] = await Promise.all([
     db
       .select(personColumns)
       .from(orgPeople)
@@ -368,13 +592,14 @@ export async function getOrgPersonFocus(personId: string): Promise<OrgPersonFocu
     db.select({ total: count() }).from(orgPeople).where(reportsWhere),
     loadLinkedMember,
     peopleBelowViewer(reach, [person.id]),
+    readOrgLevels(workspaceId),
   ]);
   const canAct = below.has(person.id);
 
   const [focusCard, chain, reportCards, assignableTags, replacements] = await Promise.all([
     withReportCounts(reach, [person]),
     withReportCounts(reach, above),
-    withReportCounts(reach, reports),
+    withReportCounts(reach, sortByOrgLevel(reports, levels)),
     canAct ? listAssignableOrgTags(reach) : [],
     openReplacementsOf(person.id),
   ]);
@@ -579,7 +804,7 @@ export type OrgUnitFocus = {
   trail: { id: string; name: string }[];
   children: OrgUnitRow[];
   childrenTotal: number;
-  /** People placed directly in this unit. */
+  /** People placed directly in this unit, by level and then by name. */
   people: OrgPersonCard[];
   peopleTotal: number;
 };
@@ -683,7 +908,7 @@ export async function getOrgUnitFocus(unitId: string | null): Promise<OrgUnitFoc
       eq(orgPeople.unitId, unit.id),
       personInReachSql(reach),
     );
-    const [rows, [total]] = await Promise.all([
+    const [rows, [total], { levels }] = await Promise.all([
       db
         .select(personColumns)
         .from(orgPeople)
@@ -692,8 +917,9 @@ export async function getOrgUnitFocus(unitId: string | null): Promise<OrgUnitFoc
         .orderBy(asc(orgPeople.name))
         .limit(ORG_LIST_LIMIT),
       db.select({ total: count() }).from(orgPeople).where(peopleWhere),
+      readOrgLevels(workspaceId),
     ]);
-    people = await withReportCounts(reach, rows);
+    people = await withReportCounts(reach, sortByOrgLevel(rows, levels));
     peopleTotal = total?.total ?? 0;
   }
 

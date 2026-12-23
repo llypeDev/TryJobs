@@ -65,6 +65,7 @@ export async function saveHiringComplianceSettingsAction(
       changed,
       selfIdentificationEnabled: next.selfIdentification.enabled,
       selfIdentificationRegion: next.selfIdentification.region,
+      selfIdentificationSkipped: next.selfIdentification.skipped,
       notices: Object.fromEntries(
         Object.entries(next.notices).map(([kind, notice]) => [kind, notice.enabled]),
       ),

@@ -49,8 +49,13 @@ import {
   undoAgentWriteAction,
   type AgentWritePreview,
 } from "@/lib/ai/agent/write-actions";
-import { LEGACY_REJECTION_REASON_CODE, rejectionReasonLabel } from "@/features/rejection-reasons/shared";
+import { stageLabel } from "@/features/pipeline/stage-label";
+import { LEGACY_REJECTION_REASON_CODE } from "@/features/rejection-reasons/shared";
 import { isAgentWriteTool } from "@/lib/ai/agent/write-tool-names";
+import {
+  AUTOMATION_LIFECYCLE_STAGE_META,
+  type AutomationLifecycleStage,
+} from "@/features/automations/lifecycle-status";
 import {
   listConversationsAction,
   loadConversationAction,
@@ -62,6 +67,7 @@ import type {
   StoredUIMessage,
 } from "@/features/ai-chat/data";
 import { useErrorText } from "@/i18n/use-error-text";
+import { useEnumLabels } from "@/lib/enum-labels";
 import { useEvaluationText } from "@/i18n/use-evaluation-text";
 
 // ─── Phosphor icons ────────────────────────────────────────────────────────────
@@ -1483,13 +1489,51 @@ function formatMoney(
   return `${currency ? `${currency} ` : ""}${amount.toLocaleString(locale)}${period}`;
 }
 
+/** Enum values in a proposed action, worded like the screens that show them. */
+function useActionValueLabels() {
+  const enums = useEnumLabels();
+  const tStages = useTranslations("labels.pipeline.stages");
+  const catalogs = {
+    taskStatus: useTranslations("features.tasks.taskCard.statuses"),
+    taskPriority: useTranslations("features.tasks.taskCard.priorities"),
+    interviewType: useTranslations("labels.interviews.typeTitles"),
+    interviewMode: useTranslations("labels.interviews.modeTitles"),
+    offerStatus: useTranslations("features.offers.offersPanel.statusLabel"),
+    rating: useTranslations("features.candidates.scorecardList.rating"),
+    poolSource: useTranslations("features.pool.PoolView.sources"),
+    rejectionReason: useTranslations("labels.rejectionReasons.defaults"),
+  };
+  return {
+    of(catalog: keyof typeof catalogs, value: unknown): string | null {
+      const text = optionalText(value);
+      if (!text) return null;
+      const t = catalogs[catalog] as unknown as { (key: string): string; has: (key: string) => boolean };
+      const key = catalog === "interviewType" && text === "culture_fit" ? "cultureFit" : text;
+      return t.has(key) ? t(key) : text.replace(/_/g, " ");
+    },
+    stage: (value: unknown) => {
+      const text = optionalText(value);
+      return text && stageLabel(text, tStages);
+    },
+    workplace: (value: unknown) => {
+      const text = optionalText(value);
+      return text && enums.workplaceType(text);
+    },
+    employment: (value: unknown) => {
+      const text = optionalText(value);
+      return text && enums.employmentType(text);
+    },
+  };
+}
+
 function useWriteActionPreview(
   toolName: string,
   input: Record<string, unknown>,
 ): { title: string; details: WriteActionDetail[] } {
   const t = useTranslations("shell.tryjobsAI");
+  const labels = useActionValueLabels();
   const locale = useLocale();
-  const detail =(label: string, value: string | null): WriteActionDetail[] =>
+  const detail = (label: string, value: string | null): WriteActionDetail[] =>
     value ? [{ label, value }] : [];
   const taskIds = Array.isArray(input.taskIds)
     ? input.taskIds.filter(
@@ -1505,8 +1549,8 @@ function useWriteActionPreview(
         title: t("writeActions.moveCandidateStage"),
         details: [
           ...detail(t("detailCandidate"), optionalText(input.candidateName)),
-          ...detail(t("detailFrom"), optionalText(input.fromStageName)),
-          ...detail(t("detailTo"), optionalText(input.toStageName)),
+          ...detail(t("detailFrom"), labels.stage(input.fromStageName)),
+          ...detail(t("detailTo"), labels.stage(input.toStageName)),
         ],
       };
     case "rejectCandidate":
@@ -1515,7 +1559,7 @@ function useWriteActionPreview(
         details: [
           ...detail(
             t("detailReason"),
-            rejectionReasonLabel(optionalText(input.reasonCode) ?? LEGACY_REJECTION_REASON_CODE),
+            labels.of("rejectionReason", input.reasonCode ?? LEGACY_REJECTION_REASON_CODE),
           ),
           ...detail(t("detailNote"), optionalText(input.note)),
           ...detail(
@@ -1529,7 +1573,7 @@ function useWriteActionPreview(
         title: t("writeActions.createTask"),
         details: [
           ...detail(t("detailTask"), optionalText(input.title)),
-          ...detail(t("detailPriority"), optionalText(input.priority)),
+          ...detail(t("detailPriority"), labels.of("taskPriority", input.priority)),
           ...detail(t("detailDue"), formatDateTime(input.dueDate, locale)),
         ],
       };
@@ -1537,12 +1581,14 @@ function useWriteActionPreview(
       const count = taskIds.length || (optionalText(input.taskId) ? 1 : 0);
       const changes = [
         input.status
-          ? t("changeStatus", { status: String(input.status).replace(/_/g, " ") })
+          ? t("changeStatus", { status: labels.of("taskStatus", input.status) ?? "" })
           : null,
         optionalText(input.title)
           ? t("changeTitle", { title: optionalText(input.title) ?? "" })
           : null,
-        input.priority ? t("changePriority", { priority: String(input.priority) }) : null,
+        input.priority
+          ? t("changePriority", { priority: labels.of("taskPriority", input.priority) ?? "" })
+          : null,
         input.clearDueDate === true
           ? t("changeDueRemove")
           : formatDateTime(input.dueDate, locale)
@@ -1566,11 +1612,8 @@ function useWriteActionPreview(
         title: t("writeActions.createJob"),
         details: [
           ...detail(t("detailRole"), optionalText(input.title)),
-          ...detail(t("detailWorkplace"), optionalText(input.workplaceType)),
-          ...detail(
-            t("detailEmployment"),
-            optionalText(input.employmentType)?.replace(/_/g, " ") ?? null,
-          ),
+          ...detail(t("detailWorkplace"), labels.workplace(input.workplaceType)),
+          ...detail(t("detailEmployment"), labels.employment(input.employmentType)),
           ...detail(t("detailLocation"), optionalText(input.location)),
         ],
       };
@@ -1602,16 +1645,13 @@ function useWriteActionPreview(
     case "decideOffer":
       return {
         title: t("writeActions.decideOffer"),
-        details: detail(t("detailDecision"), optionalText(input.decision)),
+        details: detail(t("detailDecision"), labels.of("offerStatus", input.decision)),
       };
     case "scheduleInterview":
       return {
         title: t("writeActions.scheduleInterview"),
         details: [
-          ...detail(
-            t("detailType"),
-            optionalText(input.type)?.replace(/_/g, " ") ?? null,
-          ),
+          ...detail(t("detailType"), labels.of("interviewType", input.type)),
           ...detail(t("detailWhen"), formatDateTime(input.scheduledAt, locale)),
           ...detail(
             t("detailDuration"),
@@ -1619,14 +1659,14 @@ function useWriteActionPreview(
               ? t("minutes", { count: input.durationMins })
               : null,
           ),
-          ...detail(t("detailMode"), optionalText(input.mode)),
+          ...detail(t("detailMode"), labels.of("interviewMode", input.mode)),
         ],
       };
     case "addToTalentPool":
       return {
         title: t("writeActions.addToTalentPool"),
         details: [
-          ...detail(t("detailSource"), optionalText(input.source)),
+          ...detail(t("detailSource"), labels.of("poolSource", input.source)),
           ...detail(t("detailReason"), optionalText(input.reason)),
         ],
       };
@@ -1636,8 +1676,8 @@ function useWriteActionPreview(
       return {
         title: t("writeActions.createScorecard"),
         details: [
-          ...detail(t("detailRating"), optionalText(input.rating)),
-          ...detail(t("detailStage"), optionalText(input.stageName)),
+          ...detail(t("detailRating"), labels.of("rating", input.rating)),
+          ...detail(t("detailStage"), labels.stage(input.stageName)),
           ...detail(
             t("detailComment"),
             optionalText(input.comment)?.slice(0, 180) ?? null,
@@ -1718,8 +1758,9 @@ function WriteConfirmCard({
   const t = useTranslations("shell.tryjobsAI");
   const errorText = useErrorText();
   const isMove = toolName === "moveCandidateStage";
-  const from = String(input.fromStageName ?? "");
-  const to = String(input.toStageName ?? "");
+  const labels = useActionValueLabels();
+  const from = labels.stage(input.fromStageName) ?? "";
+  const to = labels.stage(input.toStageName) ?? "";
   const who = String(input.candidateName ?? "");
   const localPreview = useWriteActionPreview(toolName, input);
   const requiresCanonicalPreview = [
@@ -1845,10 +1886,7 @@ function WriteConfirmCard({
         ) : null}
         {toolName === "applyAutomationProposal" &&
         serverPreview?.automationLifecycle ? (
-          <AutomationLifecycleChip
-            stage={serverPreview.automationLifecycle.stage}
-            reason={serverPreview.automationLifecycle.reason}
-          />
+          <AutomationLifecycleChip stage={serverPreview.automationLifecycle.stage} />
         ) : null}
         {summary ? (
           <p className="text-[12.5px] leading-snug text-soft-ink">{summary}</p>
@@ -1908,6 +1946,8 @@ function humanizeAutomationLabel(value: string): string {
 
 function AutomationProposalCard({ preview }: { preview: AgentWritePreview }) {
   const t = useTranslations("shell.tryjobsAI");
+  const tPermissions = useTranslations("labels.permissions.items");
+  const tNeeds = useTranslations("labels.automations.proposalNeeds");
   const changes = preview.automationChanges ?? [];
   const visible = changes.slice(0, 8);
   const hidden = changes.length - visible.length;
@@ -1923,10 +1963,15 @@ function AutomationProposalCard({ preview }: { preview: AgentWritePreview }) {
   const needLines: string[] = [];
   if (requirements) {
     if (requirements.permissions.length > 0) {
-      needLines.push(t("needsPermission", { permissions: requirements.permissions.map(humanizeAutomationLabel).join(", ") }));
+      const names = requirements.permissions.map((permission) =>
+        tPermissions.has(`${permission}.label`)
+          ? tPermissions(`${permission}.label`)
+          : humanizeAutomationLabel(permission),
+      );
+      needLines.push(t("needsPermission", { permissions: names.join(", ") }));
     }
-    const uses = [...requirements.integrations, ...requirements.resources].map(
-      humanizeAutomationLabel,
+    const uses = [...requirements.integrations, ...requirements.resources].map((need) =>
+      tNeeds.has(need) ? tNeeds(need) : humanizeAutomationLabel(need),
     );
     if (uses.length > 0) {
       needLines.push(t("usesResources", { resources: uses.join(", ") }));
@@ -1972,7 +2017,8 @@ function AutomationProposalCard({ preview }: { preview: AgentWritePreview }) {
 // Canonical automation lifecycle chip (§12.14). One vocabulary across
 // proposals, jobs, and runs: suggested → validated → simulated → queued →
 // executed → delivered, with uncertain for anything needing human review.
-function AutomationLifecycleChip({ stage, reason }: { stage: string; reason: string }) {
+function AutomationLifecycleChip({ stage }: { stage: string }) {
+  const t = useTranslations("labels.automations.lifecycle");
   const tones: Record<string, string> = {
     suggested: "bg-muted/60 text-muted-foreground",
     validated: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
@@ -1982,10 +2028,8 @@ function AutomationLifecycleChip({ stage, reason }: { stage: string; reason: str
     delivered: "bg-emerald-600/15 text-emerald-800 dark:text-emerald-200",
     uncertain: "bg-destructive/10 text-destructive",
   };
-  const label = stage
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+  const meta = AUTOMATION_LIFECYCLE_STAGE_META[stage as AutomationLifecycleStage];
+  if (!meta) return null;
   return (
     <p className="flex items-center gap-1.5 text-[11px] leading-snug">
       <span
@@ -1994,9 +2038,9 @@ function AutomationLifecycleChip({ stage, reason }: { stage: string; reason: str
           tones[stage] ?? "bg-muted/60 text-muted-foreground",
         )}
       >
-        {label}
+        {t(meta.label)}
       </span>
-      {reason ? <span className="text-muted-foreground">{reason}</span> : null}
+      <span className="text-muted-foreground">{t(meta.description)}</span>
     </p>
   );
 }
@@ -3145,7 +3189,7 @@ function HistoryDrawer({
             {t("newChat")}
           </button>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2">
+        <div className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2">
           {conversations.length === 0 ? (
             <p className="px-2 py-4 text-center text-[11px] text-muted-foreground">
               {t("noConversations")}

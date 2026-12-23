@@ -241,7 +241,7 @@ function ConnectForm({
             id="docuseal-url"
             value={url}
             onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://sign.yourcompany.com"
+            placeholder="https://assinatura.suaempresa.com.br"
             autoComplete="off"
             className="font-mono text-xs"
           />

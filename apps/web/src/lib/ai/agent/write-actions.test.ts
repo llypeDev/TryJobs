@@ -222,13 +222,14 @@ describe("TryJobs AI task updates", () => {
     ).resolves.toMatchObject({
       ok: true,
       canonical: true,
-      title: "Apply automation proposal",
-      details: expect.arrayContaining([
-        { label: "Automation", value: "Tag high-priority applicants" },
-        { label: "Steps", value: "1 added" },
-        { label: "Test result", value: "verified (100% branch coverage)" },
-      ]),
+      title: "Aplicar proposta de automação",
+      details: [
+        { label: "Automação", value: "Tag high-priority applicants" },
+        { label: "Etapas", value: "1 adicionada" },
+      ],
       automationChanges: [{ kind: "node_added", id: "tag", title: "Tag" }],
+      // The card writes the test result from here, once, under the steps.
+      automationSimulation: { status: "verified", coveragePercent: 100 },
     });
     expect(mocks.getAutomationProposal).toHaveBeenCalledWith({
       workspaceId: "workspace-1",
@@ -711,7 +712,7 @@ describe("TryJobs AI task updates", () => {
       prepareAgentWriteAction("applyAutomationProposal", { proposalId }),
     ).resolves.toEqual({
       ok: false,
-      title: "Action unauthorized",
+      title: "Ação indisponível",
       details: [],
       error: "You do not have permission to perform this action.",
     });

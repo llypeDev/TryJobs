@@ -3,7 +3,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 
 import {
-  STAGE_KIND_LABELS,
+  BUILT_IN_STAGE_NAMES,
   candidateDemographics,
   db,
   effectiveStageKindSql,
@@ -133,7 +133,7 @@ async function getStageSla({ workspaceId, window }: ScopedWindow): Promise<Stage
   }>;
 
   return rows.map((row) => ({
-    stage: row.kind === "custom" ? (row.custom_name ?? "Custom") : STAGE_KIND_LABELS[row.kind],
+    stage: row.kind === "custom" ? (row.custom_name ?? "Custom") : BUILT_IN_STAGE_NAMES[row.kind].name,
     kind: row.kind,
     transitions: Number(row.transitions),
     averageDays: row.average_days == null ? null : Number(row.average_days),

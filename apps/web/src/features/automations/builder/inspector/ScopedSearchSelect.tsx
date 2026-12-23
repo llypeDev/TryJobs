@@ -13,6 +13,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useStageLabel } from "@/features/pipeline/use-labels";
 import { cn } from "@/lib/utils";
 
 import { searchBuilderOptionsAction } from "../../actions";
@@ -42,6 +43,10 @@ export function ScopedSearchSelect({
   disabled?: boolean;
 }) {
   const t = useTranslations("features.automations.ScopedSearchSelect");
+  const stageLabel = useStageLabel();
+  // A stage keeps its stored name in `label`, which is what a filter saves.
+  const shown = (item: BuilderSearchItem) =>
+    kind === "stages" ? stageLabel(item.label) : item.label;
   const label = emptyLabel ?? t("none");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -155,7 +160,7 @@ export function ScopedSearchSelect({
           className="flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-border bg-pure-snow px-3 text-left text-xs text-foreground transition-colors duration-150 ease-out hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span className={cn("truncate", !selected && "text-soft-ink")}>
-            {selected ? selected.label : value || placeholder}
+            {selected ? shown(selected) : value || placeholder}
           </span>
           <CaretDownIcon className="size-3.5 text-soft-ink" />
         </button>

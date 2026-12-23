@@ -1,8 +1,9 @@
 import {
   applicationStatusForStageKind,
+  BUILT_IN_STAGE_NAMES,
   effectiveStageKind,
   isTerminalStageKind,
-  STAGE_KIND_LABELS,
+  stageNameKey,
   type ApplicationOutcome,
   type StageKind,
 } from "@tryjobs/db/stage-kind";
@@ -32,10 +33,11 @@ export function isTerminalStage(stage: StageSource) {
   return isTerminalStageKind(kindOf(stage));
 }
 
-/** The name a person sees. Falls back to the kind label if the name is blank. */
+/** The stage's name, or the built-in name of its kind if the name is blank. */
 export function stageDisplayName(stage: StageSource) {
   const trimmed = stage.name.trim();
-  return trimmed || STAGE_KIND_LABELS[kindOf(stage)];
+  const kind = kindOf(stage);
+  return trimmed || (kind === "custom" ? "" : BUILT_IN_STAGE_NAMES[kind].name);
 }
 
 export function stageTone(kind: StageKind): StageTone {
@@ -118,9 +120,8 @@ export type SpineModel = {
 
 /**
  * Build the spine for a pipeline. The current stage is located by id when one
- * is given, otherwise by display name (matching the caller's own display), and
- * finally by kind, so a custom stage that is not on the spine still gets a
- * sensible position.
+ * is given, otherwise by name, and finally by kind, so a custom stage that is
+ * not on the spine still gets a sensible position.
  */
 export function buildSpine(input: {
   current: StageSource;
@@ -137,10 +138,8 @@ export function buildSpine(input: {
     activeIndex = input.stages.findIndex((stage) => stage.id === input.currentId);
   }
   if (activeIndex < 0) {
-    const wanted = input.current.name.trim().toLowerCase();
-    activeIndex = input.stages.findIndex(
-      (stage) => stage.name.trim().toLowerCase() === wanted,
-    );
+    const wanted = stageNameKey(input.current.name);
+    activeIndex = input.stages.findIndex((stage) => stageNameKey(stage.name) === wanted);
   }
   if (activeIndex < 0 && terminal === null) {
     activeIndex = input.stages.findIndex((stage) => kindOf(stage) === currentKind);

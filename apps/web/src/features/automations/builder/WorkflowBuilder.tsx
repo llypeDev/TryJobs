@@ -47,7 +47,7 @@ import {
   updateWorkflowAction,
 } from "../actions";
 import type { SerializedWorkflow } from "./types";
-import type { WorkflowDefinitionInput, WorkflowEvent } from "../schema";
+import { isUntitledWorkflow, type WorkflowDefinitionInput, type WorkflowEvent } from "../schema";
 
 import { DryRunPanel } from "./DryRunPanel";
 import { RunsTimeline } from "./RunsTimeline";
@@ -123,7 +123,8 @@ function newBuilderChatKey(): string {
 function toDraft(w: SerializedWorkflow): WorkflowDraft {
   return {
     id: w.id,
-    name: w.name,
+    // An unnamed draft shows the placeholder instead of the stored default.
+    name: isUntitledWorkflow(w.name) ? "" : w.name,
     description: w.description ?? undefined,
     enabled: w.enabled,
     trigger: w.trigger,

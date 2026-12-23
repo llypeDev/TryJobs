@@ -83,9 +83,11 @@ export function HiringPerformance({
             return (
               <div
                 key={kpi.key}
-                className="rounded-[var(--radius-inner)] bg-card-inset p-4"
+                // Label, number and comparison share their rows with the card
+                // beside it, so the numbers line up when a text needs two lines.
+                className="row-span-3 grid grid-rows-subgrid gap-y-0 rounded-[var(--radius-inner)] bg-card-inset p-4"
               >
-                <p className="truncate text-[12.5px] font-medium text-soft-ink">
+                <p className="text-[12.5px] font-medium text-soft-ink">
                   {t(kpi.key)}
                 </p>
                 <p className="font-display mt-1.5 text-[28px] leading-none tabular-nums text-near-ink">
@@ -97,7 +99,7 @@ export function HiringPerformance({
                 </p>
                 <p
                   className={cn(
-                    "mt-1 flex items-center gap-1 text-xs font-medium",
+                    "mt-1 flex flex-wrap content-start items-center gap-x-1 text-xs font-medium",
                     !hasDelta
                       ? "text-soft-ink"
                       : up

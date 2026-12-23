@@ -41,6 +41,7 @@ import { resolveApplicationConsentText } from "@/features/applications/consent";
 import { sendApplicationReceivedEmails } from "@/features/applications/notifications";
 import { runApplicationIntakeJobs } from "@/features/applications/intake-jobs";
 import { buildApplicationEventPayload } from "@/features/applications/application-events";
+import { translatorFor } from "@/i18n/translator";
 import { createLogger } from "@/lib/logger";
 import type { ApplicationFormValues } from "@/lib/validations/applications";
 import {
@@ -541,6 +542,10 @@ export async function createApplicationInTx(
   }
 
   const candidateName = `${candidate.firstName} ${candidate.lastName}`.trim();
+  const consentAnswers = translatorFor(
+    submission?.consent?.locale ?? input.locale,
+    "features.applications.applyForm.questions",
+  );
   await tx.insert(activityEvents).values({
     workspaceId,
     actorId: input.actorUserId ?? null,
@@ -564,8 +569,9 @@ export async function createApplicationInTx(
           questionId: question.id,
           title: question.label,
           text: question.description ?? "",
-          acceptedLabel: question.agreeLabel ?? "I agree",
-          declinedLabel: question.disagreeLabel ?? "I do not agree",
+          // The button text the candidate saw, in the language they applied in.
+          acceptedLabel: question.agreeLabel ?? consentAnswers("agree"),
+          declinedLabel: question.disagreeLabel ?? consentAnswers("disagree"),
         })),
     },
   });

@@ -293,7 +293,7 @@ export function FilterChip({
       >
         <span>{label}</span>
         {showValue ? (
-          <span className="max-w-32 truncate text-soft-ink">{display}</span>
+          <span className="max-w-52 truncate text-soft-ink">{display}</span>
         ) : active ? (
           <>
             <CountBadge>1</CountBadge>

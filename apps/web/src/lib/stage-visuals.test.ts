@@ -37,7 +37,7 @@ describe("kindOf", () => {
 describe("stage display", () => {
   it("shows the stage name, and the kind label when the name is blank", () => {
     expect(stageDisplayName({ name: "  Panel review ", kind: "custom" })).toBe("Panel review");
-    expect(stageDisplayName({ name: "   ", kind: "interview" })).toBe("Interview");
+    expect(stageDisplayName({ name: "   ", kind: "interview" })).toBe("Entrevista");
   });
 
   it("tones stages by kind, so custom and renamed stages get the neutral tone", () => {

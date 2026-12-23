@@ -184,7 +184,7 @@ function RequestRow({ request }: { request: DocumentRequestItem }) {
         >
           <CheckCircleIcon className="size-4" />
         </div>
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+        <span className="min-w-0 flex-1 text-sm font-medium break-words text-foreground">
           {request.title}
         </span>
         <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium", meta.className)}>

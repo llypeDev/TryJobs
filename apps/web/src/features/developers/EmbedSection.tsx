@@ -123,7 +123,7 @@ export function EmbedSection({
                 id="embed-job"
                 value={jobSlug}
                 onChange={(e) => setJobSlug(e.target.value.trim())}
-                placeholder="senior-engineer"
+                placeholder={t("slugPlaceholder")}
                 className="font-mono text-sm"
                 spellCheck={false}
                 autoComplete="off"

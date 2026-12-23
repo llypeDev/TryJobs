@@ -1,8 +1,11 @@
 /**
  * Brief wording, shared by Home and the brief email. Takes a translator bound
- * to the `features.briefs` namespace (next-intl's `useTranslations` on the
- * client, `translatorFor` in the email worker). Client-safe.
+ * to the `features.briefs` namespace and one bound to `labels.pipeline.stages`
+ * (next-intl's `useTranslations` on the client, `translatorFor` in the email
+ * worker). Client-safe.
  */
+
+import { stageLabel, type StageLabelTranslator } from "@/features/pipeline/stage-label";
 
 import type { BriefAction, BriefItem, BriefSection } from "./types";
 
@@ -17,13 +20,21 @@ export function briefActionLabel(t: BriefTranslator, action: BriefAction): strin
 }
 
 /** One line describing the item, e.g. "Ana Soto has been in Interview for 18 days". */
-export function briefItemText(t: BriefTranslator, item: BriefItem): string {
+export function briefItemText(
+  t: BriefTranslator,
+  tStages: StageLabelTranslator,
+  item: BriefItem,
+): string {
   const v = item.values;
   const candidate = v.candidate ?? t("aCandidate");
   const job = v.job ?? "";
   switch (item.kind) {
     case "noMovement":
-      return t("items.noMovement", { candidate, stage: v.stage ?? "", days: v.days ?? 0 });
+      return t("items.noMovement", {
+        candidate,
+        stage: v.stage ? stageLabel(String(v.stage), tStages) : "",
+        days: v.days ?? 0,
+      });
     case "unowned":
       return t("items.unowned", { candidate });
     case "feedbackIOwe":
@@ -50,7 +61,11 @@ export function briefItemText(t: BriefTranslator, item: BriefItem): string {
 }
 
 /** The short context line under an item, e.g. "Backend Engineer · 4 days overdue". */
-export function briefItemContext(t: BriefTranslator, item: BriefItem): string {
+export function briefItemContext(
+  t: BriefTranslator,
+  tStages: StageLabelTranslator,
+  item: BriefItem,
+): string {
   const v = item.values;
   const parts: string[] = [];
   if (v.job) parts.push(v.job);
@@ -59,7 +74,7 @@ export function briefItemContext(t: BriefTranslator, item: BriefItem): string {
       parts.push(t("context.slaDays", { days: v.slaDays ?? 0 }));
       break;
     case "unowned":
-      if (v.stage) parts.push(v.stage);
+      if (v.stage) parts.push(stageLabel(String(v.stage), tStages));
       parts.push(t("context.waitingDays", { days: v.days ?? 0 }));
       break;
     case "feedbackIOwe":

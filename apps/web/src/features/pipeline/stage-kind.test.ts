@@ -6,21 +6,27 @@ import { describe, expect, it } from "vitest";
 
 import { jobStages } from "@tryjobs/db";
 import {
+  BUILT_IN_STAGE_NAMES,
   DEFAULT_PIPELINE_STAGES,
   LEGACY_STAGE_NAME_KINDS,
   STAGE_KINDS,
   activeStages,
   applicationStatusForStage,
   applicationStatusForStageKind,
+  builtInStageKind,
   defaultStageRows,
+  distinctStageNames,
   effectiveStageKind,
   effectiveStageKindSql,
   entryStage,
+  equalStageNames,
   findStageByKind,
   inferStageKindFromName,
   isStageKind,
   isTerminalStageKind,
   stageIsAnyKindSql,
+  stageNameEqualsSql,
+  stageNameKey,
   validatePipelineShape,
 } from "@tryjobs/db/stage-kind";
 
@@ -64,6 +70,44 @@ describe("stage kind inference", () => {
     for (const kind of STAGE_KINDS) expect(isStageKind(kind)).toBe(true);
     expect(isStageKind("Hired")).toBe(false);
     expect(isStageKind(null)).toBe(false);
+  });
+});
+
+describe("built-in stage names", () => {
+  it("knows the names it gives today and the English ones of earlier versions", () => {
+    for (const [kind, { name, english }] of Object.entries(BUILT_IN_STAGE_NAMES)) {
+      expect(builtInStageKind(name)).toBe(kind);
+      expect(builtInStageKind(` ${english.toUpperCase()}\t`)).toBe(kind);
+    }
+    expect(builtInStageKind("Entrevista técnica")).toBeNull();
+    expect(builtInStageKind("Phone screen")).toBeNull();
+    expect(builtInStageKind("")).toBeNull();
+  });
+
+  it("compares the two names of one kind as the same name", () => {
+    expect(stageNameKey("Interview")).toBe(stageNameKey(" entrevista "));
+    expect(stageNameKey("Offer")).not.toBe(stageNameKey("Hired"));
+    expect(stageNameKey("  Phone   screen ")).toBe(stageNameKey("phone screen"));
+    expect(equalStageNames("Hired")).toEqual(["contratado", "hired"]);
+    expect(equalStageNames(" Phone  Screen ")).toEqual(["phone screen"]);
+  });
+
+  it("finds rows with either name in SQL", () => {
+    const { params } = new PgDialect().sqlToQuery(
+      stageNameEqualsSql(jobStages.name, "Triagem"),
+    );
+    expect(params).toEqual(expect.arrayContaining(["triagem", "screening"]));
+    expect(params).toHaveLength(3);
+  });
+
+  it("lists one entry per name, with the current one for built-in stages", () => {
+    expect(
+      distinctStageNames(["Interview", "Phone screen", "Entrevista", " phone  screen", "", "Hired"]),
+    ).toEqual(["Entrevista", "Phone screen", "Contratado"]);
+  });
+
+  it("never classifies a stage by its new name: rows with those names always store a kind", () => {
+    expect(inferStageKindFromName(BUILT_IN_STAGE_NAMES.hired.name)).toBe("custom");
   });
 });
 
@@ -146,9 +190,10 @@ describe("default pipeline", () => {
     expect(validatePipelineShape(rows)).toEqual([]);
   });
 
-  it("keeps names consistent with legacy inference", () => {
-    for (const s of DEFAULT_PIPELINE_STAGES) {
-      expect(inferStageKindFromName(s.name)).toBe(s.kind);
+  it("uses the built-in name of each kind and stores the kind with it", () => {
+    for (const row of defaultStageRows({ workspaceId: "w", jobId: "j" })) {
+      expect(builtInStageKind(row.name)).toBe(row.kind);
+      expect(effectiveStageKind(row)).toBe(row.kind);
     }
   });
 });

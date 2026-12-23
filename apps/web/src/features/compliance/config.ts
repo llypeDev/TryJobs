@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { defaultLocale, isLocale } from "@/i18n/config";
+
 /**
  * Hiring compliance settings: voluntary self-identification and the notices a
  * workspace shows on its job pages and application forms.
@@ -9,8 +11,11 @@ import { z } from "zod";
  * Shared by server and client, so it stays free of server-only imports.
  */
 
-export const SELF_ID_REGIONS = ["us", "uk", "ca", "custom"] as const;
+/** The question sets on offer, in the order the settings page lists them. */
+export const SELF_ID_REGIONS = ["br", "us", "uk", "ca", "custom"] as const;
 export type SelfIdRegion = (typeof SELF_ID_REGIONS)[number];
+/** A ready-made set, as opposed to the workspace's own wording. */
+export type SelfIdPreset = Exclude<SelfIdRegion, "custom">;
 
 /** The four columns of `candidate_demographics` a self-identification answer can fill. */
 export const SELF_ID_DIMENSIONS = ["gender", "ethnicity", "disability", "veteranStatus"] as const;
@@ -35,6 +40,8 @@ export type SelfIdentificationSettings = {
   /** Workspace default; each job can switch it on or off for itself. */
   enabled: boolean;
   region: SelfIdRegion;
+  /** Topics of a ready-made set the workspace chose not to ask about. */
+  skipped: SelfIdDimension[];
   /** Used when `region` is `custom`. */
   custom: Record<SelfIdDimension, CustomSelfIdQuestion>;
 };
@@ -73,8 +80,23 @@ export const DEFAULT_NOTICE_PLACEMENT: Record<NoticeKind, NoticePlacement> = {
   privacy: "form",
 };
 
+/**
+ * The question set of a workspace that never chose one, from the language of
+ * its career site: Brazil's for Portuguese, which is also the default language.
+ */
+export function defaultSelfIdRegion(careerSiteLanguage?: unknown): SelfIdPreset {
+  const language =
+    typeof careerSiteLanguage === "string" && isLocale(careerSiteLanguage) ? careerSiteLanguage : defaultLocale;
+  return language === "pt-BR" ? "br" : "us";
+}
+
 export const defaultHiringComplianceSettings: HiringComplianceSettings = {
-  selfIdentification: { enabled: false, region: "us", custom: DEFAULT_CUSTOM_QUESTIONS },
+  selfIdentification: {
+    enabled: false,
+    region: defaultSelfIdRegion(),
+    skipped: [],
+    custom: DEFAULT_CUSTOM_QUESTIONS,
+  },
   notices: {
     eeo: { enabled: false, text: "", placement: DEFAULT_NOTICE_PLACEMENT.eeo },
     payTransparency: { enabled: false, text: "", placement: DEFAULT_NOTICE_PLACEMENT.payTransparency },
@@ -112,7 +134,12 @@ export const hiringComplianceSettingsSchema = z.object({
   selfIdentification: z
     .object({
       enabled: z.boolean().default(false),
-      region: z.enum(SELF_ID_REGIONS).catch("us").default("us"),
+      region: z.enum(SELF_ID_REGIONS).catch(defaultSelfIdRegion()).default(defaultSelfIdRegion()),
+      skipped: z
+        .array(z.enum(SELF_ID_DIMENSIONS))
+        .transform((skipped) => SELF_ID_DIMENSIONS.filter((dimension) => skipped.includes(dimension)))
+        .catch([])
+        .default([]),
       custom: z
         .object({
           gender: customQuestionSchema(DEFAULT_CUSTOM_QUESTIONS.gender),
@@ -135,14 +162,25 @@ export const hiringComplianceSettingsSchema = z.object({
     .default(defaultHiringComplianceSettings.notices),
 });
 
-/** Read the compliance settings out of a stored career page config (any shape). */
+const chosenRegionSchema = z.object({
+  selfIdentification: z.object({ region: z.enum(SELF_ID_REGIONS) }),
+});
+
+/**
+ * Read the compliance settings out of a stored career page config (any shape).
+ * Until the workspace chooses a question set, it gets the one that goes with
+ * the language of its career site.
+ */
 export function readHiringComplianceSettings(careerPageConfig: unknown): HiringComplianceSettings {
-  const raw =
-    careerPageConfig && typeof careerPageConfig === "object"
-      ? (careerPageConfig as { compliance?: unknown }).compliance
-      : undefined;
-  const parsed = hiringComplianceSettingsSchema.safeParse(raw ?? {});
-  return parsed.success ? parsed.data : defaultHiringComplianceSettings;
+  const config: { compliance?: unknown; language?: unknown } =
+    careerPageConfig && typeof careerPageConfig === "object" ? careerPageConfig : {};
+  const parsed = hiringComplianceSettingsSchema.safeParse(config.compliance ?? {});
+  const settings = parsed.success ? parsed.data : defaultHiringComplianceSettings;
+  if (chosenRegionSchema.safeParse(config.compliance).success) return settings;
+  return {
+    ...settings,
+    selfIdentification: { ...settings.selfIdentification, region: defaultSelfIdRegion(config.language) },
+  };
 }
 
 export const jobComplianceOverridesSchema = z

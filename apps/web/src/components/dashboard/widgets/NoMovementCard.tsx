@@ -53,8 +53,8 @@ export function NoMovementCard({
                     size="sm"
                   />
                   <div className="min-w-0 flex-[1.3]">
-                    <p className="truncate text-sm font-medium" title={item.name}>{item.name}</p>
-                    <p className="truncate text-xs text-soft-ink" title={item.job}>{item.job}</p>
+                    <p className="text-sm font-medium break-words">{item.name}</p>
+                    <p className="text-xs break-words text-soft-ink">{item.job}</p>
                   </div>
                   <Badge variant="neutral" dot={false} className="hidden shrink-0 sm:inline-flex">
                     {stageLabel(item.stage, tStages)}

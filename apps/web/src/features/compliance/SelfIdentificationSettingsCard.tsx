@@ -6,6 +6,7 @@ import { HeartHandshake, ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { toast } from "@/lib/notification-island/toast";
+import { cn } from "@/lib/utils";
 import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
 import { FormFooter } from "@/components/ui/form-footer";
@@ -20,18 +21,22 @@ import { saveHiringComplianceSettingsAction } from "./actions";
 import {
   MAX_CUSTOM_OPTIONS,
   SELF_ID_DIMENSIONS,
+  SELF_ID_REGIONS,
   type SelfIdDimension,
-  type SelfIdRegion,
   type SelfIdentificationSettings,
 } from "./config";
-import { resolveSelfIdForm } from "./self-id-form";
+import { resolveSelfIdForm, selfIdTopicsFor, type SelfIdQuestion } from "./self-id-form";
 
-const REGIONS: SelfIdRegion[] = ["us", "uk", "ca", "custom"];
+/** The answers on offer, in one line. A long list shows its headings instead (UK ethnic groups). */
+function answersOf(question: SelfIdQuestion) {
+  return Array.from(new Set(question.options.map((option) => option.group ?? option.label))).join("; ");
+}
 
 /**
- * Settings > Hiring: voluntary self-identification. Off by default; a region
+ * Settings > Hiring: voluntary self-identification. Off by default; a country
  * preset decides the questions (official wording), or the workspace writes its
- * own. Jobs can switch it on or off for themselves in their application form.
+ * own. Either way it chooses which topics to ask about. Jobs can switch the
+ * whole section on or off for themselves in their application form.
  */
 export function SelfIdentificationSettingsCard({ settings }: { settings: SelfIdentificationSettings }) {
   const t = useTranslations("features.compliance.selfIdSettings");
@@ -54,6 +59,13 @@ export function SelfIdentificationSettingsCard({ settings }: { settings: SelfIde
       toast.success(t("saved"));
       router.refresh();
     });
+  }
+
+  function setAsked(dimension: SelfIdDimension, asked: boolean) {
+    setDraft((current) => ({
+      ...current,
+      skipped: SELF_ID_DIMENSIONS.filter((item) => (item === dimension ? !asked : current.skipped.includes(item))),
+    }));
   }
 
   function setCustom(dimension: SelfIdDimension, patch: Partial<SelfIdentificationSettings["custom"][SelfIdDimension]>) {
@@ -85,13 +97,14 @@ export function SelfIdentificationSettingsCard({ settings }: { settings: SelfIde
 
       <SettingRows className="border-t border-hairline">
         <SettingSection title={t("regionTitle")} description={t("regionDescription")}>
-          <div className="space-y-4 px-5 pb-5 pt-3">
+          <div className="@container space-y-4 px-5 pb-5 pt-3">
+            {/* Side by side only when every name fits; two per line otherwise. */}
             <SegmentedControl
               aria-label={t("regionTitle")}
-              options={REGIONS.map((region) => ({ value: region, label: t(`regions.${region}`) }))}
+              options={SELF_ID_REGIONS.map((region) => ({ value: region, label: t(`regions.${region}`) }))}
               value={draft.region}
               onValueChange={(region) => setDraft((current) => ({ ...current, region }))}
-              className="max-sm:!grid-cols-2"
+              className="@max-2xl:!grid-cols-2 @max-2xl:[&>:last-child]:col-span-2"
             />
             <p className="text-[12.5px] leading-relaxed text-soft-ink">{t(`regionNotes.${draft.region}`)}</p>
 
@@ -146,20 +159,55 @@ export function SelfIdentificationSettingsCard({ settings }: { settings: SelfIde
                   );
                 })}
                 <p className="text-[12.5px] text-soft-ink">{t("customDeclineNote")}</p>
+                {preview ? (
+                  <div className="rounded-[var(--radius-inner)] bg-card-inset px-3.5 py-3">
+                    <p className="text-[12.5px] font-medium text-near-ink">{t("previewTitle")}</p>
+                    <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[12.5px] text-soft-ink">
+                      {preview.questions.map((question) => (
+                        <li key={question.key}>{question.label}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </div>
-            ) : null}
-
-            {preview ? (
-              <div className="rounded-[var(--radius-inner)] bg-card-inset px-3.5 py-3">
-                <p className="text-[12.5px] font-medium text-near-ink">{t("previewTitle")}</p>
-                <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[12.5px] text-soft-ink">
-                  {preview.questions.map((question) => (
-                    <li key={question.key}>{question.label}</li>
-                  ))}
-                </ul>
-                {preview.sources.length > 0 ? (
-                  <p className="mt-2 text-[12px] leading-relaxed text-soft-ink">
-                    {t("sources")}{" "}
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <p className="text-[12.5px] font-medium text-near-ink">{t("previewTitle")}</p>
+                  <p className="text-[12.5px] leading-relaxed text-soft-ink">{t("topicsHint")}</p>
+                </div>
+                <div className="grid gap-3 @2xl:grid-cols-3">
+                  {selfIdTopicsFor(draft.region).map(({ dimension, questions }) => {
+                    const id = `self-id-topic-${dimension}`;
+                    const asked = !draft.skipped.includes(dimension);
+                    return (
+                      <div key={dimension} className="rounded-[var(--radius-inner)] border border-hairline p-3.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <Label htmlFor={id} className="text-[13px] font-medium">
+                            {t(`dimensions.${dimension}`)}
+                          </Label>
+                          <Switch
+                            id={id}
+                            aria-describedby={`${id}-questions`}
+                            checked={asked}
+                            onCheckedChange={(next) => setAsked(dimension, next)}
+                          />
+                        </div>
+                        <div id={`${id}-questions`} className="mt-2 space-y-2 text-[12.5px] leading-relaxed text-soft-ink">
+                          {questions.map((question) => (
+                            <p key={question.key}>
+                              <span className={cn("block", asked && "text-near-ink")}>{question.label}</span>
+                              {answersOf(question)}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {preview && preview.sources.length > 0 ? (
+                  <p className="text-[12px] leading-relaxed text-soft-ink">
+                    {preview.language === "pt" ? t("sourcesPortuguese") : t("sources")}{" "}
                     {preview.sources.map((source, index) => (
                       <span key={source.url}>
                         {index > 0 ? "; " : null}
@@ -171,9 +219,9 @@ export function SelfIdentificationSettingsCard({ settings }: { settings: SelfIde
                   </p>
                 ) : null}
               </div>
-            ) : (
-              <p className="text-[12.5px] text-danger-rust">{t("nothingToAsk")}</p>
             )}
+
+            {preview ? null : <p className="text-[12.5px] text-danger-rust">{t("nothingToAsk")}</p>}
 
             <Callout tone="warning" icon={<ShieldAlert />} title={t("legalTitle")}>
               <p>{t("legalBody")}</p>

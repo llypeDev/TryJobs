@@ -3,10 +3,11 @@ import type { StageKind } from "@tryjobs/db/stage-kind";
 import { SAMPLE_EMAIL_DOMAIN, SAMPLE_JOB_TITLE, SAMPLE_SOURCE } from "./constants";
 
 /**
- * The synthetic records a sample batch writes, as plain data. Persistence lives
- * in service.ts; keeping the shape here makes the dataset testable without a
- * database. Names are invented, emails are non-deliverable, and days are
- * relative to the moment the batch is loaded.
+ * The synthetic records a sample batch writes, as plain data, in Portuguese (the
+ * product's default language). Persistence lives in service.ts; keeping the
+ * shape here makes the dataset testable without a database. Names are invented,
+ * emails are non-deliverable, and days are relative to the moment the batch is
+ * loaded.
  */
 
 export type SampleJobPlan = {
@@ -54,41 +55,42 @@ export type SampleDataset = {
 };
 
 export const SAMPLE_CANDIDATE_TOTAL = 8;
+export const SAMPLE_LOCATION = "Remoto, Brasil";
 
 /** Rich-text (HTML) description, the same format the job editor stores. */
 const SAMPLE_JOB_DESCRIPTION = [
-  "<p>Our product engineering team builds accessible, reliable tools that hiring teams use every day. As a Senior Product Engineer you will work across the stack with design and product partners, take features from idea to production, and help shape our technical direction.</p>",
-  "<h3>What you will do</h3>",
-  "<ul><li>Lead the delivery of product features end to end, from discovery to release and iteration</li><li>Build accessible interfaces in React and TypeScript, backed by well-tested APIs</li><li>Review code and designs, and mentor engineers on the team</li><li>Improve reliability and performance with good observability and testing</li></ul>",
-  "<h3>What we are looking for</h3>",
-  "<ul><li>6+ years of professional software engineering experience</li><li>Strong TypeScript skills on both frontend and backend</li><li>Experience with relational databases such as PostgreSQL</li><li>A habit of clear, written communication with product and design</li></ul>",
-  "<h3>Nice to have</h3>",
-  "<ul><li>Accessibility expertise (WCAG 2.2)</li><li>Experience with system design for multi-tenant products</li></ul>",
-  "<h3>What we offer</h3>",
-  "<ul><li>Competitive salary and equity</li><li>Private health cover and 25 days of paid holiday</li><li>A yearly learning budget and a home-office stipend</li></ul>",
-  "<h3>Location and work model</h3>",
-  "<p>Fully remote within Europe, with team meetups twice a year.</p>",
-  "<h3>Our hiring process</h3>",
-  "<ol><li>Recruiter call (30 minutes)</li><li>Hiring manager conversation (45 minutes)</li><li>Technical interview: a pairing session, no take-home (90 minutes)</li><li>System design and team interview (60 minutes)</li><li>References and offer</li></ol>",
+  "<p>Nosso time de engenharia de produto cria ferramentas acessíveis e confiáveis que times de recrutamento usam todos os dias. Nesta posição, você vai atuar em todo o produto ao lado de design e produto, levar funcionalidades da ideia à produção e ajudar a definir a direção técnica.</p>",
+  "<h3>O que você vai fazer</h3>",
+  "<ul><li>Conduzir a entrega de funcionalidades de ponta a ponta, da descoberta ao lançamento e à evolução</li><li>Criar interfaces acessíveis em React e TypeScript, apoiadas por APIs bem testadas</li><li>Revisar código e design e orientar pessoas do time</li><li>Melhorar a confiabilidade e o desempenho com boa observabilidade e testes</li></ul>",
+  "<h3>O que buscamos</h3>",
+  "<ul><li>6 anos ou mais de experiência profissional com desenvolvimento de software</li><li>Domínio de TypeScript no frontend e no backend</li><li>Experiência com bancos de dados relacionais, como PostgreSQL</li><li>Comunicação escrita clara com produto e design</li></ul>",
+  "<h3>Diferenciais</h3>",
+  "<ul><li>Conhecimento de acessibilidade (WCAG 2.2)</li><li>Experiência com arquitetura de produtos usados por várias empresas</li></ul>",
+  "<h3>O que oferecemos</h3>",
+  "<ul><li>Salário competitivo e participação nos resultados</li><li>Plano de saúde e odontológico</li><li>Verba anual para estudos e auxílio home office</li></ul>",
+  "<h3>Local e modelo de trabalho</h3>",
+  "<p>Trabalho remoto em todo o Brasil, com dois encontros presenciais do time por ano.</p>",
+  "<h3>Nosso processo seletivo</h3>",
+  "<ol><li>Conversa com o recrutamento (30 minutos)</li><li>Conversa com a liderança da área (45 minutos)</li><li>Entrevista técnica em dupla, sem teste para fazer em casa (90 minutos)</li><li>Conversa sobre arquitetura e com o time (60 minutos)</li><li>Referências e proposta</li></ol>",
 ].join("");
 
 export function buildSampleDataset(): SampleDataset {
   const candidates: SampleCandidatePlan[] = [
-    candidate("amara-okafor", "Amara", "Okafor", "Frontend lead, 7 years", ["React", "TypeScript", "Design systems"], "applied", 2),
-    candidate("liam-chen", "Liam", "Chen", "Full-stack engineer, 5 years", ["Node.js", "PostgreSQL", "React"], "applied", 5),
-    candidate("priya-raman", "Priya", "Raman", "Product engineer, 6 years", ["TypeScript", "Analytics", "Testing"], "screening", 9),
-    candidate("mateo-rossi", "Mateo", "Rossi", "Backend engineer, 8 years", ["Go", "Kubernetes", "Observability"], "screening", 12),
-    candidate("hannah-muller", "Hannah", "Muller", "Senior engineer, 9 years", ["React", "Performance", "Accessibility"], "interview", 16),
-    candidate("kofi-mensah", "Kofi", "Mensah", "Platform engineer, 6 years", ["Rust", "Distributed systems", "SQL"], "interview", 20),
-    candidate("sofia-lindqvist", "Sofia", "Lindqvist", "Staff engineer, 11 years", ["Architecture", "TypeScript", "Mentoring"], "offer", 24),
-    candidate("jun-park", "Jun", "Park", "Junior developer, 2 years", ["JavaScript", "CSS"], "rejected", 30),
+    candidate("amara-okafor", "Amara", "Okafor", "Líder de frontend, 7 anos", ["React", "TypeScript", "Design systems"], "applied", 2),
+    candidate("liam-chen", "Liam", "Chen", "Desenvolvimento full-stack, 5 anos", ["Node.js", "PostgreSQL", "React"], "applied", 5),
+    candidate("priya-raman", "Priya", "Raman", "Engenharia de produto, 6 anos", ["TypeScript", "Análise de dados", "Testes"], "screening", 9),
+    candidate("mateo-rossi", "Mateo", "Rossi", "Desenvolvimento backend, 8 anos", ["Go", "Kubernetes", "Observabilidade"], "screening", 12),
+    candidate("hannah-muller", "Hannah", "Muller", "Engenharia de software sênior, 9 anos", ["React", "Desempenho", "Acessibilidade"], "interview", 16),
+    candidate("kofi-mensah", "Kofi", "Mensah", "Engenharia de plataforma, 6 anos", ["Rust", "Sistemas distribuídos", "SQL"], "interview", 20),
+    candidate("sofia-lindqvist", "Sofia", "Lindqvist", "Especialista em engenharia de software, 11 anos", ["Arquitetura", "TypeScript", "Mentoria"], "offer", 24),
+    candidate("jun-park", "Jun", "Park", "Desenvolvimento júnior, 2 anos", ["JavaScript", "CSS"], "rejected", 30),
   ];
 
   return {
     job: {
       title: SAMPLE_JOB_TITLE,
-      department: "Engineering",
-      location: "Remote, Europe",
+      department: "Engenharia",
+      location: SAMPLE_LOCATION,
       employmentType: "full_time",
       workplaceType: "remote",
       description: SAMPLE_JOB_DESCRIPTION,
@@ -97,25 +99,54 @@ export function buildSampleDataset(): SampleDataset {
     notes: [
       {
         candidateKey: "priya-raman",
-        body: "Strong ownership of an analytics migration. Ask about on-call load.",
+        body: "Conduziu bem uma migração de dados analíticos. Perguntar sobre a rotina de plantão.",
       },
       {
         candidateKey: "hannah-muller",
-        body: "Asked for a system design round. Schedule with the design panel.",
+        body: "Pediu uma conversa sobre arquitetura. Agendar com o time técnico.",
       },
       {
         candidateKey: "sofia-lindqvist",
-        body: "Offer range agreed with the hiring manager. Waiting on references.",
+        body: "Faixa da proposta combinada com a liderança. Aguardando as referências.",
       },
     ],
     interviews: [
       {
         candidateKey: "hannah-muller",
-        title: "Technical interview",
+        title: "Entrevista técnica",
         type: "technical",
         mode: "video",
         daysFromNow: 2,
       },
+    ],
+  };
+}
+
+/** What an evaluation of this candidate would still want to confirm. */
+export function sampleEvaluationGap(plan: SampleCandidatePlan): string {
+  if (plan.stage === "rejected") {
+    return "Dois anos de experiência; a posição exige experiência sênior em arquitetura e mentoria.";
+  }
+  if (plan.stage === "offer") return "Concluir as referências pendentes antes de fechar a proposta.";
+  return plan.key === "mateo-rossi" || plan.key === "kofi-mensah"
+    ? "Confirmar a experiência prática com frontend para esta posição de produto."
+    : "Confirmar na entrevista a experiência com arquitetura.";
+}
+
+/** A one-page resume made only of what the profile says. */
+export function sampleResume(plan: SampleCandidatePlan, phone: string) {
+  return {
+    fileName: `${plan.firstName}-${plan.lastName}-CV.pdf`,
+    lines: [
+      { text: `${plan.firstName} ${plan.lastName}`, bold: true },
+      { text: plan.headline },
+      { text: `${plan.email}  |  ${phone}  |  ${SAMPLE_LOCATION}` },
+      { text: "", gap: 8 },
+      { text: "RESUMO", bold: true },
+      { text: plan.summary },
+      { text: "", gap: 8 },
+      { text: "COMPETÊNCIAS", bold: true },
+      ...plan.skills.map((skill) => ({ text: `  •  ${skill}` })),
     ],
   };
 }
@@ -130,14 +161,14 @@ function candidate(
   appliedDaysAgo: number,
 ): SampleCandidatePlan {
   const summaries: Record<string, string> = {
-    "amara-okafor": "Frontend lead with seven years building React and TypeScript products. Led a shared component library across three product teams, documented accessible interaction patterns, and mentored frontend engineers. Looking for a role combining hands-on delivery and technical leadership.",
-    "liam-chen": "Full-stack engineer with five years delivering subscription products. Built Node.js APIs backed by PostgreSQL and React account-management flows. Owns features from schema design through testing, deployment, and production support.",
-    "priya-raman": "Product engineer with six years turning product questions into reliable features. Led an analytics migration with TypeScript event contracts and automated regression tests, preserving historical reporting while replacing the ingestion pipeline. Interested in end-to-end ownership and a sustainable on-call rotation.",
-    "mateo-rossi": "Backend engineer with eight years building Go services. Operated Kubernetes workloads, introduced service-level dashboards and tracing, and improved incident handovers. Strong in backend reliability; would need to deepen frontend experience for a product engineering role.",
-    "hannah-muller": "Senior engineer with nine years improving React applications. Reduced slow page interactions through profiling and incremental rendering, and worked with designers to resolve keyboard-navigation and screen-reader issues. Wants a system design discussion alongside the technical interview.",
-    "kofi-mensah": "Platform engineer with six years building distributed services in Rust and SQL. Delivered data-processing workers with retry and recovery controls, and documented operational procedures for the support team. Interested in applying systems experience closer to customer-facing product work.",
-    "sofia-lindqvist": "Staff engineer with eleven years delivering product platforms. Led architecture reviews for TypeScript services, helped teams plan incremental migrations, and mentored engineers into technical leadership. Offer range is aligned with the hiring manager; references remain outstanding.",
-    "jun-park": "Junior developer with two years building responsive JavaScript interfaces and CSS components. Delivered small features with code review and maintained browser compatibility checks. Promising early-career profile, but does not yet meet this senior role's architecture and mentoring requirements.",
+    "amara-okafor": "Líder de frontend com sete anos criando produtos em React e TypeScript. Conduziu uma biblioteca de componentes usada por três times, documentou padrões de interação acessíveis e orientou pessoas de frontend. Busca uma posição que una entrega e liderança técnica.",
+    "liam-chen": "Cinco anos entregando produtos por assinatura. Criou APIs em Node.js com PostgreSQL e fluxos de gestão de conta em React. Cuida das funcionalidades desde o modelo de dados até os testes, a publicação e o suporte em produção.",
+    "priya-raman": "Seis anos transformando perguntas de produto em funcionalidades confiáveis. Conduziu uma migração de dados analíticos com contratos de eventos em TypeScript e testes automáticos, sem perder o histórico dos relatórios. Tem interesse em cuidar do trabalho de ponta a ponta e em um plantão sustentável.",
+    "mateo-rossi": "Oito anos criando serviços em Go. Operou cargas em Kubernetes, implantou painéis de nível de serviço e rastreamento e melhorou a passagem de incidentes. Forte em confiabilidade de backend; precisaria aprofundar a experiência em frontend para uma posição de produto.",
+    "hannah-muller": "Nove anos aprimorando aplicações React. Reduziu a lentidão das telas com medição e renderização incremental e resolveu, com o time de design, problemas de navegação por teclado e leitor de tela. Quer uma conversa sobre arquitetura junto com a entrevista técnica.",
+    "kofi-mensah": "Seis anos criando serviços distribuídos em Rust e SQL. Entregou rotinas de processamento de dados com nova tentativa e recuperação e documentou os procedimentos de operação para o time de suporte. Quer aplicar essa experiência mais perto do produto e do cliente.",
+    "sofia-lindqvist": "Onze anos entregando plataformas de produto. Conduziu revisões de arquitetura de serviços em TypeScript, ajudou times a planejar migrações graduais e preparou pessoas para a liderança técnica. A faixa da proposta está alinhada com a liderança; faltam as referências.",
+    "jun-park": "Dois anos criando interfaces responsivas em JavaScript e componentes em CSS. Entregou funcionalidades pequenas com revisão de código e cuidou da compatibilidade entre navegadores. Perfil promissor em início de carreira, mas ainda não atende aos requisitos de arquitetura e mentoria desta posição.",
   };
   const local = `${firstName}.${lastName}`.toLowerCase();
   return {

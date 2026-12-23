@@ -30,12 +30,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { StatusPill } from "@/components/ui/status-pill";
 import { Switch } from "@/components/ui/switch";
 import { duration, easing, useMotionSafe } from "@/lib/motion";
+import { STAGE_SWATCHES, stagePaint, stageSwatch } from "@/lib/stage-colors";
 import { cn } from "@/lib/utils";
 
 import {
   KIND_OPTIONS,
-  STAGE_SWATCHES,
   isOutcomeKind,
+  keepsStageName,
   kindLockNote,
   nameErrorMessage,
   type EditorStage,
@@ -143,7 +144,7 @@ export function StageRow({
       return;
     }
     setNameError(null);
-    if (check.name === stage.name) {
+    if (keepsStageName(stage, check.name)) {
       setDraft(null);
       return;
     }
@@ -200,8 +201,11 @@ export function StageRow({
               type="button"
               disabled={busy}
               aria-label={t("stageColour", { name: stage.name })}
-              className="size-6 shrink-0 rounded-full border border-hairline transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
-              style={{ backgroundColor: stage.color ?? "transparent" }}
+              className={cn(
+                "size-6 shrink-0 rounded-full transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
+                !stage.color && "border-2 border-dashed border-quiet-mist",
+              )}
+              style={stage.color ? { backgroundColor: stagePaint(stage.color) } : undefined}
             >
               {stage.color ? null : <span className="sr-only">{t("noColour")}</span>}
             </button>
@@ -210,21 +214,23 @@ export function StageRow({
             <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">{t("stageColourHeading")}</p>
             <div className="grid grid-cols-4 gap-2">
               {STAGE_SWATCHES.map((swatch) => {
-                const selected = stage.color === swatch.value;
+                const selected = stageSwatch(stage.color)?.id === swatch.id;
+                const name = labels(`swatches.${swatch.id}`);
                 return (
                   <button
                     key={swatch.value}
                     type="button"
-                    aria-label={labels(`swatches.${swatch.id}`)}
+                    aria-label={name}
+                    title={name}
                     aria-pressed={selected}
                     onClick={() => onRecolor(swatch.value)}
                     className={cn(
-                      "flex size-8 items-center justify-center rounded-full border border-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      selected && "ring-2 ring-ring",
+                      "flex size-8 items-center justify-center rounded-full text-pure-snow transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
+                      selected && "ring-2 ring-near-ink ring-offset-2 ring-offset-popover",
                     )}
-                    style={{ backgroundColor: swatch.value }}
+                    style={{ backgroundColor: stagePaint(swatch.value) }}
                   >
-                    {selected ? <Check className="size-3.5 text-foreground" aria-hidden="true" /> : null}
+                    {selected ? <Check className="size-4" strokeWidth={3} aria-hidden="true" /> : null}
                   </button>
                 );
               })}

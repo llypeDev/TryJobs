@@ -424,7 +424,7 @@ describe.skipIf(!runPipelineIntegration)("application transitions (database)", (
         transition: { kind: "move", toStageId: fx.stages.interview!.id },
       });
       expect(emailsSent()).toEqual([
-        expect.objectContaining({ type: "stage", applicationId: forward.applicationId, stageName: "Interview" }),
+        expect.objectContaining({ type: "stage", applicationId: forward.applicationId, stageName: "Entrevista" }),
       ]);
 
       mail.sendPipelineEmails.mockClear();
@@ -470,9 +470,9 @@ describe.skipIf(!runPipelineIntegration)("application transitions (database)", (
         return emailsSent();
       };
       expect(await move(false)).toEqual([]);
-      expect(await move(true)).toEqual([expect.objectContaining({ type: "stage", stageName: "Interview" })]);
+      expect(await move(true)).toEqual([expect.objectContaining({ type: "stage", stageName: "Entrevista" })]);
       // The API contract is unchanged: no explicit choice, the stage setting decides.
-      expect(await move()).toEqual([expect.objectContaining({ type: "stage", stageName: "Interview" })]);
+      expect(await move()).toEqual([expect.objectContaining({ type: "stage", stageName: "Entrevista" })]);
     });
 
     it("an opt-in still needs the stage toggle", async () => {
@@ -782,7 +782,7 @@ describe.skipIf(!runPipelineIntegration)("application transitions (database)", (
         applicationIds: [applicationId],
         transition: { kind: "reactivate", sendEmail: true },
       });
-      expect(emailsSent()).toEqual([expect.objectContaining({ type: "stage", stageName: "Interview" })]);
+      expect(emailsSent()).toEqual([expect.objectContaining({ type: "stage", stageName: "Entrevista" })]);
     });
 
     it("cancels a rejection email that is still waiting when the application is reopened", async () => {

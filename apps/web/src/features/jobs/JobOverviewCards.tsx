@@ -7,6 +7,7 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { interviewTypeLabel, type UpcomingInterviewItem } from "@/features/interviews/shared";
 import { stageLabel } from "@/features/pipeline/stage-label";
+import { stagePaint } from "@/lib/stage-colors";
 import { RelativeTime, ShortDate, ShortTime } from "@/lib/date-hydration";
 
 import type { HiringTeamMember } from "./hiring-team-data";
@@ -53,13 +54,13 @@ export function JobOverviewPipeline({
           <ul className="space-y-2">
             {stages.map((stage) => (
               <li key={stage.id} className="grid grid-cols-[minmax(0,10rem)_1fr_2rem] items-center gap-3 text-[13px]">
-                <span className="truncate text-near-ink" title={stageLabel(stage.name, (key) => tStages(key))}>
+                <span className="min-w-0 break-words text-near-ink">
                   {stageLabel(stage.name, (key) => tStages(key))}
                 </span>
-                <span className="h-2 overflow-hidden rounded-full bg-lime-wash" aria-hidden="true">
+                <span className="h-2 overflow-hidden rounded-full bg-soft-kraft" aria-hidden="true">
                   <span
-                    className="block h-full rounded-full bg-chartreuse-signal"
-                    style={{ width: `${(stage.count / max) * 100}%` }}
+                    className="block h-full rounded-full"
+                    style={{ width: `${(stage.count / max) * 100}%`, backgroundColor: stagePaint(stage.color) }}
                   />
                 </span>
                 <span className="text-right font-medium tabular-nums text-near-ink">{stage.count}</span>
@@ -94,11 +95,11 @@ export function JobOverviewInterviews({ interviews }: { interviews: UpcomingInte
                 <div className="min-w-0">
                   <Link
                     href={`/dashboard/candidates/${interview.candidateId}?application=${interview.applicationId}` as Route}
-                    className="block truncate font-medium text-near-ink hover:underline"
+                    className="block font-medium break-words text-near-ink hover:underline"
                   >
                     {interview.candidateName}
                   </Link>
-                  <p className="truncate text-soft-ink">{interviewTypeLabel(interview.type, tLabels)}</p>
+                  <p className="break-words text-soft-ink">{interviewTypeLabel(interview.type, tLabels)}</p>
                 </div>
                 <p className="shrink-0 text-right tabular-nums text-soft-ink">
                   <ShortDate value={interview.scheduledAt} /> · <ShortTime value={interview.scheduledAt} />
@@ -147,7 +148,7 @@ export function JobOverviewActivity({ items }: { items: JobActivityItem[] }) {
               <li key={item.id} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
                 <Link
                   href={`/dashboard/candidates/${item.candidateId}?application=${item.applicationId}` as Route}
-                  className="min-w-0 truncate text-near-ink hover:underline"
+                  className="min-w-0 break-words text-near-ink hover:underline"
                 >
                   {label(item)}
                 </Link>
@@ -190,7 +191,7 @@ export function JobOverviewTeam({
               <li key={member.id} className="flex items-center gap-2.5">
                 <UserAvatar name={member.name} src={member.image} size="sm" />
                 <div className="min-w-0">
-                  <p className="truncate text-[13px] font-medium text-near-ink">{member.name}</p>
+                  <p className="text-[13px] font-medium break-words text-near-ink">{member.name}</p>
                   <p className="text-[12px] text-soft-ink">{roleLabel[member.role]}</p>
                 </div>
               </li>

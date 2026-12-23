@@ -19,10 +19,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { StageKind } from "@tryjobs/db/stage-kind";
-
-import { isTerminalStage, kindOf, stageDisplayName } from "@/lib/stage-visuals";
+import { StageDot } from "@/components/ui/stage-dot";
 import { stageLabel } from "@/features/pipeline/stage-label";
+import { stagePaint } from "@/lib/stage-colors";
+import { isTerminalStage, stageDisplayName } from "@/lib/stage-visuals";
 import { cn } from "@/lib/utils";
 
 type StageColumnProps = {
@@ -37,9 +37,6 @@ type StageColumnProps = {
   revealCount: number;
   selectedIds: Set<string>;
   pendingIds: Set<string>;
-  /** Column position, so the header dot can show funnel progression. */
-  index: number;
-  total: number;
   onSelect: (applicationId: string, selected: boolean) => void;
   /** Select every card of the column (after filters). */
   onSelectColumn: (stageId: string) => void;
@@ -50,33 +47,11 @@ type StageColumnProps = {
 };
 
 /**
- * Funnel progression, ink lightening as the column narrows , the same ramp the
- * dashboard's pipeline overview uses, so a stage looks like the same stage in
- * both places. Stages carry no per-stage brand hue: a colour per column was five
- * competing accents across a screen that is meant to be one calm surface.
+ * One stage of the board. The header carries the colour chosen in the stage
+ * editor, as a dot and a thin line, so the column is recognised at a glance and
+ * the cards stay neutral. Terminal columns (hired, rejected, withdrawn) are the
+ * archive of the funnel, not the work in it, so their surface and title recede.
  */
-function stageDotColor(index: number, total: number) {
-  if (total <= 1) return "var(--near-ink)";
-  const ramp = [
-    "var(--near-ink)",
-    "color-mix(in srgb, var(--near-ink) 80%, var(--pure-snow))",
-    "var(--soft-ink)",
-    "var(--quiet-mist)",
-    "var(--chartreuse-signal)",
-  ];
-  const position = Math.round((index / (total - 1)) * (ramp.length - 1));
-  return ramp[Math.min(position, ramp.length - 1)];
-}
-
-/**
- * Terminal columns (hired, rejected, withdrawn) are the archive of the funnel,
- * not the work in it, so they recede: no funnel colour, muted header. Hired is
- * the one terminal stage that keeps a success tone, and only as the dot.
- */
-function terminalDotClass(kind: StageKind) {
-  return kind === "hired" ? "bg-success-olive" : "bg-quiet-mist";
-}
-
 export function StageColumn({
   stage,
   applications,
@@ -85,8 +60,6 @@ export function StageColumn({
   revealCount,
   selectedIds,
   pendingIds,
-  index,
-  total,
   onSelect,
   onSelectColumn,
   cardOrigin,
@@ -98,7 +71,6 @@ export function StageColumn({
     data: { type: "stage", stageId: stage.id },
   });
   const emailOn = stage.emailConfig.candidateUpdatesEnabled;
-  const kind = kindOf(stage);
   const terminal = isTerminalStage(stage);
   const t = useTranslations("features.pipeline.StageColumn");
   const tStages = useTranslations("labels.pipeline.stages");
@@ -124,19 +96,13 @@ export function StageColumn({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <span
-              className={cn(
-                "size-2 shrink-0 rounded-full",
-                terminal && terminalDotClass(kind),
-              )}
-              style={terminal ? undefined : { backgroundColor: stageDotColor(index, total) }}
-              aria-hidden
-            />
+            <StageDot color={stage.color} className="size-2.5" />
             <h2
               className={cn(
-                "truncate text-[13.5px] font-semibold",
+                "line-clamp-2 min-w-0 text-[13.5px] leading-snug font-semibold break-words",
                 terminal ? "text-soft-ink" : "text-near-ink",
               )}
+              title={displayName}
             >
               {displayName}
             </h2>
@@ -193,13 +159,18 @@ export function StageColumn({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+        <span
+          aria-hidden="true"
+          className="mt-2.5 block h-0.5 rounded-full"
+          style={{ backgroundColor: stagePaint(stage.color) }}
+        />
       </div>
 
       <SortableContext
         items={applications.map((application) => application.id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="flex max-h-[calc(100vh-15rem)] flex-1 flex-col gap-2 overflow-y-auto px-2.5 pb-2.5">
+        <div className="relative flex max-h-[calc(100vh-15rem)] flex-1 flex-col gap-2 overflow-y-auto px-2.5 pb-2.5">
           {applications.map((application) => (
             <CandidateCard
               key={application.id}

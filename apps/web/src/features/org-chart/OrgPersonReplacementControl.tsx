@@ -55,8 +55,8 @@ export function OrgPersonReplacementControl({
     });
 
   return (
-    <div className="mt-3 rounded-[var(--radius-inner)] border border-mist-border bg-card px-3.5 py-3">
-      <div className="flex items-center justify-between gap-3">
+    <div className="rounded-[var(--radius-inner)] border border-mist-border bg-card px-3.5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h3 className="flex items-center gap-1.5 text-small font-medium text-near-ink">
           <UserRoundX aria-hidden className="size-3.5 text-soft-ink" />
           {t("title")}
@@ -75,7 +75,7 @@ export function OrgPersonReplacementControl({
             <li key={job.jobId} className="flex flex-wrap items-center gap-2 text-small">
               <Link
                 href={`/dashboard/jobs/${job.jobId}` as Route}
-                className="min-w-0 truncate font-medium text-near-ink hover:underline"
+                className="min-w-0 font-medium break-words text-near-ink hover:underline"
               >
                 {job.title}
               </Link>

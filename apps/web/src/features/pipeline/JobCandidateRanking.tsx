@@ -9,6 +9,7 @@ import { toast } from "@/lib/notification-island/toast";
 
 import { bulkGenerateAiEvaluationsForJobAction } from "@/features/candidates/ai-actions";
 import type { PipelineApplication, PipelineStage } from "@/features/pipeline/data";
+import { stageLabel } from "@/features/pipeline/stage-label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -66,9 +67,10 @@ export function JobCandidateRanking({
   const evaluationText = useEvaluationText();
   const [ranking, setRanking] = useState(false);
   const [showOrder, setShowOrder] = useState(false);
+  const tStages = useTranslations("labels.pipeline.stages");
   const stageNameById = useMemo(
-    () => new Map(stages.map((stage) => [stage.id, stage.name])),
-    [stages],
+    () => new Map(stages.map((stage) => [stage.id, stageLabel(stage.name, tStages)])),
+    [stages, tStages],
   );
   const activeApplications = useMemo(
     () =>
@@ -159,7 +161,7 @@ export function JobCandidateRanking({
             <p className="text-[14px] font-medium text-near-ink">
               {t("heading")}
             </p>
-            <p className="truncate text-[12px] text-soft-ink">
+            <p className="text-[12px] text-soft-ink">
               {unscored === 0
                 ? t("allRated", { count: scored })
                 : t("notRatedYet", { unscored, total: activeApplications.length, jobTitle })}
@@ -232,10 +234,10 @@ export function JobCandidateRanking({
                       size="sm"
                     />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">
+                      <span className="block text-sm font-medium break-words">
                         {application.candidateFirstName} {application.candidateLastName}
                       </span>
-                      <span className="block truncate text-xs text-soft-ink">
+                      <span className="block text-xs break-words text-soft-ink">
                         {application.candidateHeadline ??
                           stageNameById.get(application.currentStageId) ??
                           application.candidateEmail}

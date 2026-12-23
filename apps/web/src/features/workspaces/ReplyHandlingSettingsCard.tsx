@@ -401,7 +401,7 @@ function SharedMailboxFields({
           type="email"
           value={form.address}
           onChange={(event) => set("address", event.target.value)}
-          placeholder="jobs@yourcompany.com"
+          placeholder={t("addressPlaceholder")}
         />
         <p className="text-xs text-muted-foreground">
           {t("mailboxAddressHelp")}
@@ -418,7 +418,7 @@ function SharedMailboxFields({
               id="reply-imap-host"
               value={form.imapHost}
               onChange={(event) => set("imapHost", event.target.value)}
-              placeholder="imap.yourcompany.com"
+              placeholder={t("imapHostPlaceholder")}
               className="font-mono text-xs"
             />
           </Field>
@@ -477,7 +477,7 @@ function SharedMailboxFields({
               id="reply-smtp-host"
               value={form.smtpHost}
               onChange={(event) => set("smtpHost", event.target.value)}
-              placeholder="smtp.yourcompany.com"
+              placeholder={t("smtpHostPlaceholder")}
               className="font-mono text-xs"
             />
           </Field>
@@ -612,7 +612,7 @@ function ThreadedReplyFields({
           id="reply-domain"
           value={replyDomain}
           onChange={(event) => onReplyDomainChange(event.target.value)}
-          placeholder="reply.yourcompany.com"
+          placeholder={t("domainPlaceholder")}
           className="font-mono text-xs"
         />
           <p className="text-xs text-muted-foreground">

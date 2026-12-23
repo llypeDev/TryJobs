@@ -118,8 +118,9 @@ export function TrendChart({ series }: { series: TrendSeries[] }) {
 
   const grid = [0, max / 2, max];
   const activeX = x(active);
-  // Keep the tooltip inside the card at the first/last point instead of bleeding out.
-  const tipShift = active <= 0 ? "translate-x-0" : active >= n - 1 ? "-translate-x-full" : "-translate-x-1/2";
+  // The tooltip sits beside the guide line, on the side with more room: it stays
+  // inside the card and never covers the point it describes.
+  const tipShift = activeX <= W / 2 ? "translate-x-3" : "-translate-x-[calc(100%+0.75rem)]";
 
   return (
     <div className="space-y-3">
@@ -316,7 +317,7 @@ export function FunnelChart({ stages }: { stages: FunnelDatum[] }) {
           transition={{ duration: 0.25, ease: EASE_OUT, delay: i * 0.04 }}
           className="grid grid-cols-[minmax(64px,120px)_minmax(0,1fr)_auto] items-center gap-3 sm:gap-4"
         >
-          <span className="truncate text-sm font-medium text-near-ink">{stage.name}</span>
+          <span className="min-w-0 text-sm leading-tight font-medium break-words text-near-ink">{stage.name}</span>
           <span className="relative h-7 overflow-hidden rounded-lg bg-warm-paper">
             <span
               className="absolute inset-y-0 left-0 rounded-lg transition-[width] duration-300"
@@ -417,7 +418,7 @@ export function SourceBars({
               <span className="flex size-5 shrink-0 items-center justify-center text-soft-ink">
                 <SourceLogo source={row.source} className="size-4" />
               </span>
-              <span className="truncate text-sm font-medium text-near-ink">{row.label}</span>
+              <span className="min-w-0 text-sm leading-tight font-medium break-words text-near-ink">{row.label}</span>
             </span>
             <span className="flex min-w-0 flex-col gap-1">
               <span className="flex items-baseline justify-between text-[11px] tabular-nums text-soft-ink">

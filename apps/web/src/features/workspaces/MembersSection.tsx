@@ -95,6 +95,7 @@ import { UserAvatar } from "@/components/ui/UserAvatar";
 import { copyText } from "@/lib/utils";
 import { listMemberSessionsAction, revokeMemberSessionAction, type SessionDevice } from "@/features/security/session-actions";
 import { StatusPill } from "@/components/ui/status-pill";
+import { EmailText } from "@/components/ui/email-text";
 
 export type AssignableRole = { key: string; name: string };
 
@@ -390,20 +391,20 @@ function MembersPanel({
               return (
                 <li
                   key={member.id}
-                  className="flex flex-wrap items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/20"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5 transition-colors hover:bg-muted/20"
                 >
                   <UserAvatar name={member.name} src={member.image} size="sm" />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-52">
                     <p className="flex items-center gap-2 text-sm font-medium">
-                      <span className="truncate">{member.name}</span>
+                      <span className="min-w-0 break-words">{member.name}</span>
                       {member.isCurrentUser ? (
                         <Badge variant="secondary" className="shrink-0">
                           {t("you")}
                         </Badge>
                       ) : null}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {member.email}
+                    <p className="text-xs break-words text-muted-foreground">
+                      <EmailText value={member.email} />
                     </p>
                     {member.status !== "active" ? (
                       <StatusPill size="sm" tone={member.status === "suspended" ? "warning" : "neutral"} className="mt-1">
@@ -412,9 +413,9 @@ function MembersPanel({
                     ) : null}
                     {emailIdentity.enabled ? (
                       member.senderLocalPart ? (
-                        <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
-                          <span className="truncate">
-                            {member.senderLocalPart}@{emailIdentity.domain}
+                        <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                          <span className="min-w-0 break-words">
+                            <EmailText value={`${member.senderLocalPart}@${emailIdentity.domain}`} />
                           </span>
                           {canManageMemberAccounts ? (
                             <button
@@ -453,9 +454,9 @@ function MembersPanel({
                   </div>
 
                   {!canEditMembers || isLockedOwner ? (
-                    <Badge variant="outline">{roleName(member.role)}</Badge>
+                    <Badge variant="outline" className="ml-auto">{roleName(member.role)}</Badge>
                   ) : (
-                    <div className="flex items-center gap-2">
+                    <div className="ml-auto flex items-center gap-2">
                       <Select
                         value={draft}
                         onValueChange={(value) =>
@@ -529,15 +530,15 @@ function MembersPanel({
               {pendingInvitations.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-3 px-5 py-3.5"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                  <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                       <MailIcon className="size-4" />
                     </span>
                     <div className="min-w-0">
-                      <p className="flex items-center gap-2 truncate text-sm font-medium">
-                        <span className="truncate">{item.email}</span>
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
+                        <span className="min-w-0 break-words"><EmailText value={item.email} /></span>
                         <StatusPill tone="info" className="shrink-0">
                           {t("invited")}
                         </StatusPill>
@@ -551,7 +552,7 @@ function MembersPanel({
                     </div>
                   </div>
                   {canInviteMembers ? (
-                    <div className="flex items-center gap-2">
+                    <div className="ml-auto flex items-center gap-2">
                       <ResendInvitationButton invitationId={item.id} />
                       <CancelInvitationButton invitationId={item.id} />
                     </div>
@@ -1084,7 +1085,7 @@ function EditMemberProfileForm({
           id="mm-linkedin"
           icon={LinkedinLogo}
           label={t("linkedin")}
-          placeholder="https://linkedin.com/in/username"
+          placeholder="https://linkedin.com/in/usuario"
           value={form.linkedinUrl}
           onChange={set("linkedinUrl")}
         />
@@ -1092,7 +1093,7 @@ function EditMemberProfileForm({
           id="mm-github"
           icon={GithubIcon}
           label={t("github")}
-          placeholder="https://github.com/username"
+          placeholder="https://github.com/usuario"
           value={form.githubUrl}
           onChange={set("githubUrl")}
         />
@@ -1100,7 +1101,7 @@ function EditMemberProfileForm({
           id="mm-website"
           icon={GlobeIcon}
           label={t("website")}
-          placeholder="https://yoursite.com"
+          placeholder="https://seusite.com"
           value={form.websiteUrl}
           onChange={set("websiteUrl")}
         />

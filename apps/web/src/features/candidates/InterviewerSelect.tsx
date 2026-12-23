@@ -86,7 +86,7 @@ export function InterviewerSelect({
             <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+        <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
           <Command>
             <CommandInput placeholder={t("searchPlaceholder")} />
             <CommandList>
@@ -125,7 +125,7 @@ export function InterviewerSelect({
                       size="sm"
                       className="size-5 text-[10px]"
                     />
-                    <span className="flex-1 truncate">
+                    <span className="min-w-0 flex-1 break-words">
                       {m.name}
                       {currentUserId && m.userId === currentUserId ? (
                         <span className="ml-1 text-muted-foreground">{t("you")}</span>

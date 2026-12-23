@@ -8,6 +8,7 @@ import { z } from "zod";
 import { applications, candidates, db, jobs, mailMessages, mailThreads, member } from "@tryjobs/db";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import { mailThreadScopeSql } from "@/features/mailbox/data";
+import { nameFromEmail } from "@/features/mailbox/sender-name";
 import { candidateScopeSql, jobScopeSql } from "@/features/search/scope";
 import { resolveSearchActor } from "@/features/search/workspace-search";
 import { requireCandidatePermission, requirePermission } from "@/features/workspaces/permissions-server";
@@ -700,7 +701,7 @@ export async function createCandidateFromMailboxThreadAction(input: { threadId: 
   if (!thread?.participantEmail) return { ok: false, error: t("actions.noSenderEmail") };
   const [existing] = await db.select({ id: candidates.id, deletedAt: candidates.deletedAt }).from(candidates).where(and(eq(candidates.workspaceId, organization.id), eq(candidates.email, thread.participantEmail))).limit(1);
   if (existing?.deletedAt) return { ok: false, error: t("actions.senderInTrash") };
-  const candidateId = existing?.id ?? (await db.insert(candidates).values({ workspaceId: organization.id, firstName: thread.participantEmail.split("@")[0] || "Inbox", lastName: "Candidate", email: thread.participantEmail }).returning({ id: candidates.id }))[0].id;
+  const candidateId = existing?.id ?? (await db.insert(candidates).values({ workspaceId: organization.id, ...nameFromEmail(thread.participantEmail), email: thread.participantEmail }).returning({ id: candidates.id }))[0].id;
   await db.update(mailThreads).set({ candidateId }).where(and(eq(mailThreads.id, thread.id), eq(mailThreads.workspaceId, organization.id)));
   await db.update(mailMessages).set({ candidateId }).where(and(eq(mailMessages.threadId, thread.id), eq(mailMessages.workspaceId, organization.id)));
   await logAuditEvent({

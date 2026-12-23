@@ -64,7 +64,7 @@ function DesktopSidePanel({
           description={description ? <SheetDescription>{description}</SheetDescription> : undefined}
           close={<SheetClose asChild><CloseButton /></SheetClose>}
         />
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
+        <div className="relative min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
         {footer ? <PanelFooter>{footer}</PanelFooter> : null}
       </SheetContent>
     </Sheet>
@@ -85,7 +85,7 @@ function MobileSidePanel({
     <DrawerPrimitive.Root open={open} onOpenChange={onOpenChange} direction="bottom" handleOnly fixed>
       {trigger ? <DrawerPrimitive.Trigger asChild>{trigger}</DrawerPrimitive.Trigger> : null}
       <DrawerPrimitive.Portal>
-        <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
+        <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-scrim" />
         <DrawerPrimitive.Content
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-0.75rem)] flex-col rounded-t-xl border bg-background shadow-lg outline-none",
@@ -98,7 +98,7 @@ function MobileSidePanel({
             description={description ? <DrawerPrimitive.Description>{description}</DrawerPrimitive.Description> : undefined}
             close={<DrawerPrimitive.Close asChild><CloseButton /></DrawerPrimitive.Close>}
           />
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
+          <div className="relative min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
           {footer ? <PanelFooter>{footer}</PanelFooter> : null}
         </DrawerPrimitive.Content>
       </DrawerPrimitive.Portal>

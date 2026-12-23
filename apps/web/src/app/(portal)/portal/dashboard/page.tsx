@@ -215,8 +215,8 @@ export default async function PortalDashboardPage() {
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-[15px] font-semibold text-near-ink">{orgName}</p>
-                  {settings?.tagline ? <p className="truncate text-[12.5px] text-soft-ink">{settings.tagline}</p> : null}
+                  <p className="text-[15px] font-semibold break-words text-near-ink">{orgName}</p>
+                  {settings?.tagline ? <p className="text-[12.5px] break-words text-soft-ink">{settings.tagline}</p> : null}
                 </div>
               </div>
               {settings?.description ? (
@@ -257,7 +257,7 @@ export default async function PortalDashboardPage() {
                         </span>
                       )}
                       <div className="min-w-0">
-                        <p className="truncate text-[13.5px] font-medium text-near-ink">{member.name}</p>
+                        <p className="text-[13.5px] font-medium break-words text-near-ink">{member.name}</p>
                         <p className="text-[12px] text-soft-ink">{t("interviewer")}</p>
                       </div>
                     </li>

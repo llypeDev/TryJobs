@@ -323,7 +323,13 @@ export const actionsSchema = draftActionsSchema.min(
   "A workflow must have at least one action.",
 );
 
-export const UNTITLED_WORKFLOW_NAME = "Untitled recipe";
+/** Stored for a draft nobody has named yet. Screens show it in the reader's language. */
+export const UNTITLED_WORKFLOW_NAME = "Automação sem nome";
+
+/** Also true for the name earlier versions stored. */
+export function isUntitledWorkflow(name: string): boolean {
+  return ["", UNTITLED_WORKFLOW_NAME, "Untitled recipe"].includes(name.trim());
+}
 
 // ---------------------------------------------------------------------------
 // The whole workflow definition

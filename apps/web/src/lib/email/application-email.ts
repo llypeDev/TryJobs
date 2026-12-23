@@ -13,6 +13,7 @@ import {
   user,
   workspaceSettings,
 } from "@tryjobs/db";
+import { stageNameKey } from "@tryjobs/db/stage-kind";
 
 export type ApplicationEmailState = {
   applicationId: string;
@@ -126,8 +127,7 @@ export function judgePipelineEmail(input: {
   }
   const sameStage = input.announced.stageId
     ? input.announced.stageId === application.stageId
-    : (input.announced.stageName ?? "").trim().toLowerCase() ===
-      application.stageName.trim().toLowerCase();
+    : stageNameKey(input.announced.stageName ?? "") === stageNameKey(application.stageName);
   return sameStage
     ? { send: true }
     : { send: false, note: "Not sent: the candidate has since moved to another stage." };

@@ -2,7 +2,7 @@
  * How a Pandapé process's folders become a TryJobs pipeline. Pure; kept apart
  * from shared.ts so client components don't pull the stage defaults in.
  */
-import { DEFAULT_PIPELINE_STAGES, type StageKind } from "@tryjobs/db/stage-kind";
+import { DEFAULT_PIPELINE_STAGES, stageNameKey, type StageKind } from "@tryjobs/db/stage-kind";
 
 import {
   isTerminalPandapeKind,
@@ -44,17 +44,17 @@ export function planPipeline(
   for (const folder of ordered) {
     const kind = kinds[folder.name] ?? suggestPandapeStageKind(folder.name);
     let name = folder.name.slice(0, 100);
-    for (let suffix = 2; used.has(name.toLowerCase()); suffix += 1) {
+    for (let suffix = 2; used.has(stageNameKey(name)); suffix += 1) {
       name = `${folder.name.slice(0, 95)} (${suffix})`;
     }
-    used.add(name.toLowerCase());
+    used.add(stageNameKey(name));
     const stage = { name, kind, color: KIND_COLOR[kind] ?? CUSTOM_COLOR };
     (isTerminalPandapeKind(kind) ? terminal : open).push(stage);
   }
   const withDefault = (list: PlannedStage[], kind: "applied" | "hired" | "rejected") => {
     const fallback = defaultStage(kind);
-    if (used.has(fallback.name.toLowerCase())) fallback.name = `${fallback.name} (TryJobs)`;
-    used.add(fallback.name.toLowerCase());
+    if (used.has(stageNameKey(fallback.name))) fallback.name = `${fallback.name} (TryJobs)`;
+    used.add(stageNameKey(fallback.name));
     return [...list, fallback];
   };
   let pipeline = open.length > 0 ? open : withDefault([], "applied");

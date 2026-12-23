@@ -23,7 +23,7 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 
 import { getTranslations } from "@/i18n/server";
-import { db, effectiveStageKind } from "@tryjobs/db";
+import { db, distinctStageNames, effectiveStageKind, type StageKind } from "@tryjobs/db";
 import {
   activityEvents,
   aiEvaluations,
@@ -93,7 +93,8 @@ import {
 } from "@/features/scorecards/visibility";
 import { findDuplicateSuspects } from "@/features/candidates/duplicate-candidates";
 import type { DuplicateReason } from "@/features/candidates/duplicate-signals";
-import { rejectionReasonLabels } from "@/features/rejection-reasons/data";
+import { stageLabel } from "@/features/pipeline/stage-label";
+import { rejectionReasonLabeler, rejectionReasonLabels } from "@/features/rejection-reasons/data";
 import { rejectionReasonLabel } from "@/features/rejection-reasons/shared";
 import { deleteConversationsForCandidate } from "@/features/ai-chat/data";
 import {
@@ -156,6 +157,7 @@ export type CandidateListItem = {
     jobTitle: string;
     department: string | null;
     currentStageName: string | null;
+    currentStageKind: StageKind | null;
     status: CandidateApplicationStatus;
     source: string | null;
     appliedAt: Date;
@@ -165,6 +167,12 @@ export type CandidateListItem = {
     overSla: boolean;
   } | null;
 };
+
+function stageKindOf(row: { currentStageName: string | null; currentStageKind: StageKind | null }) {
+  return row.currentStageName === null
+    ? null
+    : effectiveStageKind({ kind: row.currentStageKind, name: row.currentStageName });
+}
 
 export type CandidateDirectoryFilters = {
   query?: string;
@@ -489,6 +497,7 @@ export async function listCandidates() {
       jobTitle: jobs.title,
       jobDepartment: jobs.department,
       currentStageName: jobStages.name,
+      currentStageKind: jobStages.kind,
     })
     .from(candidates)
     .leftJoin(
@@ -566,6 +575,7 @@ export async function listCandidates() {
           jobTitle: row.jobTitle,
           department: row.jobDepartment ?? null,
           currentStageName: row.currentStageName,
+          currentStageKind: stageKindOf(row),
           status: row.applicationStatus,
           source: row.applicationSource ?? null,
           appliedAt: row.appliedAt,
@@ -751,6 +761,7 @@ export async function listCandidateDirectory(
         jobTitle: latestApplication.jobTitle,
         jobDepartment: latestApplication.jobDepartment,
         currentStageName: latestApplication.stageName,
+        currentStageKind: latestApplication.stageKind,
       })
       .from(candidates)
       .leftJoin(
@@ -907,6 +918,7 @@ export async function listCandidateDirectory(
               jobTitle: row.jobTitle,
               department: row.jobDepartment ?? null,
               currentStageName: row.currentStageName,
+              currentStageKind: stageKindOf(row),
               status: row.applicationStatus,
               source: row.applicationSource ?? null,
               appliedAt: row.appliedAt,
@@ -975,7 +987,7 @@ export async function listCandidateDirectoryFacets(): Promise<CandidateDirectory
   return {
     departments: values(departmentRows),
     roles: values(roleRows),
-    stages: values(stageRows),
+    stages: distinctStageNames(values(stageRows)),
     sources: values(sourceRows),
     tags: values(tagRows),
   };
@@ -1518,6 +1530,8 @@ export async function getCandidateProfile(candidateId: string) {
   const stageNames = new Map(stageRows.map((stage) => [stage.id, stage.name]));
 
   const tl = await getTranslations("labels.candidates.activity");
+  const tStages = await getTranslations("labels.pipeline.stages");
+  const reasonLabelOf = await rejectionReasonLabeler();
   const ilt = await getTranslations("labels.interviews");
   const activity: CandidateActivityItem[] = visibleEvents.map((event) => {
     const mapped = (() => {
@@ -1540,11 +1554,12 @@ export async function getCandidateProfile(candidateId: string) {
 
     if (event.type === "stage.changed") {
       const toStageId = textFromMetadata(event.metadata, "toStageId");
+      const stageName = toStageId ? stageNames.get(toStageId) : undefined;
       return {
         id: event.id,
         type: event.type,
         label: tl("movedToStage", {
-          stage: toStageId ? (stageNames.get(toStageId) ?? tl("anotherStage")) : tl("anotherStage"),
+          stage: stageName ? stageLabel(stageName, tStages) : tl("anotherStage"),
         }),
         actorName: event.actorName,
         createdAt: event.createdAt,
@@ -1671,7 +1686,10 @@ export async function getCandidateProfile(candidateId: string) {
     }
 
     if (event.type === "application.rejected") {
-      const reasonLabel = textFromMetadata(event.metadata, "reasonLabel");
+      const storedReason = textFromMetadata(event.metadata, "reasonLabel");
+      const reasonLabel =
+        storedReason &&
+        reasonLabelOf({ code: textFromMetadata(event.metadata, "reasonCode") ?? "", label: storedReason });
       const note = textFromMetadata(event.metadata, "note");
       const emailSent = isRecord(event.metadata) ? event.metadata.emailSent : undefined;
       return {
