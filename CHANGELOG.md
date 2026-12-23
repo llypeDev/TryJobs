@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-23
+
+This release makes Portuguese the native language of the text TryJobs stores, starts the org chart from the top of the company, and shows which job site brought each application. It also fixes text and controls that were cut off on a laptop or a phone. **Before updating, check three things:** a job that already asks the voluntary self-identification questions may change to the Brazilian ones (under Added); an integration that compares stage names should compare their `kind`, and a script that reads the exported candidate list needs its new column names (both under Changed). Two additive database migrations (`0185` and `0186`) run automatically on start.
+
 ### Added
 
 - **Job pages can have their own banner.** Upload it under **Settings → Company & brand → Brand & links → Job page banner** (wide, about 1920×480). It fills the top of every job page and application form on the Playful career template. Without it, job pages keep showing the career page's banner. One additive database migration (`0185`) runs automatically on start.
@@ -1351,7 +1355,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.0
 [0.12.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.12.0
 [0.11.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.11.0
 [0.10.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.10.0
