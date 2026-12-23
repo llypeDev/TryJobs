@@ -93,7 +93,7 @@ export function AdvancedSecurityCard({
           <Input id="security-ips" value={ips} onChange={(event) => setIps(event.target.value)} placeholder="203.0.113.10, 10.0.0.0/8" disabled={!isOwner} />
         </FormField>
         <FormField label={t("allowedDomains")} htmlFor="security-domains" hint={t("allowedDomainsHint")}>
-          <Input id="security-domains" value={domains} onChange={(event) => setDomains(event.target.value)} placeholder="acme.com, subsidiary.acme.com" disabled={!isOwner} />
+          <Input id="security-domains" value={domains} onChange={(event) => setDomains(event.target.value)} placeholder="suaempresa.com.br, filial.suaempresa.com.br" disabled={!isOwner} />
         </FormField>
         <FormField label={t("reauthWindow")} htmlFor="security-reauth">
           <Input id="security-reauth" type="number" min={5} max={60} value={reauthMinutes} onChange={(event) => setReauthMinutes(event.target.value)} disabled={!isOwner} />

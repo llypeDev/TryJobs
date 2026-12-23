@@ -439,7 +439,8 @@ export async function getDocumentHubData(
   for (const row of associationRows) {
     if (!isAssociationVisible(row, visibleTargets)) continue;
     const current = labels.get(row.documentId) ?? [];
-    current.push(row.targetType[0]?.toUpperCase() + row.targetType.slice(1));
+    const typeKey = `associationType.${row.targetType}`;
+    current.push(tData.has(typeKey) ? tData(typeKey) : tData("associationType.other"));
     labels.set(row.documentId, current);
     if (row.targetType === "candidate" && row.targetId) {
       const candidateIds = candidateIdsByDocument.get(row.documentId) ?? [];

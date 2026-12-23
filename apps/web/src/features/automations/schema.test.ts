@@ -12,6 +12,7 @@ import {
   conditionsSchema,
   fieldRefSchema,
   isActionType,
+  isUntitledWorkflow,
   isWorkflowEvent,
   patchTriggerFilter,
   triggerEventOf,
@@ -374,8 +375,11 @@ describe("automations schema — workflow input", () => {
     expect(res.success).toBe(false);
   });
 
-  it("exports the untitled draft label", () => {
-    expect(UNTITLED_WORKFLOW_NAME.length).toBeGreaterThan(0);
+  it("recognises a draft nobody named, including the name earlier versions stored", () => {
+    for (const name of ["", "  ", UNTITLED_WORKFLOW_NAME, "Untitled recipe"]) {
+      expect(isUntitledWorkflow(name)).toBe(true);
+    }
+    expect(isUntitledWorkflow("Avisar o gestor")).toBe(false);
   });
 
   it("rejects more than the safe action cap at the workflow level", () => {

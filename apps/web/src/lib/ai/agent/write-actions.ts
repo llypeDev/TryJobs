@@ -43,6 +43,7 @@ import {
   generateAiEvaluationAction,
 } from "@/features/candidates/ai-actions";
 import { createOffer, sendOffer, decideOffer, extendDeadline } from "@/features/offers/actions";
+import { getWorkspaceTimeZone } from "@/features/offers/core";
 import { setApplicationOwnerAction } from "@/features/applications/ownership-actions";
 import {
   loadFeedbackReminderTarget,
@@ -54,6 +55,8 @@ import {
   scheduleInterview,
   setInterviewStatus,
 } from "@/features/interviews/actions";
+import { interviewModeLabel, type InterviewMode } from "@/features/interviews/shared";
+import { stageLabel } from "@/features/pipeline/stage-label";
 import {
   addToPoolAction,
   assignFromPoolToJobAction,
@@ -93,6 +96,9 @@ import { retryRun, replayRunFromStep } from "@/features/automations/data";
 import { resolveWorkflowUncertain } from "@/features/automations/runtime/worker";
 import { jsonValueSchema } from "@/features/automations/definition/schema-v2";
 import { getAutomationToolManifestV2 } from "@/features/automations/registry";
+import { nodeTitle } from "@/features/automations/builder/node-visuals";
+import { localizeErrorText } from "@/i18n/error-text";
+import { getLocale, getTranslations } from "@/i18n/server";
 
 /**
  * Central dispatcher for TryJobs AI WRITE actions.
@@ -164,6 +170,44 @@ function detail(
     : [];
 }
 
+/** A preview that cannot be confirmed. The panel translates `error` like any other service message. */
+async function unavailablePreview(
+  error: string,
+  extra: Pick<AgentWritePreview, "automationLifecycle"> = {},
+): Promise<AgentWritePreview> {
+  const t = await getTranslations("shell.tryjobsAI");
+  return { ok: false, title: t("actionUnavailable"), details: [], error, ...extra };
+}
+
+/** Dates on a confirmation card, in the reader's language and the workspace's time zone. */
+async function previewDates(workspaceId: string) {
+  const [locale, workspaceTimeZone] = await Promise.all([
+    getLocale(),
+    getWorkspaceTimeZone(workspaceId),
+  ]);
+  const format = (date: Date, timeZone: string, timeStyle?: "short") =>
+    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle, timeZone }).format(date);
+  return {
+    day(value: Date | string): string {
+      if (typeof value !== "string") return format(value, workspaceTimeZone);
+      // A date without a time is a calendar day, the same in every time zone.
+      const calendarDay = /^\d{4}-\d{2}-\d{2}$/.test(value);
+      const date = new Date(calendarDay ? `${value}T00:00:00Z` : value);
+      return Number.isNaN(date.getTime()) ? value : format(date, calendarDay ? "UTC" : workspaceTimeZone);
+    },
+    /** `value` is either an instant or a local time in `timeZone`, as the scheduling tool accepts both. */
+    time(value: unknown, timeZone: unknown): string {
+      const text = typeof value === "string" ? value.trim() : "";
+      const instant = /(?:Z|[+-]\d{2}:?\d{2})$/.test(text);
+      const date = new Date(instant ? text : `${text}Z`);
+      if (Number.isNaN(date.getTime())) return text;
+      const zone = typeof timeZone === "string" ? timeZone.trim() : "";
+      const shown = format(date, instant ? workspaceTimeZone : "UTC", "short");
+      return !instant && zone && zone !== workspaceTimeZone ? `${shown} (${zone})` : shown;
+    },
+  };
+}
+
 /**
  * Resolve confirmation copy from the same workspace-scoped records that the
  * eventual mutation uses. Model-provided labels are never sufficient proof of
@@ -175,6 +219,10 @@ async function resolveAgentWritePreview(
   workspaceId: string,
   actorId: string,
 ): Promise<AgentWritePreview> {
+  const [t, tStages] = await Promise.all([
+    getTranslations("shell.tryjobsAI"),
+    getTranslations("labels.pipeline.stages"),
+  ]);
   if (tool === "applyAutomationProposal") {
     const proposalId = typeof input.proposalId === "string" ? input.proposalId : "";
     const proposal = await getAutomationProposal({
@@ -190,71 +238,37 @@ async function resolveAgentWritePreview(
       simulationStatus,
     });
     if (proposal.status !== "prepared") {
-      return {
-        ok: false,
-        title: "Automation proposal unavailable",
-        details: [],
-        error: "This automation proposal is no longer available to apply.",
+      return unavailablePreview("This automation proposal is no longer available to apply.", {
         automationLifecycle: stageFor(proposal.simulation?.status ?? null),
-      };
+      });
     }
     if (proposal.issues.length > 0) {
-      return {
-        ok: false,
-        title: "Automation proposal needs fixes",
-        details: [
-          ...detail("Automation", proposal.name),
-          ...detail("Validation issues", String(proposal.issues.length)),
-        ],
-        error: "Resolve the proposal validation issues before applying it.",
+      return unavailablePreview("Resolve the proposal validation issues before applying it.", {
         automationLifecycle: stageFor(null),
-      };
+      });
     }
     const simulation = proposal.simulation;
-    const testStatus = simulation
-      ? `${simulation.status} (${simulation.coveragePercent}% branch coverage)`
-      : "Not tested";
     if (!simulation) {
-      return {
-        ok: false,
-        title: "Automation proposal not simulated",
-        details: [
-          ...detail("Automation", proposal.name),
-          ...detail("Simulation", testStatus),
-        ],
-        error: "Simulate this proposal before applying it.",
+      return unavailablePreview("Simulate this proposal before applying it.", {
         automationLifecycle: stageFor(null),
-      };
+      });
     }
     if (simulation.status === "failed") {
-      return {
-        ok: false,
-        title: "Automation proposal simulation failed",
-        details: [
-          ...detail("Automation", proposal.name),
-          ...detail("Simulation", testStatus),
-          ...detail("Uncovered nodes", String(simulation.uncoveredNodeIds.length)),
-        ],
-        error: "Fix the reported branch failures and simulate again before applying.",
+      return unavailablePreview("Fix the reported branch failures and simulate again before applying.", {
         automationLifecycle: stageFor("failed"),
-      };
+      });
     }
     if (simulation.graphHash !== semanticGraphHash(proposal.graph)) {
-      return {
-        ok: false,
-        title: "Automation proposal simulation is stale",
-        details: [
-          ...detail("Automation", proposal.name),
-          ...detail("Simulation", testStatus),
-        ],
-        error: "This proposal's graph changed since it was last simulated. Simulate it again before applying.",
-        automationLifecycle: stageFor(simulation.status),
-      };
+      return unavailablePreview(
+        "This proposal's graph changed since it was last simulated. Simulate it again before applying.",
+        { automationLifecycle: stageFor(simulation.status) },
+      );
     }
 
     // Recruiter-facing change summary: node steps only (edges and metadata
     // renames are wiring noise). Titles come from the proposed graph so the
     // card reads "Send rejection email", not "node added: send-rejection-email".
+    const tBuilder = await getTranslations("labels.automations");
     const humanizeStepId = (value: string): string =>
       value
         .replaceAll("_", " ")
@@ -263,14 +277,11 @@ async function resolveAgentWritePreview(
         .trim()
         .replace(/^./, (first) => first.toUpperCase());
     const stepTitleFor = (nodeId: string): string => {
-      const node = proposal.graph.nodes.find((candidate) => candidate.id === nodeId) as
-        | { name?: unknown; actionType?: unknown }
-        | undefined;
-      const name = typeof node?.name === "string" ? node.name.trim() : "";
+      const node = proposal.graph.nodes.find((candidate) => candidate.id === nodeId);
+      const name = node && "name" in node && typeof node.name === "string" ? node.name.trim() : "";
       if (name) return name;
-      const actionType = typeof node?.actionType === "string" ? node.actionType : "";
-      if (actionType) return humanizeStepId(actionType);
-      return humanizeStepId(nodeId);
+      // A removed step is no longer in the graph: only its id is left.
+      return node ? nodeTitle(node, tBuilder) : humanizeStepId(nodeId);
     };
     const nodeChanges = proposal.diff.filter((change) =>
       change.kind.startsWith("node_"),
@@ -280,11 +291,11 @@ async function resolveAgentWritePreview(
     const removedSteps = nodeChanges.filter((change) => change.kind === "node_removed").length;
     const changeSummary =
       nodeChanges.length === 0
-        ? "No step changes"
+        ? t("noStepChanges")
         : [
-            addedSteps > 0 ? `${addedSteps} added` : null,
-            changedSteps > 0 ? `${changedSteps} changed` : null,
-            removedSteps > 0 ? `${removedSteps} removed` : null,
+            addedSteps > 0 ? t("stepsAddedCount", { count: addedSteps }) : null,
+            changedSteps > 0 ? t("stepsChangedCount", { count: changedSteps }) : null,
+            removedSteps > 0 ? t("stepsRemovedCount", { count: removedSteps }) : null,
           ]
             .filter((fragment): fragment is string => Boolean(fragment))
             .join(", ");
@@ -292,11 +303,11 @@ async function resolveAgentWritePreview(
     return {
       ok: true,
       canonical: true,
-      title: "Apply automation proposal",
+      title: t("writeActions.applyAutomationProposal"),
+      // The test result is not here: the card shows it under the steps.
       details: [
-        ...detail("Automation", proposal.name),
-        ...detail("Steps", changeSummary),
-        ...detail("Test result", testStatus),
+        ...detail(t("detailAutomation"), proposal.name),
+        ...detail(t("detailSteps"), changeSummary),
       ],
       automationChanges: nodeChanges.slice(0, 100).map((change) => ({
         kind: change.kind,
@@ -314,7 +325,8 @@ async function resolveAgentWritePreview(
         level: simulation.nodeCoverageLevels?.[node.id] ?? "uncovered",
         covered: simulation.coveredNodeIds.includes(node.id),
       })),
-      automationRequirements: (() => {        const permissions = new Set<string>();
+      automationRequirements: (() => {
+        const permissions = new Set<string>();
         const integrations = new Set<string>();
         const resources = new Set<string>();
         for (const node of proposal.graph.nodes) {
@@ -385,12 +397,7 @@ async function resolveAgentWritePreview(
       .limit(1);
 
     if (!application) {
-      return {
-        ok: false,
-        title: "Action unavailable",
-        details: [],
-        error: "The selected application is no longer available.",
-      };
+      return unavailablePreview("The selected application is no longer available.");
     }
 
     const candidateName =
@@ -399,54 +406,51 @@ async function resolveAgentWritePreview(
       return {
         ok: true,
         canonical: true,
-        title: "Generate candidate evaluation",
+        title: t("writeActions.generateCandidateScore"),
         details: [
-          ...detail("Candidate", candidateName),
-          ...detail("Role", application.jobTitle),
-          { label: "Data sent", value: "Resume and application answers" },
+          ...detail(t("detailCandidate"), candidateName),
+          ...detail(t("detailRole"), application.jobTitle),
+          { label: t("detailDataSent"), value: t("resumeAndAnswers") },
         ],
       };
     }
 
     if (tool === "scheduleInterview") {
       if (input.candidateId !== application.candidateId) {
-        return {
-          ok: false,
-          title: "Action unavailable",
-          details: [],
-          error: "The candidate and application do not match.",
-        };
+        return unavailablePreview("The candidate and application do not match.");
       }
+      const [dates, tInterviews] = await Promise.all([
+        previewDates(workspaceId),
+        getTranslations("labels.interviews"),
+      ]);
       return {
         ok: true,
         canonical: true,
-        title: "Schedule interview",
+        title: t("writeActions.scheduleInterview"),
         details: [
-          ...detail("Candidate", candidateName),
-          ...detail("Role", application.jobTitle),
-          ...detail("When", input.scheduledAt),
-          ...detail("Mode", input.mode),
+          ...detail(t("detailCandidate"), candidateName),
+          ...detail(t("detailRole"), application.jobTitle),
+          ...detail(t("detailWhen"), dates.time(input.scheduledAt, input.timeZone)),
+          ...detail(
+            t("detailMode"),
+            interviewModeLabel(input.mode as InterviewMode, tInterviews),
+          ),
         ],
       };
     }
 
     if (tool === "createOffer") {
       if (input.applicationId !== applicationId) {
-        return {
-          ok: false,
-          title: "Action unavailable",
-          details: [],
-          error: "The offer and application do not match.",
-        };
+        return unavailablePreview("The offer and application do not match.");
       }
       return {
         ok: true,
         canonical: true,
-        title: "Create draft offer",
+        title: t("writeActions.createOffer"),
         details: [
-          ...detail("Candidate", candidateName),
-          ...detail("Role", application.jobTitle),
-          ...detail("Offer title", input.title),
+          ...detail(t("detailCandidate"), candidateName),
+          ...detail(t("detailRole"), application.jobTitle),
+          ...detail(t("detailOfferTitle"), input.title),
         ],
       };
     }
@@ -465,13 +469,13 @@ async function resolveAgentWritePreview(
       return {
         ok: true,
         canonical: true,
-        title: "Reject candidate",
+        title: t("writeActions.rejectCandidate"),
         details: [
-          ...detail("Candidate", candidateName),
-          ...detail("Role", application.jobTitle),
-          ...detail("Current stage", stage?.name),
+          ...detail(t("detailCandidate"), candidateName),
+          ...detail(t("detailRole"), application.jobTitle),
+          ...detail(t("detailCurrentStage"), stage && stageLabel(stage.name, tStages)),
           ...detail(
-            "Reason",
+            t("detailReason"),
             rejectionReasonLabel(
               typeof input.reasonCode === "string" && input.reasonCode.trim()
                 ? input.reasonCode.trim()
@@ -479,12 +483,12 @@ async function resolveAgentWritePreview(
               await rejectionReasonLabels(workspaceId),
             ),
           ),
-          ...detail("Note", input.note),
+          ...detail(t("detailNote"), input.note),
           ...detail(
-            "Candidate email",
+            t("detailCandidateEmail"),
             input.sendEmail === true
-              ? "The rejection email is sent now"
-              : "No email is sent",
+              ? t("rejectionEmailSent")
+              : t("rejectionEmailNotSent"),
           ),
         ],
       };
@@ -514,22 +518,17 @@ async function resolveAgentWritePreview(
       )
       .limit(1);
     if (!toStage || toStage.jobId !== application.jobId) {
-      return {
-        ok: false,
-        title: "Action unavailable",
-        details: [],
-        error: "The destination stage is no longer available.",
-      };
+      return unavailablePreview("The destination stage is no longer available.");
     }
     return {
       ok: true,
       canonical: true,
-      title: "Move candidate",
+      title: t("writeActions.moveCandidateStage"),
       details: [
-        ...detail("Candidate", candidateName),
-        ...detail("Role", application.jobTitle),
-        ...detail("From", fromStage?.name ?? "Current stage"),
-        ...detail("To", toStage.name),
+        ...detail(t("detailCandidate"), candidateName),
+        ...detail(t("detailRole"), application.jobTitle),
+        ...detail(t("detailFrom"), fromStage ? stageLabel(fromStage.name, tStages) : t("detailCurrentStage")),
+        ...detail(t("detailTo"), stageLabel(toStage.name, tStages)),
       ],
     };
   }
@@ -542,20 +541,15 @@ async function resolveAgentWritePreview(
       .where(and(eq(jobs.id, jobId), eq(jobs.workspaceId, workspaceId)))
       .limit(1);
     if (!job)
-      return {
-        ok: false,
-        title: "Action unavailable",
-        details: [],
-        error: "The selected job is no longer available.",
-      };
+      return unavailablePreview("The selected job is no longer available.");
     return {
       ok: true,
       canonical: true,
-      title: "Evaluate applicants",
+      title: t("writeActions.bulkScoreJob"),
       details: [
-        ...detail("Role", job.title),
-        { label: "Scope", value: "All currently unscored applicants" },
-        { label: "Data sent", value: "Resumes and application answers" },
+        ...detail(t("detailRole"), job.title),
+        { label: t("detailScope"), value: t("unscoredApplicants") },
+        { label: t("detailDataSent"), value: t("resumesAndAnswers") },
       ],
     };
   }
@@ -579,20 +573,15 @@ async function resolveAgentWritePreview(
       )
       .limit(1);
     if (!candidate)
-      return {
-        ok: false,
-        title: "Action unavailable",
-        details: [],
-        error: "The selected candidate is no longer available.",
-      };
+      return unavailablePreview("The selected candidate is no longer available.");
     return {
       ok: true,
       canonical: true,
-      title: "Send candidate email",
+      title: t("writeActions.sendCandidateEmail"),
       details: [
-        ...detail("Candidate", `${candidate.firstName} ${candidate.lastName}`),
-        ...detail("To", candidate.email),
-        ...detail("Subject", input.subject),
+        ...detail(t("detailCandidate"), `${candidate.firstName} ${candidate.lastName}`),
+        ...detail(t("detailTo"), candidate.email),
+        ...detail(t("detailSubject"), input.subject),
       ],
     };
   }
@@ -626,24 +615,22 @@ async function resolveAgentWritePreview(
       .where(and(eq(offers.id, offerId), eq(offers.workspaceId, workspaceId)))
       .limit(1);
     if (!offer)
-      return {
-        ok: false,
-        title: "Action unavailable",
-        details: [],
-        error: "The selected offer is no longer available.",
-      };
+      return unavailablePreview("The selected offer is no longer available.");
+    const tOfferStatus = await getTranslations("features.offers.offersPanel.statusLabel");
     return {
       ok: true,
       canonical: true,
-      title: tool === "sendOffer" ? "Send offer" : "Record offer decision",
+      title: tool === "sendOffer" ? t("writeActions.sendOffer") : t("writeActions.decideOffer"),
       details: [
         ...detail(
-          "Candidate",
+          t("detailCandidate"),
           `${offer.candidateFirstName} ${offer.candidateLastName}`,
         ),
-        ...detail("Role", offer.jobTitle),
-        ...detail("Current status", offer.status),
-        ...(tool === "decideOffer" ? detail("Decision", input.decision) : []),
+        ...detail(t("detailRole"), offer.jobTitle),
+        ...detail(t("detailCurrentStatus"), tOfferStatus(offer.status)),
+        ...(tool === "decideOffer"
+          ? detail(t("detailDecision"), tOfferStatus(String(input.decision)))
+          : []),
       ],
     };
   }
@@ -667,7 +654,7 @@ async function resolveAgentWritePreview(
       .where(and(eq(applications.id, applicationId), eq(applications.workspaceId, workspaceId)))
       .limit(1);
     if (!application) {
-      return { ok: false, title: "Action unavailable", details: [], error: "The selected application is no longer available." };
+      return unavailablePreview("The selected application is no longer available.");
     }
     const ids = [application.ownerId, ownerId].filter((value): value is string => Boolean(value));
     const names = ids.length
@@ -677,12 +664,12 @@ async function resolveAgentWritePreview(
     return {
       ok: true,
       canonical: true,
-      title: ownerId ? "Assign owner" : "Remove owner",
+      title: ownerId ? t("writeActions.assignOwner") : t("writeActions.removeOwner"),
       details: [
-        ...detail("Candidate", `${application.candidateFirstName} ${application.candidateLastName}`),
-        ...detail("Role", application.jobTitle),
-        ...detail("Current owner", nameOf(application.ownerId) ?? "Nobody"),
-        ...detail("New owner", nameOf(ownerId) ?? "Nobody"),
+        ...detail(t("detailCandidate"), `${application.candidateFirstName} ${application.candidateLastName}`),
+        ...detail(t("detailRole"), application.jobTitle),
+        ...detail(t("detailCurrentOwner"), nameOf(application.ownerId) ?? t("nobody")),
+        ...detail(t("detailNewOwner"), nameOf(ownerId) ?? t("nobody")),
       ],
     };
   }
@@ -705,33 +692,29 @@ async function resolveAgentWritePreview(
         new Date(),
       );
       if (!eligible) {
-        return {
-          ok: false,
-          title: "Remind about feedback",
-          details: [],
-          error: "A reminder was sent recently, or the limit of reminders was reached.",
-        };
+        return unavailablePreview("A reminder was sent recently, or the limit of reminders was reached.");
       }
+      const dates = await previewDates(workspaceId);
       return {
         ok: true,
         canonical: true,
-        title: "Remind about feedback",
+        title: t("writeActions.remindFeedback"),
         details: [
-          ...detail("Teammate", target.reviewerName),
-          ...detail("Candidate", target.candidateName),
-          ...detail("Role", target.jobTitle),
-          ...detail("Was due", target.dueAt.toISOString().slice(0, 10)),
+          ...detail(t("detailTeammate"), target.reviewerName),
+          ...detail(t("detailCandidate"), target.candidateName),
+          ...detail(t("detailRole"), target.jobTitle),
+          ...detail(t("detailWasDue"), dates.day(target.dueAt)),
           {
-            label: "Reminder",
+            label: t("detailReminder"),
             value: target.interviewId
-              ? `In the app and by email (${target.reminderCount + 1} of 3)`
-              : "Asks again with a new deadline",
+              ? t("reminderChannels", { number: target.reminderCount + 1, limit: 3 })
+              : t("reminderNewDeadline"),
           },
         ],
       };
     } catch (error) {
       if (error instanceof ApiError && error.status < 500) {
-        return { ok: false, title: "Action unavailable", details: [], error: error.message };
+        return unavailablePreview(error.message);
       }
       throw error;
     }
@@ -756,26 +739,27 @@ async function resolveAgentWritePreview(
       .where(and(eq(offers.id, offerId), eq(offers.workspaceId, workspaceId)))
       .limit(1);
     if (!offer) {
-      return { ok: false, title: "Action unavailable", details: [], error: "The selected offer is no longer available." };
+      return unavailablePreview("The selected offer is no longer available.");
     }
     if (offer.status !== "sent" && offer.status !== "expired") {
-      return { ok: false, title: "Extend offer deadline", details: [], error: "Only a sent or expired offer can be extended." };
+      return unavailablePreview("Only a sent or expired offer can be extended.");
     }
+    const dates = await previewDates(workspaceId);
     return {
       ok: true,
       canonical: true,
-      title: "Extend offer deadline",
+      title: t("writeActions.extendOfferDeadline"),
       details: [
-        ...detail("Candidate", `${offer.candidateFirstName} ${offer.candidateLastName}`),
-        ...detail("Role", offer.jobTitle),
-        ...detail("Current respond-by", offer.expiresAt ? offer.expiresAt.toISOString().slice(0, 10) : "None"),
-        ...detail("New respond-by", typeof input.expiresAt === "string" ? input.expiresAt.slice(0, 10) : ""),
-        { label: "Candidate email", value: "The candidate is told about the new date" },
+        ...detail(t("detailCandidate"), `${offer.candidateFirstName} ${offer.candidateLastName}`),
+        ...detail(t("detailRole"), offer.jobTitle),
+        ...detail(t("detailCurrentDeadline"), offer.expiresAt ? dates.day(offer.expiresAt) : t("noDeadline")),
+        ...detail(t("detailNewDeadline"), typeof input.expiresAt === "string" ? dates.day(input.expiresAt) : ""),
+        { label: t("detailCandidateEmail"), value: t("deadlineEmailSent") },
       ],
     };
   }
 
-  return { ok: true, canonical: false, title: "Review action", details: [] };
+  return { ok: true, canonical: false, title: t("confirmAction"), details: [] };
 }
 
 const OUT_OF_SCOPE_MESSAGE = "The selected record is not available to you.";
@@ -865,21 +849,11 @@ export async function prepareAgentWriteAction(
   rawInput: unknown,
 ): Promise<AgentWritePreview> {
   if (!isAgentWriteTool(tool)) {
-    return {
-      ok: false,
-      title: "Action unavailable",
-      details: [],
-      error: "Unknown action.",
-    };
+    return unavailablePreview("Unknown action.");
   }
   const context = await getWorkspaceContextOrNull();
   if (!context) {
-    return {
-      ok: false,
-      title: "Action unavailable",
-      details: [],
-      error: "Not signed in.",
-    };
+    return unavailablePreview("Not signed in.");
   }
   const requiredPermission = AGENT_WRITE_TOOL_PERMISSIONS[tool];
   if (requiredPermission) {
@@ -888,22 +862,12 @@ export async function prepareAgentWriteAction(
       context.user.id,
     );
     if (!permissions.includes(requiredPermission)) {
-      return {
-        ok: false,
-        title: "Action unauthorized",
-        details: [],
-        error: "You do not have permission to perform this action.",
-      };
+      return unavailablePreview("You do not have permission to perform this action.");
     }
   }
   const parsed = HANDLERS[tool].schema.safeParse(rawInput);
   if (!parsed.success) {
-    return {
-      ok: false,
-      title: "Action unavailable",
-      details: [],
-      error: "The action details are invalid.",
-    };
+    return unavailablePreview("The action details are invalid.");
   }
   const refusal = await writeTargetRefusal(tool, parsed.data as Record<string, unknown>, {
     workspaceId: context.organization.id,
@@ -911,12 +875,7 @@ export async function prepareAgentWriteAction(
     roleKey: context.roleKey,
   });
   if (refusal) {
-    return {
-      ok: false,
-      title: "Action unavailable",
-      details: [],
-      error: refusal,
-    };
+    return unavailablePreview(refusal);
   }
   try {
     return await resolveAgentWritePreview(
@@ -926,12 +885,7 @@ export async function prepareAgentWriteAction(
       context.user.id,
     );
   } catch {
-    return {
-      ok: false,
-      title: "Action unavailable",
-      details: [],
-      error: "The action details could not be verified.",
-    };
+    return unavailablePreview("The action details could not be verified.");
   }
 }
 
@@ -1489,7 +1443,7 @@ const HANDLERS = {
       revalidatePath("/dashboard/jobs");
       return {
         success: true,
-        message: `Draft job created: ${job.title}.`,
+        message: `Draft job created: "${job.title}".`,
         targets: recordTargets({ jobId: job.id }),
       };
     },
@@ -1585,7 +1539,7 @@ const HANDLERS = {
       return {
         success: res.success,
         error: res.error,
-        message: `Offer marked ${input.decision}.`,
+        message: input.decision === "accepted" ? "Offer marked accepted." : "Offer marked declined.",
         targets: recordTargets({ offerId: input.offerId }),
       };
     },
@@ -1640,7 +1594,8 @@ const HANDLERS = {
       return {
         success: res.success,
         error: res.error,
-        message: res.warning ? `${message} ${res.warning}` : message,
+        // The warning is already in the caller's language, so the sentence before it must be too.
+        message: res.warning ? `${await localizeErrorText(message)} ${res.warning}` : message,
         targets: recordTargets({
           interviewId: res.success ? res.interviewId : undefined,
           candidateId: input.candidateId,
@@ -1818,7 +1773,7 @@ const HANDLERS = {
 
       return {
         success: true,
-        message: `AI evaluation generated for ${input.candidateName}.`,
+        message: `AI evaluation generated for "${input.candidateName}".`,
         targets: recordTargets({ applicationId: input.applicationId }),
         evaluation: {
           candidateName: input.candidateName,
@@ -1850,7 +1805,7 @@ const HANDLERS = {
       }
       return {
         success: true,
-        message: `Scored ${result.succeeded} applicants for ${input.jobTitle}.`,
+        message: `Scored ${result.succeeded} applicants for "${input.jobTitle}".`,
         targets: recordTargets({ jobId: input.jobId }),
         succeeded: result.succeeded,
         failed: result.failed,
@@ -1949,7 +1904,10 @@ const HANDLERS = {
       if (!result.ok) return { success: false, error: result.error };
       return {
         success: true,
-        message: `The uncertain automation action was reconciled as ${input.decision}.`,
+        message:
+          input.decision === "succeeded"
+            ? "The uncertain automation action was reconciled as succeeded."
+            : "The uncertain automation action was reconciled as failed.",
         runId: input.runId,
         resumedStatus: result.resumedStatus,
       };
@@ -2013,8 +1971,8 @@ const HANDLERS = {
           success: true,
           message:
             result.kind === "reminded"
-              ? `Reminded ${result.reviewerName}.`
-              : `Asked ${result.reviewerName} again with a new deadline.`,
+              ? `Reminded "${result.reviewerName}".`
+              : `Asked "${result.reviewerName}" again with a new deadline.`,
           targets: recordTargets({ applicationId: input.applicationId }),
         };
       } catch (error) {

@@ -49,7 +49,7 @@ export function FilterPill({
         )}
       >
         <span className="text-[13px] text-soft-ink">{label}</span>
-        <span className="max-w-32 truncate text-[13px] font-medium text-near-ink">
+        <span className="max-w-52 truncate text-[13px] font-medium text-near-ink">
           {display}
         </span>
       </SelectTrigger>

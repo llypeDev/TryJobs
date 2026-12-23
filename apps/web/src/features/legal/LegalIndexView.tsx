@@ -31,7 +31,7 @@ export async function LegalIndexView({
   const descriptionKey = (slug: string) => PAGE_DESCRIPTION_KEYS[slug];
   return (
     <div className="min-h-screen bg-paper text-foreground">
-      <header className="sticky top-0 z-30 border-b border-hairline bg-paper/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-hairline bg-paper">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
           <a
             href={careersHref as Route}

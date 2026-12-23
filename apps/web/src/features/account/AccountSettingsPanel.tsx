@@ -57,6 +57,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EmailText } from "@/components/ui/email-text";
 import { cn } from "@/lib/utils";
 import { revokeMySessionAction, revokeOtherMySessionsAction, type SessionDevice } from "@/features/security/session-actions";
 import { useErrorText } from "@/i18n/use-error-text";
@@ -684,8 +685,8 @@ export function AccountSettingsPanel({
         </div>
 
         <div className="min-w-0 flex-1 text-center sm:text-left">
-          <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-            <h2 className="truncate text-xl font-semibold tracking-tight">
+          <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:flex-wrap sm:gap-x-3">
+            <h2 className="max-w-full min-w-0 text-xl leading-snug font-semibold tracking-tight break-words">
               {displayName}
             </h2>
             {user.jobTitle ? (
@@ -694,7 +695,7 @@ export function AccountSettingsPanel({
               </Badge>
             ) : null}
           </div>
-          <p className="mt-0.5 text-sm text-muted-foreground">{user.email}</p>
+          <p className="mt-0.5 text-sm break-words text-muted-foreground"><EmailText value={user.email} /></p>
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground sm:justify-start">
             <span>{t("memberSince", { date: formatDate(user.createdAt, t, locale) })}</span>
           </div>
@@ -768,7 +769,7 @@ export function AccountSettingsPanel({
                       setPhone(e.target.value);
                       markDirty();
                     }}
-                    placeholder="+1 (555) 123-4567"
+                    placeholder="+55 11 91234-5678"
                   />
                 </div>
               </div>
@@ -816,7 +817,7 @@ export function AccountSettingsPanel({
               <SocialLinkField
                 icon={LinkedinLogo}
                 label="LinkedIn"
-                placeholder="https://linkedin.com/in/username"
+                placeholder="https://linkedin.com/in/usuario"
                 value={linkedinUrl}
                 onChange={(v) => {
                   setLinkedinUrl(v);
@@ -826,7 +827,7 @@ export function AccountSettingsPanel({
               <SocialLinkField
                 icon={GithubIcon}
                 label="GitHub"
-                placeholder="https://github.com/username"
+                placeholder="https://github.com/usuario"
                 value={githubUrl}
                 onChange={(v) => {
                   setGithubUrl(v);
@@ -836,7 +837,7 @@ export function AccountSettingsPanel({
               <SocialLinkField
                 icon={Globe}
                 label={t("website")}
-                placeholder="https://yoursite.com"
+                placeholder="https://seusite.com"
                 value={websiteUrl}
                 onChange={(v) => {
                   setWebsiteUrl(v);

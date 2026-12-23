@@ -9,7 +9,6 @@ import {
   applicationStageHistory,
   applications,
   applicationStatusForStageKind,
-  buildResumeLines,
   candidateFiles,
   candidateNotes,
   candidates,
@@ -34,7 +33,7 @@ import {
   isSampleEmailAddress,
   type SampleEntityType,
 } from "./constants";
-import { buildSampleDataset } from "./dataset";
+import { buildSampleDataset, sampleEvaluationGap, sampleResume } from "./dataset";
 
 const log = createLogger("sample-data-service");
 
@@ -232,7 +231,7 @@ async function insertSampleBatch(input: {
       track("candidate", candidate.id);
       candidateIdByKey.set(plan.key, candidate.id);
 
-      const resume = buildResumeLines({ ...plan, phone, location: "Remote, Europe" }, index);
+      const resume = sampleResume(plan, phone);
       const bytes = linesToPdf(resume.lines);
       const key = `workspaces/${workspaceId}/resumes/sample-${batchId}-${candidate.id}.pdf`;
       await storage.put(key, bytes, "application/pdf");
@@ -272,14 +271,8 @@ async function insertSampleBatch(input: {
           score, recommendation: score >= 90 ? "strong_yes" : score >= 78 ? "yes" : score >= 60 ? "maybe" : "no",
           summary: plan.summary,
           strengths: plan.skills,
-          gaps: plan.stage === "rejected"
-            ? ["Two years of experience; the role requires senior architecture and mentoring experience."]
-            : plan.key === "mateo-rossi" || plan.key === "kofi-mensah"
-              ? ["Validate hands-on frontend delivery for this product engineering role."]
-              : plan.stage === "offer"
-                ? ["Complete the outstanding reference checks before finalizing the offer."]
-                : ["Confirm role-specific architecture experience in the interview."],
-          criteria: plan.skills.map((skill) => ({ label: skill, score, evidence: `Listed in the candidate profile: ${skill}.` })),
+          gaps: [sampleEvaluationGap(plan)],
+          criteria: plan.skills.map((skill) => ({ label: skill, score, evidence: `Consta no perfil: ${skill}.` })),
           usedResume: true, generatedById: actorUserId,
           createdAt: new Date(appliedAt.getTime() + 24 * 60 * 60 * 1000),
         }).returning({ id: aiEvaluations.id });

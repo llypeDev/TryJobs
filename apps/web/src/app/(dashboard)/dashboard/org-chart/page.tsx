@@ -8,11 +8,15 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { getOrgChartOverview } from "@/features/org-chart/data";
 import {
   ORG_CHART_PATH,
+  ORG_LEVELS_HREF,
   ORG_TAGS_HREF,
   orgChartId,
   orgUnitHref,
 } from "@/features/org-chart/href";
+import { getOrgLevelEditor } from "@/features/org-chart/levels";
+import { orgLevelId } from "@/features/org-chart/levels-shared";
 import { OrgChartImportButton } from "@/features/org-chart/OrgChartImportButton";
+import { OrgLevelsManager } from "@/features/org-chart/OrgLevelsManager";
 import { OrgPeopleView } from "@/features/org-chart/OrgPeopleView";
 import { OrgTagsManager } from "@/features/org-chart/OrgTagsManager";
 import { OrgUnitsView } from "@/features/org-chart/OrgUnitsView";
@@ -26,12 +30,18 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
+/** Views of the page. The last two set the chart up and need their own permission. */
+const VIEWS = ["people", "units", "levels", "tags"] as const;
+type OrgChartView = (typeof VIEWS)[number];
+
 type OrgChartPageProps = {
   searchParams: Promise<{
     view?: string | string[];
     person?: string | string[];
     unit?: string | string[];
     tag?: string | string[];
+    level?: string | string[];
+    page?: string | string[];
     q?: string | string[];
   }>;
 };
@@ -46,8 +56,7 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
   const t = await getTranslations("pages.dashboardOrgChart");
   const format = await getFormatter();
   const query = await searchParams;
-  const requestedView =
-    query.view === "units" ? "units" : query.view === "tags" ? "tags" : "people";
+  const requestedView = VIEWS.find((view) => view === query.view) ?? "people";
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
 
   const [overview, policy] = await Promise.all([
@@ -58,19 +67,25 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
   // with `unit` job access sees, so they need an unrestricted scope as well.
   const canImport =
     policy.permissions.includes("members:edit") && isUnrestrictedScope(policy.scope);
-  const canManageTags = policy.permissions.includes("org_tags:manage");
-  // The catalog is its own permission: asking for it without one lands on the chart.
-  const view = requestedView === "tags" && !canManageTags ? "people" : requestedView;
+  const canSetUp = policy.permissions.includes("org_tags:manage");
+  // Levels and tags are their own permission: asking for them without it lands on the chart.
+  const view =
+    (requestedView === "tags" || requestedView === "levels") && !canSetUp
+      ? "people"
+      : requestedView;
   const isEmpty = overview.people === 0 && overview.units === 0;
   // A member limited to their own part sees nothing until someone says which
   // person on the chart they are.
   const notLinked = overview.reach === "own" && !overview.viewerPersonId;
 
-  const tabs: Array<{ key: string; label: string; to: Route; active: boolean }> = [
-    { key: "people", label: t("viewPeople"), to: ORG_CHART_PATH as Route, active: view === "people" },
-    { key: "units", label: t("viewUnits"), to: orgUnitHref(null), active: view === "units" },
-    ...(canManageTags
-      ? [{ key: "tags", label: t("viewTags"), to: ORG_TAGS_HREF, active: view === "tags" }]
+  const tabs: Array<{ key: OrgChartView; label: string; to: Route }> = [
+    { key: "people", label: t("viewPeople"), to: ORG_CHART_PATH as Route },
+    { key: "units", label: t("viewUnits"), to: orgUnitHref(null) },
+    ...(canSetUp
+      ? ([
+          { key: "levels", label: t("viewLevels"), to: ORG_LEVELS_HREF },
+          { key: "tags", label: t("viewTags"), to: ORG_TAGS_HREF },
+        ] as const)
       : []),
   ];
 
@@ -122,10 +137,10 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
               <Link
                 key={tab.key}
                 href={tab.to}
-                aria-current={tab.active ? "page" : undefined}
+                aria-current={tab.key === view ? "page" : undefined}
                 className={cn(
                   "flex h-8 shrink-0 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink",
-                  tab.active
+                  tab.key === view
                     ? "bg-near-ink text-pure-snow"
                     : "bg-soft-kraft text-soft-ink hover:bg-row-wash hover:text-near-ink",
                 )}
@@ -135,7 +150,9 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
             ))}
           </nav>
 
-          {view === "tags" ? (
+          {view === "levels" ? (
+            <OrgLevelsManager {...await getOrgLevelEditor()} />
+          ) : view === "tags" ? (
             <OrgTagsManager tags={await listOrgTagCatalog()} />
           ) : view === "units" ? (
             <OrgUnitsView
@@ -146,6 +163,8 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
           ) : (
             <OrgPeopleView
               personId={orgChartId(query.person)}
+              levelId={orgLevelId(query.level)}
+              page={typeof query.page === "string" ? Number.parseInt(query.page, 10) || 1 : 1}
               tagId={orgChartId(query.tag)}
               query={search}
               canLink={canImport}

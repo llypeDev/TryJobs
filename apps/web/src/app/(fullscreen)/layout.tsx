@@ -24,6 +24,6 @@ export default function FullscreenLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative h-dvh w-full overflow-clip bg-paper">{children}</div>
+    <div className="fullscreen-shell relative h-dvh w-full overflow-clip bg-paper">{children}</div>
   );
 }

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { linesToPdf } from "@tryjobs/db";
+
 import {
   SAMPLE_EMAIL_DOMAIN,
   SAMPLE_JOB_TITLE,
   isSampleEmailAddress,
   isSampleJobTitle,
 } from "./constants";
-import { SAMPLE_CANDIDATE_TOTAL, buildSampleDataset } from "./dataset";
+import { SAMPLE_CANDIDATE_TOTAL, buildSampleDataset, sampleResume } from "./dataset";
 
 describe("sample dataset", () => {
   const dataset = buildSampleDataset();
@@ -14,6 +16,7 @@ describe("sample dataset", () => {
   it("recognizes the unchanged job title and legacy sample titles for removal", () => {
     expect(dataset.job.title).toBe(SAMPLE_JOB_TITLE);
     expect(isSampleJobTitle(dataset.job.title)).toBe(true);
+    expect(isSampleJobTitle("Senior Product Engineer")).toBe(true);
     expect(isSampleJobTitle("Sample · Senior Product Engineer")).toBe(true);
     expect(isSampleJobTitle("Senior Product Engineer, updated")).toBe(false);
   });
@@ -46,6 +49,14 @@ describe("sample dataset", () => {
     for (const interview of dataset.interviews) {
       expect(keys).toContain(interview.candidateKey);
     }
+  });
+
+  it("builds a resume from the profile, with accents kept in the PDF", () => {
+    const [plan] = dataset.candidates;
+    const resume = sampleResume(plan, "+1 202 555 0100");
+    expect(resume.fileName).toBe("Amara-Okafor-CV.pdf");
+    expect(resume.lines.map((line) => line.text)).toContain(plan.summary);
+    expect(linesToPdf(resume.lines).toString("latin1")).toContain("(COMPETÊNCIAS)");
   });
 
   it("schedules exactly one interview, in the future, for an interview-stage candidate", () => {

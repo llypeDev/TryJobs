@@ -161,9 +161,9 @@ function RequestForm({
           <ul className="divide-y divide-hairline rounded-[var(--radius-inner)] bg-card-inset">
             {pendingRequests.map((request) => (
               <li key={request.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                <span className="min-w-0 truncate">
+                <span className="min-w-0 break-words">
                   {request.name}
-                  <span className="ml-2 text-xs text-soft-ink">
+                  <span className="ml-2 text-xs whitespace-nowrap text-soft-ink">
                     {t("dueOn", { date: new Date(request.dueAt).toLocaleDateString(locale) })}
                   </span>
                 </span>
@@ -197,7 +197,7 @@ function RequestForm({
                     checked={chosen.has(reviewer.userId)}
                     onCheckedChange={() => toggle(reviewer.userId)}
                   />
-                  <span className="min-w-0 truncate">{reviewer.name}</span>
+                  <span className="min-w-0 break-words">{reviewer.name}</span>
                 </label>
               </li>
             ))}

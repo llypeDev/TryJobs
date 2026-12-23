@@ -105,7 +105,7 @@ describe.skipIf(!runPipelineIntegration)("job overview data (database)", () => {
     const items = await listJobRecentActivity(fx.jobA);
     expect(items.map((item) => item.type).sort()).toEqual(["application.created", "stage.changed"]);
     expect(items.every((item) => item.applicationId === fx.applicationAB.onA)).toBe(true);
-    expect(items.find((item) => item.type === "stage.changed")?.stageName).toBe("Screening");
+    expect(items.find((item) => item.type === "stage.changed")?.stageName).toBe("Triagem");
     const other = await listJobRecentActivity(fx.jobB);
     expect(other.map((item) => item.type)).toEqual(["application.created"]);
   });

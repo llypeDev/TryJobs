@@ -239,7 +239,7 @@ export function TemplateEditorPage({ template, workspaceName, initialType }: { t
                   {versions.map((version) => (
                     <li key={version.id} className="rounded-[var(--radius-card)] bg-pure-snow p-3 shadow-[var(--shadow-card)]">
                       <p className="text-xs text-soft-ink">{new Intl.DateTimeFormat(uiLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(version.savedAt))}{version.savedByName ? ` · ${version.savedByName}` : ""}{version.locale ? ` · ${languageName(version.locale)}` : ""}</p>
-                      <p className="mt-1 truncate text-sm font-medium">{version.subject}</p>
+                      <p className="mt-1 text-sm font-medium break-words">{version.subject}</p>
                       <Button className="mt-2" size="sm" variant="outline" onClick={() => restore(version)} disabled={pending}>{t("restore")}</Button>
                     </li>
                   ))}

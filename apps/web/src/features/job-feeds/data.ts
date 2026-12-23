@@ -54,10 +54,12 @@ export function boardApplyPrivacy(input: {
   consentCheckboxText: string | null | undefined;
   locale: string | null | undefined;
 }): BoardApplyPrivacy {
+  const t = translatorFor(input.locale, "features.applications.applyForm.questions");
   return {
     consentRequired: input.legalConfigured === true,
     text: resolveApplicationConsentText(input),
-    agreeLabel: translatorFor(input.locale, "features.applications.applyForm.questions")("agree"),
+    agreeLabel: t("agree"),
+    disagreeLabel: t("disagree"),
   };
 }
 

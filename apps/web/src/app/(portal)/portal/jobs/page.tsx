@@ -129,7 +129,7 @@ export default async function PortalJobsPage() {
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                              <h3 className="min-w-0 truncate text-[15px] font-semibold text-near-ink">{job.title}</h3>
+                              <h3 className="min-w-0 text-[15px] leading-snug font-semibold break-words text-near-ink">{job.title}</h3>
                               {applicationId ? (
                                 <StatusPill size="sm" tone="success">
                                   {t("applied")}

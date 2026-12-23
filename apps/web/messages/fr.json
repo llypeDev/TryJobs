@@ -48,7 +48,8 @@
         "coordinator": "Coordinateur",
         "sourcer": "Chargé de sourcing",
         "interviewer": "Recruteur chargé des entretiens",
-        "viewer": "Observateur"
+        "viewer": "Observateur",
+        "member": "Membre"
       }
     },
     "quickCreate": {
@@ -212,7 +213,8 @@
       "accountSettings": "Paramètres du compte",
       "navigateAction": "naviguer",
       "select": "sélectionner",
-      "close": "fermer"
+      "close": "fermer",
+      "aiBadge": "IA"
     },
     "shortcuts": {
       "title": "Raccourcis clavier",
@@ -632,7 +634,12 @@
         "createScorecard": "Créer une grille d’évaluation",
         "sendCandidateEmail": "Envoyer un e-mail candidat",
         "generateCandidateScore": "Générer une évaluation",
-        "bulkScoreJob": "Évaluer les candidatures"
+        "bulkScoreJob": "Évaluer les candidatures",
+        "applyAutomationProposal": "Appliquer la proposition d’automatisation",
+        "assignOwner": "Attribuer un responsable",
+        "removeOwner": "Retirer le responsable",
+        "remindFeedback": "Relancer pour le feedback",
+        "extendOfferDeadline": "Prolonger le délai de l’offre"
       },
       "detailCandidate": "Candidature",
       "detailFrom": "De",
@@ -786,7 +793,28 @@
       },
       "detailCandidateEmail": "E-mail du candidat",
       "rejectionEmailSent": "L’e-mail de refus est envoyé",
-      "rejectionEmailNotSent": "Aucun e-mail n’est envoyé"
+      "rejectionEmailNotSent": "Aucun e-mail n’est envoyé",
+      "actionUnavailable": "Action indisponible",
+      "detailAutomation": "Automatisation",
+      "detailSteps": "Étapes",
+      "stepsAddedCount": "{count, plural, one {# ajoutée} other {# ajoutées}}",
+      "stepsChangedCount": "{count, plural, one {# modifiée} other {# modifiées}}",
+      "stepsRemovedCount": "{count, plural, one {# supprimée} other {# supprimées}}",
+      "detailOfferTitle": "Intitulé de l’offre",
+      "detailCurrentStage": "Étape actuelle",
+      "detailCurrentStatus": "Statut actuel",
+      "detailCurrentOwner": "Responsable actuel",
+      "detailNewOwner": "Nouveau responsable",
+      "nobody": "Personne",
+      "detailTeammate": "Collègue",
+      "detailWasDue": "Échéance dépassée",
+      "detailReminder": "Rappel",
+      "reminderChannels": "Dans l’application et par e-mail ({number} sur {limit})",
+      "reminderNewDeadline": "Nouvelle demande avec un nouveau délai",
+      "detailCurrentDeadline": "Délai actuel",
+      "detailNewDeadline": "Nouveau délai",
+      "noDeadline": "Aucun délai",
+      "deadlineEmailSent": "Le candidat est informé de la nouvelle date"
     },
     "uiBlocks": {
       "today": "aujourd’hui",
@@ -1690,7 +1718,10 @@
       "officePhotoAlt": "Bureau",
       "removePhoto": "Supprimer la photo",
       "includeInJobFeeds": "Inclure dans les flux d'offres",
-      "includeInJobFeedsHint": "Inclure cette offre dans les flux des sites d’emploi activés dans Paramètres → Intégrations."
+      "includeInJobFeedsHint": "Inclure cette offre dans les flux des sites d’emploi activés dans Paramètres → Intégrations.",
+      "slugPlaceholder": "ingenieur-full-stack-senior",
+      "officeAddressPlaceholder": "10 rue de Rivoli, Paris",
+      "photoUrlPlaceholder": "https://exemple.fr/bureau.jpg"
     },
     "published": {
       "publishedTitle": "Emploi publié",
@@ -3285,7 +3316,7 @@
         "noReports": "No one reports to {name}.",
         "listCapped": "Showing {shown} of {total}.",
         "reports": "{count, plural, one {# direct report} other {# direct reports}}",
-        "employeeNumber": "No. {id}",
+        "employeeNumber": "No. {id}",
         "noUnit": "No unit",
         "backToTop": "Top of the chart",
         "notFoundTitle": "Person not found",
@@ -3293,7 +3324,9 @@
         "viewUnit": "Open their unit",
         "topOwn": "Your team",
         "topOwnDescription": "People who lead a team and report to no one inside the part of the chart you see.",
-        "unattachedOwnDescription": "{count, plural, one {# person has} other {# people have}} no manager in this part of the chart and no reports."
+        "unattachedOwnDescription": "{count, plural, one {# person has} other {# people have}} no manager in this part of the chart and no reports.",
+        "noManagerAbove": "Teams with no manager above",
+        "noManagerAboveDescription": "They have a team and report to no one on the chart. If their manager is missing, fix it in the HR system and import again."
       },
       "units": {
         "all": "All units",
@@ -3513,6 +3546,83 @@
           "personNotFound": "Person not found, or not someone who reports to you.",
           "createScopeRegions": "Your role is limited to some regions, so it cannot create jobs.",
           "createScopeDepartment": "Your role is limited to some departments, so it cannot open a replacement from the org chart. Create the job from the Jobs page instead."
+        }
+      },
+      "viewLevels": "Levels",
+      "levels": {
+        "ladder": "Levels of the org chart",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "seeAll": "See all {count, number}",
+        "seeAllOf": "See all {count, number} people in {name}",
+        "outside": "{count, plural, one {# other person has a job title} other {# other people have job titles}} outside these levels. Search to find someone by name, employee number or job title.",
+        "nobody": "Nobody is on this level today.",
+        "pages": "Pages",
+        "previousPage": "Previous",
+        "nextPage": "Next",
+        "pageOf": "Page {page, number} of {pages, number}",
+        "notFoundTitle": "Level not found",
+        "notFoundDescription": "It may have been removed or replaced. Go back to the top to see the current levels.",
+        "suggested": {
+          "presidency": "Presidency",
+          "board": "Directors",
+          "general-management": "General management",
+          "distribution-centers": "Distribution centers",
+          "district-management": "District management",
+          "regional-management": "Regional management",
+          "management": "Management",
+          "coordination": "Coordination",
+          "supervision": "Supervision"
+        }
+      },
+      "levelEditor": {
+        "title": "Levels of the org chart",
+        "description": "The order people are shown in at the top of the org chart. Each level gathers the job titles you choose, as the HR system has them.",
+        "new": "New level",
+        "useSuggestion": "Use the suggestion",
+        "suggestionNote": "These levels are a suggestion based on common job titles. Change what you like: once saved, they are your company’s own.",
+        "emptyTitle": "No levels",
+        "emptyDescription": "Without levels, the top of the org chart lists whoever reports to no one. Create the first level to arrange people by rank.",
+        "people": "{count, plural, =0 {Nobody} one {# person} other {# people}}",
+        "moveUp": "Move up",
+        "moveUpSr": "Move {name} up",
+        "moveDown": "Move down",
+        "moveDownSr": "Move {name} down",
+        "movedSr": "{name} is now level {position, number} of {total, number}.",
+        "edit": "Edit",
+        "editSr": "Edit {name}",
+        "remove": "Remove",
+        "removeSr": "Remove {name}",
+        "removedSr": "Level {name} removed.",
+        "unsaved": "Unsaved changes",
+        "save": "Save levels",
+        "saved": "Levels saved",
+        "outsideWithTeam": "{count, plural, one {# person with a team has a job title} other {# people with a team have job titles}} outside the levels:",
+        "titlesAndMore": "{titles} and {count, plural, one {# more job title} other {# more job titles}}",
+        "newTitle": "New level",
+        "editTitle": "Edit level",
+        "formDescription": "Name the level and say which job titles belong to it.",
+        "name": "Name",
+        "namePlaceholder": "Regional management",
+        "titles": "Job titles",
+        "titlesPlaceholder": "Type a job title",
+        "titlesHelp": "Write it as it is on the chart. Use * for the part that varies: “regional manager*” gathers everyone whose title starts that way. When a title fits two levels, the more specific rule wins.",
+        "addTitle": "Add",
+        "removeTitleSr": "Remove {title}",
+        "suggestions": "Suggested job titles",
+        "everyStart": "Everyone whose title starts with “{start}”",
+        "gathers": "{count, plural, one {# person on this level:} other {# people on this level:}}",
+        "gathersNobody": "Nobody has one of these job titles today.",
+        "gathersEmpty": "Add a job title to see who it puts on this level.",
+        "cancel": "Cancel",
+        "add": "Add level",
+        "apply": "Apply",
+        "errors": {
+          "notPermitted": "You do not have permission to set the levels of the org chart.",
+          "invalidInput": "Check the levels: each one needs a name and at least one job title.",
+          "nameTaken": "Another level already has this name.",
+          "tooManyLevels": "That is more levels than the org chart takes.",
+          "changedMeanwhile": "Someone else changed the levels while you were editing. Check the current list and make your change again.",
+          "unknown": "Could not save. Try again."
         }
       }
     }
@@ -4072,7 +4182,8 @@
           "consent": "J’accepte que {company} conserve ces réponses afin de suivre l’égalité des chances. Je peux demander leur suppression à tout moment.",
           "sources": "Formulation issue de :",
           "consentRequired": "Cochez la case pour partager ces réponses, ou laissez les questions vides.",
-          "invalidAnswer": "Choisissez l’une des options."
+          "invalidAnswer": "Choisissez l’une des options.",
+          "officialPortuguese": "Ces questions reprennent la formulation officielle, qui est en portugais."
         }
       },
       "gating": {
@@ -5178,7 +5289,7 @@
         "confirmDeleteDescription": "La note est supprimée pour tout le monde. Cette action est irréversible."
       },
       "pdfViewer": {
-        "loading": "Chargement du CV…",
+        "loading": "Chargement du document…",
         "loadError": "Impossible de charger ce PDF",
         "zoomOut": "Zoom arrière",
         "zoomIn": "Zoom avant",
@@ -5187,7 +5298,7 @@
         "fullscreen": "Plein écran",
         "pages": "{count, plural, one {# page} other {# pages}}",
         "downloadInstead": "Télécharger le fichier à la place",
-        "previewUnavailable": "Aperçu du CV indisponible.",
+        "previewUnavailable": "Aperçu indisponible.",
         "downloadFile": "Télécharger le fichier"
       },
       "rescheduleDrawer": {
@@ -5721,7 +5832,13 @@
         "pandapeFallbackLabel": "Candidats dont le processus n'a pas été importé",
         "pandapeFallbackPool": "Ajouter au vivier de talents",
         "pandapeSensitive": "Le CPF, la date de naissance et le sexe ne sont jamais importés dans les champs du profil. Pour en conserver un, créez un champ personnalisé de candidat et associez la colonne ci-dessous.",
-        "talentPool": "Vivier de talents"
+        "talentPool": "Vivier de talents",
+        "template": {
+          "fileName": "modele-import-candidats",
+          "phone": "+33 6 12 34 56 78",
+          "location": "Paris",
+          "headline": "Mathématicienne"
+        }
       },
       "candidateReferrals": {
         "updateError": "Impossible de mettre à jour la recommandation.",
@@ -6603,7 +6720,8 @@
         "cspHelp": "Si votre site définit une CSP, autorisez TryJobs pour les scripts et les appels API. Ajoutez l’hôte de stockage à <code>connect-src</code> si les candidats déposent leur CV.",
         "advanced": "Avancé : thème en CSS ou formulaire de candidature personnalisé",
         "cssHelp": "Remplacez n’importe quel jeton depuis votre feuille de style. Votre CSS prime sur la couleur d’accent ci-dessus.",
-        "customFormHelp": "Vous préférez votre propre balisage ? Chargez les questions d’une offre et envoyez les candidatures via l’API publique."
+        "customFormHelp": "Vous préférez votre propre balisage ? Chargez les questions d’une offre et envoyez les candidatures via l’API publique.",
+        "slugPlaceholder": "ingenieur-senior"
       },
       "developersUi": {
         "copied": "Copié",
@@ -7850,7 +7968,7 @@
         "attachFiles": "Joindre des fichiers",
         "drafting": "Rédaction…",
         "sending": "Envoi…",
-        "sendShortcut": "⌘↵ pour envoyer",
+        "sendShortcut": "{shortcut} pour envoyer",
         "cancel": "Annuler"
       },
       "recruitingInbox": {
@@ -10142,7 +10260,8 @@
         "enable": "Activer",
         "enableDescription": "Lorsque c’est désactivé, TryJobs envoie depuis son adresse partagée.",
         "testConnection": "Tester la connexion",
-        "sendTestEmail": "Envoyer un e-mail de test"
+        "sendTestEmail": "Envoyer un e-mail de test",
+        "fromPlaceholder": "Votre Entreprise '<'recrutement@votreentreprise.fr'>'"
       },
       "esignConnectPanel": {
         "connectionWorking": "La connexion DocuSeal fonctionne !",
@@ -10780,7 +10899,11 @@
         "webhookUrlCopied": "URL du webhook copiée",
         "webhookUrlHelp": "Ajoutez cette URL dans les paramètres de webhook entrant de votre fournisseur.",
         "autoReceive": "Recevoir automatiquement les réponses des candidats",
-        "autoReceiveDescription": "Les réponses sont acheminées directement vers la chronologie du candidat."
+        "autoReceiveDescription": "Les réponses sont acheminées directement vers la chronologie du candidat.",
+        "addressPlaceholder": "recrutement@votreentreprise.fr",
+        "imapHostPlaceholder": "imap.votreentreprise.fr",
+        "smtpHostPlaceholder": "smtp.votreentreprise.fr",
+        "domainPlaceholder": "reponse.votreentreprise.fr"
       },
       "rolesManager": {
         "builtIn": "Intégré",
@@ -11179,7 +11302,7 @@
         "customQuestion": "Question",
         "description": "Invitez les candidats à répondre à des questions sur l’égalité des chances à la fin du formulaire de candidature. Les réponses sont facultatives, conservées séparément de la candidature, jamais visibles des personnes qui l’évaluent, et n’apparaissent dans le rapport sur la diversité que sous forme agrégée. Si cette option est désactivée, vous pouvez quand même l’activer pour certains postes dans leur formulaire de candidature.",
         "jobOverrideHint": "Chaque poste peut activer ou désactiver cette option dans son formulaire de candidature.",
-        "legalBody": "Les lois sur la protection des données considèrent les réponses relatives à l’origine ethnique, à la santé ou au handicap comme des données sensibles (catégories particulières). Selon le RGPD de l’UE et du Royaume-Uni, vous avez besoin du consentement explicite du candidat, que le formulaire demande, et certains pays restreignent toute question sur l’origine ethnique. Vérifiez avec votre conseil juridique quelles questions vous pouvez poser dans les zones où vous recrutez.",
+        "legalBody": "Les lois sur la protection des données considèrent les réponses relatives à l’origine ethnique, à la santé ou au handicap comme des données sensibles (catégories particulières). Selon la LGPD brésilienne et le RGPD de l’UE et du Royaume-Uni, vous avez besoin du consentement explicite du candidat, que le formulaire demande, et certains pays restreignent toute question sur l’origine ethnique. Vérifiez avec votre conseil juridique quelles questions vous pouvez poser dans les zones où vous recrutez.",
         "legalStorage": "TryJobs conserve les réponses séparément, les supprime lorsque le candidat est effacé ou anonymisé, et ne communique que les groupes de cinq personnes ou plus.",
         "legalTitle": "Données sensibles : vérifiez avec votre conseil juridique",
         "nothingToAsk": "Activez au moins une question avec des réponses, sinon les candidats ne verront rien.",
@@ -11194,20 +11317,24 @@
           "us": "États-Unis",
           "uk": "Royaume-Uni",
           "ca": "Canada",
-          "custom": "Personnalisé"
+          "custom": "Personnalisé",
+          "br": "Brésil"
         },
         "regionNotes": {
           "us": "Format EEO-1 : sexe, « Are you Hispanic or Latino? » et origine raciale avec les définitions de l’EEOC, ainsi que statut d’ancien combattant protégé avec l’invitation préalable à l’offre et les définitions du VEVRAA. L’OFCCP a abandonné le formulaire sur le handicap (CC-305) le 21 septembre 2026 ; ce préréglage ne pose donc pas de question sur le handicap.",
           "uk": "Suivi de l’égalité : sexe, groupe ethnique selon les catégories du recensement de 2021 pour l’Angleterre et le pays de Galles, et handicap tel que défini par l’Equality Act 2010.",
           "ca": "Équité en matière d’emploi : les quatre groupes désignés de la Loi sur l’équité en matière d’emploi (femmes, Autochtones, personnes handicapées et membres des minorités visibles), avec les définitions de la Loi.",
-          "custom": "Choisissez les sujets à aborder et rédigez la question et les réponses avec vos propres mots, dans la langue du site carrières."
+          "custom": "Choisissez les sujets à aborder et rédigez la question et les réponses avec vos propres mots, dans la langue du site carrières.",
+          "br": "Couleur ou race avec la question et les cinq catégories du recensement de 2022 (IBGE), et handicap tel que défini par la loi brésilienne d’inclusion (loi nº 13.146/2015). La question sur le genre est rédigée par TryJobs, car le recensement n’enregistre que le sexe. Les candidats voient cet ensemble en portugais."
         },
         "dimensions": {
           "gender": "Genre",
           "ethnicity": "Origine ethnique",
           "disability": "Handicap",
           "veteranStatus": "Statut d’ancien combattant"
-        }
+        },
+        "topicsHint": "Désactivez ce que votre entreprise préfère ne pas demander dans la candidature.",
+        "sourcesPortuguese": "Formulation officielle, conservée en portugais :"
       }
     },
     "emailSettings": {
@@ -12536,7 +12663,32 @@
         "delayStep": "un délai",
         "approvalStep": "une approbation",
         "eventWaitStep": "une attente d’événement",
-        "noConfiguredSteps": "aucune étape configurée"
+        "noConfiguredSteps": "aucune étape configurée",
+        "fields": {
+          "firstName": "prénom",
+          "lastName": "nom",
+          "email": "e-mail",
+          "candidateLocation": "lieu du candidat",
+          "headline": "titre",
+          "source": "source",
+          "tags": "tags",
+          "candidate": "candidat",
+          "application": "candidature",
+          "applicationStatus": "statut de la candidature",
+          "stage": "étape",
+          "job": "poste",
+          "department": "département",
+          "jobLocation": "lieu du poste",
+          "employmentType": "type de contrat",
+          "workplaceType": "mode de travail",
+          "seniority": "niveau d’expérience",
+          "aiScore": "score de correspondance IA",
+          "aiRecommendation": "recommandation de l’IA",
+          "aiSummary": "résumé de l’IA",
+          "aiTags": "tags de l’IA"
+        },
+        "oneJob": "un poste précis",
+        "oneStage": "une étape précise"
       },
       "nodes": {
         "kind": {
@@ -12816,7 +12968,27 @@
         }
       },
       "copyName": "{name} (copy)",
-      "untitled": "Untitled recipe"
+      "untitled": "Untitled recipe",
+      "proposalNeeds": {
+        "email": "E-mail",
+        "meeting_provider": "Visioconférence",
+        "cal": "Cal.com",
+        "slack": "Slack",
+        "discord": "Discord",
+        "telegram": "Telegram",
+        "stage": "Étape du pipeline",
+        "member": "Membre de l’équipe",
+        "email_template": "Modèle d’e-mail",
+        "document_template": "Modèle de document",
+        "document": "Document",
+        "webhook_secret": "Secret du webhook",
+        "webhook_endpoint": "Adresse du webhook",
+        "interview": "Entretien",
+        "offer": "Offre",
+        "cal_event_type": "Type d’événement Cal.com",
+        "integration": "Intégration",
+        "job": "Poste"
+      }
     },
     "workspaces": {
       "dsar": {
@@ -13289,14 +13461,14 @@
     "pipeline": {
       "stageEditor": {
         "swatches": {
-          "sky": "Ciel",
-          "lavender": "Lavande",
+          "sky": "Bleu",
+          "lavender": "Violet",
           "amber": "Ambre",
-          "mint": "Menthe",
-          "teal": "Sarcelle",
-          "rose": "Rose",
-          "pink": "Rose vif",
-          "stone": "Gris pierre"
+          "mint": "Vert",
+          "teal": "Turquoise",
+          "rose": "Rouge",
+          "pink": "Rose",
+          "stone": "Gris"
         },
         "kindDescriptions": {
           "applied": "Les nouvelles candidatures attendent ici un premier examen.",
@@ -13388,7 +13560,8 @@
         "interview": "Entretien",
         "offer": "Offre",
         "hired": "Embauché",
-        "rejected": "Refusé"
+        "rejected": "Refusé",
+        "withdrawn": "Désisté"
       }
     },
     "reports": {
@@ -14040,6 +14213,48 @@
       },
       "requisitionWithdrawn": {
         "title": "Demande d'approbation retirée : {title}"
+      },
+      "eventApplicationWithdrawn": {
+        "title": "Candidature retirée"
+      },
+      "eventInterviewNoShow": {
+        "title": "Le candidat ne s’est pas présenté"
+      },
+      "eventOfferCreated": {
+        "title": "Offre créée"
+      },
+      "eventOfferSent": {
+        "title": "Offre envoyée"
+      },
+      "eventOfferAccepted": {
+        "title": "Offre acceptée"
+      },
+      "eventOfferDeclined": {
+        "title": "Offre déclinée"
+      },
+      "eventOfferWithdrawn": {
+        "title": "Offre retirée"
+      },
+      "eventOfferExpired": {
+        "title": "Offre expirée"
+      },
+      "eventScorecardSubmitted": {
+        "title": "Grille d’évaluation soumise"
+      },
+      "eventRequisitionCreated": {
+        "title": "Demande de recrutement créée"
+      },
+      "eventRequisitionSubmitted": {
+        "title": "Demande de recrutement envoyée pour approbation"
+      },
+      "eventRequisitionApproved": {
+        "title": "Demande de recrutement approuvée"
+      },
+      "eventRequisitionRejected": {
+        "title": "Demande de recrutement refusée"
+      },
+      "eventRequisitionCancelled": {
+        "title": "Demande de recrutement annulée"
       }
     },
     "onboarding": {
@@ -14370,8 +14585,8 @@
           "hint": "See and set tags on the people who report to them; roles with access to every job, on everyone"
         },
         "org_tags:manage": {
-          "label": "Manage people tags",
-          "hint": "Create, rename and retire the tags people can be given"
+          "label": "Manage org chart tags and levels",
+          "hint": "Create, rename and retire the tags people can be given, and set the levels of the org chart"
         },
         "confidential_jobs:view": {
           "label": "View confidential jobs",
@@ -16510,8 +16725,8 @@
       "tag_added": "Tag added.",
       "offer_drafted": "Offer drafted.",
       "offer_sent": "Offer sent.",
-      "offer_marked_accepted": "Offer marked accepted.",
-      "offer_marked_declined": "Offer marked declined.",
+      "offer_marked_accepted": "Offre marquée comme acceptée.",
+      "offer_marked_declined": "Offre marquée comme refusée.",
       "offer_marked_withdrawn": "Offer marked withdrawn.",
       "added_to_talent_pool": "Added to talent pool.",
       "assigned_to_job": "Assigned to job.",
@@ -16524,8 +16739,8 @@
       "automation_proposal_applied_to_a_draft_it_has_not_been_published": "Automation proposal applied to a draft. It has not been published.",
       "the_failed_automation_run_was_queued_for_a_retryable_step": "The failed automation run was queued for a retryable step.",
       "the_reconciliation_output_is_not_valid_json": "The reconciliation output is not valid JSON.",
-      "the_uncertain_automation_action_was_reconciled_as_succeeded": "The uncertain automation action was reconciled as succeeded.",
-      "the_uncertain_automation_action_was_reconciled_as_failed": "The uncertain automation action was reconciled as failed.",
+      "the_uncertain_automation_action_was_reconciled_as_succeeded": "L’action incertaine de l’automatisation a été enregistrée comme réussie.",
+      "the_uncertain_automation_action_was_reconciled_as_failed": "L’action incertaine de l’automatisation a été enregistrée comme échouée.",
       "the_automation_run_replay_was_queued_from_the_selected_step": "The automation run replay was queued from the selected step.",
       "owner_assigned": "Owner assigned.",
       "owner_removed": "Owner removed.",
@@ -16976,7 +17191,19 @@
       "zoom_credentials_not_configured_for_this_workspace": "Zoom credentials not configured for this workspace.",
       "slack_token_exchange_timed_out_please_try_again": "Slack token exchange timed out. Please try again.",
       "token_exchange_failed_please_try_again": "Token exchange failed. Please try again.",
-      "failed_to_fetch_zoom_account_info": "Failed to fetch Zoom account info."
+      "failed_to_fetch_zoom_account_info": "Failed to fetch Zoom account info.",
+      "draft_job_created_q": "Brouillon du poste « {q1} » créé.",
+      "ai_evaluation_generated_for_q": "Évaluation IA générée pour « {q1} ».",
+      "scored_n_applicants_for_q": "{n1} candidatures évaluées pour « {q1} ».",
+      "reminded_q": "Rappel envoyé à « {q1} ».",
+      "asked_q_again_with_a_new_deadline": "Nouvelle demande envoyée à « {q1} » avec un nouveau délai.",
+      "jobs_cant_be_created_from_a_role_limited_to_specific_regions": "Un rôle limité à certaines régions ne peut pas créer de postes.",
+      "new_jobs_must_be_in_a_department_inside_your_scope": "Les nouveaux postes doivent appartenir à un département auquel vous avez accès.",
+      "the_selected_record_is_not_available_to_you": "Vous n’avez pas accès à l’élément sélectionné.",
+      "interview_scheduled_and_verified": "Entretien planifié et vérifié.",
+      "interview_saved_but_no_meeting_link_was_created": "Entretien enregistré, mais aucun lien de réunion n’a été créé.",
+      "interview_was_submitted_but_its_saved_state_could_not_be_verified": "L’entretien a été envoyé, mais son enregistrement n’a pas pu être vérifié.",
+      "interview_saved_but_delivery_needs_attention": "Entretien enregistré, mais l’envoi de l’invitation demande votre attention."
     },
     "orgChart": {
       "replacement": {

@@ -16,6 +16,7 @@ import {
   jobStages,
   normalizeStageName,
   scorecards,
+  stageNameKey,
   validatePipelineShape,
   workflowDefinitions,
   workflowDefinitionVersions,
@@ -278,11 +279,9 @@ function assertNameAvailable(
   name: string,
   exceptStageId?: string,
 ): void {
-  const key = name.toLowerCase();
+  const key = stageNameKey(name);
   const clash = active.find(
-    (stage) =>
-      stage.id !== exceptStageId &&
-      normalizeStageName(stage.name).toLowerCase() === key,
+    (stage) => stage.id !== exceptStageId && stageNameKey(stage.name) === key,
   );
   if (clash) {
     throw ApiError.conflict(

@@ -1,0 +1,1 @@
+ALTER TABLE "workspace_settings" ADD COLUMN "org_chart_levels" jsonb;

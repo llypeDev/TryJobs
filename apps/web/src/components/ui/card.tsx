@@ -38,14 +38,14 @@ function CardHeader({
   icon?: React.ComponentType<{ className?: string; strokeWidth?: number }>
   /** Quiet count after the title; hidden when zero or absent. */
   count?: number
-  /** One quiet line under the title. */
+  /** A quiet sentence under the title. It wraps, so it is never cut off. */
   description?: React.ReactNode
   action?: React.ReactNode
 }) {
   if (title !== undefined) {
     const heading = (
       <h2 className="flex min-w-0 items-center gap-2 text-title font-semibold tracking-[-0.01em] text-near-ink">
-        <span className="min-w-0 truncate">{title}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{title}</span>
         {typeof count === "number" && count > 0 ? (
           <span className="rounded-full bg-soft-kraft px-1.5 text-micro leading-[18px] font-medium tabular-nums text-soft-ink">
             {count}
@@ -64,7 +64,7 @@ function CardHeader({
           {description ? (
             <div className="min-w-0">
               {heading}
-              <p className="truncate text-caption text-soft-ink">{description}</p>
+              <p className="text-caption text-soft-ink">{description}</p>
             </div>
           ) : (
             heading

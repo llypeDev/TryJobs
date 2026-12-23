@@ -81,7 +81,7 @@ function SheetOverlay({
     return (
       <DrawerPrimitive.Overlay
         data-slot="sheet-overlay"
-        className={cn("fixed inset-0 z-50 bg-ink/30", className)}
+        className={cn("fixed inset-0 z-50 bg-scrim", className)}
         {...props}
       />
     )
@@ -91,7 +91,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-ink/30 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[160ms] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-[220ms] motion-reduce:animate-none",
+        "fixed inset-0 z-50 bg-scrim data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[160ms] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-[220ms] motion-reduce:animate-none",
         className
       )}
       {...props}
@@ -146,9 +146,9 @@ function SheetContent({
           "fixed z-50 flex flex-col gap-4 overflow-y-auto bg-pure-snow text-near-ink shadow-[var(--shadow-float)] outline-none ease-out data-[state=closed]:animate-out data-[state=closed]:duration-[160ms] data-[state=open]:animate-in data-[state=open]:duration-[220ms] motion-reduce:animate-none",
           // Floating drawer: 8px inset from the viewport, 16px radius all round.
           side === "right" &&
-            "inset-y-2 right-2 h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] rounded-[var(--radius-card)] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
+            "inset-y-2 right-2 h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] rounded-[var(--radius-card)] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
           side === "left" &&
-            "inset-y-2 left-2 h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] rounded-[var(--radius-card)] data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
+            "inset-y-2 left-2 h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] rounded-[var(--radius-card)] data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
           side === "top" &&
             "inset-x-2 top-2 h-auto rounded-[var(--radius-card)] data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
           side === "bottom" &&

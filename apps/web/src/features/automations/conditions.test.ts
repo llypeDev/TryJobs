@@ -312,6 +312,14 @@ describe("conditions evaluator — trigger filter", () => {
     ).toBe(true);
   });
 
+  it("reads the two built-in names of a stage as the same name", () => {
+    expect(matchesTriggerFilter({ toStageName: "Interview" }, { toStageName: "Entrevista" })).toBe(true);
+    expect(matchesTriggerFilter({ toStageName: ["Proposta", "Hired"] }, { toStageName: "Offer" })).toBe(true);
+    expect(matchesTriggerFilter({ toStageName: "Interview" }, { toStageName: "Triagem" })).toBe(false);
+    // Only stage names: any other value keeps its own text.
+    expect(matchesTriggerFilter({ jobTitle: "Interview" }, { jobTitle: "Entrevista" })).toBe(false);
+  });
+
   it("ignores empty filter values", () => {
     expect(matchesTriggerFilter({ jobId: "", toStageId: "stage-b" }, { toStageId: "stage-b" })).toBe(true);
   });

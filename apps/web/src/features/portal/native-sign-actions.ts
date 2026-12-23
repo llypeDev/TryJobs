@@ -150,7 +150,7 @@ export async function signOfferNatively(input: unknown): Promise<PortalNativeSig
     .where(and(eq(candidates.id, session.candidateId), eq(candidates.workspaceId, session.workspaceId), isNull(candidates.deletedAt)))
     .limit(1);
   if (!candidate) return { ok: false, error: t("candidateNotFound") };
-  const signerName = [candidate.firstName, candidate.lastName].filter(Boolean).join(" ") || candidate.email || "Candidate";
+  const signerName = [candidate.firstName, candidate.lastName].filter(Boolean).join(" ") || candidate.email;
 
   // What the signature evidence records about who signed and from where, the
   // same as the emailed signing link does.

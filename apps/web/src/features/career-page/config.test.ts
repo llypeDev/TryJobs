@@ -68,7 +68,7 @@ describe("career page config: additive Showcase fields", () => {
     const config = normalizeCareerPageConfig(legacy);
     expect(config.hero.eyebrow).toBe("");
     expect(config.cta.url).toBe("");
-    expect(config.process).toEqual({ enabled: false, title: "How we hire", steps: [] });
+    expect(config.process).toEqual({ enabled: false, title: "", steps: [] });
     expect(careerPageConfigSchema.safeParse(config).success).toBe(true);
   });
 

@@ -12,8 +12,8 @@ import {
   type BoardApplyPrivacy,
 } from "./questions";
 
-const notice: BoardApplyPrivacy = { consentRequired: false, text: "By applying you agree.", agreeLabel: "I agree" };
-const consent: BoardApplyPrivacy = { consentRequired: true, text: "I agree to the privacy policy.", agreeLabel: "I agree" };
+const notice: BoardApplyPrivacy = { consentRequired: false, text: "By applying you agree.", agreeLabel: "I agree", disagreeLabel: "I do not agree" };
+const consent: BoardApplyPrivacy = { consentRequired: true, text: "I agree to the privacy policy.", agreeLabel: "I agree", disagreeLabel: "I do not agree" };
 
 function config(overrides: Partial<JobApplicationConfig> = {}): JobApplicationConfig {
   return { ...defaultJobApplicationConfig, ...overrides };

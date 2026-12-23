@@ -46,6 +46,7 @@ export function serializeBrief(
   options: { link: (path: string) => string; surface: "api" | "mcp" },
 ): SerializedBrief {
   const t = translatorFor("en", "features.briefs");
+  const tStages = translatorFor("en", "labels.pipeline.stages");
   return {
     enabled: true,
     day: input.brief.dayKey,
@@ -65,8 +66,8 @@ export function serializeBrief(
         return {
           key: entry.key,
           kind: entry.kind,
-          text: briefItemText(t, entry),
-          context: briefItemContext(t, entry) || null,
+          text: briefItemText(t, tStages, entry),
+          context: briefItemContext(t, tStages, entry) || null,
           values,
           url: options.link(entry.href),
           suggestion: !suggestion

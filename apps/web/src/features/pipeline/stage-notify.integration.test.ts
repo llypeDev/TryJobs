@@ -80,7 +80,7 @@ describe.skipIf(!runPipelineIntegration)("emailing a quiet move afterwards (data
     expect(mail.sendPipelineEmails).toHaveBeenCalledTimes(1);
     const emails = mail.sendPipelineEmails.mock.calls[0]![1] as Array<Record<string, unknown>>;
     expect(emails).toEqual([
-      expect.objectContaining({ type: "stage", applicationId, stageId: fx.stages.interview!.id, stageName: "Interview" }),
+      expect.objectContaining({ type: "stage", applicationId, stageId: fx.stages.interview!.id, stageName: "Entrevista" }),
     ]);
     expect(typeof emails[0]!.eventId).toBe("string");
   });

@@ -81,6 +81,7 @@ import type {
   PipelineStage,
 } from "@/features/pipeline/data";
 import { StageColumn } from "@/features/pipeline/StageColumn";
+import { StageDot } from "@/components/ui/stage-dot";
 import { stageLabel as localizeStageName } from "@/features/pipeline/stage-label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -463,7 +464,7 @@ export function PipelineBoard({
 
     if (!event.over) return;
 
-    const operation = planDropOperation({
+    const planned = planDropOperation({
       id: newOperationId(),
       columns,
       stages,
@@ -473,7 +474,8 @@ export function PipelineBoard({
       keyboard: event.activatorEvent instanceof KeyboardEvent,
     });
 
-    if (!operation) return;
+    if (!planned) return;
+    const operation = { ...planned, toStageName: stageLabel(planned.toStageId) };
 
     // A drop on a hired, rejected or withdrawn column is a decision, not a
     // move: rejecting asks for a reason and an email choice, the others ask
@@ -620,7 +622,7 @@ export function PipelineBoard({
       issuedAt: new Date().toISOString(),
       applicationIds,
       toStageId,
-      toStageName: toStage.name,
+      toStageName: stageLabel(toStageId),
       outcome: outcomeForStage(toStage),
       notifyCandidate,
     });
@@ -700,7 +702,7 @@ export function PipelineBoard({
           setSelectedIds(new Set());
         }}
       >
-        <SelectTrigger className="h-9 w-full rounded-full border-transparent bg-soft-kraft shadow-none hover:bg-row-wash sm:w-36" aria-label={t("filterByStatus")}>
+        <SelectTrigger className="h-9 w-full rounded-full border-transparent bg-soft-kraft shadow-none hover:bg-row-wash sm:w-44" aria-label={t("filterByStatus")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -754,6 +756,7 @@ export function PipelineBoard({
                 key={stage.id}
                 onSelect={() => handleBulkMove(stage.id)}
               >
+                <StageDot color={stage.color} />
                 {localizeStageName(stage.name, stageNames)}
               </DropdownMenuItem>
             ))}
@@ -862,10 +865,7 @@ export function PipelineBoard({
             {stages.map((stage) => (
               <SelectItem key={stage.id} value={stage.id}>
                 <span className="flex items-center gap-2">
-                  <span
-                    className="size-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: stage.color ?? "var(--quiet-mist)" }}
-                  />
+                  <StageDot color={stage.color} />
                   {localizeStageName(stage.name, stageNames)}
                   <span className="text-muted-foreground">
                     ({filteredColumns.get(stage.id)?.length ?? 0})
@@ -915,7 +915,7 @@ export function PipelineBoard({
           {/* 17rem, not 15: a name plus the fit note plus the stage age has to
               fit on one line, or every card truncates its own meta. */}
           <div className="group/board grid grid-flow-col auto-cols-[minmax(17rem,1fr)] gap-3 overflow-x-auto overscroll-x-contain">
-            {visibleStages.map((stage, index) => {
+            {visibleStages.map((stage) => {
               const stageApplications = filteredColumns.get(stage.id) ?? [];
               const limit = limits[stage.id] ?? CARD_PAGE_SIZE;
               return (
@@ -928,8 +928,6 @@ export function PipelineBoard({
                   revealCount={nextPageSize(stageApplications.length, limit)}
                   selectedIds={selectedIds}
                   pendingIds={pendingIds}
-                  index={index}
-                  total={visibleStages.length}
                   onSelect={handleSelect}
                   onSelectColumn={handleSelectColumn}
                   cardOrigin={cardOrigin}

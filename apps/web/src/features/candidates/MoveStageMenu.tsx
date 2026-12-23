@@ -67,7 +67,7 @@ export function MoveStageMenu({
         variant={outcome === "rejected" ? "destructive" : "default"}
         onSelect={() => onSelect(stage)}
       >
-        <span className="min-w-0 flex-1 truncate">{stageLabel(stage.name)}</span>
+        <span className="min-w-0 flex-1 break-words">{stageLabel(stage.name)}</span>
         {isCurrent ? (
           <>
             <Check className="size-4" aria-hidden />

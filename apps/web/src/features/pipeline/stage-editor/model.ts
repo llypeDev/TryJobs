@@ -2,8 +2,10 @@ import type { useTranslations } from "next-intl";
 
 import {
   STAGE_KINDS,
+  builtInStageKind,
   isTerminalStageKind,
   normalizeStageName,
+  stageNameKey,
   validatePipelineShape,
   type StageKind,
   type TerminalStageKind,
@@ -22,7 +24,10 @@ export type EditorTranslator = ReturnType<typeof useTranslations>;
 /** A stage as the editor sees it: the server summary, with a real `kind`. */
 export type EditorStage = {
   id: string;
+  /** What the reader sees: a built-in name in their language, any other name as typed. */
   name: string;
+  /** The name in the database, which is what the pipeline rules compare. */
+  storedName: string;
   /** What candidates see instead of `name`; null shows `name`. */
   publicName: string | null;
   /** Days before an active application counts as over SLA; null uses the default. */
@@ -53,28 +58,27 @@ export function normalizeEmailConfig(value: unknown): { candidateUpdatesEnabled:
   return { candidateUpdatesEnabled: true };
 }
 
-/** Converts a server stage summary (its email config is loosely typed) into the editor shape. */
-export function toEditorStage(stage: Omit<EditorStage, "emailConfig"> & { emailConfig: unknown }): EditorStage {
-  return { ...stage, emailConfig: normalizeEmailConfig(stage.emailConfig) };
+/**
+ * Converts a server stage summary (its email config is loosely typed) into the
+ * editor shape. `labelOf` is `stageLabel` in the reader's language, so nobody
+ * edits an English name they never chose.
+ */
+export function toEditorStage(
+  stage: Omit<EditorStage, "emailConfig" | "storedName"> & { emailConfig: unknown },
+  labelOf: (name: string) => string,
+): EditorStage {
+  return {
+    ...stage,
+    name: labelOf(stage.name),
+    storedName: stage.name,
+    emailConfig: normalizeEmailConfig(stage.emailConfig),
+  };
 }
 
-/**
- * Colours the recruiter can pick. The first six are the defaults new jobs start with.
- * `id` names the colour in `labels.pipeline.stageEditor.swatches`.
- */
-export const STAGE_SWATCHES: ReadonlyArray<{
-  value: string;
-  id: "sky" | "lavender" | "amber" | "mint" | "teal" | "rose" | "pink" | "stone";
-}> = [
-  { value: "#E0F2FE", id: "sky" },
-  { value: "#F5F3FF", id: "lavender" },
-  { value: "#FEF3C7", id: "amber" },
-  { value: "#DCFCE7", id: "mint" },
-  { value: "#CCFBF1", id: "teal" },
-  { value: "#FEE2E2", id: "rose" },
-  { value: "#FCE7F3", id: "pink" },
-  { value: "#E4E4E7", id: "stone" },
-];
+/** The pipeline rules, applied to stored names as the server does. */
+function pipelineIssue(stages: readonly EditorStage[]) {
+  return validatePipelineShape(stages.map((stage) => ({ ...stage, name: stage.storedName })))[0];
+}
 
 /** Kind ids in picker order. Labels are resolved at render from `labels.pipeline.stageEditor.kinds`. */
 export const KIND_OPTIONS: readonly StageKind[] = STAGE_KINDS;
@@ -126,8 +130,9 @@ export type NameCheck = { ok: true; name: string } | NameFailure;
 
 /**
  * Name rules the server also enforces: non-empty, at most 120 characters, and
- * unique among active stages ignoring case. `exceptStageId` is the stage being
- * renamed, so it does not clash with its own current name.
+ * unique among active stages ignoring case. A name clashes with what another
+ * stage is called on screen and with what it is stored as. `exceptStageId` is
+ * the stage being renamed, so it does not clash with its own current name.
  */
 export function checkStageName(
   input: string,
@@ -137,15 +142,26 @@ export function checkStageName(
   const name = normalizeStageName(input);
   if (!name) return { ok: false, code: "empty" };
   if (name.length > STAGE_NAME_MAX_LENGTH) return { ok: false, code: "tooLong" };
-  const key = name.toLowerCase();
+  const key = stageNameKey(name);
   const clash = activeList.find(
     (stage) =>
       !stage.archivedAt &&
       stage.id !== exceptStageId &&
-      normalizeStageName(stage.name).toLowerCase() === key,
+      (stageNameKey(stage.name) === key || stageNameKey(stage.storedName) === key),
   );
   if (clash) return { ok: false, code: "duplicate", existingName: clash.name };
   return { ok: true, name };
+}
+
+/**
+ * Whether saving `name` would change nothing: it is the name already shown, or
+ * another built-in name of the same kind ("Interview" for a stage stored as
+ * "Entrevista"), which every reader sees in their own language.
+ */
+export function keepsStageName(stage: EditorStage, name: string): boolean {
+  if (name === stage.name) return true;
+  const kind = builtInStageKind(name);
+  return kind !== null && kind === builtInStageKind(stage.storedName);
 }
 
 /** The sentence for a failed name check. */
@@ -196,7 +212,7 @@ export function decideKindChange(
     ...activeStagesOf(stages).filter((candidate) => candidate.id !== stage.id),
     { ...stage, kind: nextKind },
   ];
-  const [issue] = validatePipelineShape(next);
+  const issue = pipelineIssue(next);
   if (issue) return { allowed: false, reason: describeShapeIssue(issue, t) };
   return { allowed: true };
 }
@@ -261,7 +277,7 @@ export function planArchive(
   }
 
   const remaining = activeStagesOf(stages).filter((candidate) => candidate.id !== stage.id);
-  const [issue] = validatePipelineShape(remaining);
+  const issue = pipelineIssue(remaining);
   if (issue) return { mode: "blocked", reason: describeShapeIssue(issue, t) };
   return { mode: "confirm" };
 }
@@ -390,7 +406,7 @@ export function sameStageState(a: readonly EditorStage[], b: readonly EditorStag
     const other = byId.get(stage.id);
     return (
       other !== undefined &&
-      other.name === stage.name &&
+      other.storedName === stage.storedName &&
       other.publicName === stage.publicName &&
       other.slaDays === stage.slaDays &&
       other.color === stage.color &&

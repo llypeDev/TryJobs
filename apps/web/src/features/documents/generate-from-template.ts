@@ -26,6 +26,8 @@ import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { getWorkspaceTimeZone } from "@/features/offers/core";
 import { actorHoldsPermission, resolveActorAccess } from "@/features/workspaces/actor-access";
 import { formatOfferComp } from "@/features/offers/shared";
+import { stageLabel } from "@/features/pipeline/stage-label";
+import { translatorFor } from "@/i18n/translator";
 
 function escapeHtml(value: string) {
   return value
@@ -88,7 +90,9 @@ async function loadApplicationValues(input: {
       candidate_last_name: row.lastName,
       candidate_full_name: `${row.firstName} ${row.lastName}`.trim(),
       job_title: row.jobTitle,
-      stage_name: row.stageName ?? "",
+      stage_name: row.stageName
+        ? stageLabel(row.stageName, translatorFor(input.locale, "labels.pipeline.stages"))
+        : "",
       company_name: workspace?.name ?? "TryJobs",
       sender_name: actor?.name ?? "",
       portal_link: `${origin}/portal/applications/${input.applicationId}`,

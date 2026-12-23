@@ -41,6 +41,7 @@ import type {
 import {
   autoMapColumns,
   IMPORT_FIELDS,
+  TEMPLATE_FIELDS,
   type ImportFieldKey,
   type ImportMapping,
 } from "@/features/candidates/import/mapping";
@@ -64,6 +65,7 @@ import {
   pandapeRowValues,
   type PandapeExportColumns,
 } from "@/features/pandape/export";
+import { toCsv } from "@/lib/csv";
 import { isXlsxFile, readXlsxFirstSheet } from "@/lib/xlsx";
 import type { CustomFieldDefinitionView } from "@/features/custom-fields/shared";
 import {
@@ -558,14 +560,27 @@ export function ImportCandidatesDrawer({
   }
 
   function downloadTemplate() {
-    const csv =
-      "First name,Last name,Email,Phone,Location,LinkedIn URL,GitHub URL,Website URL,Headline\r\nAda,Lovelace,ada@example.com,+56 9 1234 5678,Santiago,https://linkedin.com/in/ada,,,Mathematician";
+    const example: Record<(typeof TEMPLATE_FIELDS)[number], string> = {
+      firstName: "Ada",
+      lastName: "Lovelace",
+      email: "ada@example.com",
+      phone: t("template.phone"),
+      location: t("template.location"),
+      linkedinUrl: "https://linkedin.com/in/ada",
+      githubUrl: "",
+      websiteUrl: "",
+      headline: t("template.headline"),
+    };
+    const csv = toCsv([
+      TEMPLATE_FIELDS.map((key) => tField(key)),
+      TEMPLATE_FIELDS.map((key) => example[key]),
+    ]);
     const url = URL.createObjectURL(
       new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }),
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "tryjobs-candidate-import-template.csv";
+    link.download = `${t("template.fileName")}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

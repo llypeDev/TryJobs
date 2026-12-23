@@ -25,6 +25,7 @@ import { useStickyBar } from "@/components/dashboard/StickyBarContext";
 import { UserMenu } from "@/components/dashboard/UserMenu";
 import { WorkspaceSwitcher } from "@/components/dashboard/WorkspaceSwitcher";
 import { headerRoundButton } from "@/components/dashboard/header-styles";
+import { useCommandChord } from "@/lib/platform";
 import {
   hasNavPermission,
   isNavActive,
@@ -89,7 +90,7 @@ function formatRole(role: string) {
  * The Deel-style header (DESIGN.md , Layout language): a lime-washed band with
  * the workspace switcher on the left, pill tabs in the middle and round icon
  * buttons on the right, with the active group's sub-nav underneath. It replaces
- * the icon rail + top bar. Sticky; gains a blur and hairline once scrolled, and
+ * the icon rail + top bar. Sticky; turns solid with a hairline once scrolled, and
  * collapses away while a page's own sticky bar (candidate header) is pinned.
  */
 export function AppHeader({
@@ -158,9 +159,11 @@ export function AppHeader({
       <div
         data-scrolled={scrolled || undefined}
         className={cn(
-          "min-h-0 overflow-hidden border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-[var(--motion-base)] ease-out",
+          "min-h-0 overflow-hidden border-b border-transparent transition-[background-color,border-color] duration-[var(--motion-base)] ease-out",
           "bg-transparent",
-          "data-[scrolled]:border-hairline data-[scrolled]:bg-warm-paper/85 data-[scrolled]:bg-none data-[scrolled]:backdrop-blur-md",
+          // Solid, not frosted: a page title passing under a translucent bar
+          // showed through as a smudge behind the tabs.
+          "data-[scrolled]:border-hairline data-[scrolled]:bg-warm-paper",
           stickyBarVisible && "pointer-events-none",
         )}
       >
@@ -445,9 +448,10 @@ function MorePill({
   );
 }
 
-/** Round search button; from `xl` it widens to show the ⌘K hint pill. */
+/** Round search button; from `xl` it widens to show the shortcut hint pill. */
 function SearchButton({ onClick }: { onClick: () => void }) {
   const t = useTranslations("shell.nav");
+  const chord = useCommandChord("K");
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -463,14 +467,14 @@ function SearchButton({ onClick }: { onClick: () => void }) {
           )}
         >
           <Search className="size-[18px]" strokeWidth={1.8} />
-          <kbd className="font-chrome hidden rounded-full bg-near-ink/[0.07] px-2 py-0.5 text-[11.5px] text-soft-ink xl:inline-block">
-            ⌘K
+          <kbd className="font-chrome hidden whitespace-nowrap rounded-full bg-near-ink/[0.07] px-2 py-0.5 text-[11.5px] text-soft-ink xl:inline-block">
+            {chord}
           </kbd>
         </button>
       </TooltipTrigger>
       <TooltipContent className="flex items-center gap-2 xl:hidden">
         {t("search")}
-        <kbd className="font-chrome text-[11px] text-quiet-mist">⌘K</kbd>
+        <kbd className="font-chrome text-[11px] text-quiet-mist">{chord}</kbd>
         <kbd className="font-chrome text-[11px] text-quiet-mist">/</kbd>
       </TooltipContent>
     </Tooltip>

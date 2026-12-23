@@ -93,7 +93,7 @@ export function JobComplianceFields({
   ) {
     return (
       <Select value={value} onValueChange={(next) => onChange(next as Choice)}>
-        <SelectTrigger id={id} className="h-9 w-full sm:w-64">
+        <SelectTrigger id={id} className="h-9 w-full @lg:w-72 @lg:shrink-0">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -137,9 +137,11 @@ export function JobComplianceFields({
   return (
     <div className="space-y-3">
       <input type="hidden" name="applicationComplianceJson" value={json} />
-      <div className="divide-y divide-hairline rounded-lg border border-input bg-card">
+      {/* The form column is narrow next to the live preview, so the choice sits
+          beside its label only when the column itself has room for both. */}
+      <div className="@container divide-y divide-hairline rounded-lg border border-input bg-card">
         {rows.map((row) => (
-          <div key={row.id} className="flex flex-col gap-2 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div key={row.id} className="flex flex-col gap-2 px-3.5 py-3 @lg:flex-row @lg:items-center @lg:justify-between @lg:gap-4">
             <div className="min-w-0">
               <Label htmlFor={row.id} className="text-sm font-medium">
                 {row.label}

@@ -223,7 +223,7 @@ const candidatesSearch = defineMcpTool({
     query: z.string().trim().max(100).optional().describe("Free text: name, email, phone, headline, location, job title or department."),
     department: z.string().trim().max(120).optional().describe("Exact department of the latest application's job."),
     jobTitle: z.string().trim().max(200).optional().describe("Exact title of the latest application's job."),
-    stage: z.string().trim().max(120).optional().describe("Exact stage name of the latest application, e.g. 'Interview'."),
+    stage: z.string().trim().max(120).optional().describe("Stage name of the latest application, e.g. 'Entrevista'. Built-in stages also answer to their English name."),
     status: z.enum(STATUS_VALUES).optional().describe("Status of the latest application."),
     source: z.string().trim().max(120).optional().describe("Exact application source, e.g. 'career_page', 'referral', 'sourced'."),
     tag: z.string().trim().max(120).optional().describe("Exact tag label."),
@@ -1512,7 +1512,7 @@ const applicationsMoveStage = defineMcpTool({
   input: z.object({
     applicationId: applicationIdField,
     stageId: z.uuid().optional().describe("Target stage id. Provide stageId or stageName."),
-    stageName: z.string().trim().min(1).max(120).optional().describe("Exact target stage name (case-insensitive), e.g. 'Interview'."),
+    stageName: z.string().trim().min(1).max(120).optional().describe("Target stage name (case-insensitive), e.g. 'Entrevista'. Built-in stages also answer to their English name."),
   }),
   async run(input, ctx) {
     await guard(() => requireApplicationPermission("candidates:move", input.applicationId));

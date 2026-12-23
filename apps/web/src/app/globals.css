@@ -63,6 +63,23 @@
   --status-quiet-ink: #5b6b76;  /* text inside quiet status pills */
   --tag-solid: #171717;         /* high-weight category tag (Product) */
 
+  /* ── Pipeline stage colours ── what a recruiter picks in the stage editor.
+     Jobs store the pastel hex of the swatch; these are the tones that are
+     drawn, dark enough to tell apart on white (see lib/stage-colors.ts). */
+  --stage-sky: #0284c7;
+  --stage-lavender: #7c3aed;
+  --stage-amber: #d97706;
+  --stage-mint: #16a34a;
+  --stage-teal: #0d9488;
+  --stage-rose: #dc2626;
+  --stage-pink: #db2777;
+  --stage-stone: #78716c;
+
+  /* ── Behind dialogs and drawers, and the scrollbar thumb ── */
+  --scrim: #1717174c;
+  --scroll-thumb: #17171738;
+  --scroll-thumb-hover: #17171766;
+
   /* ── Semantic ── */
   --warning-clay: #b45309;
   --danger-rust: #d6453a;
@@ -262,6 +279,7 @@
   --color-status-quiet: var(--status-quiet);
   --color-status-quiet-ink: var(--status-quiet-ink);
   --color-tag-solid: var(--tag-solid);
+  --color-scrim: var(--scrim);
   --color-warning-clay: var(--warning-clay);
   --color-danger-rust: var(--danger-rust);
   --color-success-olive: var(--success-olive);
@@ -447,6 +465,38 @@
   th,
   td {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Scrollbars: a thin rounded thumb over whatever is behind it. The classic
+   Windows bar (15px, arrow buttons, its own grey track) cut a stripe through
+   every card, menu and drawer that scrolls. Touch screens keep their own
+   overlay bars. Firefox has no pseudo-element for this and takes the standard
+   properties; they stay out of the first rule because Chromium drops the
+   pseudo-elements as soon as either property is set. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: var(--scroll-thumb);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scroll-thumb-hover);
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
   }
 }
 
@@ -859,6 +909,21 @@
   --status-quiet-ink: #a9bcc9;
   --tag-solid: #f2f2f0;
 
+  --stage-sky: #38bdf8;
+  --stage-lavender: #a78bfa;
+  --stage-amber: #fbbf24;
+  --stage-mint: #4ade80;
+  --stage-teal: #2dd4bf;
+  --stage-rose: #f87171;
+  --stage-pink: #f472b6;
+  --stage-stone: #a8a29e;
+
+  /* Ink is near white here, so a scrim made of it would light the page up
+     behind a dialog instead of dimming it. */
+  --scrim: #00000099;
+  --scroll-thumb: #f2f2f02e;
+  --scroll-thumb-hover: #f2f2f057;
+
   --warning-clay: #e8964b;
   --danger-rust: #e0715a;
   --success-olive: #84cc16;
@@ -1157,11 +1222,37 @@ html[data-tab-switch="true"] .animate-in {
   }
 }
 
-/* App canvas with a soft lime wash behind the header (Deel's tinted band). */
-.shell-glow {
+/* App canvas with a soft lime wash behind the header (Deel's tinted band). It
+   is painted on <html>, not on the shell: the lane reserved for the scrollbar
+   belongs to the canvas and showed as a darker strip beside the wash. */
+html:has(.shell-glow) {
   background-color: var(--warm-paper);
   background-image: linear-gradient(to bottom, var(--lime-glow) 0px, var(--warm-paper) 300px);
-  background-repeat: no-repeat;
+  background-repeat: repeat-x;
+}
+html:has(.shell-glow) body {
+  background: transparent;
+}
+
+/* Full-screen editors scroll inside their own columns, never the page, so the
+   reserved lane would only be a strip of canvas along the right edge. */
+html:has(.fullscreen-shell) {
+  scrollbar-gutter: auto;
+}
+
+/* A career site paints its own canvas, light or dark, whatever theme the
+   visitor's device asks for. The scrollbar lane follows the site. ThemeWrapper
+   publishes the mode and the colour on <html>. */
+html[data-career-theme] {
+  background: var(--career-page-canvas, var(--background));
+}
+html[data-career-theme="light"] {
+  --scroll-thumb: #17171738;
+  --scroll-thumb-hover: #17171766;
+}
+html[data-career-theme="dark"] {
+  --scroll-thumb: #f2f2f02e;
+  --scroll-thumb-hover: #f2f2f057;
 }
 
 /* Radix scroll-lock pads <body> by the scrollbar width when a menu or dialog

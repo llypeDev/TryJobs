@@ -127,7 +127,7 @@ export function Td({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <td className={cn("px-4", className)}>{children}</td>;
+  return <td className={cn("px-4 py-2", className)}>{children}</td>;
 }
 
 /* ── Person cell ─────────────────────────────────────────────────────────── */

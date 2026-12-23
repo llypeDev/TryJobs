@@ -1,3 +1,5 @@
+import { stageNameKey } from "@tryjobs/db/stage-kind";
+
 import { McpToolError } from "../../types";
 
 // Pure helpers for the candidates and pipeline MCP tools: error mapping, text
@@ -303,7 +305,8 @@ export function summarizeConsent(rows: readonly ConsentRow[]) {
 type StageRef = { id: string; name: string };
 
 /**
- * Pick a stage of the application's job by id or (case-insensitive) name.
+ * Pick a stage of the application's job by id or by name. Case does not count,
+ * and a built-in stage answers to its Portuguese and to its English name.
  * Names must match exactly one active stage; ambiguity is an error.
  */
 export function resolveStageRef<T extends StageRef>(
@@ -320,9 +323,9 @@ export function resolveStageRef<T extends StageRef>(
     }
     return found;
   }
-  const wanted = ref.stageName?.trim().toLocaleLowerCase();
-  if (!wanted) throw new McpToolError("Provide stageId or stageName.", "invalid_input");
-  const matches = stages.filter((stage) => stage.name.trim().toLocaleLowerCase() === wanted);
+  if (!ref.stageName?.trim()) throw new McpToolError("Provide stageId or stageName.", "invalid_input");
+  const wanted = stageNameKey(ref.stageName);
+  const matches = stages.filter((stage) => stageNameKey(stage.name) === wanted);
   if (matches.length === 1) return matches[0]!;
   if (matches.length > 1) {
     throw new McpToolError(`More than one stage is named "${ref.stageName}". Use stageId.`, "conflict");

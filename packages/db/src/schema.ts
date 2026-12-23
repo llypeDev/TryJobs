@@ -979,6 +979,9 @@ export const workspaceSettings = pgTable("workspace_settings", {
   // upright, so the wide career banner (heroImageUrl) crops badly there; it is
   // still the fallback when this is unset.
   portalHeroImageUrl: text("portal_hero_image_url"),
+  // Levels of the org chart, top first, each with the job titles it gathers.
+  // NULL means never configured: the chart shows the suggested levels.
+  orgChartLevels: jsonb("org_chart_levels").$type<OrgChartLevel[]>(),
   // Keep the hiring team private unless a workspace explicitly opts in.
   portalShowHiringTeam: boolean("portal_show_hiring_team")
     .default(false)
@@ -4941,6 +4944,13 @@ export type OrgImportSummary = {
 };
 
 export type OrgImport = typeof orgImports.$inferSelect;
+
+/**
+ * One level of the org chart, kept in `workspace_settings.org_chart_levels`. A
+ * job title belongs here when it matches one of `titles`, where `*` stands for
+ * anything.
+ */
+export type OrgChartLevel = { id: string; name: string; titles: string[] };
 
 /**
  * People tags. The workspace's own catalog of marks a person on the org chart

@@ -93,8 +93,9 @@ export function PageHeader({
                 <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-small text-soft-ink">
                   {metaItems.map((item, index) => (
                     <span key={index} className="inline-flex items-center gap-x-1.5">
-                      {index > 0 ? <span aria-hidden className="text-faint-ink">·</span> : null}
                       {item}
+                      {/* After the item, so a wrapped line never starts with a dot. */}
+                      {index < metaItems.length - 1 ? <span aria-hidden className="text-faint-ink">·</span> : null}
                     </span>
                   ))}
                 </p>

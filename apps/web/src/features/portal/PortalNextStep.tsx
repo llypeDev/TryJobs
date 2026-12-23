@@ -24,12 +24,12 @@ export function PortalNextStep({ step, orgName }: { step: PortalNextStepData; or
     return (
       <section aria-labelledby="next-step-title" className="space-y-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="next-step-title" className="text-[13px] font-semibold uppercase tracking-wider text-soft-ink">
+          <h2 id="next-step-title" className="shrink-0 text-[13px] font-semibold uppercase tracking-wider text-soft-ink">
             {t("upNext")}
           </h2>
           <Link
             href={`/portal/applications/${step.applicationId}` as Route}
-            className="truncate text-[13px] text-soft-ink underline-offset-2 hover:text-near-ink hover:underline"
+            className="min-w-0 text-right text-[13px] break-words text-soft-ink underline-offset-2 hover:text-near-ink hover:underline"
           >
             {step.jobTitle}
           </Link>

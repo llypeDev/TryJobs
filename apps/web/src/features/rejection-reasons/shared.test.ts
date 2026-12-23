@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeT } from "@/test-support/translator";
 import {
   DEFAULT_REJECTION_REASONS,
+  isUnrenamedDefaultReason,
   LEGACY_REJECTION_REASON_CODE,
   rejectApplicationsSchema,
   rejectDialogCopy as rejectDialogCopyWith,
@@ -23,17 +24,24 @@ const TEMPLATE_ID = "6f1c2b8e-4a5d-4c3b-9e2f-1a2b3c4d5e6f";
 describe("default catalog", () => {
   it("ships the expected reasons with unique codes, including the legacy default", () => {
     expect(DEFAULT_REJECTION_REASONS.map((reason) => reason.label)).toEqual([
-      "Not enough experience",
-      "Skills mismatch",
-      "Salary expectations",
-      "Location/visa",
-      "Position filled",
-      "Withdrew interest",
-      "Other",
+      "Experiência insuficiente",
+      "Habilidades não compatíveis",
+      "Pretensão salarial",
+      "Localização/visto",
+      "Vaga preenchida",
+      "Perdeu o interesse",
+      "Outro",
     ]);
     const codes = DEFAULT_REJECTION_REASONS.map((reason) => reason.code);
     expect(new Set(codes).size).toBe(codes.length);
     expect(codes).toContain(LEGACY_REJECTION_REASON_CODE);
+  });
+
+  it("recognises a default reason stored in Portuguese or, by older versions, in English", () => {
+    expect(isUnrenamedDefaultReason({ code: "other", label: "Outro" })).toBe(true);
+    expect(isUnrenamedDefaultReason({ code: "other", label: "Other" })).toBe(true);
+    expect(isUnrenamedDefaultReason({ code: "other", label: "Outro motivo" })).toBe(false);
+    expect(isUnrenamedDefaultReason({ code: "outro_2", label: "Outro" })).toBe(false);
   });
 });
 
@@ -116,7 +124,7 @@ describe("labels and codes", () => {
   it("prefers the workspace label, then the default, then the raw code", () => {
     const catalog = new Map([["skills_mismatch", "Skills gap"]]);
     expect(rejectionReasonLabel("skills_mismatch", catalog)).toBe("Skills gap");
-    expect(rejectionReasonLabel("position_filled", catalog)).toBe("Position filled");
+    expect(rejectionReasonLabel("position_filled", catalog)).toBe("Vaga preenchida");
     expect(rejectionReasonLabel("custom_code", catalog)).toBe("custom_code");
     expect(rejectionReasonLabel(null)).toBeNull();
   });

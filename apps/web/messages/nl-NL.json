@@ -48,7 +48,8 @@
         "coordinator": "Coördinator",
         "sourcer": "Sourcer",
         "interviewer": "Interviewer",
-        "viewer": "Lezer"
+        "viewer": "Lezer",
+        "member": "Lid"
       }
     },
     "quickCreate": {
@@ -212,7 +213,8 @@
       "accountSettings": "Accountinstellingen",
       "navigateAction": "navigeren",
       "select": "selecteren",
-      "close": "sluiten"
+      "close": "sluiten",
+      "aiBadge": "AI"
     },
     "shortcuts": {
       "title": "Sneltoetsen",
@@ -632,7 +634,12 @@
         "createScorecard": "Beoordelingsformulier aanmaken",
         "sendCandidateEmail": "E-mail aan kandidaat versturen",
         "generateCandidateScore": "Kandidaatbeoordeling maken",
-        "bulkScoreJob": "Sollicitanten beoordelen"
+        "bulkScoreJob": "Sollicitanten beoordelen",
+        "applyAutomationProposal": "Automatiseringsvoorstel toepassen",
+        "assignOwner": "Verantwoordelijke toewijzen",
+        "removeOwner": "Verantwoordelijke verwijderen",
+        "remindFeedback": "Herinneren aan feedback",
+        "extendOfferDeadline": "Deadline van aanbod verlengen"
       },
       "detailCandidate": "Kandidaat",
       "detailFrom": "Van",
@@ -786,7 +793,28 @@
       },
       "detailCandidateEmail": "E-mailadres van kandidaat",
       "rejectionEmailSent": "De afwijzingsmail wordt verstuurd",
-      "rejectionEmailNotSent": "Er wordt geen e-mail verstuurd"
+      "rejectionEmailNotSent": "Er wordt geen e-mail verstuurd",
+      "actionUnavailable": "Actie niet beschikbaar",
+      "detailAutomation": "Automatisering",
+      "detailSteps": "Stappen",
+      "stepsAddedCount": "{count, plural, one {# toegevoegd} other {# toegevoegd}}",
+      "stepsChangedCount": "{count, plural, one {# gewijzigd} other {# gewijzigd}}",
+      "stepsRemovedCount": "{count, plural, one {# verwijderd} other {# verwijderd}}",
+      "detailOfferTitle": "Titel van aanbod",
+      "detailCurrentStage": "Huidige fase",
+      "detailCurrentStatus": "Huidige status",
+      "detailCurrentOwner": "Huidige verantwoordelijke",
+      "detailNewOwner": "Nieuwe verantwoordelijke",
+      "nobody": "Niemand",
+      "detailTeammate": "Collega",
+      "detailWasDue": "Deadline was",
+      "detailReminder": "Herinnering",
+      "reminderChannels": "In de app en per e-mail ({number} van {limit})",
+      "reminderNewDeadline": "Vraagt opnieuw met een nieuwe deadline",
+      "detailCurrentDeadline": "Huidige deadline",
+      "detailNewDeadline": "Nieuwe deadline",
+      "noDeadline": "Geen deadline",
+      "deadlineEmailSent": "De kandidaat krijgt bericht over de nieuwe datum"
     },
     "uiBlocks": {
       "today": "vandaag",
@@ -1690,7 +1718,10 @@
       "officePhotoAlt": "Kantoor",
       "removePhoto": "Foto verwijderen",
       "includeInJobFeeds": "Opnemen in vacaturefeeds",
-      "includeInJobFeedsHint": "Deze vacature opnemen in de feeds van de vacaturesites die aanstaan in Instellingen → Integraties."
+      "includeInJobFeedsHint": "Deze vacature opnemen in de feeds van de vacaturesites die aanstaan in Instellingen → Integraties.",
+      "slugPlaceholder": "senior-full-stack-engineer",
+      "officeAddressPlaceholder": "Damrak 70, Amsterdam",
+      "photoUrlPlaceholder": "https://voorbeeld.nl/kantoor.jpg"
     },
     "published": {
       "publishedTitle": "Vacature gepubliceerd",
@@ -3285,7 +3316,7 @@
         "noReports": "No one reports to {name}.",
         "listCapped": "Showing {shown} of {total}.",
         "reports": "{count, plural, one {# direct report} other {# direct reports}}",
-        "employeeNumber": "No. {id}",
+        "employeeNumber": "No. {id}",
         "noUnit": "No unit",
         "backToTop": "Top of the chart",
         "notFoundTitle": "Person not found",
@@ -3293,7 +3324,9 @@
         "viewUnit": "Open their unit",
         "topOwn": "Your team",
         "topOwnDescription": "People who lead a team and report to no one inside the part of the chart you see.",
-        "unattachedOwnDescription": "{count, plural, one {# person has} other {# people have}} no manager in this part of the chart and no reports."
+        "unattachedOwnDescription": "{count, plural, one {# person has} other {# people have}} no manager in this part of the chart and no reports.",
+        "noManagerAbove": "Teams with no manager above",
+        "noManagerAboveDescription": "They have a team and report to no one on the chart. If their manager is missing, fix it in the HR system and import again."
       },
       "units": {
         "all": "All units",
@@ -3513,6 +3546,83 @@
           "personNotFound": "Person not found, or not someone who reports to you.",
           "createScopeRegions": "Your role is limited to some regions, so it cannot create jobs.",
           "createScopeDepartment": "Your role is limited to some departments, so it cannot open a replacement from the org chart. Create the job from the Jobs page instead."
+        }
+      },
+      "viewLevels": "Levels",
+      "levels": {
+        "ladder": "Levels of the org chart",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "seeAll": "See all {count, number}",
+        "seeAllOf": "See all {count, number} people in {name}",
+        "outside": "{count, plural, one {# other person has a job title} other {# other people have job titles}} outside these levels. Search to find someone by name, employee number or job title.",
+        "nobody": "Nobody is on this level today.",
+        "pages": "Pages",
+        "previousPage": "Previous",
+        "nextPage": "Next",
+        "pageOf": "Page {page, number} of {pages, number}",
+        "notFoundTitle": "Level not found",
+        "notFoundDescription": "It may have been removed or replaced. Go back to the top to see the current levels.",
+        "suggested": {
+          "presidency": "Presidency",
+          "board": "Directors",
+          "general-management": "General management",
+          "distribution-centers": "Distribution centers",
+          "district-management": "District management",
+          "regional-management": "Regional management",
+          "management": "Management",
+          "coordination": "Coordination",
+          "supervision": "Supervision"
+        }
+      },
+      "levelEditor": {
+        "title": "Levels of the org chart",
+        "description": "The order people are shown in at the top of the org chart. Each level gathers the job titles you choose, as the HR system has them.",
+        "new": "New level",
+        "useSuggestion": "Use the suggestion",
+        "suggestionNote": "These levels are a suggestion based on common job titles. Change what you like: once saved, they are your company’s own.",
+        "emptyTitle": "No levels",
+        "emptyDescription": "Without levels, the top of the org chart lists whoever reports to no one. Create the first level to arrange people by rank.",
+        "people": "{count, plural, =0 {Nobody} one {# person} other {# people}}",
+        "moveUp": "Move up",
+        "moveUpSr": "Move {name} up",
+        "moveDown": "Move down",
+        "moveDownSr": "Move {name} down",
+        "movedSr": "{name} is now level {position, number} of {total, number}.",
+        "edit": "Edit",
+        "editSr": "Edit {name}",
+        "remove": "Remove",
+        "removeSr": "Remove {name}",
+        "removedSr": "Level {name} removed.",
+        "unsaved": "Unsaved changes",
+        "save": "Save levels",
+        "saved": "Levels saved",
+        "outsideWithTeam": "{count, plural, one {# person with a team has a job title} other {# people with a team have job titles}} outside the levels:",
+        "titlesAndMore": "{titles} and {count, plural, one {# more job title} other {# more job titles}}",
+        "newTitle": "New level",
+        "editTitle": "Edit level",
+        "formDescription": "Name the level and say which job titles belong to it.",
+        "name": "Name",
+        "namePlaceholder": "Regional management",
+        "titles": "Job titles",
+        "titlesPlaceholder": "Type a job title",
+        "titlesHelp": "Write it as it is on the chart. Use * for the part that varies: “regional manager*” gathers everyone whose title starts that way. When a title fits two levels, the more specific rule wins.",
+        "addTitle": "Add",
+        "removeTitleSr": "Remove {title}",
+        "suggestions": "Suggested job titles",
+        "everyStart": "Everyone whose title starts with “{start}”",
+        "gathers": "{count, plural, one {# person on this level:} other {# people on this level:}}",
+        "gathersNobody": "Nobody has one of these job titles today.",
+        "gathersEmpty": "Add a job title to see who it puts on this level.",
+        "cancel": "Cancel",
+        "add": "Add level",
+        "apply": "Apply",
+        "errors": {
+          "notPermitted": "You do not have permission to set the levels of the org chart.",
+          "invalidInput": "Check the levels: each one needs a name and at least one job title.",
+          "nameTaken": "Another level already has this name.",
+          "tooManyLevels": "That is more levels than the org chart takes.",
+          "changedMeanwhile": "Someone else changed the levels while you were editing. Check the current list and make your change again.",
+          "unknown": "Could not save. Try again."
         }
       }
     }
@@ -4072,7 +4182,8 @@
           "consent": "Ik ga ermee akkoord dat {company} deze antwoorden bewaart om gelijke kansen te monitoren. Ik kan op elk moment vragen om verwijdering ervan.",
           "sources": "Formulering van:",
           "consentRequired": "Vink het vakje aan om deze antwoorden te delen, of laat de vragen leeg.",
-          "invalidAnswer": "Kies een van de opties."
+          "invalidAnswer": "Kies een van de opties.",
+          "officialPortuguese": "Deze vragen gebruiken de officiële formulering, die in het Portugees is."
         }
       },
       "gating": {
@@ -5178,7 +5289,7 @@
         "confirmDeleteDescription": "De notitie wordt voor iedereen verwijderd. Dit kan niet ongedaan worden gemaakt."
       },
       "pdfViewer": {
-        "loading": "Cv laden…",
+        "loading": "Document laden…",
         "loadError": "Deze pdf kan niet worden geladen",
         "zoomOut": "Uitzoomen",
         "zoomIn": "Inzoomen",
@@ -5187,7 +5298,7 @@
         "fullscreen": "Volledig scherm",
         "pages": "{count, plural, one {# pagina} other {# pagina's}}",
         "downloadInstead": "Download het bestand in plaats daarvan",
-        "previewUnavailable": "Voorbeeld van het cv niet beschikbaar.",
+        "previewUnavailable": "Voorbeeld niet beschikbaar.",
         "downloadFile": "Bestand downloaden"
       },
       "rescheduleDrawer": {
@@ -5721,7 +5832,13 @@
         "pandapeFallbackLabel": "Kandidaten van wie het proces niet is geïmporteerd",
         "pandapeFallbackPool": "Toevoegen aan de talentpool",
         "pandapeSensitive": "CPF, geboortedatum en geslacht worden nooit in profielvelden geïmporteerd. Wil je er een bewaren, maak dan een aangepast kandidaatveld en koppel de kolom hieronder.",
-        "talentPool": "Talentpool"
+        "talentPool": "Talentpool",
+        "template": {
+          "fileName": "sjabloon-kandidaten-importeren",
+          "phone": "+31 6 12345678",
+          "location": "Amsterdam",
+          "headline": "Wiskundige"
+        }
       },
       "candidateReferrals": {
         "updateError": "Verwijzing kon niet worden bijgewerkt.",
@@ -6603,7 +6720,8 @@
         "cspHelp": "Als je site een CSP instelt, sta TryJobs dan toe voor scripts en API-aanroepen. Voeg je opslaghost toe aan <code>connect-src</code> als kandidaten cv’s uploaden.",
         "advanced": "Geavanceerd: thema met CSS, of je eigen sollicitatieformulier bouwen",
         "cssHelp": "Overschrijf elk token vanuit je eigen stylesheet. Je CSS heeft voorrang op de accentkleur hierboven.",
-        "customFormHelp": "Liever je eigen markup? Laad de vragen van een vacature en verstuur sollicitaties via de openbare API."
+        "customFormHelp": "Liever je eigen markup? Laad de vragen van een vacature en verstuur sollicitaties via de openbare API.",
+        "slugPlaceholder": "senior-engineer"
       },
       "developersUi": {
         "copied": "Gekopieerd",
@@ -7850,7 +7968,7 @@
         "attachFiles": "Bestanden bijvoegen",
         "drafting": "Concept maken…",
         "sending": "Versturen…",
-        "sendShortcut": "⌘↵ om te versturen",
+        "sendShortcut": "{shortcut} om te versturen",
         "cancel": "Annuleren"
       },
       "recruitingInbox": {
@@ -10142,7 +10260,8 @@
         "enable": "Inschakelen",
         "enableDescription": "Als dit uit staat, verstuurt TryJobs vanaf het gedeelde adres.",
         "testConnection": "Verbinding testen",
-        "sendTestEmail": "Testmail versturen"
+        "sendTestEmail": "Testmail versturen",
+        "fromPlaceholder": "Jouw Bedrijf '<'vacatures@jouwbedrijf.nl'>'"
       },
       "esignConnectPanel": {
         "connectionWorking": "De DocuSeal-verbinding werkt!",
@@ -10780,7 +10899,11 @@
         "webhookUrlCopied": "Webhook-URL gekopieerd",
         "webhookUrlHelp": "Voeg deze URL toe in de instellingen voor inkomende webhooks van je provider.",
         "autoReceive": "Antwoorden van kandidaten automatisch ontvangen",
-        "autoReceiveDescription": "Antwoorden gaan rechtstreeks naar de tijdlijn van de kandidaat."
+        "autoReceiveDescription": "Antwoorden gaan rechtstreeks naar de tijdlijn van de kandidaat.",
+        "addressPlaceholder": "vacatures@jouwbedrijf.nl",
+        "imapHostPlaceholder": "imap.jouwbedrijf.nl",
+        "smtpHostPlaceholder": "smtp.jouwbedrijf.nl",
+        "domainPlaceholder": "antwoord.jouwbedrijf.nl"
       },
       "rolesManager": {
         "builtIn": "Ingebouwd",
@@ -11179,7 +11302,7 @@
         "customQuestion": "Vraag",
         "description": "Nodig kandidaten uit om aan het einde van het sollicitatieformulier vragen over gelijke kansen te beantwoorden. Antwoorden zijn optioneel, worden los van de sollicitatie bewaard, worden nooit getoond aan de mensen die de sollicitatie beoordelen en verschijnen alleen geaggregeerd in het diversiteitsrapport. Als dit uit staat, kun je het nog steeds voor afzonderlijke vacatures inschakelen in hun sollicitatieformulier.",
         "jobOverrideHint": "Vacatures kunnen dit in hun sollicitatieformulier in- of uitschakelen.",
-        "legalBody": "Wetten voor gegevensbescherming beschouwen antwoorden over etniciteit, gezondheid of beperking als gevoelige gegevens (bijzondere categorieën). Onder de AVG van de EU en het VK heb je de uitdrukkelijke toestemming van de kandidaat nodig, die het formulier vraagt, en in sommige landen mag je helemaal niet naar etniciteit vragen. Overleg met je juridisch adviseur welke vragen je mag stellen in de landen waar je werft.",
+        "legalBody": "Wetten voor gegevensbescherming beschouwen antwoorden over etniciteit, gezondheid of beperking als gevoelige gegevens (bijzondere categorieën). Onder de Braziliaanse LGPD en de AVG van de EU en het VK heb je de uitdrukkelijke toestemming van de kandidaat nodig, die het formulier vraagt, en in sommige landen mag je helemaal niet naar etniciteit vragen. Overleg met je juridisch adviseur welke vragen je mag stellen in de landen waar je werft.",
         "legalStorage": "TryJobs bewaart de antwoorden apart, verwijdert ze wanneer de kandidaat wordt gewist of geanonimiseerd, en rapporteert alleen groepen van vijf of meer personen.",
         "legalTitle": "Gevoelige gegevens: overleg met je juridisch adviseur",
         "nothingToAsk": "Schakel minstens één vraag met antwoorden in, anders zien kandidaten niets.",
@@ -11194,20 +11317,24 @@
           "us": "Verenigde Staten",
           "uk": "Verenigd Koninkrijk",
           "ca": "Canada",
-          "custom": "Aangepast"
+          "custom": "Aangepast",
+          "br": "Brazilië"
         },
         "regionNotes": {
           "us": "EEO-1-stijl: geslacht, \"Are you Hispanic or Latino?\" en ras met de EEOC-definities, en beschermde veteranenstatus met de VEVRAA-uitnodiging vóór het aanbod en de definities. De OFCCP heeft het formulier over beperkingen (CC-305) op 21 september 2026 stopgezet, dus deze voorinstelling vraagt niet naar beperkingen.",
           "uk": "Monitoring van gelijkheid: geslacht, etnische groep met de categorieën van de Census 2021 voor Engeland en Wales, en beperking zoals gedefinieerd in de Equality Act 2010.",
           "ca": "Employment equity: de vier aangewezen groepen van de Employment Equity Act (vrouwen, Aboriginal peoples, personen met een beperking en leden van zichtbare minderheden) met de definities uit de wet.",
-          "custom": "Kies over welke onderwerpen je vragen stelt en schrijf de vraag en de antwoorden in je eigen woorden, in de taal van de werkenbijsite."
+          "custom": "Kies over welke onderwerpen je vragen stelt en schrijf de vraag en de antwoorden in je eigen woorden, in de taal van de werkenbijsite.",
+          "br": "Huidskleur of ras met de vraag en de vijf categorieën van de Census 2022 (IBGE), en beperking zoals gedefinieerd in de Braziliaanse inclusiewet (wet 13.146/2015). De vraag over gender is geformuleerd door TryJobs, omdat de census alleen het geboortegeslacht vastlegt. Kandidaten zien deze set in het Portugees."
         },
         "dimensions": {
           "gender": "Gender",
           "ethnicity": "Etniciteit",
           "disability": "Beperking",
           "veteranStatus": "Veteranenstatus"
-        }
+        },
+        "topicsHint": "Zet uit wat je bedrijf liever niet vraagt in de sollicitatie.",
+        "sourcesPortuguese": "Officiële formulering, in het Portugees gehouden:"
       }
     },
     "emailSettings": {
@@ -12536,7 +12663,32 @@
         "delayStep": "een wachttijd",
         "approvalStep": "een goedkeuring",
         "eventWaitStep": "wachten op een gebeurtenis",
-        "noConfiguredSteps": "geen ingestelde stappen"
+        "noConfiguredSteps": "geen ingestelde stappen",
+        "fields": {
+          "firstName": "voornaam",
+          "lastName": "achternaam",
+          "email": "e-mail",
+          "candidateLocation": "locatie van de kandidaat",
+          "headline": "headline",
+          "source": "bron",
+          "tags": "tags",
+          "candidate": "kandidaat",
+          "application": "sollicitatie",
+          "applicationStatus": "status van de sollicitatie",
+          "stage": "fase",
+          "job": "vacature",
+          "department": "afdeling",
+          "jobLocation": "locatie van de vacature",
+          "employmentType": "dienstverband",
+          "workplaceType": "werkplek",
+          "seniority": "senioriteit",
+          "aiScore": "AI-matchscore",
+          "aiRecommendation": "AI-aanbeveling",
+          "aiSummary": "AI-samenvatting",
+          "aiTags": "AI-tags"
+        },
+        "oneJob": "één bepaalde vacature",
+        "oneStage": "één bepaalde fase"
       },
       "nodes": {
         "kind": {
@@ -12816,7 +12968,27 @@
         }
       },
       "copyName": "{name} (copy)",
-      "untitled": "Untitled recipe"
+      "untitled": "Untitled recipe",
+      "proposalNeeds": {
+        "email": "E-mail",
+        "meeting_provider": "Videovergaderingen",
+        "cal": "Cal.com",
+        "slack": "Slack",
+        "discord": "Discord",
+        "telegram": "Telegram",
+        "stage": "Pipelinefase",
+        "member": "Teamlid",
+        "email_template": "E-mailsjabloon",
+        "document_template": "Documentsjabloon",
+        "document": "Document",
+        "webhook_secret": "Webhookgeheim",
+        "webhook_endpoint": "Webhookadres",
+        "interview": "Interview",
+        "offer": "Aanbod",
+        "cal_event_type": "Cal.com-afspraaktype",
+        "integration": "Integratie",
+        "job": "Vacature"
+      }
     },
     "workspaces": {
       "dsar": {
@@ -13289,14 +13461,14 @@
     "pipeline": {
       "stageEditor": {
         "swatches": {
-          "sky": "Hemelsblauw",
-          "lavender": "Lavendel",
+          "sky": "Blauw",
+          "lavender": "Paars",
           "amber": "Amber",
-          "mint": "Munt",
-          "teal": "Blauwgroen",
-          "rose": "Rozerood",
+          "mint": "Groen",
+          "teal": "Turquoise",
+          "rose": "Rood",
           "pink": "Roze",
-          "stone": "Steengrijs"
+          "stone": "Grijs"
         },
         "kindDescriptions": {
           "applied": "Nieuwe sollicitaties wachten hier op een eerste blik.",
@@ -13388,7 +13560,8 @@
         "interview": "Gesprek",
         "offer": "Aanbod",
         "hired": "Aangenomen",
-        "rejected": "Afgewezen"
+        "rejected": "Afgewezen",
+        "withdrawn": "Ingetrokken"
       }
     },
     "reports": {
@@ -14040,6 +14213,48 @@
       },
       "requisitionWithdrawn": {
         "title": "Goedkeuringsverzoek ingetrokken: {title}"
+      },
+      "eventApplicationWithdrawn": {
+        "title": "Sollicitatie teruggetrokken"
+      },
+      "eventInterviewNoShow": {
+        "title": "Kandidaat is niet verschenen"
+      },
+      "eventOfferCreated": {
+        "title": "Aanbod gemaakt"
+      },
+      "eventOfferSent": {
+        "title": "Aanbod verstuurd"
+      },
+      "eventOfferAccepted": {
+        "title": "Aanbod geaccepteerd"
+      },
+      "eventOfferDeclined": {
+        "title": "Aanbod afgewezen"
+      },
+      "eventOfferWithdrawn": {
+        "title": "Aanbod ingetrokken"
+      },
+      "eventOfferExpired": {
+        "title": "Aanbod verlopen"
+      },
+      "eventScorecardSubmitted": {
+        "title": "Beoordelingsformulier ingediend"
+      },
+      "eventRequisitionCreated": {
+        "title": "Vacatureaanvraag aangemaakt"
+      },
+      "eventRequisitionSubmitted": {
+        "title": "Vacatureaanvraag ter goedkeuring ingediend"
+      },
+      "eventRequisitionApproved": {
+        "title": "Vacatureaanvraag goedgekeurd"
+      },
+      "eventRequisitionRejected": {
+        "title": "Vacatureaanvraag afgewezen"
+      },
+      "eventRequisitionCancelled": {
+        "title": "Vacatureaanvraag geannuleerd"
       }
     },
     "onboarding": {
@@ -14370,8 +14585,8 @@
           "hint": "See and set tags on the people who report to them; roles with access to every job, on everyone"
         },
         "org_tags:manage": {
-          "label": "Manage people tags",
-          "hint": "Create, rename and retire the tags people can be given"
+          "label": "Manage org chart tags and levels",
+          "hint": "Create, rename and retire the tags people can be given, and set the levels of the org chart"
         },
         "confidential_jobs:view": {
           "label": "View confidential jobs",
@@ -16510,8 +16725,8 @@
       "tag_added": "Tag added.",
       "offer_drafted": "Offer drafted.",
       "offer_sent": "Offer sent.",
-      "offer_marked_accepted": "Offer marked accepted.",
-      "offer_marked_declined": "Offer marked declined.",
+      "offer_marked_accepted": "Aanbod gemarkeerd als geaccepteerd.",
+      "offer_marked_declined": "Aanbod gemarkeerd als afgewezen.",
       "offer_marked_withdrawn": "Offer marked withdrawn.",
       "added_to_talent_pool": "Added to talent pool.",
       "assigned_to_job": "Assigned to job.",
@@ -16524,8 +16739,8 @@
       "automation_proposal_applied_to_a_draft_it_has_not_been_published": "Automation proposal applied to a draft. It has not been published.",
       "the_failed_automation_run_was_queued_for_a_retryable_step": "The failed automation run was queued for a retryable step.",
       "the_reconciliation_output_is_not_valid_json": "The reconciliation output is not valid JSON.",
-      "the_uncertain_automation_action_was_reconciled_as_succeeded": "The uncertain automation action was reconciled as succeeded.",
-      "the_uncertain_automation_action_was_reconciled_as_failed": "The uncertain automation action was reconciled as failed.",
+      "the_uncertain_automation_action_was_reconciled_as_succeeded": "De onzekere automatiseringsactie is vastgelegd als geslaagd.",
+      "the_uncertain_automation_action_was_reconciled_as_failed": "De onzekere automatiseringsactie is vastgelegd als mislukt.",
       "the_automation_run_replay_was_queued_from_the_selected_step": "The automation run replay was queued from the selected step.",
       "owner_assigned": "Owner assigned.",
       "owner_removed": "Owner removed.",
@@ -16976,7 +17191,19 @@
       "zoom_credentials_not_configured_for_this_workspace": "Zoom credentials not configured for this workspace.",
       "slack_token_exchange_timed_out_please_try_again": "Slack token exchange timed out. Please try again.",
       "token_exchange_failed_please_try_again": "Token exchange failed. Please try again.",
-      "failed_to_fetch_zoom_account_info": "Failed to fetch Zoom account info."
+      "failed_to_fetch_zoom_account_info": "Failed to fetch Zoom account info.",
+      "draft_job_created_q": "Conceptvacature “{q1}” aangemaakt.",
+      "ai_evaluation_generated_for_q": "AI-beoordeling gemaakt voor “{q1}”.",
+      "scored_n_applicants_for_q": "{n1} sollicitanten beoordeeld voor “{q1}”.",
+      "reminded_q": "“{q1}” is herinnerd.",
+      "asked_q_again_with_a_new_deadline": "“{q1}” opnieuw gevraagd met een nieuwe deadline.",
+      "jobs_cant_be_created_from_a_role_limited_to_specific_regions": "Met een rol die tot bepaalde regio’s beperkt is, kun je geen vacatures aanmaken.",
+      "new_jobs_must_be_in_a_department_inside_your_scope": "Nieuwe vacatures moeten bij een afdeling horen waartoe je toegang hebt.",
+      "the_selected_record_is_not_available_to_you": "Je hebt geen toegang tot het geselecteerde item.",
+      "interview_scheduled_and_verified": "Gesprek gepland en gecontroleerd.",
+      "interview_saved_but_no_meeting_link_was_created": "Gesprek opgeslagen, maar er is geen vergaderlink gemaakt.",
+      "interview_was_submitted_but_its_saved_state_could_not_be_verified": "Het gesprek is verstuurd, maar het opslaan kon niet worden gecontroleerd.",
+      "interview_saved_but_delivery_needs_attention": "Gesprek opgeslagen, maar het versturen van de uitnodiging vraagt aandacht."
     },
     "orgChart": {
       "replacement": {

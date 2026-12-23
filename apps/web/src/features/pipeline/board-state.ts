@@ -155,6 +155,7 @@ export type MoveOperation = OperationBase & {
   applicationId: string;
   fromStageId: string;
   toStageId: string;
+  /** Used in messages only; the board puts it in the viewer's language. */
   toStageName: string;
   /** Final index in the target column, after the source card is removed. */
   index: number;
@@ -183,6 +184,7 @@ export type BulkMoveOperation = OperationBase & {
   kind: "bulkMove";
   applicationIds: string[];
   toStageId: string;
+  /** Used in messages only; the board puts it in the viewer's language. */
   toStageName: string;
   outcome: ApplicationOutcome;
   /** The recruiter chose to email the candidates; quiet when omitted. */

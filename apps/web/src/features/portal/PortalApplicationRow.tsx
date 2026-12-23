@@ -55,12 +55,12 @@ export async function PortalApplicationRow({
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h3 className="min-w-0 truncate text-[15px] font-semibold text-foreground">{application.jobTitle}</h3>
+            <h3 className="min-w-0 text-[15px] leading-snug font-semibold break-words text-foreground">{application.jobTitle}</h3>
             <StatusPill size="sm" tone={PROGRESS_PILL_TONE[progress.tone]}>
               {progress.label}
             </StatusPill>
           </div>
-          <p className="mt-1 truncate text-[13px] text-soft-ink">
+          <p className="mt-1 text-[13px] break-words text-soft-ink">
             {meta
               ? t("metaApplied", { meta, date: appliedOn })
               : t("applied", { date: appliedOn })}

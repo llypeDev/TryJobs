@@ -251,10 +251,10 @@ export function CandidateCard({
             ) : null}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-medium leading-tight text-near-ink">
+            <p className="line-clamp-2 min-w-0 text-[14px] leading-tight font-medium break-words text-near-ink">
               {fullName}
             </p>
-            <div className="mt-1 flex min-w-0 items-center gap-2 overflow-hidden">
+            <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               {application.aiScore != null ? (
                 <AiFitNote
                   score={application.aiScore}
@@ -322,7 +322,7 @@ export function CandidateCardOverlay({ application }: CandidateCardOverlayProps)
           fallbackSrcs={application.candidateAvatarFallbackSrcs}
           size="sm"
         />
-        <p className="truncate text-[14px] font-medium leading-tight text-near-ink">
+        <p className="line-clamp-2 min-w-0 text-[14px] leading-tight font-medium break-words text-near-ink">
           {fullName}
         </p>
       </div>

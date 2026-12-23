@@ -51,7 +51,7 @@ export function OrgPersonMemberLink({
   };
 
   return (
-    <div className="mt-3 space-y-1.5">
+    <div className="space-y-1.5">
       <Label htmlFor="org-person-member">{t("label")}</Label>
       <Select value={current?.id ?? NONE} onValueChange={change} disabled={pending}>
         <SelectTrigger id="org-person-member" className="w-full">

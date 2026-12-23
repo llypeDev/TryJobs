@@ -90,7 +90,7 @@ function ActionItem({ action }: { action: CreateAction }) {
           <span className="block text-[13.5px] font-medium leading-tight text-near-ink">
             {t(action.label)}
           </span>
-          <span className="block truncate text-[12px] leading-tight text-soft-ink">
+          <span className="mt-0.5 block text-[12px] leading-snug text-soft-ink">
             {t(action.hint)}
           </span>
         </span>
@@ -180,7 +180,7 @@ export function QuickCreateButton({
                 <span className="block text-[13.5px] font-medium leading-tight text-near-ink">
                   {t("invite")}
                 </span>
-                <span className="block truncate text-[12px] leading-tight text-soft-ink">
+                <span className="mt-0.5 block text-[12px] leading-snug text-soft-ink">
                   {t("inviteHint")}
                 </span>
               </span>

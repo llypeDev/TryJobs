@@ -44,6 +44,7 @@ import {
 } from "@/features/candidates/directory-chrome";
 import { StatusPill, type StatusPillTone } from "@/components/ui/status-pill";
 import { UserAvatar } from "@/components/ui/UserAvatar";
+import { EmailText } from "@/components/ui/email-text";
 import { cn } from "@/lib/utils";
 import { scoreBand } from "@/lib/evaluation/score-band";
 
@@ -455,8 +456,8 @@ export function PoolView({ candidates, openJobs = [] }: PoolViewProps) {
                           size="lg"
                         />
                         <div className="min-w-0">
-                          <div className="truncate font-medium text-near-ink">{name}</div>
-                          <div className="truncate text-[13px] text-soft-ink">{candidate.email}</div>
+                          <div className="font-medium break-words text-near-ink">{name}</div>
+                          <div className="text-[13px] break-words text-soft-ink"><EmailText value={candidate.email} /></div>
                         </div>
                       </Link>
                       <div className="flex flex-wrap items-center gap-2 text-sm">

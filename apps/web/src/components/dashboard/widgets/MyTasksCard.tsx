@@ -96,10 +96,10 @@ export function MyTasksCard({
                     className="group flex min-w-0 flex-1 items-center gap-3 rounded-[var(--radius-md)] py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{task.title}</p>
-                      <div className="flex items-center gap-2">
+                      <p className="line-clamp-2 text-sm font-medium break-words">{task.title}</p>
+                      <div className="flex flex-wrap items-center gap-x-2">
                         {task.context && (
-                          <p className="truncate text-xs text-soft-ink">{task.context}</p>
+                          <p className="min-w-0 text-xs break-words text-soft-ink">{task.context}</p>
                         )}
                         {due && (
                           <p className={`shrink-0 text-xs font-medium ${dueStateClass[task.dueState ?? "soon"]}`}>

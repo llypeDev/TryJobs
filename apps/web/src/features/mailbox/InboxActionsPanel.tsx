@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { EmailText } from "@/components/ui/email-text";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import {
@@ -92,13 +93,13 @@ export function InboxActionsPanel({
           <div className="flex items-start gap-3">
             <UserAvatar name={name} src={thread.candidateAvatarUrl} size="lg" className="shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{thread.candidateName ?? t("unknownSender")}</p>
-              <p className="mt-0.5 truncate text-xs text-soft-ink">{thread.participantEmail ?? t("noReplyAddress")}</p>
+              <p className="text-sm font-semibold break-words">{thread.candidateName ?? t("unknownSender")}</p>
+              <p className="mt-0.5 text-xs break-words text-soft-ink">{thread.participantEmail ? <EmailText value={thread.participantEmail} /> : t("noReplyAddress")}</p>
             </div>
           </div>
           {thread.jobTitle || thread.applicationId ? (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <ThreadChips thread={thread} size="md" />
+              <ThreadChips thread={thread} size="md" whole />
             </div>
           ) : null}
           <div className="mt-4 grid gap-1.5">

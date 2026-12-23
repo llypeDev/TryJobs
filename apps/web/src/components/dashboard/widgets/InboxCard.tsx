@@ -46,7 +46,7 @@ export function InboxCard({
             <li key={item.id}>
               <Link
                 href={item.href as Route}
-                className="group flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 transition-colors hover:bg-row-wash"
+                className="group flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[var(--radius-md)] px-3 py-2.5 transition-colors hover:bg-row-wash"
               >
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card-inset text-near-ink">
                   {item.kind === "offer" ? (
@@ -57,9 +57,9 @@ export function InboxCard({
                     <FileCheck className="size-4" />
                   )}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium" title={item.title}>{item.title}</p>
-                  <p className="truncate text-xs text-soft-ink">
+                <div className="min-w-0 flex-1 basis-48">
+                  <p className="text-sm font-medium break-words">{item.title}</p>
+                  <p className="text-xs break-words text-soft-ink">
                     {item.kind === "offer"
                       ? t("offerAwaitingApproval", { title: item.subtitle ?? "" })
                       : item.kind === "requisition"
@@ -67,7 +67,7 @@ export function InboxCard({
                         : t("jobAwaitingApproval")}
                   </p>
                 </div>
-                <Badge variant={item.ageDays > 3 ? "warning" : "neutral"} className="shrink-0">
+                <Badge variant={item.ageDays > 3 ? "warning" : "neutral"} className="ml-auto shrink-0">
                   {item.ageDays <= 0 ? t("newToday") : t("waiting", { count: item.ageDays })}
                 </Badge>
               </Link>

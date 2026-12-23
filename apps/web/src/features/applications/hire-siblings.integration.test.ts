@@ -106,7 +106,7 @@ describe.skipIf(!runPipelineIntegration)("a hire withdraws the candidate's other
       .from(jobStages)
       .where(eq(jobStages.id, sibling.stageId));
     expect(stage.kind).toBe("withdrawn");
-    expect(stage.name).toBe("Withdrawn");
+    expect(stage.name).toBe("Desistência");
     expect(sibling.stageId).not.toBe(otherJob.stages.interview!.id);
 
     const history = await db

@@ -107,7 +107,7 @@ export function ToolLibrary({
           </label>
         </div>
       </div>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-2 py-3">
+      <div className="relative min-h-0 flex-1 space-y-4 overflow-y-auto px-2 py-3">
         {!query && frequentlyUsed.length > 0 && (
           <div>
             <p className="font-chrome px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-soft-ink">

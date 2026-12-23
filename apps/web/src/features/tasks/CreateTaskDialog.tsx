@@ -123,7 +123,7 @@ export function CreateTaskDialog({
         </SheetHeader>
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto px-5 pb-5">
+          <div className="relative flex-1 space-y-4 overflow-y-auto px-5 pb-5">
           <div>
             <label htmlFor="new-task-title" className="sr-only">{t("taskTitle")}</label>
             <Input

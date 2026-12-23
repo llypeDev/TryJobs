@@ -275,7 +275,7 @@ export function EditorWorkspace({
   return (
     <div className="flex min-h-0 flex-1">
       <div className="hidden w-[264px] shrink-0 flex-col border-r border-border xl:flex">
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="relative min-h-0 flex-1 overflow-y-auto">
           {library}
         </div>
       </div>
@@ -406,7 +406,7 @@ export function EditorWorkspace({
           </div>
         </div>
         {!showCanvas ? (
-          <div className="min-h-0 flex-1 overflow-y-auto xl:hidden">
+          <div className="relative min-h-0 flex-1 overflow-y-auto xl:hidden">
             <WorkflowOutline
               graph={state.graph}
               selectedId={selectedId}

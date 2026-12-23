@@ -188,7 +188,7 @@ function ApplicationDisclosure({
           <span className="flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-btn)] border border-hairline bg-pure-snow text-near-ink">
             <Briefcase className="size-3.5" />
           </span>
-          <h3 className="truncate text-sm font-medium text-foreground">
+          <h3 className="min-w-0 text-sm font-medium break-words text-foreground">
             {application.jobTitle}
           </h3>
           <ApplicationStatusBadge status={application.status as never} />

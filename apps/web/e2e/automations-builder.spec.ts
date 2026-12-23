@@ -299,7 +299,7 @@ test.describe("automations builder", () => {
         page.getByText("What this automation does", { exact: true }),
       ).toBeVisible();
       await expect(
-        page.getByText("Added step: End", { exact: true }),
+        page.getByText("Added step: End automation", { exact: true }),
       ).toBeVisible();
       await expect(
         page.getByText("All paths tested · 100%", { exact: true }),

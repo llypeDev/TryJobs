@@ -520,7 +520,9 @@ function normalizeProcess(raw: unknown): NonNullable<CareerPageConfig["process"]
   >;
   return {
     enabled: Boolean(p.enabled),
-    title: typeof p.title === "string" ? p.title : "How we hire",
+    // Empty means the built-in heading, in the language of the site. Earlier
+    // versions stored that heading in English when nobody had written one.
+    title: typeof p.title === "string" && p.title !== "How we hire" ? p.title : "",
     steps: asArray<unknown>(p.steps)
       .flatMap((step): CareerProcessStep[] => {
         if (!step || typeof step !== "object") return [];

@@ -229,7 +229,7 @@ export function PortalProfileForm({ profile }: { profile: ProfileData }) {
               className={cn(inputClass, "pl-9")}
               value={form.linkedinUrl ?? ""}
               onChange={(e) => set("linkedinUrl", e.target.value)}
-              placeholder="https://linkedin.com/in/yourprofile"
+              placeholder="https://linkedin.com/in/seu-perfil"
             />
           </div>
         </Field>
@@ -246,7 +246,7 @@ export function PortalProfileForm({ profile }: { profile: ProfileData }) {
                 className={cn(inputClass, "pl-9")}
                 value={form.githubUrl ?? ""}
                 onChange={(e) => set("githubUrl", e.target.value)}
-                placeholder="https://github.com/yourhandle"
+                placeholder="https://github.com/seu-usuario"
               />
             </div>
           </Field>
@@ -261,7 +261,7 @@ export function PortalProfileForm({ profile }: { profile: ProfileData }) {
                 className={cn(inputClass, "pl-9")}
                 value={form.websiteUrl ?? ""}
                 onChange={(e) => set("websiteUrl", e.target.value)}
-                placeholder="https://yoursite.com"
+                placeholder="https://seusite.com"
               />
             </div>
           </Field>

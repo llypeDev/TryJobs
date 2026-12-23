@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 
-import { db, jobStages } from "@tryjobs/db";
+import { db, jobStages, stageNameKey } from "@tryjobs/db";
 
 import {
   createPipelineFixture,
@@ -18,8 +18,10 @@ import {
 
 /**
  * Jobs created before 0.2.4 can hold "Interview" and "interview " side by side
- * (the old name index was case-sensitive). Those duplicates must not freeze
- * unrelated edits; only an operation that introduces a duplicate is refused.
+ * (the old name index was case-sensitive), and "Interview" is the same name as
+ * the "Entrevista" of today's default pipeline. Those duplicates must not
+ * freeze unrelated edits; only an operation that introduces a duplicate is
+ * refused.
  */
 describe.skipIf(!runPipelineIntegration)("stage lifecycle with legacy duplicate names", () => {
   let fx: PipelineFixture;
@@ -66,7 +68,7 @@ describe.skipIf(!runPipelineIntegration)("stage lifecycle with legacy duplicate 
     const { jobId, legacyId } = await jobWithLegacyDuplicate();
     await archiveStage({ ...scope(jobId), stageId: legacyId });
     const names = (await listJobStages({ workspaceId: fx.workspaceId, jobId })).map((s) => s.name);
-    expect(names.filter((name) => name.trim().toLowerCase() === "interview")).toHaveLength(1);
+    expect(names.filter((name) => stageNameKey(name) === "interview")).toEqual(["Entrevista"]);
   });
 
   it("renaming one of the duplicates succeeds and resolves the duplicate", async () => {
@@ -92,6 +94,6 @@ describe.skipIf(!runPipelineIntegration)("stage lifecycle with legacy duplicate 
       updateStage({ ...scope(jobId), stageId: stages.screening!.id, patch: { name: "applied" } }),
     ).rejects.toMatchObject({ code: "conflict" });
     const [row] = await db.select().from(jobStages).where(eq(jobStages.id, stages.screening!.id));
-    expect(row!.name).toBe("Screening");
+    expect(row!.name).toBe("Triagem");
   });
 });

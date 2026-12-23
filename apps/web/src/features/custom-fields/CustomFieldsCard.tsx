@@ -206,10 +206,10 @@ export function CustomFieldsCard({
             className="group flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2 hover:bg-card-inset/60"
           >
             <div className="min-w-0 flex-1">
-              <p className={field.archived ? "truncate text-body text-soft-ink" : "truncate text-body text-near-ink"}>
+              <p className={field.archived ? "text-body break-words text-soft-ink" : "text-body break-words text-near-ink"}>
                 {field.label}
               </p>
-              <p className="truncate text-small text-soft-ink">
+              <p className="text-small break-words text-soft-ink">
                 {t(`types.${field.type}`)} · <code className="font-mono">{field.key}</code>
               </p>
             </div>
