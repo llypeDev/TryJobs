@@ -330,6 +330,24 @@ describe("automation action registry", () => {
     }));
   });
 
+  it.each(["https://example.test", "//example.test", "/\\example.test"])("rejects an alert that would link to %s", async (href) => {
+    const result = await ACTION_REGISTRY.send_in_app_alert!.run(
+      { recipientUserId: "member-1", title: "Review candidate", href },
+      {
+        database: memberDatabase([{ userId: "member-1" }]),
+        workspaceId: "workspace-1",
+        actorUserId: "actor-1",
+        triggerEvent: "application.created",
+        triggerPayload: {},
+        effectKey: "workflow:run-4:node:alert",
+        runId: "run-4",
+      },
+    );
+
+    expect(result).toMatchObject({ success: false, errorCode: "ALERT_INVALID_HREF" });
+    expect(createNotification).not.toHaveBeenCalled();
+  });
+
   it("rejects an alert recipient outside the workspace", async () => {
     const result = await ACTION_REGISTRY.send_in_app_alert!.run(
       { recipientUserId: "foreign-user", title: "Do not send" },

@@ -43,7 +43,7 @@ const taskListBlock = z.object({
         title: text(160),
         due: text(40).optional().describe("Human date, e.g. 'Today 10:00'."),
         done: z.boolean().optional(),
-        href: text(200).optional(),
+        href: text(200).optional().describe("A page of TryJobs, e.g. '/dashboard/tasks'. Other links are not shown."),
       }),
     )
     .min(1)

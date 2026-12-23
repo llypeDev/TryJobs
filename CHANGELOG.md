@@ -17,6 +17,12 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 - Counts of 1,000 or more on the job list and on a job's page are written the way your language does, such as 1.234 in Portuguese. They always used the English format, 1,234.
 
+### Security
+
+- **Next.js, the framework TryJobs runs on, is updated to 16.5.3.** It includes the fixes for eight advisories its maintainers published on 2026-12-15, five of them high severity ([list](https://github.com/vercel/next.js/releases/tag/v16.5.2)). **What to do:** update as soon as you can. No setting, permission or migration changes.
+- The image resizing address that comes with Next.js (`/_next/image`), which TryJobs does not use, is closed. Logos, photos and banners are not affected.
+- Links that TryJobs AI shows as pages of TryJobs, and links in automation alerts, can only point to TryJobs itself. Other links in an answer still open in a new tab.
+
 ## [0.13.0] - 2026-12-23
 
 This release makes Portuguese the native language of the text TryJobs stores, starts the org chart from the top of the company, and shows which job site brought each application. It also fixes text and controls that were cut off on a laptop or a phone. **Before updating, check three things:** a job that already asks the voluntary self-identification questions may change to the Brazilian ones (under Added); an integration that compares stage names should compare their `kind`, and a script that reads the exported candidate list needs its new column names (both under Changed). Two additive database migrations (`0185` and `0186`) run automatically on start.

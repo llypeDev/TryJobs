@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
-import type { Route } from "next";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useLocale, useTranslations } from "next-intl";
@@ -31,6 +30,7 @@ import { AssistantAvatar, useTryJobsAI } from "@/components/dashboard/TryJobsAIC
 import { DEFAULT_ASSISTANT_NAME } from "@/lib/ai/assistant-branding-shared";
 import { Markdown } from "@/components/ui/markdown";
 import { TextShimmer } from "@/components/ui/text-shimmer";
+import { AnswerLink } from "@/components/dashboard/tryjobs-ai/AnswerLink";
 import { UiBlocks } from "@/components/dashboard/tryjobs-ai/UiBlocks";
 import {
   ChatContainerRoot,
@@ -274,33 +274,7 @@ function unwrapJsonError(text: string): string {
   }
 }
 
-// Custom markdown renderers: internal links (candidate/job profiles) use the
-// router and stay styled as inline chips; external links open in a new tab.
-const MARKDOWN_COMPONENTS = {
-  a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
-    const isInternal = href?.startsWith("/");
-    if (isInternal) {
-      return (
-        <Link
-          href={href as Route}
-          className="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition-colors hover:decoration-primary"
-        >
-          {children}
-        </Link>
-      );
-    }
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="font-medium text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
-      >
-        {children}
-      </a>
-    );
-  },
-};
+const MARKDOWN_COMPONENTS = { a: AnswerLink };
 
 // ─── Typing / tool indicator ─────────────────────────────────────────────────
 
