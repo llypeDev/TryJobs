@@ -143,7 +143,7 @@ describe.skipIf(!runPipelineIntegration)("reject with reason and email control",
       );
     expect(event?.metadata).toMatchObject({
       reasonCode: "skills_mismatch",
-      reasonLabel: "Skills mismatch",
+      reasonLabel: "Habilidades não compatíveis",
       note: "Strong frontend, no backend depth.",
       emailSent: false,
     });

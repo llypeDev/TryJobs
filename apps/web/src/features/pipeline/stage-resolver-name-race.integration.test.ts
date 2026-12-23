@@ -25,7 +25,8 @@ describe.skipIf(!runPipelineIntegration)("ensureStageOfKind against a concurrent
     const job = await fx.addJob();
     // Pretend the job has no withdrawn stage. Creating a stage named "withdrawn"
     // (createStage) holds the job row lock until it commits; ensureStageOfKind must
-    // wait for that commit and then see the new name, not create "Withdrawn" beside it.
+    // wait for that commit and then see the new name, not create "Desistência" beside it:
+    // the two are the same name to whoever reads the board.
     let inserted!: () => void;
     const insertedDone = new Promise<void>((resolve) => {
       inserted = resolve;
@@ -68,10 +69,10 @@ describe.skipIf(!runPipelineIntegration)("ensureStageOfKind against a concurrent
         and(
           eq(jobStages.jobId, job.jobId),
           isNull(jobStages.archivedAt),
-          sql`lower(${jobStages.name}) like 'withdrawn%'`,
+          sql`(lower(${jobStages.name}) like 'withdrawn%' or lower(${jobStages.name}) like 'desistência%')`,
         ),
       );
-    expect(active.map((row) => row.name).sort()).toEqual(["Withdrawn (2)", "withdrawn"].sort());
-    expect(created.name).toBe("Withdrawn (2)");
+    expect(active.map((row) => row.name).sort()).toEqual(["Desistência (2)", "withdrawn"].sort());
+    expect(created.name).toBe("Desistência (2)");
   });
 });

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { resolveMergedCandidate } from "@/features/candidates/merge-redirect";
 import { ArrowLeft, MapPin } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { CandidateAvatarEdit } from "@/features/candidates/CandidateAvatarEdit";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ import { getCandidatePageNavigation } from "@/features/candidates/queue-neighbor
 import { CandidateQueueNavigationProvider } from "@/features/candidates/queue-navigation-context";
 import { resolveSearchActor } from "@/features/search/workspace-search";
 import { listActiveStagesForJobs } from "@/features/pipeline/data";
+import { stageLabel } from "@/features/pipeline/stage-label";
 import {
   focusFirst,
   FOCUS_PARAM,
@@ -278,7 +280,9 @@ export default async function CandidateDetailPage({
     candidate_last_name: candidate.lastName,
     candidate_full_name: fullName,
     job_title: focusedApplication?.jobTitle ?? "",
-    stage_name: focusedApplication?.currentStageName ?? "",
+    stage_name: focusedApplication?.currentStageName
+      ? stageLabel(focusedApplication.currentStageName, await getTranslations("labels.pipeline.stages"))
+      : "",
     company_name: workspaceName,
     sender_name: currentUserName,
   };

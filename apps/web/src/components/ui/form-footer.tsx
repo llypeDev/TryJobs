@@ -8,7 +8,9 @@ import { cn } from "@/lib/utils"
 
 /**
  * Sticky-in-card footer: Discard (outline) + Save changes (ink). When `dirty`
- * is passed, both are disabled while the form is pristine.
+ * is passed, both are disabled while the form is pristine. The hint sits beside
+ * the buttons when there is room for both, and on its own line above them when
+ * there is not.
  */
 function FormFooter({
   onDiscard,
@@ -40,23 +42,25 @@ function FormFooter({
     <div
       data-slot="form-footer"
       className={cn(
-        "sticky bottom-0 z-10 flex items-center justify-end gap-2 rounded-b-[var(--radius-card)] border-t border-hairline bg-card/95 px-5 py-3 backdrop-blur-sm",
+        "sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 rounded-b-[var(--radius-card)] border-t border-hairline bg-card px-5 py-3",
         className,
       )}
     >
-      {hint ? <p className="mr-auto text-[12.5px] text-soft-ink">{hint}</p> : null}
-      {onDiscard ? (
-        <Button type="button" variant="outline" onClick={onDiscard} disabled={pristine || saving || disabled}>
-          {discardLabel ?? t("discard")}
+      {hint ? <p className="min-w-0 flex-1 basis-56 text-[12.5px] text-soft-ink">{hint}</p> : null}
+      <div className="flex items-center gap-2">
+        {onDiscard ? (
+          <Button type="button" variant="outline" onClick={onDiscard} disabled={pristine || saving || disabled}>
+            {discardLabel ?? t("discard")}
+          </Button>
+        ) : null}
+        <Button
+          type={saveType}
+          onClick={saveType === "button" ? onSave : undefined}
+          disabled={pristine || saving || disabled}
+        >
+          {saving ? t("saving") : (saveLabel ?? t("save"))}
         </Button>
-      ) : null}
-      <Button
-        type={saveType}
-        onClick={saveType === "button" ? onSave : undefined}
-        disabled={pristine || saving || disabled}
-      >
-        {saving ? t("saving") : (saveLabel ?? t("save"))}
-      </Button>
+      </div>
     </div>
   )
 }

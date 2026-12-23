@@ -1,4 +1,5 @@
 import { getCustomFieldDefinitions } from "@/features/custom-fields/data";
+import { distinctStageNames } from "@tryjobs/db/stage-kind";
 import type { Route } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -174,6 +175,7 @@ const initialImportSource: ImportSource | undefined =
       role: candidate.latestApplication?.jobTitle ?? null,
       department: candidate.latestApplication?.department ?? null,
       stage: candidate.latestApplication?.currentStageName ?? null,
+      stageKind: candidate.latestApplication?.currentStageKind ?? null,
       status: candidate.latestApplication?.status ?? null,
       source: candidate.latestApplication?.source ?? null,
       tags: candidate.tags,
@@ -347,7 +349,7 @@ const initialImportSource: ImportSource | undefined =
           rows={rows}
           pageInfo={{ page: directory.page, pageSize: directory.pageSize, total: directory.total, hasNextPage: directory.hasNextPage }}
           filterOptions={facets}
-          initialFilters={{ query: q ?? "", dept: dept ?? "__all__", role: role ?? "__all__", stage: stage ?? "__all__", status: candidateStatus ?? "__all__", source: source ?? "__all__", tag: tag ?? "__all__", mine: mine === "1" ? "1" : "", stalled: stalled === "1" ? "1" : "", sort: candidateSort }}
+          initialFilters={{ query: q ?? "", dept: dept ?? "__all__", role: role ?? "__all__", stage: distinctStageNames([stage ?? ""])[0] ?? "__all__", status: candidateStatus ?? "__all__", source: source ?? "__all__", tag: tag ?? "__all__", mine: mine === "1" ? "1" : "", stalled: stalled === "1" ? "1" : "", sort: candidateSort }}
           emailTemplates={emailTemplates}
           access={{ canReject, canDelete, canExport, canAssignOwner: canEditCandidates }}
           customFieldDefinitions={canExport ? await getCustomFieldDefinitions(workspaceContext.organization.id, "candidate") : []}

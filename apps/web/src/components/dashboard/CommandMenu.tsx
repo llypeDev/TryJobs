@@ -68,6 +68,7 @@ import {
 } from "@/features/search/recents";
 import type { SearchGroupKey } from "@/features/search/results";
 import type { SearchRange } from "@/features/search/query";
+import { useCommandChord } from "@/lib/platform";
 import { AssistantAvatar, useTryJobsAI } from "@/components/dashboard/TryJobsAIContext";
 import type { Permission } from "@/features/workspaces/permissions";
 import {
@@ -133,6 +134,7 @@ export function CommandMenu({
   // index: it is the fast path to everything that moved behind More.
   const navText = useTranslations("shell.nav");
   const t = useTranslations("shell.commandMenu");
+  const askChord = useCommandChord("J");
   const navItems = allNavItems().filter((item) =>
     hasNavPermission(item, userPermissions),
   );
@@ -500,7 +502,7 @@ export function CommandMenu({
                   <span className="min-w-0 flex-1 truncate">
                     {t("askQuery", { name: tryjobs.assistant.name, query: state.query })}
                   </span>
-                  <kbd className="font-chrome text-[11px] text-quiet-mist">AI</kbd>
+                  <kbd className="font-chrome text-[11px] text-quiet-mist">{t("aiBadge")}</kbd>
                 </CommandItem>
               </CommandGroup>
             ) : null}
@@ -620,7 +622,7 @@ export function CommandMenu({
                   >
                     <AssistantAvatar avatarUrl={tryjobs.assistant.avatarUrl} size={16} className="size-4 shrink-0 rounded-full" />
                     <span className="flex-1">{t("ask", { name: tryjobs.assistant.name })}</span>
-                    <kbd className="font-chrome text-[11px] text-quiet-mist">⌘J</kbd>
+                    <kbd className="font-chrome text-[11px] text-quiet-mist">{askChord}</kbd>
                   </CommandItem>
                   ) : null}
                   <CommandItem

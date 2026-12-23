@@ -9,8 +9,15 @@ import { getWorkspaceTelegramConfig } from "@/lib/telegram/config";
 import { sendTelegramMessage } from "@/lib/telegram/client";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { isDemoMode } from "@tryjobs/config";
+import { defaultTimeZone } from "@tryjobs/config/regional-defaults";
 
-import { applicationStatusText, chatText, eventTitle } from "@/server/notify/chat-text";
+import {
+  applicationStatusText,
+  chatDateTime,
+  chatText,
+  eventTitle,
+  interviewFormatText,
+} from "@/server/notify/chat-text";
 import type { WebhookEvent } from "@/server/webhooks/events";
 
 /**
@@ -47,6 +54,7 @@ type ChatBranding = {
   primaryColor: string;
   websiteUrl: string | null;
   hideTryJobsBranding: boolean;
+  timeZone: string;
 };
 
 type Normalized = {
@@ -65,6 +73,7 @@ const DEFAULT_BRANDING: ChatBranding = {
   primaryColor: "#2f6f4e",
   websiteUrl: null,
   hideTryJobsBranding: false,
+  timeZone: defaultTimeZone,
 };
 
 /** Best-effort extraction of a human label from a varied event payload. */
@@ -107,7 +116,7 @@ function buildHref(event: WebhookEvent, data: Record<string, unknown>): string {
   return `${APP_URL}/dashboard`;
 }
 
-function buildFields(event: WebhookEvent, data: Record<string, unknown>): ChatField[] {
+function buildFields(event: WebhookEvent, data: Record<string, unknown>, timeZone: string): ChatField[] {
   const application = data.application as Record<string, unknown> | undefined;
   const interview = data.interview as Record<string, unknown> | undefined;
   const job = data.job as Record<string, unknown> | undefined;
@@ -123,14 +132,14 @@ function buildFields(event: WebhookEvent, data: Record<string, unknown>): ChatFi
     if (interview.scheduledAt) {
       fields.push({
         name: chatText(event === "interview.canceled" ? "fields.scheduledFor" : "fields.when"),
-        value: String(interview.scheduledAt),
+        value: chatDateTime(interview.scheduledAt, timeZone),
         inline: true,
       });
     }
     if (interview.mode || interview.type) {
       fields.push({
         name: chatText("fields.format"),
-        value: [interview.type, interview.mode].filter(Boolean).join(" · "),
+        value: interviewFormatText(interview.type, interview.mode),
         inline: true,
       });
     }
@@ -155,6 +164,7 @@ async function getWorkspaceChatBranding(workspaceId: string, database: typeof db
       primaryColor: workspaceSettings.primaryColor,
       websiteUrl: workspaceSettings.websiteUrl,
       hideTryJobsBranding: workspaceSettings.hideTryJobsBranding,
+      timeZone: workspaceSettings.timezone,
     })
     .from(organization)
     .leftJoin(
@@ -174,6 +184,7 @@ async function getWorkspaceChatBranding(workspaceId: string, database: typeof db
     primaryColor: row?.primaryColor ?? DEFAULT_BRANDING.primaryColor,
     websiteUrl: row?.websiteUrl ?? null,
     hideTryJobsBranding: row?.hideTryJobsBranding ?? false,
+    timeZone: row?.timeZone ?? DEFAULT_BRANDING.timeZone,
   };
 }
 
@@ -244,7 +255,7 @@ function normalize(
     detail: describe(event, data),
     message: customMessage,
     href: buildHref(event, data),
-    fields: buildFields(event, data),
+    fields: buildFields(event, data, branding.timeZone),
     branding,
   };
 }

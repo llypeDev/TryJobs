@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, ilike, isNull, not, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, isNull, not, or, sql } from "drizzle-orm";
 import {
   db,
   documents,
@@ -15,6 +15,7 @@ import {
   workflowWebhookEndpoints,
   workspaceSecrets,
 } from "@tryjobs/db";
+import { builtInStageNamesMatching } from "@/features/pipeline/stage-label";
 import { requireActorPermission } from "@/features/workspaces/permissions-server";
 import type { Permission } from "@/features/workspaces/permissions";
 import { getIntegrationStatuses } from "@/features/workspaces/integrations-registry";
@@ -139,12 +140,14 @@ export async function resolveAutomationResources(
         conditions.push(eq(jobStages.jobId, input.jobId));
       }
       if (query) {
-        conditions.push(
-          ilike(
-            jobStages.name,
-            `%${query.replaceAll("%", "\\%").replaceAll("_", "\\_")}%`,
+        const byName = or(
+          ilike(jobStages.name, `%${query.replaceAll("%", "\\%").replaceAll("_", "\\_")}%`),
+          // A built-in stage is also found by its name in the caller's language.
+          ...builtInStageNamesMatching(query, await getTranslations("labels.pipeline.stages")).map(
+            (name) => sql`lower(btrim(${jobStages.name})) = ${name}`,
           ),
         );
+        if (byName) conditions.push(byName);
       }
       const rows = await db
         .select({

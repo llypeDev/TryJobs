@@ -22,6 +22,7 @@ import { Kbd, useShortcut } from "@/components/dashboard/shortcuts";
 import { isOverlayOpen } from "@/components/dashboard/shortcuts/useShortcut";
 import { shouldHandleKeyEvent } from "@/components/dashboard/shortcuts/matcher";
 import { toast } from "@/lib/notification-island/toast";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { InboxConversationList } from "@/features/mailbox/InboxConversationList";
 import { InboxNewThreadSheet, type InboxPerson } from "@/features/mailbox/InboxNewThreadSheet";
@@ -36,6 +37,7 @@ import {
   threadPersonName,
 } from "@/features/mailbox/inbox-filters";
 import { buildInboxTemplates, type InboxTemplateSource } from "@/features/mailbox/inbox-templates";
+import { stageLabel } from "@/features/pipeline/stage-label";
 import type { InboxApplication, InboxCandidate, InboxFilter, InboxMailboxStatus, InboxMember, InboxMessage, InboxThread } from "@/features/mailbox/data";
 import {
   createCandidateFromMailboxThreadAction,
@@ -77,10 +79,10 @@ function ConnectionStrip({ status, onRetry, retrying }: { status: InboxMailboxSt
   return (
     <div
       role={conflict || syncFailed ? "alert" : "status"}
-      className="mx-3 mt-3 flex shrink-0 items-center gap-2.5 rounded-[var(--radius-inner)] bg-warning/10 px-4 py-2.5 text-xs"
+      className="mx-3 mt-3 flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[var(--radius-inner)] bg-warning/10 px-4 py-2.5 text-xs"
     >
       <WarningCircleIcon className="size-4 shrink-0 text-warning" />
-      <p className="min-w-0 flex-1 sm:truncate">
+      <p className="min-w-0 flex-1 basis-52">
         <span className="font-semibold text-foreground">{title}</span>{" "}
         <span className="text-muted-foreground">{description}</span>
       </p>
@@ -130,7 +132,7 @@ function FilterTabs({
     <nav
       role="tablist"
       aria-label={t("filters")}
-      className="-mx-3 flex items-center gap-1.5 overflow-x-auto px-3 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex flex-wrap items-center gap-1.5 pb-0.5"
     >
       {PRIMARY_INBOX_FILTERS.map((value) => {
         const active = filter === value;
@@ -312,6 +314,7 @@ export function RecruitingInbox({
   const searchRef = useRef<HTMLInputElement>(null);
   const autoReadRef = useRef<Set<string>>(new Set());
   const t = useTranslations("features.mailbox.recruitingInbox.main");
+  const tStages = useTranslations("labels.pipeline.stages");
   const tRoot = useTranslations();
   const locale = useLocale();
 
@@ -367,11 +370,11 @@ export function RecruitingInbox({
       candidate_last_name: rest.join(" "),
       candidate_full_name: thread.candidateName ?? "",
       job_title: thread.jobTitle ?? "",
-      stage_name: thread.applicationStageName ?? "",
+      stage_name: thread.applicationStageName ? stageLabel(thread.applicationStageName, tStages) : "",
       company_name: companyName,
       sender_name: senderName,
     });
-  }, [thread, templates, companyName, senderName]);
+  }, [thread, templates, companyName, senderName, tStages]);
 
   async function runAction<T extends { ok: boolean; error?: string }>(fn: () => Promise<T>, success: string, { quiet = false }: { quiet?: boolean } = {}) {
     try {
@@ -603,22 +606,33 @@ export function RecruitingInbox({
                       </button>
                     ) : null}
                   </label>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="shrink-0 active:scale-[0.97] motion-reduce:active:scale-100"
-                    onClick={handleRefresh}
-                    disabled={syncing}
-                    aria-label={t("checkForMessages")}
-                    title={lastSyncedLabel ? t("checkForMessagesSynced", { time: lastSyncedLabel }) : t("checkForMessages")}
-                  >
-                    <ArrowsClockwiseIcon className={cn("size-4", syncing && "animate-spin motion-reduce:animate-none")} />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="shrink-0 active:scale-[0.97] motion-reduce:active:scale-100"
+                        onClick={handleRefresh}
+                        disabled={syncing}
+                        aria-label={t("checkForMessages")}
+                      >
+                        <ArrowsClockwiseIcon className={cn("size-4", syncing && "animate-spin motion-reduce:animate-none")} />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" sideOffset={6}>
+                      {lastSyncedLabel ? t("checkForMessagesSynced", { time: lastSyncedLabel }) : t("checkForMessages")}
+                    </TooltipContent>
+                  </Tooltip>
                   {candidates.length && mailboxStatus.canReply ? (
-                    <Button type="button" size="icon-sm" className="shrink-0 active:scale-[0.97] motion-reduce:active:scale-100" onClick={() => setNewThread("pick")} aria-label={t("newEmail")} title={t("newEmail")}>
-                      <PlusIcon className="size-4" />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button type="button" size="icon-sm" className="shrink-0 active:scale-[0.97] motion-reduce:active:scale-100" onClick={() => setNewThread("pick")} aria-label={t("newEmail")}>
+                          <PlusIcon className="size-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" sideOffset={6}>{t("newEmail")}</TooltipContent>
+                    </Tooltip>
                   ) : null}
                 </div>
                 <FilterTabs filter={filter} activeCount={searched.length} hasMore={hasMore} unreadTotal={unreadTotal} onChange={handleFilterChange} />
@@ -705,7 +719,7 @@ export function RecruitingInbox({
       )}
 
       <Sheet open={contextOpen} onOpenChange={setContextOpen}>
-        <SheetContent side="right" className="w-full max-w-sm overflow-hidden p-0 sm:max-w-sm xl:hidden">
+        <SheetContent side="right" className="overflow-hidden p-0 sm:max-w-sm xl:hidden">
           <SheetHeader className="sr-only">
             <SheetTitle>{t("conversationDetails")}</SheetTitle>
             <SheetDescription>{t("conversationDetailsDescription")}</SheetDescription>

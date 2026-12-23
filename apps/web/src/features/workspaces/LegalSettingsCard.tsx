@@ -313,7 +313,7 @@ export function LegalSettings({
                 type="url"
                 value={entityWebsite}
                 onChange={(e) => setEntityWebsite(e.target.value)}
-                placeholder="https://acme.com"
+                placeholder="https://suaempresa.com.br"
               />
             </Field>
           </div>
@@ -326,10 +326,10 @@ export function LegalSettings({
                   <SelectValue placeholder={t("selectJurisdiction")} />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="br">{t("jurisdictions.br")}</SelectItem>
                   <SelectItem value="eu">{t("jurisdictions.eu")}</SelectItem>
                   <SelectItem value="us">{t("jurisdictions.us")}</SelectItem>
                   <SelectItem value="cl">{t("jurisdictions.cl")}</SelectItem>
-                  <SelectItem value="br">{t("jurisdictions.br")}</SelectItem>
                   <SelectItem value="other">{t("jurisdictions.other")}</SelectItem>
                 </SelectContent>
               </Select>
@@ -455,14 +455,14 @@ export function LegalSettings({
           </div>
           <div className="flex items-center gap-2">
             <Select value={jurisdiction} onValueChange={setJurisdiction}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-60">
                 <SelectValue placeholder={t("templatePlaceholder")} />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="br">{t("templates.br")}</SelectItem>
                 <SelectItem value="eu">{t("templates.eu")}</SelectItem>
                 <SelectItem value="us">{t("templates.us")}</SelectItem>
                 <SelectItem value="cl">{t("templates.cl")}</SelectItem>
-                <SelectItem value="br">{t("templates.br")}</SelectItem>
                 <SelectItem value="other">{t("templates.other")}</SelectItem>
               </SelectContent>
             </Select>

@@ -11,7 +11,10 @@ export type EmailLocale = (typeof supportedEmailLocales)[number];
 
 /**
  * The language of the product: pages, emails and background work use it until a
- * person picks another one. The single place to change it.
+ * person picks another one. The single place to change it, together with the
+ * names stored as data, which are written in it: `BUILT_IN_STAGE_NAMES`
+ * (`packages/db/src/stage-kind.ts`) and `DEFAULT_REJECTION_REASONS`
+ * (`apps/web/src/features/rejection-reasons/shared.ts`).
  */
 export const defaultEmailLocale: EmailLocale = "pt-BR";
 

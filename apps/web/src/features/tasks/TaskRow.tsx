@@ -47,7 +47,7 @@ export function TaskRow({ task, handlers }: { task: TaskItem; handlers: TaskHand
       </button>
 
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate text-sm font-medium leading-snug text-near-ink", done && "text-quiet-mist line-through")}>
+        <p className={cn("text-sm leading-snug font-medium break-words text-near-ink", done && "text-quiet-mist line-through")}>
           {task.title}
         </p>
         {(task.candidateName || task.jobTitle || task.applicationId || task.interviewId) && (

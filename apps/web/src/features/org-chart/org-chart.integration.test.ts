@@ -65,10 +65,13 @@ import {
   getOrgPersonFocus,
   getOrgTagFilters,
   getOrgUnitFocus,
+  listOrgPeopleByLevel,
   listOrgPeopleByTag,
   searchOrgPeople,
   searchOrgUnits,
 } from "./data";
+import { getOrgLevelEditor } from "./levels";
+import { saveOrgLevelsAction } from "./levels-actions";
 import { orgReachFor, peopleBelowViewer } from "./reach";
 import { jobsInMemberUnits, usersAnsweringForJobUnit } from "./scope";
 import { planOrgSnapshot } from "./snapshot";
@@ -505,6 +508,169 @@ describe.skipIf(!runPipelineIntegration)("org chart: load and unit job access (d
     await expect(requireJobPermission("jobs:view", fx.jobDraft)).rejects.toThrow();
     ctx.roleKey = assignedRole;
     await expect(requireJobPermission("jobs:view", fx.jobA)).rejects.toThrow();
+  });
+
+  describe("levels", () => {
+    const as = (userId: string, roleKey: string) => {
+      ctx.workspaceId = fx.workspaceId;
+      ctx.userId = userId;
+      ctx.roleKey = roleKey;
+    };
+    const REGIONS = { id: "regions", name: "Regions", titles: ["regional manager*"] };
+    const STORES = { id: "stores", name: "Stores", titles: ["* manager"] };
+    const names = (list: { name: string }[] | undefined) => list?.map((person) => person.name);
+
+    it("starts from the suggested levels, for whoever may set them", async () => {
+      as(fx.users.plain, unitRole);
+      await expect(getOrgLevelEditor()).rejects.toThrow();
+      expect(await saveOrgLevelsAction({ levels: [STORES], version: "suggested" })).toEqual({
+        ok: false,
+        code: "notPermitted",
+      });
+
+      as(fx.users.full, "owner");
+      const editor = await getOrgLevelEditor();
+      expect(editor).toMatchObject({ customized: false, version: "suggested" });
+      expect(editor.levels).toEqual(editor.suggested);
+      expect(names(editor.levels)?.[0]).toBe("Presidência");
+      expect(editor.titles).toEqual([
+        { title: "Store Manager", people: 2, withTeam: 1 },
+        { title: "Regional Manager", people: 1, withTeam: 1 },
+        { title: "Sales Consultant", people: 1, withTeam: 0 },
+      ]);
+      // None of the suggested levels knows these job titles: the chart has its old top.
+      const roots = await getOrgPeopleRoots();
+      expect(roots).toMatchObject({ levels: [], outsideLevels: 0 });
+      expect(names(roots.leaders)).toEqual(["Rita Example"]);
+    });
+
+    it("shows the levels the workspace saved, in its order, each with its own people", async () => {
+      as(fx.users.full, "owner");
+      expect(
+        await saveOrgLevelsAction({ levels: [REGIONS, STORES], version: "suggested" }),
+      ).toEqual({ ok: true });
+
+      const roots = await getOrgPeopleRoots();
+      // Rita's title fits both rules; the more specific one keeps her.
+      expect(
+        roots.levels.map((level) => [level.name, level.total, names(level.people)]),
+      ).toEqual([
+        ["Regions", 1, ["Rita Example"]],
+        ["Stores", 2, ["Mara Example", "Milo Example"]],
+      ]);
+      expect(roots.outsideLevels).toBe(1);
+      // She has nobody above her, and the first level already says who she is.
+      expect(roots.leaders).toEqual([]);
+
+      const [rita] = roots.levels[0]!.people;
+      const [mara] = roots.levels[1]!.people;
+      expect(rita).toMatchObject({ place: ["Head office desk"], reportCount: 2 });
+      // Both store managers sit in "Operations": the branch tells them apart.
+      expect(mara).toMatchObject({ place: ["Store 1", "Operations"], reportCount: 1 });
+    });
+
+    it("shows a member limited to their part only the people in it", async () => {
+      as(fx.users.plain, unitRole); // Mara, Store 1
+      const roots = await getOrgPeopleRoots();
+      expect(roots.levels.map((level) => [level.name, names(level.people)])).toEqual([
+        ["Stores", ["Mara Example"]],
+      ]);
+      expect(roots.levels[0]?.total).toBe(1);
+      expect(roots.leaders).toEqual([]);
+
+      const stores = await listOrgPeopleByLevel("stores");
+      expect(stores).toMatchObject({ total: 1, page: 1, pages: 1 });
+      expect(names(stores?.people)).toEqual(["Mara Example"]);
+      // The level exists, and says nothing about who is on it elsewhere.
+      expect(await listOrgPeopleByLevel("regions")).toMatchObject({ total: 0, people: [] });
+      expect(await listOrgPeopleByLevel("unknown")).toBeNull();
+    });
+
+    it("previews a crowded level and lists it whole a page at a time", async () => {
+      const crowd = Array.from({ length: 70 }, (_, index) => ({
+        id: `lead-${index}`,
+        name: `Lead ${String(index).padStart(2, "0")}`,
+        jobTitle: "Team Lead",
+        unitId: "1.s2",
+        managerId: "milo",
+      }));
+      // Abel comes first by name and is on no level, so he comes last on Rita's team.
+      const abel = { id: "abel", name: "Abel Example", jobTitle: "Assistant", managerId: "rita" };
+      await load(snapshot([...crowd, abel]));
+      await refreshIds();
+      as(fx.users.full, "owner");
+      const { version } = await getOrgLevelEditor();
+      expect(
+        await saveOrgLevelsAction({
+          levels: [REGIONS, STORES, { id: "leads", name: "Leads", titles: ["Team Lead"] }],
+          version,
+        }),
+      ).toEqual({ ok: true });
+
+      const leads = (await getOrgPeopleRoots()).levels[2]!;
+      expect(leads.total).toBe(70);
+      expect(names(leads.people)).toEqual(crowd.slice(0, 6).map((person) => person.name));
+      expect(leads.people[0]).toMatchObject({ place: ["Store 2"] });
+
+      const first = await listOrgPeopleByLevel("leads");
+      expect(first).toMatchObject({ total: 70, page: 1, pages: 2 });
+      const last = await listOrgPeopleByLevel("leads", 99);
+      expect(last).toMatchObject({ page: 2 });
+      expect([...names(first?.people)!, ...names(last?.people)!]).toEqual(names(crowd));
+
+      const rita = await getOrgPersonFocus(people.rita!);
+      expect(names(rita?.reports)).toEqual(["Mara Example", "Milo Example", "Abel Example"]);
+
+      await db
+        .delete(orgPeople)
+        .where(
+          and(
+            eq(orgPeople.workspaceId, fx.workspaceId),
+            inArray(orgPeople.externalId, [...crowd, abel].map((person) => person.id)),
+          ),
+        );
+    });
+
+    it("refuses a list it cannot use, and one that started from an older list", async () => {
+      as(fx.users.full, "owner");
+      const { version, levels } = await getOrgLevelEditor();
+      expect(await saveOrgLevelsAction({ levels: [{ ...STORES, titles: [] }], version })).toEqual({
+        ok: false,
+        code: "invalidInput",
+      });
+      expect(
+        await saveOrgLevelsAction({
+          levels: [STORES, { ...REGIONS, name: "STORES" }],
+          version,
+        }),
+      ).toEqual({ ok: false, code: "nameTaken" });
+      expect(
+        await saveOrgLevelsAction({
+          levels: Array.from({ length: 21 }, (_, index) => ({ ...STORES, id: `l${index}` })),
+          version,
+        }),
+      ).toEqual({ ok: false, code: "tooManyLevels" });
+      // A tab left open since before the last save.
+      expect(await saveOrgLevelsAction({ levels: [STORES], version: "suggested" })).toEqual({
+        ok: false,
+        code: "changedMeanwhile",
+      });
+      expect((await getOrgLevelEditor()).levels).toEqual(levels);
+    });
+
+    it("goes back to the suggested levels, or to none at all", async () => {
+      as(fx.users.full, "owner");
+      const { version } = await getOrgLevelEditor();
+      expect(await saveOrgLevelsAction({ levels: [], version })).toEqual({ ok: true });
+      const none = await getOrgLevelEditor();
+      expect(none).toMatchObject({ customized: true, levels: [] });
+      expect((await getOrgPeopleRoots()).levels).toEqual([]);
+
+      expect(await saveOrgLevelsAction({ levels: null, version: none.version })).toEqual({
+        ok: true,
+      });
+      expect(await getOrgLevelEditor()).toMatchObject({ customized: false, version: "suggested" });
+    });
   });
 
   describe("people tags", () => {

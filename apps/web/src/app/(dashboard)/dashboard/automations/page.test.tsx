@@ -28,6 +28,7 @@ vi.mock("@/features/automations/data", () => ({
   listPendingWorkflowApprovals,
   serializeWorkflow,
 }));
+vi.mock("@/features/jobs/data", () => ({ listJobOptions: vi.fn(async () => []) }));
 vi.mock("@/features/automations/AutomationsManager", () => ({
   AutomationsManager: () => null,
 }));

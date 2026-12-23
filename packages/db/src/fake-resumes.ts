@@ -343,8 +343,11 @@ export function buildResumeLines(
 }
 
 function escapePdfText(text: string): string {
-  // Helvetica is WinAnsi-encoded; strip combining marks for unmapped chars.
-  const flat = text.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  // Helvetica is WinAnsi-encoded, which has the accented Latin letters. Any
+  // other accented letter keeps only its base.
+  const flat = text
+    .normalize("NFC")
+    .replace(/[^\x00-\xff]/g, (char) => char.normalize("NFD").replace(/[̀-ͯ]/g, ""));
   return flat
     .replace(/[—–]/g, "-")
     .replace(/•/g, "-")

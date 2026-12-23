@@ -43,10 +43,10 @@ export async function ReviewQueueList({ items }: { items: ReviewQueueItem[] }) {
                 size="lg"
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14.5px] font-medium text-near-ink group-hover:underline">
+                <span className="block text-[14.5px] leading-snug font-medium break-words text-near-ink group-hover:underline">
                   {item.name}
                 </span>
-                <span className="mt-0.5 block truncate text-[13px] text-soft-ink">
+                <span className="mt-0.5 block text-[13px] break-words text-soft-ink">
                   {item.job} · {stageLabel(item.stage, tStages)}
                 </span>
               </span>

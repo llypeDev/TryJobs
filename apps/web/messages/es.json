@@ -48,7 +48,8 @@
         "coordinator": "Coordinador",
         "sourcer": "Especialista en búsqueda",
         "interviewer": "Entrevistador",
-        "viewer": "Observador"
+        "viewer": "Observador",
+        "member": "Miembro"
       }
     },
     "quickCreate": {
@@ -212,7 +213,8 @@
       "accountSettings": "Configuración de la cuenta",
       "navigateAction": "navegar",
       "select": "seleccionar",
-      "close": "cerrar"
+      "close": "cerrar",
+      "aiBadge": "IA"
     },
     "shortcuts": {
       "title": "Atajos de teclado",
@@ -632,7 +634,12 @@
         "createScorecard": "Crear evaluación",
         "sendCandidateEmail": "Enviar correo al candidato",
         "generateCandidateScore": "Generar evaluación del candidato",
-        "bulkScoreJob": "Evaluar candidatos"
+        "bulkScoreJob": "Evaluar candidatos",
+        "applyAutomationProposal": "Aplicar propuesta de automatización",
+        "assignOwner": "Asignar responsable",
+        "removeOwner": "Quitar responsable",
+        "remindFeedback": "Recordar el feedback",
+        "extendOfferDeadline": "Ampliar el plazo de la oferta"
       },
       "detailCandidate": "Candidato",
       "detailFrom": "Desde",
@@ -786,7 +793,28 @@
       },
       "detailCandidateEmail": "Correo del candidato",
       "rejectionEmailSent": "Se envía el correo de rechazo",
-      "rejectionEmailNotSent": "No se envía ningún correo"
+      "rejectionEmailNotSent": "No se envía ningún correo",
+      "actionUnavailable": "Acción no disponible",
+      "detailAutomation": "Automatización",
+      "detailSteps": "Pasos",
+      "stepsAddedCount": "{count, plural, one {# añadido} other {# añadidos}}",
+      "stepsChangedCount": "{count, plural, one {# modificado} other {# modificados}}",
+      "stepsRemovedCount": "{count, plural, one {# eliminado} other {# eliminados}}",
+      "detailOfferTitle": "Título de la oferta",
+      "detailCurrentStage": "Etapa actual",
+      "detailCurrentStatus": "Estado actual",
+      "detailCurrentOwner": "Responsable actual",
+      "detailNewOwner": "Nuevo responsable",
+      "nobody": "Nadie",
+      "detailTeammate": "Colega",
+      "detailWasDue": "Venció el",
+      "detailReminder": "Recordatorio",
+      "reminderChannels": "En la app y por correo ({number} de {limit})",
+      "reminderNewDeadline": "Lo pide otra vez con un nuevo plazo",
+      "detailCurrentDeadline": "Plazo actual",
+      "detailNewDeadline": "Nuevo plazo",
+      "noDeadline": "Sin plazo",
+      "deadlineEmailSent": "Se avisa al candidato de la nueva fecha"
     },
     "uiBlocks": {
       "today": "hoy",
@@ -1690,7 +1718,10 @@
       "officePhotoAlt": "Oficina",
       "removePhoto": "Quitar foto",
       "includeInJobFeeds": "Incluir en los feeds de empleo",
-      "includeInJobFeedsHint": "Incluir esta vacante en los feeds de los sitios de empleo activados en Configuración → Integraciones."
+      "includeInJobFeedsHint": "Incluir esta vacante en los feeds de los sitios de empleo activados en Configuración → Integraciones.",
+      "slugPlaceholder": "analista-de-sistemas-senior",
+      "officeAddressPlaceholder": "Gran Vía, 28, Madrid",
+      "photoUrlPlaceholder": "https://ejemplo.com/oficina.jpg"
     },
     "published": {
       "publishedTitle": "Puesto publicado",
@@ -3285,7 +3316,7 @@
         "noReports": "No one reports to {name}.",
         "listCapped": "Showing {shown} of {total}.",
         "reports": "{count, plural, one {# direct report} other {# direct reports}}",
-        "employeeNumber": "No. {id}",
+        "employeeNumber": "No. {id}",
         "noUnit": "No unit",
         "backToTop": "Top of the chart",
         "notFoundTitle": "Person not found",
@@ -3293,7 +3324,9 @@
         "viewUnit": "Open their unit",
         "topOwn": "Your team",
         "topOwnDescription": "People who lead a team and report to no one inside the part of the chart you see.",
-        "unattachedOwnDescription": "{count, plural, one {# person has} other {# people have}} no manager in this part of the chart and no reports."
+        "unattachedOwnDescription": "{count, plural, one {# person has} other {# people have}} no manager in this part of the chart and no reports.",
+        "noManagerAbove": "Teams with no manager above",
+        "noManagerAboveDescription": "They have a team and report to no one on the chart. If their manager is missing, fix it in the HR system and import again."
       },
       "units": {
         "all": "All units",
@@ -3513,6 +3546,83 @@
           "personNotFound": "Person not found, or not someone who reports to you.",
           "createScopeRegions": "Your role is limited to some regions, so it cannot create jobs.",
           "createScopeDepartment": "Your role is limited to some departments, so it cannot open a replacement from the org chart. Create the job from the Jobs page instead."
+        }
+      },
+      "viewLevels": "Levels",
+      "levels": {
+        "ladder": "Levels of the org chart",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "seeAll": "See all {count, number}",
+        "seeAllOf": "See all {count, number} people in {name}",
+        "outside": "{count, plural, one {# other person has a job title} other {# other people have job titles}} outside these levels. Search to find someone by name, employee number or job title.",
+        "nobody": "Nobody is on this level today.",
+        "pages": "Pages",
+        "previousPage": "Previous",
+        "nextPage": "Next",
+        "pageOf": "Page {page, number} of {pages, number}",
+        "notFoundTitle": "Level not found",
+        "notFoundDescription": "It may have been removed or replaced. Go back to the top to see the current levels.",
+        "suggested": {
+          "presidency": "Presidency",
+          "board": "Directors",
+          "general-management": "General management",
+          "distribution-centers": "Distribution centers",
+          "district-management": "District management",
+          "regional-management": "Regional management",
+          "management": "Management",
+          "coordination": "Coordination",
+          "supervision": "Supervision"
+        }
+      },
+      "levelEditor": {
+        "title": "Levels of the org chart",
+        "description": "The order people are shown in at the top of the org chart. Each level gathers the job titles you choose, as the HR system has them.",
+        "new": "New level",
+        "useSuggestion": "Use the suggestion",
+        "suggestionNote": "These levels are a suggestion based on common job titles. Change what you like: once saved, they are your company’s own.",
+        "emptyTitle": "No levels",
+        "emptyDescription": "Without levels, the top of the org chart lists whoever reports to no one. Create the first level to arrange people by rank.",
+        "people": "{count, plural, =0 {Nobody} one {# person} other {# people}}",
+        "moveUp": "Move up",
+        "moveUpSr": "Move {name} up",
+        "moveDown": "Move down",
+        "moveDownSr": "Move {name} down",
+        "movedSr": "{name} is now level {position, number} of {total, number}.",
+        "edit": "Edit",
+        "editSr": "Edit {name}",
+        "remove": "Remove",
+        "removeSr": "Remove {name}",
+        "removedSr": "Level {name} removed.",
+        "unsaved": "Unsaved changes",
+        "save": "Save levels",
+        "saved": "Levels saved",
+        "outsideWithTeam": "{count, plural, one {# person with a team has a job title} other {# people with a team have job titles}} outside the levels:",
+        "titlesAndMore": "{titles} and {count, plural, one {# more job title} other {# more job titles}}",
+        "newTitle": "New level",
+        "editTitle": "Edit level",
+        "formDescription": "Name the level and say which job titles belong to it.",
+        "name": "Name",
+        "namePlaceholder": "Regional management",
+        "titles": "Job titles",
+        "titlesPlaceholder": "Type a job title",
+        "titlesHelp": "Write it as it is on the chart. Use * for the part that varies: “regional manager*” gathers everyone whose title starts that way. When a title fits two levels, the more specific rule wins.",
+        "addTitle": "Add",
+        "removeTitleSr": "Remove {title}",
+        "suggestions": "Suggested job titles",
+        "everyStart": "Everyone whose title starts with “{start}”",
+        "gathers": "{count, plural, one {# person on this level:} other {# people on this level:}}",
+        "gathersNobody": "Nobody has one of these job titles today.",
+        "gathersEmpty": "Add a job title to see who it puts on this level.",
+        "cancel": "Cancel",
+        "add": "Add level",
+        "apply": "Apply",
+        "errors": {
+          "notPermitted": "You do not have permission to set the levels of the org chart.",
+          "invalidInput": "Check the levels: each one needs a name and at least one job title.",
+          "nameTaken": "Another level already has this name.",
+          "tooManyLevels": "That is more levels than the org chart takes.",
+          "changedMeanwhile": "Someone else changed the levels while you were editing. Check the current list and make your change again.",
+          "unknown": "Could not save. Try again."
         }
       }
     }
@@ -4072,7 +4182,8 @@
           "consent": "Acepto que {company} conserve estas respuestas para realizar el seguimiento de la igualdad de oportunidades. Puedo pedir que se eliminen en cualquier momento.",
           "sources": "Redacción tomada de:",
           "consentRequired": "Marca la casilla para compartir estas respuestas o deja las preguntas en blanco.",
-          "invalidAnswer": "Elige una de las opciones."
+          "invalidAnswer": "Elige una de las opciones.",
+          "officialPortuguese": "Estas preguntas usan la redacción oficial, que está en portugués."
         }
       },
       "gating": {
@@ -5178,7 +5289,7 @@
         "confirmDeleteDescription": "La nota se elimina para todos. Esta acción no se puede deshacer."
       },
       "pdfViewer": {
-        "loading": "Cargando currículum…",
+        "loading": "Cargando documento…",
         "loadError": "No se pudo cargar este PDF",
         "zoomOut": "Reducir zoom",
         "zoomIn": "Ampliar zoom",
@@ -5187,7 +5298,7 @@
         "fullscreen": "Pantalla completa",
         "pages": "{count, plural, one {# página} other {# páginas}}",
         "downloadInstead": "Descargar el archivo",
-        "previewUnavailable": "La vista previa del CV no está disponible.",
+        "previewUnavailable": "Vista previa no disponible.",
         "downloadFile": "Descargar archivo"
       },
       "rescheduleDrawer": {
@@ -5721,7 +5832,13 @@
         "pandapeFallbackLabel": "Candidatos cuyo proceso no se importó",
         "pandapeFallbackPool": "Añadir al banco de talento",
         "pandapeSensitive": "CPF, fecha de nacimiento y sexo nunca se importan a los campos del perfil. Para conservar uno, crea un campo personalizado de candidato y asigna la columna abajo.",
-        "talentPool": "Banco de talento"
+        "talentPool": "Banco de talento",
+        "template": {
+          "fileName": "plantilla-importacion-candidatos",
+          "phone": "+34 612 345 678",
+          "location": "Madrid",
+          "headline": "Matemática"
+        }
       },
       "candidateReferrals": {
         "updateError": "No se pudo actualizar la recomendación.",
@@ -6603,7 +6720,8 @@
         "cspHelp": "Si tu sitio define una CSP, permite TryJobs para scripts y llamadas a la API. Añade tu host de almacenamiento a <code>connect-src</code> si los candidatos suben currículums.",
         "advanced": "Avanzado: tema con CSS o tu propio formulario de postulación",
         "cssHelp": "Sobrescribe cualquier token desde tu hoja de estilos. Tu CSS tiene prioridad sobre el color de acento de arriba.",
-        "customFormHelp": "¿Prefieres tu propio código? Carga las preguntas de un puesto y envía las postulaciones con la API pública."
+        "customFormHelp": "¿Prefieres tu propio código? Carga las preguntas de un puesto y envía las postulaciones con la API pública.",
+        "slugPlaceholder": "analista-de-sistemas"
       },
       "developersUi": {
         "copied": "Copiado",
@@ -7850,7 +7968,7 @@
         "attachFiles": "Adjuntar archivos",
         "drafting": "Redactando…",
         "sending": "Enviando…",
-        "sendShortcut": "⌘↵ para enviar",
+        "sendShortcut": "{shortcut} para enviar",
         "cancel": "Cancelar"
       },
       "recruitingInbox": {
@@ -10142,7 +10260,8 @@
         "enable": "Activar",
         "enableDescription": "Si está desactivado, TryJobs envía desde su dirección compartida.",
         "testConnection": "Probar conexión",
-        "sendTestEmail": "Enviar correo de prueba"
+        "sendTestEmail": "Enviar correo de prueba",
+        "fromPlaceholder": "Tu Empresa '<'empleo@tuempresa.com'>'"
       },
       "esignConnectPanel": {
         "connectionWorking": "¡La conexión con DocuSeal funciona!",
@@ -10780,7 +10899,11 @@
         "webhookUrlCopied": "URL del webhook copiada",
         "webhookUrlHelp": "Añade esta URL en la configuración de webhooks entrantes de tu proveedor.",
         "autoReceive": "Recibir respuestas de candidatos automáticamente",
-        "autoReceiveDescription": "Las respuestas se envían directamente al historial del candidato."
+        "autoReceiveDescription": "Las respuestas se envían directamente al historial del candidato.",
+        "addressPlaceholder": "empleo@tuempresa.com",
+        "imapHostPlaceholder": "imap.tuempresa.com",
+        "smtpHostPlaceholder": "smtp.tuempresa.com",
+        "domainPlaceholder": "respuesta.tuempresa.com"
       },
       "rolesManager": {
         "builtIn": "Integrado",
@@ -11179,7 +11302,7 @@
         "customQuestion": "Pregunta",
         "description": "Invita a los candidatos a responder preguntas sobre igualdad de oportunidades al final del formulario de postulación. Las respuestas son opcionales, se guardan aparte de la postulación, nunca se muestran a las personas que la evalúan y solo aparecen de forma agregada en el informe de diversidad. Si esta opción está desactivada, aún puedes activarla en puestos concretos desde su formulario de postulación.",
         "jobOverrideHint": "Cada puesto puede activar o desactivar esto en su formulario de postulación.",
-        "legalBody": "Las leyes de protección de datos consideran las respuestas sobre origen étnico, salud o discapacidad como datos sensibles (categorías especiales). Según el RGPD de la UE y del Reino Unido necesitas el consentimiento explícito del candidato, que el formulario solicita, y algunos países restringen por completo las preguntas sobre origen étnico. Consulta con tu asesoría jurídica qué preguntas puedes hacer en los lugares donde contratas.",
+        "legalBody": "Las leyes de protección de datos consideran las respuestas sobre origen étnico, salud o discapacidad como datos sensibles (categorías especiales). Según la LGPD de Brasil y el RGPD de la UE y del Reino Unido necesitas el consentimiento explícito del candidato, que el formulario solicita, y algunos países restringen por completo las preguntas sobre origen étnico. Consulta con tu asesoría jurídica qué preguntas puedes hacer en los lugares donde contratas.",
         "legalStorage": "TryJobs guarda las respuestas por separado, las elimina cuando se borra o anonimiza al candidato y solo informa de grupos de cinco o más personas.",
         "legalTitle": "Datos sensibles: consúltalo con tu asesoría jurídica",
         "nothingToAsk": "Activa al menos una pregunta con respuestas; de lo contrario, los candidatos no verán nada.",
@@ -11194,20 +11317,24 @@
           "us": "Estados Unidos",
           "uk": "Reino Unido",
           "ca": "Canadá",
-          "custom": "Personalizado"
+          "custom": "Personalizado",
+          "br": "Brasil"
         },
         "regionNotes": {
           "us": "Estilo EEO-1: sexo, «Are you Hispanic or Latino?» y raza con las definiciones de la EEOC, y condición de veterano protegido con la invitación previa a la oferta y las definiciones de la VEVRAA. La OFCCP discontinuó el formulario de discapacidad (CC-305) el 21 de septiembre de 2026, por lo que este modelo no pregunta por discapacidad.",
           "uk": "Seguimiento de la igualdad: sexo, grupo étnico con las categorías del censo de 2021 de Inglaterra y Gales, y discapacidad según la definición de la Equality Act 2010.",
           "ca": "Equidad en el empleo: los cuatro grupos designados por la Employment Equity Act (mujeres, pueblos aborígenes, personas con discapacidad y miembros de minorías visibles) con las definiciones de la ley.",
-          "custom": "Elige sobre qué temas preguntar y escribe la pregunta y las respuestas con tus propias palabras, en el idioma del sitio de empleo."
+          "custom": "Elige sobre qué temas preguntar y escribe la pregunta y las respuestas con tus propias palabras, en el idioma del sitio de empleo.",
+          "br": "Color o raza con la pregunta y las cinco categorías del Censo 2022 (IBGE), y discapacidad según la definición de la Ley Brasileña de Inclusión (Ley 13.146/2015). La pregunta sobre género está redactada por TryJobs, porque el Censo solo registra el sexo. Los candidatos ven este conjunto en portugués."
         },
         "dimensions": {
           "gender": "Género",
           "ethnicity": "Origen étnico",
           "disability": "Discapacidad",
           "veteranStatus": "Condición de veterano"
-        }
+        },
+        "topicsHint": "Desactiva lo que tu empresa prefiera no preguntar en la postulación.",
+        "sourcesPortuguese": "Redacción oficial, conservada en portugués:"
       }
     },
     "emailSettings": {
@@ -12533,7 +12660,32 @@
         "delayStep": "una espera",
         "approvalStep": "una aprobación",
         "eventWaitStep": "una espera de evento",
-        "noConfiguredSteps": "sin pasos configurados"
+        "noConfiguredSteps": "sin pasos configurados",
+        "fields": {
+          "firstName": "nombre",
+          "lastName": "apellidos",
+          "email": "correo electrónico",
+          "candidateLocation": "ubicación del candidato",
+          "headline": "titular",
+          "source": "fuente",
+          "tags": "etiquetas",
+          "candidate": "candidato",
+          "application": "postulación",
+          "applicationStatus": "estado de la postulación",
+          "stage": "etapa",
+          "job": "puesto",
+          "department": "departamento",
+          "jobLocation": "ubicación del puesto",
+          "employmentType": "tipo de empleo",
+          "workplaceType": "modalidad de trabajo",
+          "seniority": "nivel de experiencia",
+          "aiScore": "puntuación de coincidencia con IA",
+          "aiRecommendation": "recomendación de la IA",
+          "aiSummary": "resumen de la IA",
+          "aiTags": "etiquetas de la IA"
+        },
+        "oneJob": "un puesto concreto",
+        "oneStage": "una etapa concreta"
       },
       "nodes": {
         "kind": {
@@ -12813,7 +12965,27 @@
         }
       },
       "copyName": "{name} (copy)",
-      "untitled": "Untitled recipe"
+      "untitled": "Untitled recipe",
+      "proposalNeeds": {
+        "email": "Correo electrónico",
+        "meeting_provider": "Videollamadas",
+        "cal": "Cal.com",
+        "slack": "Slack",
+        "discord": "Discord",
+        "telegram": "Telegram",
+        "stage": "Etapa del proceso",
+        "member": "Miembro del equipo",
+        "email_template": "Plantilla de correo",
+        "document_template": "Plantilla de documento",
+        "document": "Documento",
+        "webhook_secret": "Secreto del webhook",
+        "webhook_endpoint": "Dirección del webhook",
+        "interview": "Entrevista",
+        "offer": "Oferta",
+        "cal_event_type": "Tipo de evento de Cal.com",
+        "integration": "Integración",
+        "job": "Empleo"
+      }
     },
     "workspaces": {
       "dsar": {
@@ -13286,14 +13458,14 @@
     "pipeline": {
       "stageEditor": {
         "swatches": {
-          "sky": "Cielo",
-          "lavender": "Lavanda",
+          "sky": "Azul",
+          "lavender": "Morado",
           "amber": "Ámbar",
-          "mint": "Menta",
-          "teal": "Verde azulado",
-          "rose": "Rosa",
-          "pink": "Fucsia",
-          "stone": "Piedra"
+          "mint": "Verde",
+          "teal": "Turquesa",
+          "rose": "Rojo",
+          "pink": "Rosa",
+          "stone": "Gris"
         },
         "kindDescriptions": {
           "applied": "Las nuevas postulaciones esperan aquí una primera revisión.",
@@ -13385,7 +13557,8 @@
         "interview": "Entrevista",
         "offer": "Oferta",
         "hired": "Contratado",
-        "rejected": "Rechazado"
+        "rejected": "Rechazado",
+        "withdrawn": "Retirado"
       }
     },
     "reports": {
@@ -14037,6 +14210,48 @@
       },
       "requisitionWithdrawn": {
         "title": "Solicitud de aprobación retirada: {title}"
+      },
+      "eventApplicationWithdrawn": {
+        "title": "Postulación retirada"
+      },
+      "eventInterviewNoShow": {
+        "title": "El candidato no se presentó"
+      },
+      "eventOfferCreated": {
+        "title": "Oferta creada"
+      },
+      "eventOfferSent": {
+        "title": "Oferta enviada"
+      },
+      "eventOfferAccepted": {
+        "title": "Oferta aceptada"
+      },
+      "eventOfferDeclined": {
+        "title": "Oferta rechazada"
+      },
+      "eventOfferWithdrawn": {
+        "title": "Oferta retirada"
+      },
+      "eventOfferExpired": {
+        "title": "Oferta vencida"
+      },
+      "eventScorecardSubmitted": {
+        "title": "Evaluación enviada"
+      },
+      "eventRequisitionCreated": {
+        "title": "Requisición creada"
+      },
+      "eventRequisitionSubmitted": {
+        "title": "Requisición enviada para aprobación"
+      },
+      "eventRequisitionApproved": {
+        "title": "Requisición aprobada"
+      },
+      "eventRequisitionRejected": {
+        "title": "Requisición rechazada"
+      },
+      "eventRequisitionCancelled": {
+        "title": "Requisición cancelada"
       }
     },
     "onboarding": {
@@ -14367,8 +14582,8 @@
           "hint": "See and set tags on the people who report to them; roles with access to every job, on everyone"
         },
         "org_tags:manage": {
-          "label": "Manage people tags",
-          "hint": "Create, rename and retire the tags people can be given"
+          "label": "Manage org chart tags and levels",
+          "hint": "Create, rename and retire the tags people can be given, and set the levels of the org chart"
         },
         "confidential_jobs:view": {
           "label": "View confidential jobs",
@@ -16507,8 +16722,8 @@
       "tag_added": "Tag added.",
       "offer_drafted": "Offer drafted.",
       "offer_sent": "Offer sent.",
-      "offer_marked_accepted": "Offer marked accepted.",
-      "offer_marked_declined": "Offer marked declined.",
+      "offer_marked_accepted": "Oferta marcada como aceptada.",
+      "offer_marked_declined": "Oferta marcada como rechazada.",
       "offer_marked_withdrawn": "Offer marked withdrawn.",
       "added_to_talent_pool": "Added to talent pool.",
       "assigned_to_job": "Assigned to job.",
@@ -16521,8 +16736,8 @@
       "automation_proposal_applied_to_a_draft_it_has_not_been_published": "Automation proposal applied to a draft. It has not been published.",
       "the_failed_automation_run_was_queued_for_a_retryable_step": "The failed automation run was queued for a retryable step.",
       "the_reconciliation_output_is_not_valid_json": "The reconciliation output is not valid JSON.",
-      "the_uncertain_automation_action_was_reconciled_as_succeeded": "The uncertain automation action was reconciled as succeeded.",
-      "the_uncertain_automation_action_was_reconciled_as_failed": "The uncertain automation action was reconciled as failed.",
+      "the_uncertain_automation_action_was_reconciled_as_succeeded": "La acción incierta de la automatización se registró como completada.",
+      "the_uncertain_automation_action_was_reconciled_as_failed": "La acción incierta de la automatización se registró como fallida.",
       "the_automation_run_replay_was_queued_from_the_selected_step": "The automation run replay was queued from the selected step.",
       "owner_assigned": "Owner assigned.",
       "owner_removed": "Owner removed.",
@@ -16973,7 +17188,19 @@
       "zoom_credentials_not_configured_for_this_workspace": "Zoom credentials not configured for this workspace.",
       "slack_token_exchange_timed_out_please_try_again": "Slack token exchange timed out. Please try again.",
       "token_exchange_failed_please_try_again": "Token exchange failed. Please try again.",
-      "failed_to_fetch_zoom_account_info": "Failed to fetch Zoom account info."
+      "failed_to_fetch_zoom_account_info": "Failed to fetch Zoom account info.",
+      "draft_job_created_q": "Borrador del puesto \"{q1}\" creado.",
+      "ai_evaluation_generated_for_q": "Evaluación de IA generada para \"{q1}\".",
+      "scored_n_applicants_for_q": "{n1} postulaciones evaluadas para \"{q1}\".",
+      "reminded_q": "Recordatorio enviado a \"{q1}\".",
+      "asked_q_again_with_a_new_deadline": "Se volvió a pedir a \"{q1}\" con un nuevo plazo.",
+      "jobs_cant_be_created_from_a_role_limited_to_specific_regions": "Un rol limitado a regiones concretas no puede crear puestos.",
+      "new_jobs_must_be_in_a_department_inside_your_scope": "Los puestos nuevos deben ser de un departamento al que tengas acceso.",
+      "the_selected_record_is_not_available_to_you": "No tienes acceso al registro seleccionado.",
+      "interview_scheduled_and_verified": "Entrevista programada y verificada.",
+      "interview_saved_but_no_meeting_link_was_created": "Entrevista guardada, pero no se creó el enlace de la reunión.",
+      "interview_was_submitted_but_its_saved_state_could_not_be_verified": "La entrevista se envió, pero no se pudo verificar si se guardó.",
+      "interview_saved_but_delivery_needs_attention": "Entrevista guardada, pero el envío de la invitación requiere atención."
     },
     "orgChart": {
       "replacement": {

@@ -53,7 +53,7 @@ export function ForYouTodayCard({
                     {item.count}
                   </span>
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-near-ink">
+                <span className="min-w-0 flex-1 text-[14px] leading-snug font-medium break-words text-near-ink">
                   {item.label}
                 </span>
                 <Button asChild variant="outline" size="sm">

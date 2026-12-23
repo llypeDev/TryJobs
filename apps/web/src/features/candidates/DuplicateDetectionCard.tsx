@@ -153,7 +153,7 @@ export function DuplicateDetectionCard({
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/dashboard/candidates/${m.candidateId}`}
-                        className="block truncate font-medium hover:underline"
+                        className="block min-w-0 font-medium break-words hover:underline"
                       >
                         {m.fullName}
                       </Link>

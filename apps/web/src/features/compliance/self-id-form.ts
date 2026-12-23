@@ -1,5 +1,6 @@
 import {
   type SelfIdDimension,
+  type SelfIdPreset,
   type SelfIdRegion,
   type SelfIdentificationSettings,
   SELF_ID_DIMENSIONS,
@@ -9,13 +10,24 @@ import {
  * The voluntary self-identification questions per region, and how an answer
  * set becomes one `candidate_demographics` row.
  *
- * Preset wording is the official English text of the source it cites (see
- * SELF_ID_SOURCES); it is shown in English whatever the career site language,
- * because no official translation exists for most of it. The exception is the
- * Canada preset, whose definitions are official in both languages (the
- * Employment Equity Act is enacted in English and French): it is shown in
- * French when the career site language is French. Only the interface around
- * it (intro, "I don't wish to answer", consent) is translated.
+ * Preset wording is the official text of the source it cites (see
+ * SELF_ID_SOURCES): Portuguese for Brazil, English for the others. It is shown
+ * in that language whatever the career site language, because no official
+ * translation exists for most of it. The exception is the Canada preset, whose
+ * definitions are official in both languages (the Employment Equity Act is
+ * enacted in English and French): it is shown in French when the career site
+ * language is French. Only the interface around it (intro, "I don't wish to
+ * answer", consent) is translated.
+ *
+ * Verified 2026-12-23:
+ * - Brazil, race or color: IBGE, 2022 Census interview manual (CD-1.04, May
+ *   2022), item 4.01 with its five categories and their definitions. The
+ *   racial equality statute (Lei 12.288/2010, art. 1, IV) refers to this same
+ *   census question.
+ * - Brazil, disability: Lei 13.146/2015, art. 2, consolidated text of the
+ *   Chamber of Deputies.
+ * - Brazil, gender: TryJobs's own wording. The census only records the sex
+ *   assigned at birth (item 2.04), so there is no census question to quote.
  *
  * Verified 2026-12-01:
  * - US race/ethnicity: EEOC EEO-1 Component 1 Instruction Booklet, Appendix B
@@ -57,29 +69,48 @@ export type SelfIdQuestion = {
   options: SelfIdOption[];
 };
 
-export type SelfIdSource = { label: string; url: string };
+export type SelfIdSource = {
+  label: string;
+  url: string;
+  /** The topics whose wording comes from it. Absent: cited whatever the workspace asks. */
+  topics?: SelfIdDimension[];
+};
 
-export type SelfIdLanguage = "en" | "fr";
+export type SelfIdLanguage = "en" | "fr" | "pt";
 
 export type SelfIdForm = {
   region: SelfIdRegion;
   /** Language of the preset wording (labels and definitions). */
   language: SelfIdLanguage;
-  /** True when labels are official English wording that must not be translated. */
+  /** True when labels are official wording that must not be translated. */
   officialWording: boolean;
   questions: SelfIdQuestion[];
   sources: SelfIdSource[];
 };
 
-export const SELF_ID_SOURCES: Record<Exclude<SelfIdRegion, "custom">, SelfIdSource[]> = {
+export const SELF_ID_SOURCES: Record<SelfIdPreset, SelfIdSource[]> = {
+  br: [
+    {
+      label: "IBGE, Censo Demográfico 2022, Manual de Entrevista (CD-1.04), quesito 4.01",
+      url: "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Microdados_e_Areas_de_Ponderacao/Documentacao/Instrumentos%20de%20coleta/Manual_de_Entrevista_CD_1.04_v_05.22.pdf",
+      topics: ["ethnicity"],
+    },
+    {
+      label: "Lei nº 13.146/2015 (Lei Brasileira de Inclusão), art. 2º",
+      url: "https://www2.camara.leg.br/legin/fed/lei/2015/lei-13146-6-julho-2015-781174-normaatualizada-pl.html",
+      topics: ["disability"],
+    },
+  ],
   us: [
     {
       label: "EEOC, EEO-1 Component 1 Instruction Booklet, Appendix B (OMB 3046-0049)",
       url: "https://www.eeoc.gov/data/eeo-data-collections",
+      topics: ["gender", "ethnicity"],
     },
     {
       label: "41 CFR 60-300.2 and Appendix B to part 60-300 (VEVRAA)",
       url: "https://www.ecfr.gov/current/title-41/subtitle-B/chapter-60/part-60-300",
+      topics: ["veteranStatus"],
     },
     {
       label: "OFCCP: Form CC-305 discontinued effective September 21, 2026",
@@ -90,24 +121,91 @@ export const SELF_ID_SOURCES: Record<Exclude<SelfIdRegion, "custom">, SelfIdSour
     {
       label: "GOV.UK, List of ethnic groups (2021 Census, England and Wales)",
       url: "https://www.ethnicity-facts-figures.service.gov.uk/style-guide/ethnic-groups/",
+      topics: ["ethnicity"],
     },
-    { label: "Equality Act 2010, section 6", url: "https://www.legislation.gov.uk/ukpga/2010/15/section/6" },
+    {
+      label: "Equality Act 2010, section 6",
+      url: "https://www.legislation.gov.uk/ukpga/2010/15/section/6",
+      topics: ["disability"],
+    },
   ],
   ca: [
     {
       label: "Employment Equity Act (S.C. 1995, c. 44), section 3",
       url: "https://laws-lois.justice.gc.ca/eng/acts/E-5.401/page-1.html",
+      topics: ["ethnicity", "disability"],
     },
   ],
 };
 
-/** French when the career site or form locale is French (`fr`, `fr-CA`, ...), English otherwise. */
+/** The Canada preset's language: French when the career site or form locale is French (`fr`, `fr-CA`, ...), English otherwise. */
 export function selfIdLanguageFor(locale: string | null | undefined): SelfIdLanguage {
   return locale?.toLowerCase().split(/[-_]/)[0] === "fr" ? "fr" : "en";
 }
 
 const YES = "yes";
 const NO = "no";
+
+/**
+ * Brazil. The race or color question, its categories and their definitions are
+ * IBGE's, word for word and in the census order. Its codes are the Portuguese
+ * category names, because translating them would change what they mean. IBGE
+ * defines "branca" and "preta" only as declaring oneself so, which needs no
+ * explanation next to the option.
+ */
+const BR_QUESTIONS: SelfIdQuestion[] = [
+  {
+    key: "gender",
+    dimension: "gender",
+    label: "Qual é o seu gênero?",
+    options: [
+      { value: "woman", label: "Mulher" },
+      { value: "man", label: "Homem" },
+      { value: "another_gender", label: "Não binário ou outro gênero" },
+    ],
+  },
+  {
+    key: "race",
+    dimension: "ethnicity",
+    label: "A sua cor ou raça é:",
+    definitions: [
+      "Vale como você se identifica. Para o IBGE, cor ou raça é uma percepção que a pessoa tem sobre si mesma e pode levar em conta origem familiar, cor da pele, traços físicos e etnia, entre outros critérios.",
+    ],
+    options: [
+      { value: "branca", label: "Branca" },
+      { value: "preta", label: "Preta" },
+      {
+        value: "amarela",
+        label: "Amarela",
+        description: "Para a pessoa de origem oriental: japonesa, chinesa, coreana, etc.",
+      },
+      {
+        value: "parda",
+        label: "Parda",
+        description:
+          "Para a pessoa que se declarar parda ou que se identifique com mistura de duas ou mais opções de cor ou raça, incluindo branca, preta, parda e indígena.",
+      },
+      {
+        value: "indigena",
+        label: "Indígena",
+        description:
+          "Esta classificação se aplica tanto aos indígenas que vivem em terras indígenas, como aos que vivem fora delas, inclusive em áreas quilombolas.",
+      },
+    ],
+  },
+  {
+    key: "disability",
+    dimension: "disability",
+    label: "Você é uma pessoa com deficiência (PCD)?",
+    definitions: [
+      "Lei nº 13.146/2015, art. 2º: “Considera-se pessoa com deficiência aquela que tem impedimento de longo prazo de natureza física, mental, intelectual ou sensorial, o qual, em interação com uma ou mais barreiras, pode obstruir sua participação plena e efetiva na sociedade em igualdade de condições com as demais pessoas.”",
+    ],
+    options: [
+      { value: "has_disability", label: "Sim" },
+      { value: "no_disability", label: "Não" },
+    ],
+  },
+];
 
 const US_VETERAN_DEFINITIONS = [
   "This employer is a Government contractor subject to the Vietnam Era Veterans' Readjustment Assistance Act of 1974, as amended by the Jobs for Veterans Act of 2002, 38 U.S.C. 4212 (VEVRAA), which requires Government contractors to take affirmative action to employ and advance in employment: (1) disabled veterans; (2) recently separated veterans; (3) active duty wartime or campaign badge veterans; and (4) Armed Forces service medal veterans.",
@@ -378,23 +476,32 @@ const CA_SOURCES_FR: SelfIdSource[] = [
   {
     label: "Loi sur l’équité en matière d’emploi (L.C. 1995, ch. 44), article 3",
     url: "https://laws-lois.justice.gc.ca/fra/lois/E-5.401/page-1.html",
+    topics: ["ethnicity", "disability"],
   },
 ];
 
-const PRESET_QUESTIONS: Record<Exclude<SelfIdRegion, "custom">, SelfIdQuestion[]> = {
+const PRESET_QUESTIONS: Record<SelfIdPreset, SelfIdQuestion[]> = {
+  br: BR_QUESTIONS,
   us: US_QUESTIONS,
   uk: UK_QUESTIONS,
   ca: CA_QUESTIONS,
 };
 
-/** Which dimensions a region asks about (for the settings summary). */
-export function selfIdDimensionsFor(settings: SelfIdentificationSettings): SelfIdDimension[] {
-  return Array.from(new Set(selfIdQuestionsFor(settings).map((question) => question.dimension)));
+/** The topics of a ready-made set with their questions, asked or not (for the settings page). */
+export function selfIdTopicsFor(
+  region: SelfIdPreset,
+): Array<{ dimension: SelfIdDimension; questions: SelfIdQuestion[] }> {
+  return SELF_ID_DIMENSIONS.flatMap((dimension) => {
+    const questions = PRESET_QUESTIONS[region].filter((question) => question.dimension === dimension);
+    return questions.length > 0 ? [{ dimension, questions }] : [];
+  });
 }
 
-function selfIdQuestionsFor(settings: SelfIdentificationSettings, language: SelfIdLanguage = "en"): SelfIdQuestion[] {
-  if (settings.region === "ca" && language === "fr") return CA_QUESTIONS_FR;
-  if (settings.region !== "custom") return PRESET_QUESTIONS[settings.region];
+function selfIdQuestionsFor(settings: SelfIdentificationSettings, french: boolean): SelfIdQuestion[] {
+  if (settings.region !== "custom") {
+    const preset = french ? CA_QUESTIONS_FR : PRESET_QUESTIONS[settings.region];
+    return preset.filter((question) => !settings.skipped.includes(question.dimension));
+  }
   return SELF_ID_DIMENSIONS.flatMap((dimension) => {
     const custom = settings.custom[dimension];
     if (!custom.enabled || custom.options.length === 0) return [];
@@ -415,16 +522,18 @@ function selfIdQuestionsFor(settings: SelfIdentificationSettings, language: Self
  * preset stays in its official language.
  */
 export function resolveSelfIdForm(settings: SelfIdentificationSettings, locale?: string | null): SelfIdForm | null {
-  const language = selfIdLanguageFor(locale);
-  const questions = selfIdQuestionsFor(settings, language);
+  const french = settings.region === "ca" && selfIdLanguageFor(locale) === "fr";
+  const questions = selfIdQuestionsFor(settings, french);
   if (questions.length === 0) return null;
-  const french = settings.region === "ca" && language === "fr";
+  const sources = settings.region === "custom" ? [] : french ? CA_SOURCES_FR : SELF_ID_SOURCES[settings.region];
   return {
     region: settings.region,
-    language: french ? "fr" : "en",
+    language: settings.region === "br" ? "pt" : french ? "fr" : "en",
     officialWording: settings.region !== "custom",
     questions,
-    sources: settings.region === "custom" ? [] : french ? CA_SOURCES_FR : SELF_ID_SOURCES[settings.region],
+    sources: sources.filter(
+      ({ topics }) => !topics || questions.some((question) => topics.includes(question.dimension)),
+    ),
   };
 }
 

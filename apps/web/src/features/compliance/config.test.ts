@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   defaultHiringComplianceSettings,
+  hiringComplianceSettingsSchema,
   isSelfIdentificationEnabled,
   parseJobComplianceOverrides,
   readHiringComplianceSettings,
@@ -12,7 +13,34 @@ describe("hiring compliance settings", () => {
   it("is off by default and survives garbage", () => {
     expect(readHiringComplianceSettings(undefined).selfIdentification.enabled).toBe(false);
     expect(readHiringComplianceSettings({ compliance: "nope" })).toEqual(defaultHiringComplianceSettings);
-    expect(readHiringComplianceSettings({ compliance: { selfIdentification: { region: "mars" } } }).selfIdentification.region).toBe("us");
+  });
+
+  it("starts from the question set of the career site's language until one is chosen", () => {
+    const region = (config: unknown) => readHiringComplianceSettings(config).selfIdentification.region;
+    expect(region(undefined)).toBe("br");
+    expect(region({ language: "pt-BR" })).toBe("br");
+    expect(region({ language: "en" })).toBe("us");
+    expect(region({ language: "fr", compliance: { selfIdentification: { enabled: true } } })).toBe("us");
+    expect(region({ language: "en", compliance: { selfIdentification: { region: "mars" } } })).toBe("us");
+    expect(region({ language: "pt-BR", compliance: { selfIdentification: { region: "mars" } } })).toBe("br");
+  });
+
+  it("never changes a question set the workspace saved", () => {
+    for (const region of ["br", "us", "uk", "ca", "custom"]) {
+      for (const language of ["pt-BR", "en", undefined]) {
+        const saved = { language, compliance: { selfIdentification: { enabled: true, region } } };
+        expect(readHiringComplianceSettings(saved).selfIdentification.region).toBe(region);
+      }
+    }
+  });
+
+  it("keeps the topics a workspace switched off, and asks them all by default", () => {
+    const skipped = (value: unknown) =>
+      hiringComplianceSettingsSchema.parse({ selfIdentification: { region: "br", skipped: value } }).selfIdentification
+        .skipped;
+    expect(skipped(undefined)).toEqual([]);
+    expect(skipped(["disability", "ethnicity", "ethnicity"])).toEqual(["ethnicity", "disability"]);
+    expect(skipped(["age"])).toEqual([]);
   });
 
   it("lets a job override the workspace switch in both directions", () => {

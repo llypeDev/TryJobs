@@ -376,7 +376,7 @@ export function CompanyBrandingSection({
                 type="url"
                 value={websiteUrl}
                 onChange={(event) => setWebsiteUrl(event.target.value)}
-                placeholder="https://acme.com"
+                placeholder="https://suaempresa.com.br"
                 disabled={!canEdit || savingBranding}
               />
             </div>

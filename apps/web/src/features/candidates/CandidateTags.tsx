@@ -88,7 +88,7 @@ export function CandidateTags({
           }}
           onBlur={add}
           placeholder={t("tagName")}
-          className="h-7 w-32 rounded-full px-3 text-base sm:text-xs"
+          className="h-7 w-40 rounded-full px-3 text-base sm:text-xs"
         />
       ) : (
         <button

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import type { StageKind } from "@tryjobs/db/stage-kind";
 
+import { stageLabel, type StageLabelTranslator } from "@/features/pipeline/stage-label";
 import {
   archiveJobStageAction,
   createJobStageAction,
@@ -40,10 +41,11 @@ import {
 
 type Outcome = { success: true } | { success: false; error: string };
 
-async function fetchStages(jobId: string): Promise<EditorStage[] | null> {
+async function fetchStages(jobId: string, tStages: StageLabelTranslator): Promise<EditorStage[] | null> {
   try {
     const result = await listJobStagesAction({ jobId, includeArchived: true });
-    return result.success ? result.stages.map(toEditorStage) : null;
+    if (!result.success) return null;
+    return result.stages.map((stage) => toEditorStage(stage, (name) => stageLabel(name, tStages)));
   } catch {
     return null;
   }
@@ -58,6 +60,7 @@ export function useStageEditor({
   onMutated?: () => void;
 }) {
   const t = useTranslations("labels.pipeline.stageEditor");
+  const tStages = useTranslations("labels.pipeline.stages");
   const [state, dispatch] = useReducer(editorReducer, initialEditorState);
 
   // Refs read by async callbacks: the latest stages (for announcements), the
@@ -78,14 +81,14 @@ export function useStageEditor({
 
   const load = useCallback(async () => {
     dispatch({ type: "load_started" });
-    const stages = await fetchStages(jobId);
+    const stages = await fetchStages(jobId, tStages);
     if (!stages) {
       dispatch({ type: "load_failed", message: t("loadFailed") });
       return;
     }
     syncedRef.current = stages;
     dispatch({ type: "loaded", stages });
-  }, [jobId, t]);
+  }, [jobId, t, tStages]);
 
   /**
    * Run one mutation. Busy-guarded, with an optional optimistic step applied
@@ -120,7 +123,7 @@ export function useStageEditor({
         }
 
         const before = syncedRef.current;
-        const fresh = await fetchStages(jobId);
+        const fresh = await fetchStages(jobId, tStages);
         if (fresh) {
           syncedRef.current = fresh;
           if (before && !sameStageState(before, fresh)) {
@@ -140,7 +143,7 @@ export function useStageEditor({
         busyRef.current = false;
       }
     },
-    [jobId, load, t],
+    [jobId, load, t, tStages],
   );
 
   const reorder = useCallback(

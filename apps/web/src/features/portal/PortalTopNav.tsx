@@ -143,7 +143,7 @@ export function PortalTopNav({
     <>
       <div
         data-scrolled={scrolled || undefined}
-        className="sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color] duration-[var(--motion-base)] ease-out data-[scrolled]:border-hairline data-[scrolled]:bg-warm-paper/85 data-[scrolled]:backdrop-blur-md"
+        className="sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color] duration-[var(--motion-base)] ease-out data-[scrolled]:border-hairline data-[scrolled]:bg-warm-paper"
       >
         <header className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <Link
@@ -253,7 +253,7 @@ function PortalTabBar({ pathname, unread }: { pathname: string; unread: number }
   return (
     <nav
       aria-label={t("portal")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-warm-paper/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-warm-paper pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
         {items.map((item) => {

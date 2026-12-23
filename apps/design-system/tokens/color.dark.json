@@ -41,6 +41,21 @@
       "chart-3": { "$value": "{color.status.status-quiet-ink}" },
       "chart-4": { "$value": "{color.status.warning-clay}" },
       "chart-5": { "$value": "{color.status.danger-rust}" }
+    },
+    "stage": {
+      "stage-sky": { "$value": "#38bdf8" },
+      "stage-lavender": { "$value": "#a78bfa" },
+      "stage-amber": { "$value": "#fbbf24" },
+      "stage-mint": { "$value": "#4ade80" },
+      "stage-teal": { "$value": "#2dd4bf" },
+      "stage-rose": { "$value": "#f87171" },
+      "stage-pink": { "$value": "#f472b6" },
+      "stage-stone": { "$value": "#a8a29e" }
+    },
+    "overlay": {
+      "scrim": { "$value": "#00000099" },
+      "scroll-thumb": { "$value": "#f2f2f02e" },
+      "scroll-thumb-hover": { "$value": "#f2f2f057" }
     }
   },
   "shadow": {

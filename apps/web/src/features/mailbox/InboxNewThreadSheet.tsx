@@ -43,7 +43,7 @@ export function InboxNewThreadSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="mx-auto max-h-[90dvh] w-full overflow-y-auto sm:max-w-2xl sm:rounded-t-xl">
+      <SheetContent side="bottom" className="mx-auto max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <SheetHeader>
           <SheetTitle>{recipient ? t("titleTo", { name: recipient.name }) : t("title")}</SheetTitle>
           <SheetDescription className="sr-only">{t("description")}</SheetDescription>

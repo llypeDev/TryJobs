@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Building2, ChevronRight } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -18,7 +18,10 @@ import { OrgSearchForm } from "./OrgSearchForm";
 
 /** Units as rows: name and code, type, units below and people. */
 async function UnitsTable({ rows }: { rows: (OrgUnitRow & { trail?: string[] })[] }) {
-  const t = await getTranslations("pages.dashboardOrgChart.units");
+  const [t, format] = await Promise.all([
+    getTranslations("pages.dashboardOrgChart.units"),
+    getFormatter(),
+  ]);
   return (
     <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-mist-border bg-card">
       <table className="w-full text-sm">
@@ -49,9 +52,9 @@ async function UnitsTable({ rows }: { rows: (OrgUnitRow & { trail?: string[] })[
               </td>
               <td className="px-4 py-2.5 text-soft-ink">{t(`kind.${row.kind}`)}</td>
               <td className="px-4 py-2.5 text-right tabular-nums text-soft-ink">
-                {row.childCount}
+                {format.number(row.childCount)}
               </td>
-              <td className="px-4 py-2.5 text-right tabular-nums">{row.headcount}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums">{format.number(row.headcount)}</td>
             </tr>
           ))}
         </tbody>
@@ -223,7 +226,7 @@ async function UnitFocus({
               <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                 {people.map((person) => (
                   <li key={person.id} className="min-w-0">
-                    <OrgPersonCard person={person} />
+                    <OrgPersonCard person={person} className="h-full" />
                   </li>
                 ))}
               </ul>

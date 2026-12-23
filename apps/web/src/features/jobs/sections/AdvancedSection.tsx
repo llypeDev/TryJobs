@@ -78,7 +78,7 @@ export function AdvancedSection({
             id="slug"
             name="slug"
             defaultValue={job?.slug ?? ""}
-            placeholder="senior-full-stack-engineer"
+            placeholder={t("slugPlaceholder")}
             className={fieldBoxControlClassName}
           />
         </FieldBox>
@@ -216,7 +216,7 @@ export function AdvancedSection({
               name="officeAddress"
               value={office}
               onChange={(e) => setOffice(e.target.value)}
-              placeholder="221B Baker Street, London"
+              placeholder={t("officeAddressPlaceholder")}
               className={fieldBoxControlClassName}
             />
           </FieldBox>
@@ -243,7 +243,7 @@ export function AdvancedSection({
                       addPhoto();
                     }
                   }}
-                  placeholder="https://.../office.jpg"
+                  placeholder={t("photoUrlPlaceholder")}
                   className={fieldBoxControlClassName}
                 />
               </FieldBox>

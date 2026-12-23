@@ -21,6 +21,7 @@ import {
 } from "@/features/candidates/merge-actions";
 import type { MergeFieldKey, MergeSide } from "@/features/candidates/merge-fields";
 import type { MergePreview } from "@/features/candidates/merge";
+import { useApplicationStatusLabel } from "@/features/pipeline/use-labels";
 import { toast } from "@/lib/notification-island/toast";
 
 const MOVE_KEYS = [
@@ -113,6 +114,7 @@ function MergeBody({
 }) {
   const t = useTranslations("features.candidates.merge");
   const fields = useTranslations("features.candidates.merge.fields");
+  const statusLabel = useApplicationStatusLabel();
   const router = useRouter();
   const [loaded, setLoaded] = useState<{
     preview: MergePreview;
@@ -206,7 +208,7 @@ function MergeBody({
               <ul className="mt-2 space-y-0.5 text-xs text-soft-ink">
                 {preview.duplicate.applications.map((application) => (
                   <li key={application.id}>
-                    {application.jobTitle} ({application.status})
+                    {application.jobTitle} ({statusLabel(application.status)})
                   </li>
                 ))}
               </ul>

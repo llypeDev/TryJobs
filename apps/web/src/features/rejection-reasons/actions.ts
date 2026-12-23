@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq, isNull, max, sql } from "drizzle-orm";
+import { and, eq, isNull, max } from "drizzle-orm";
 import { getTranslations } from "@/i18n/server";
 import { z } from "zod";
 
@@ -19,6 +19,7 @@ import {
   ensureRejectionReasons,
   listRejectionReasons,
   listRejectionTemplates,
+  rejectionReasonLabels,
 } from "./data";
 import {
   BUILT_IN_REJECTION_TEMPLATE,
@@ -103,21 +104,25 @@ export async function previewRejectionEmailAction(input: {
 
 export type RejectionReasonActionResult = { ok: boolean; error?: string };
 
+/** Whether another reason is stored with this label, or is shown with it to the reader. */
 async function labelTaken(
   workspaceId: string,
   label: string,
   exceptCode?: string,
 ): Promise<boolean> {
-  const rows = await db
-    .select({ code: rejectionReasons.code })
-    .from(rejectionReasons)
-    .where(
-      and(
-        eq(rejectionReasons.workspaceId, workspaceId),
-        sql`lower(${rejectionReasons.label}) = lower(${label})`,
-      ),
-    );
-  return rows.some((row) => row.code !== exceptCode);
+  const wanted = label.toLowerCase();
+  const [stored, shown] = await Promise.all([
+    db
+      .select({ code: rejectionReasons.code, label: rejectionReasons.label })
+      .from(rejectionReasons)
+      .where(eq(rejectionReasons.workspaceId, workspaceId)),
+    rejectionReasonLabels(workspaceId),
+  ]);
+  return stored.some(
+    (row) =>
+      row.code !== exceptCode &&
+      [row.label, shown.get(row.code)].some((name) => name?.toLowerCase() === wanted),
+  );
 }
 
 export async function addRejectionReasonAction(

@@ -12,7 +12,7 @@ import {
 import type { ComponentType } from "react";
 import type { WorkflowNode } from "../definition/schema-v2";
 import { actionMeta, triggerMeta, type BuilderT } from "./catalog";
-import { describeConditions } from "./preview";
+import { describeConditions, type PreviewNames } from "./preview";
 
 /** Translation keys (under `labels.automations`) for each node kind label. */
 export const NODE_KIND_KEY: Record<WorkflowNode["type"], string> = {
@@ -112,7 +112,7 @@ export function getNodeVisualMeta(node: WorkflowNode): NodeVisualMeta {
   }
 }
 
-export function nodeCaption(node: WorkflowNode, t: BuilderT): string {
+export function nodeCaption(node: WorkflowNode, t: BuilderT, names: PreviewNames = {}): string {
   switch (node.type) {
     case "trigger": {
       const meta = triggerMeta(node.event, t);
@@ -123,7 +123,7 @@ export function nodeCaption(node: WorkflowNode, t: BuilderT): string {
     }
     case "condition": {
       if (!node.tree || node.tree.length === 0) return t("nodes.caption.addRules");
-      const desc = describeConditions(node.tree, t);
+      const desc = describeConditions(node.tree, t, names);
       return desc === t("preview.always")
         ? t("nodes.caption.alwaysPasses")
         : t("nodes.caption.ifCondition", { condition: desc });
@@ -141,9 +141,14 @@ export function nodeCaption(node: WorkflowNode, t: BuilderT): string {
         return t("nodes.caption.chooseTemplateOrSubject");
       }
       if (node.actionType === "move_stage") {
-        const stageBinding = node.input?.toStageName ?? node.input?.toStageId;
-        if (stageBinding && stageBinding.kind === "literal" && stageBinding.value) {
-          return t("nodes.caption.toStage", { stage: String(stageBinding.value) });
+        const nameBinding = node.input?.toStageName;
+        if (nameBinding?.kind === "literal" && nameBinding.value) {
+          const name = String(nameBinding.value);
+          return t("nodes.caption.toStage", { stage: names.stage?.(name) ?? name });
+        }
+        const idBinding = node.input?.toStageId;
+        if (idBinding?.kind === "literal" && idBinding.value) {
+          return t("nodes.caption.toStage", { stage: t("preview.oneStage") });
         }
         return t("nodes.caption.chooseStage");
       }

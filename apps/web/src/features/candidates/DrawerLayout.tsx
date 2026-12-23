@@ -41,7 +41,7 @@ export function DrawerLayout({
         </header>
         <div className="max-w-3xl">{children}</div>
         {footer ? (
-          <footer className="sticky bottom-0 -mx-4 flex justify-end gap-2 border-t bg-background/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6">
+          <footer className="sticky bottom-0 -mx-4 flex justify-end gap-2 border-t bg-background px-4 py-4 sm:-mx-6 sm:px-6">
             {footer}
           </footer>
         ) : null}
@@ -55,7 +55,7 @@ export function DrawerLayout({
         <SheetTitle>{title}</SheetTitle>
         {description ? <SheetDescription>{description}</SheetDescription> : null}
       </SheetHeader>
-      <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
+      <div className="relative flex-1 overflow-y-auto px-5 py-5">{children}</div>
       {footer ? (
         <SheetFooter className="flex-row justify-end gap-2 border-t px-5 py-4">
           {footer}

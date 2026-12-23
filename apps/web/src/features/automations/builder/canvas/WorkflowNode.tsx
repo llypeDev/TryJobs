@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { getNodeVisualMeta, nodeCaption, nodeTitle } from "../node-visuals";
 import { sourcePorts } from "../state/commands";
+import { usePreviewNames } from "../use-preview-names";
 import type { CanvasNodeData } from "../state/graph-to-flow";
 
 export function WorkflowCanvasNode({ data, selected }: NodeProps<Node<CanvasNodeData, "tryjobs">>) {
@@ -18,7 +19,7 @@ export function WorkflowCanvasNode({ data, selected }: NodeProps<Node<CanvasNode
   const tn = useTranslations("features.automations.WorkflowNode");
   const { kindKey, badgeClass, iconBgClass, Icon } = getNodeVisualMeta(node);
   const kindLabel = tl(kindKey);
-  const caption = nodeCaption(node, tl);
+  const caption = nodeCaption(node, tl, usePreviewNames());
   const title = nodeTitle(node, tl);
   const hasCustomTitle = Boolean(node.name?.trim() && node.name.trim() !== caption);
   const reduceMotion = useReducedMotion();

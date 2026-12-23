@@ -6,7 +6,7 @@ import { db, notifications, member, jobHiringTeam, mailThreads } from "@tryjobs/
 
 import {
   WEBHOOK_EVENT_LABELS,
-  webhookEventLabelKey,
+  eventNotificationKey,
   type WebhookEvent,
 } from "@/server/webhooks/events";
 import { emitRealtimeInvalidation } from "@/server/events/emit";
@@ -425,13 +425,7 @@ function buildCopy(
       return { key: "jobExpired", values: { jobTitle } };
     }
   }
-  return { key: eventTitleKey(event) };
-}
-
-/** Per-event label key, e.g. `eventApplicationCreated`. */
-function eventTitleKey(event: WebhookEvent): string {
-  const camel = webhookEventLabelKey(event);
-  return `event${camel.charAt(0).toUpperCase()}${camel.slice(1)}`;
+  return { key: eventNotificationKey(event) };
 }
 
 function buildDetail(

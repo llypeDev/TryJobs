@@ -99,6 +99,12 @@ export function webhookEventLabelKey(event: WebhookEvent): string {
   return event.replace(/[._]([a-z])/g, (_match, letter: string) => letter.toUpperCase());
 }
 
+/** Key under `labels.notifications` that titles the event in the inbox, e.g. `eventOfferSent`. */
+export function eventNotificationKey(event: WebhookEvent): string {
+  const camel = webhookEventLabelKey(event);
+  return `event${camel.charAt(0).toUpperCase()}${camel.slice(1)}`;
+}
+
 export function isWebhookEvent(value: string): value is WebhookEvent {
   return (WEBHOOK_EVENTS as readonly string[]).includes(value);
 }

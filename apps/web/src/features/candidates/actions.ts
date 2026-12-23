@@ -91,7 +91,10 @@ import {
   listCandidateDirectory,
   type CandidateDirectoryFilters,
 } from "./data";
+import { applicationStatusLabel, stageLabel } from "@/features/pipeline/stage-label";
 import { toSafeCsv } from "@/lib/csv";
+import { applicationSourceLabel } from "@/lib/enum-labels";
+import { directoryCsv } from "./directory-csv";
 import {
   allowedResumeContentTypes,
   maxResumeFileSize,
@@ -117,8 +120,6 @@ import {
 import { operationPermission } from "@/features/workspaces/operation-permissions";
 import {
   customFieldsInputSchema,
-  customFieldValueText,
-  sanitizeStoredValues,
   type CustomFieldValues,
 } from "@/features/custom-fields/shared";
 import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
@@ -189,41 +190,40 @@ export async function exportCandidateDirectoryAction(input: CandidateDirectoryFi
   const customFieldDefinitions = await listCustomFieldDefinitions(context.organization.id, {
     entity: "candidate",
   });
-  const csv = toSafeCsv([
-    [
-      "Full name",
-      "Email",
-      "Phone",
-      "Location",
-      "Role",
-      "Department",
-      "Stage",
-      "Status",
-      "Source",
-      "Tags",
-      "Applied at",
-      ...customFieldDefinitions.map((definition) => definition.label),
-    ],
-    ...rows.map((row) => [
-      row.fullName,
-      row.email,
-      row.phone ?? "",
-      row.location ?? "",
-      row.latestApplication?.jobTitle ?? "",
-      row.latestApplication?.department ?? "",
-      row.latestApplication?.currentStageName ?? "",
-      row.latestApplication?.status ?? "",
-      row.latestApplication?.source ?? "",
-      row.tags.join("; "),
-      row.latestApplication?.appliedAt.toISOString().slice(0, 10) ?? "",
-      ...customFieldDefinitions.map((definition) =>
-        customFieldValueText(definition, sanitizeStoredValues(row.customFields)[definition.key], {
-          yes: "Yes",
-          no: "No",
-        }),
-      ),
-    ]),
+  const [tColumns, tStages, tStatuses, tEnums, tValues] = await Promise.all([
+    getTranslations("candidates.table"),
+    getTranslations("labels.pipeline.stages"),
+    getTranslations("ui.statusBadge"),
+    getTranslations("labels.enums"),
+    getTranslations("features.customFields.values"),
   ]);
+  const csv = toSafeCsv(
+    directoryCsv(
+      rows.map((row) => ({
+        fullName: row.fullName,
+        email: row.email,
+        phone: row.phone,
+        location: row.location,
+        role: row.latestApplication?.jobTitle ?? null,
+        department: row.latestApplication?.department ?? null,
+        stage: row.latestApplication?.currentStageName ?? null,
+        status: row.latestApplication?.status ?? null,
+        source: row.latestApplication?.source ?? null,
+        tags: row.tags,
+        appliedAt: row.latestApplication?.appliedAt ?? null,
+        customFields: row.customFields,
+      })),
+      customFieldDefinitions,
+      {
+        column: (key) => tColumns(key),
+        stage: (name) => stageLabel(name, tStages),
+        status: (status) => applicationStatusLabel(status, tStatuses),
+        source: (source) => applicationSourceLabel(tEnums, source),
+        yes: tValues("yes"),
+        no: tValues("no"),
+      },
+    ),
+  );
 
   await logAuditEvent({
     workspaceId: context.organization.id,

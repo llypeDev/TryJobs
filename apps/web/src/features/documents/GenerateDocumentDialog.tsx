@@ -324,10 +324,10 @@ export function GenerateDocumentDialog({
                             onClick={() => setApplicationId(target.applicationId)}
                             className={`flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm outline-none transition-colors focus-visible:bg-soft-kraft ${selected ? "bg-lime-wash" : "hover:bg-soft-kraft"}`}
                           >
-                            <span className="min-w-0 truncate font-medium text-near-ink">
+                            <span className="min-w-0 font-medium break-words text-near-ink">
                               {target.candidateName}
                             </span>
-                            <span className="min-w-0 truncate text-xs text-soft-ink">
+                            <span className="min-w-0 text-right text-xs break-words text-soft-ink">
                               {target.jobTitle}
                             </span>
                           </button>

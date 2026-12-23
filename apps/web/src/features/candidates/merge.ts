@@ -56,6 +56,7 @@ import {
 } from "@tryjobs/db";
 
 import { getActiveMemberPolicy } from "@/features/jobs/member-access";
+import type { ApplicationStatusKey } from "@/features/pipeline/stage-label";
 import {
   candidateScopeSql,
   jobScopeSql,
@@ -105,7 +106,7 @@ export type MergeCandidateSummary = {
   id: string;
   fullName: string;
   email: string;
-  applications: { id: string; jobTitle: string; stageName: string | null; status: string }[];
+  applications: { id: string; jobTitle: string; stageName: string | null; status: ApplicationStatusKey }[];
 };
 
 export type MergeMoveCounts = {

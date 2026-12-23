@@ -14,6 +14,8 @@ chart** permission. How much of it a member sees depends on their role: see
 
 ## What you can do with it
 
+- **See the company by rank.** The top of the chart shows people level by level,
+  from the presidency down. Your team decides the levels. See [Levels](#levels).
 - **Browse reporting lines.** Open a person to see the line of managers above
   them and the people who report to them. Search by name, employee number or
   job title.
@@ -171,12 +173,65 @@ apply on top.
   change is written to the audit log.
 </Note>
 
+## Levels
+
+The top of the org chart arranges people by level instead of by reporting line,
+so directors come before regional managers even when both report to the same
+person. Each level shows its name, how many people are on it and the first six,
+or everyone when there are twelve or fewer. **See all** lists the whole level.
+
+TryJobs starts with a suggestion based on common job titles in Portuguese:
+
+| Level | Job titles it gathers |
+| --- | --- |
+| Presidência | `presidente*`, `vice-presidente*`, `CEO` |
+| Diretoria | `diretor*`, `superintendente*` |
+| Gerência geral | `gerente geral*` |
+| Centros de distribuição | `gerente de CD*`, `gerente CD*`, `gerente*centro de distribuição*` |
+| Gerência distrital | `gerente distrital*` |
+| Gerência regional | `gerente regional*` |
+| Gerência | `gerente*` |
+| Coordenação | `coordenador*` |
+| Supervisão | `supervisor*` |
+
+A level with nobody on it is not shown. If none of them fits your job titles,
+the top of the chart lists whoever reports to no one, until you set your own.
+
+### Set your own levels
+
+Whoever holds **Manage org chart tags and levels** sets them in the **Levels**
+tab of the org chart: up to 20, each with a name and the job titles that belong
+to it.
+
+- **Order.** Move a level up or down. The chart follows the list.
+- **Job titles.** Write a title as it is on the chart. Capitals, accents and
+  hyphens do not matter. Use `*` for the part that varies: `gerente regional*`
+  gathers every title that starts that way, and `*financeiro` every title that
+  ends that way.
+- **A title that fits two levels** goes to the more specific rule, whatever the
+  order: the title written in full first, then the rule that spells out more of
+  it. So `gerente regional*` keeps its people next to `gerente*`.
+
+The tab shows whom each change would put on each level before you save, and lists
+the job titles of people who lead a team and are on no level. **Use the
+suggestion** brings the suggested levels back.
+
+Levels only change the order people are shown in. They do not change who sees
+what: a member limited to their own part of the chart sees the levels of the
+people in it. The people who report to someone, and the people in a unit, are
+listed in the same order. A new load of the chart keeps your levels.
+
+Below the levels, **Teams with no manager above** lists people who have a team
+and report to no one on the chart, other than those on the first level. When
+that is a mistake, correct their manager in the HR system and load the chart
+again.
+
 ## People tags
 
 A tag is a mark on a person: "Potential leader", "In development", "Ready to
-move". The tags are yours. Nothing is built in: whoever holds **Manage people
-tags** creates them in the **Tags** tab of the org chart, with a name, an
-optional line on what the tag means, and a color.
+move". The tags are yours. Nothing is built in: whoever holds **Manage org chart
+tags and levels** creates them in the **Tags** tab of the org chart, with a name,
+an optional line on what the tag means, and a color.
 
 To tag someone, open them on the chart and select **Add tags**. This needs the
 **Tag people** permission, and the person must be someone you can

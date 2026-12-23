@@ -288,14 +288,14 @@ export function PortalInterviewItem({
   return (
     <article
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-hairline p-4 transition-[border-color,box-shadow] duration-200 sm:flex-row sm:items-center",
+        "flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-hairline p-4 transition-[border-color,box-shadow] duration-200",
         past ? "bg-transparent" : "bg-card hover:border-foreground/15 hover:shadow-[0_2px_10px_rgba(0,0,0,0.05)]",
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-4">
+      <div className="flex min-w-0 grow basis-72 items-center gap-4">
         <DateTile date={interview.scheduledAt} muted={past} />
         <div className="min-w-0 flex-1">
-          <h3 className={cn("truncate text-[15px] font-semibold", past ? "text-soft-ink" : "text-foreground")}>
+          <h3 className={cn("text-[15px] leading-snug font-semibold break-words", past ? "text-soft-ink" : "text-foreground")}>
             {interview.title}
           </h3>
           <p className="mt-0.5 min-h-5 text-[13px] text-soft-ink tabular-nums">
@@ -332,7 +332,7 @@ export function PortalInterviewItem({
       {past ? (
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 self-start text-[13px] font-medium sm:self-center",
+            "inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium",
             interview.status === "completed" ? "text-success-olive" : "text-soft-ink",
           )}
         >
@@ -340,7 +340,7 @@ export function PortalInterviewItem({
           {t(interview.status)}
         </span>
       ) : (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {interview.status === "scheduled" ? <CandidateReplyActions interview={interview} /> : null}
           <AddToCalendar interview={interview} orgName={orgName} />
           {link ? (

@@ -21,6 +21,8 @@ import { sanitizeTemplateHtml } from "@/features/email-templates/template-html.s
 import {
   DEFAULT_REJECTION_REASONS,
   LEGACY_REJECTION_REASON_CODE,
+  isUnrenamedDefaultReason,
+  rejectionReasonLabel,
   type RejectionEmailPreview,
   type RejectionReasonOption,
   type RejectionTemplateOption,
@@ -29,16 +31,13 @@ import {
 type Database = typeof db;
 
 /**
- * A default reason that nobody renamed is stored in English and shown in the
- * reader's language, like the default pipeline stages. A renamed or custom
- * reason is shown as the workspace wrote it.
+ * A default reason that nobody renamed is shown in the reader's language, like
+ * the built-in stage names. A renamed or custom reason is shown as the
+ * workspace wrote it.
  */
-async function reasonLabeler(): Promise<(reason: { code: string; label: string }) => string> {
+export async function rejectionReasonLabeler(): Promise<(reason: { code: string; label: string }) => string> {
   const t = await getTranslations("labels.rejectionReasons.defaults");
-  return ({ code, label }) =>
-    DEFAULT_REJECTION_REASONS.some((reason) => reason.code === code && reason.label === label)
-      ? t(code as never)
-      : label;
+  return (reason) => (isUnrenamedDefaultReason(reason) ? t(reason.code as never) : reason.label);
 }
 
 /**
@@ -94,7 +93,7 @@ export async function listRejectionReasons(
           ),
     )
     .orderBy(asc(rejectionReasons.position), asc(rejectionReasons.createdAt));
-  const labelOf = await reasonLabeler();
+  const labelOf = await rejectionReasonLabeler();
   return rows
     .map((row) => ({
       code: row.code,
@@ -113,13 +112,13 @@ export async function rejectionReasonLabels(
     .select({ code: rejectionReasons.code, label: rejectionReasons.label })
     .from(rejectionReasons)
     .where(eq(rejectionReasons.workspaceId, workspaceId));
-  const labelOf = await reasonLabeler();
+  const labelOf = await rejectionReasonLabeler();
   return new Map(rows.map((row) => [row.code, labelOf(row)]));
 }
 
 /**
  * Resolve a reason for a new rejection. Explicit codes must be an active
- * reason in the catalog. The legacy default ("Other") is always accepted so
+ * reason in the catalog. The legacy default (`other`) is always accepted so
  * API and AI callers keep working even if an admin archived it.
  */
 export async function resolveRejectionReason(
@@ -147,7 +146,10 @@ export async function resolveRejectionReason(
     return { code: row.code, label: row.label };
   }
   if (!row && wanted === LEGACY_REJECTION_REASON_CODE) {
-    return { code: LEGACY_REJECTION_REASON_CODE, label: "Other" };
+    return {
+      code: LEGACY_REJECTION_REASON_CODE,
+      label: rejectionReasonLabel(LEGACY_REJECTION_REASON_CODE) ?? LEGACY_REJECTION_REASON_CODE,
+    };
   }
   return null;
 }

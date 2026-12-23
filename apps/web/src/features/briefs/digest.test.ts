@@ -67,9 +67,10 @@ const facts: BriefFacts = {
 describe("brief copy", () => {
   it("describes items in plain words", () => {
     const t = makeT("features.briefs");
+    const tStages = makeT("labels.pipeline.stages");
     const [stalled] = buildBrief(facts).sections[0]!.items;
-    expect(briefItemText(t, stalled!)).toBe("Ana <Soto> has been in Interview for 20 days");
-    expect(briefItemContext(t, stalled!)).toBe("Backend Engineer · time limit 14 days");
+    expect(briefItemText(t, tStages, stalled!)).toBe("Ana <Soto> has been in Interview for 20 days");
+    expect(briefItemContext(t, tStages, stalled!)).toBe("Backend Engineer · time limit 14 days");
   });
 });
 

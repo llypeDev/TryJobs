@@ -10,7 +10,7 @@ const meta = {
   title: "Componentes/Campos/Formulário",
   component: FormFooter,
   parameters: {
-    docs: { description: { component: "Campos em uma coluna dentro de um cartão, com o rodapé de salvar no fim. Os dois botões ficam desativados até algo mudar." } },
+    docs: { description: { component: "Campos em uma coluna dentro de um cartão, com o rodapé de salvar no fim. Os dois botões ficam desativados até algo mudar. Uma explicação no rodapé fica ao lado dos botões quando cabe e, quando não cabe, em uma linha acima deles." } },
   },
   args: { dirty: true, saving: false },
 } satisfies Meta<typeof FormFooter>;
@@ -34,3 +34,8 @@ export const Padrao: Story = {
 
 export const SemAlteracao: Story = { ...Padrao, name: "Sem alteração", args: { dirty: false } };
 export const Salvando: Story = { ...Padrao, name: "Salvando", args: { saving: true } };
+export const ComExplicacao: Story = {
+  ...Padrao,
+  name: "Com explicação",
+  args: { hint: "Cada vaga pode ligar ou desligar as perguntas no próprio formulário de candidatura." },
+};

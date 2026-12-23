@@ -17,6 +17,7 @@ import {
 import { SparkleFillIcon, PaperPlaneDuotoneIcon } from "@/components/ui/icons/phosphor";
 import { resolveUnknownMailDeliveryAction } from "@/features/mailbox/actions";
 import { htmlToPlainText } from "@/lib/mail/html-text";
+import { useCommandChord } from "@/lib/platform";
 import { cn, randomId } from "@/lib/utils";
 
 const defaultResolveUnknown = (idempotencyKey: string) =>
@@ -133,6 +134,7 @@ export function MailComposer({
   const [unknownKey, setUnknownKey] = useState<string | null>(null);
   const [confirmResend, setConfirmResend] = useState(false);
   const t = useTranslations("features.mailbox.mailComposer");
+  const sendChord = useCommandChord("↵");
   const placeholderText = placeholder ?? t("defaultPlaceholder");
   const sendText = sendLabel ?? t("defaultSendLabel");
   const aiDraftText = aiDraftLabel ?? t("defaultAiDraftLabel");
@@ -364,7 +366,7 @@ export function MailComposer({
         ) : null}
         <div className="ml-auto flex items-center gap-2">
           {footerNote ? <span className="text-[11px] text-muted-foreground">{footerNote}</span> : null}
-          <span className="hidden text-[11px] text-quiet-mist sm:inline">{t("sendShortcut")}</span>
+          <span className="hidden text-[11px] text-quiet-mist sm:inline">{t("sendShortcut", { shortcut: sendChord })}</span>
           {onCancel ? (
             <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={sending}>{t("cancel")}</Button>
           ) : null}

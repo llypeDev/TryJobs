@@ -40,9 +40,9 @@ outside your role's scope is not found.
     accurate and free of internal notes.
   </Step>
   <Step title="Choose the pipeline">
-    Assign the stages the applications will move through. A practical default is
-    `Applied`, `Screen`, `Interview`, `Offer`, and `Hired`, with a separate
-    rejected or withdrawn outcome. Set the stages with **Edit stages** (see
+    Assign the stages the applications will move through. A new job starts with
+    six: Applied, Screening, Interview, Offer, Hired and Rejected. Change them
+    with **Edit stages** (see
     [Customize your pipeline](#customize-your-pipeline)).
     A stage's outcome comes from its kind (hired, rejected, withdrawn, or
     custom), not its name, so renaming a stage never changes what happens to
@@ -78,13 +78,25 @@ date are not copied.
 
 Under **Settings → Hiring** you can invite candidates to answer equal
 opportunity questions in a separate, optional last section of the application
-form. It is off by default. Choose a question set for where you hire: United
-States (sex, Hispanic or Latino origin and race with the EEOC definitions, and
-protected veteran status with the VEVRAA definitions), United Kingdom (sex,
-2021 Census ethnic groups, disability as defined in the Equality Act 2010),
-Canada (the employment equity groups) or your own wording. The official texts
-are shown in English, except the Canada set, which is also official in French
+form. It is off by default. Choose a question set for where you hire:
+
+- **Brazil**: gender, race or color with the question and categories of the 2022
+  Census (IBGE), and disability as defined in the Brazilian Inclusion Law.
+- **United States**: sex, Hispanic or Latino origin and race with the EEOC
+  definitions, and protected veteran status with the VEVRAA definitions.
+- **United Kingdom**: sex, 2021 Census ethnic groups, and disability as defined
+  in the Equality Act 2010.
+- **Canada**: the employment equity groups.
+- **Custom**: your own wording.
+
+Until you choose a set, a career site in Portuguese starts from Brazil's and any
+other from the one for the United States. The official texts keep their own
+language whatever the language of the career site: Portuguese for Brazil and
+English for the others, except the Canada set, which is also official in French
 and is shown in French when the career site is in French.
+
+Each topic of a ready-made set has its own switch. Turn off what you would
+rather not ask, for example to ask only about gender and disability.
 
 Every question has an **I don't wish to answer** choice, and sharing an answer
 needs a consent tick box. TryJobs stores the answers only in a separate record
@@ -100,12 +112,32 @@ builder offers one-click screening questions for work authorization, visa
 sponsorship, minimum age, relocation and notice period.
 
 <Warning>
-  Answers about ethnicity, health or disability are sensitive data under the EU
-  and UK GDPR, and some countries restrict asking about ethnicity at all. This
-  is not legal advice: check with your counsel which questions you may ask. The
+  Answers about ethnicity, health or disability are sensitive data under Brazil's
+  LGPD and the EU and UK GDPR, and some countries restrict asking about ethnicity
+  at all. This is not legal advice: check with your counsel which questions you
+  may ask. The
   OFCCP discontinued its disability self-identification form (CC-305) on
   21 September 2026, so the United States preset does not ask about disability.
 </Warning>
+
+## Hiring in Brazil
+
+This is what the Brazilian question set and notice texts are based on. It is not
+legal advice, and you stay responsible for what you ask and publish. The texts
+were checked on 2026-12-23.
+
+| Rule or source | What TryJobs does | What stays with you |
+| --- | --- | --- |
+| **Race or color**: [2022 Census interview manual, item 4.01](https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Microdados_e_Areas_de_Ponderacao/Documentacao/Instrumentos%20de%20coleta/Manual_de_Entrevista_CD_1.04_v_05.22.pdf) (IBGE) | Asks the census question with its five categories (Branca, Preta, Amarela, Parda, Indígena), in the same order and with the IBGE definitions. Candidates classify themselves. | Deciding whether to ask at all when someone applies. [Lei 14.553/2023](https://www2.camara.leg.br/legin/fed/lei/2023/lei-14553-20-abril-2023-794080-publicacaooriginal-167659-pl.html) requires a field for it on admission and other employment records, and does not mention job applications. |
+| **Disability**: [Lei 13.146/2015, arts. 2, 4 and 34](https://www2.camara.leg.br/legin/fed/lei/2015/lei-13146-6-julho-2015-781174-normaatualizada-pl.html) | Quotes the legal definition next to the question. The accommodation notice invites candidates to ask for adaptations, because refusing a reasonable one is discrimination. | Arranging the adaptation. |
+| **Hiring quota** for companies with 100 or more employees: [Lei 8.213/1991, art. 93](https://www2.camara.leg.br/legin/fed/lei/1991/lei-8213-24-julho-1991-363650-normaatualizada-pl.html) | Nothing. Self-identification answers are never shown to the people who evaluate a candidate, so they cannot be used to fill the quota. | Asking in the job's own application form when a job is reserved for people with disabilities. |
+| **Gender**: no census question to quote (the census records the sex assigned at birth) | Asks in TryJobs's own words: woman, man, non-binary or another gender. | |
+| **Sensitive data**: [LGPD, arts. 5, 8 and 11](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html) | Asks for a separate consent that names the purpose, and stores the answers apart from the application. | Deleting the answers when a candidate asks. |
+| **Privacy and automated decisions**: [LGPD, arts. 9, 18 and 20](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html) | The Portuguese privacy and AI notices state the purposes, the right to see, correct or delete data, and how to ask for a person to review the analysis. | Answering those requests. |
+| **Discrimination and equal pay**: [Lei 9.029/1995](https://www2.camara.leg.br/legin/fed/lei/1995/lei-9029-13-abril-1995-348798-normaatualizada-pl.html), [Lei 14.611/2023](https://www2.camara.leg.br/legin/fed/lei/2023/lei-14611-3-julho-2023-794396-publicacaooriginal-168317-pl.html) | The Portuguese equal opportunity and pay notices follow the grounds and the equal pay rule of these laws. | Keeping the statements true. |
+
+The notice texts written for Brazil are the ones **Use template** inserts when
+TryJobs is in Portuguese.
 
 ## Hiring in Canada
 
@@ -180,6 +212,25 @@ outcomes (hired, rejected, withdrawn) below them.
 A job always keeps at least one active stage that is not an outcome, so new
 candidates have somewhere to enter. Editing stages requires the permission to
 edit jobs.
+
+### Stage names and languages
+
+The stages a new job starts with have built-in names, stored in Portuguese:
+
+| Stored name | Shown in English | Kind |
+| --- | --- | --- |
+| Candidatura | Applied | `applied` |
+| Triagem | Screening | `screening` |
+| Entrevista | Interview | `interview` |
+| Proposta | Offer | `offer` |
+| Contratado | Hired | `hired` |
+| Reprovado | Rejected | `rejected` |
+| Desistência | Withdrawn | `withdrawn` |
+
+Each person sees built-in names in their own language. Jobs created before 0.13.0
+store the English names. TryJobs treats both as the same name, so filters,
+automations and reports cover old and new jobs together. A name you type is
+shown as you typed it, in every language.
 
 ## Job states
 

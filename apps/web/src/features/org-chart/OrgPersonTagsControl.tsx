@@ -78,8 +78,8 @@ export function OrgPersonTagsControl({
   };
 
   return (
-    <div className="mt-3 rounded-[var(--radius-inner)] border border-mist-border bg-card px-3.5 py-3">
-      <div className="flex items-center justify-between gap-3">
+    <div className="rounded-[var(--radius-inner)] border border-mist-border bg-card px-3.5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h3 className="flex items-center gap-1.5 text-small font-medium text-near-ink">
           <Tags aria-hidden className="size-3.5 text-soft-ink" />
           {t("title")}

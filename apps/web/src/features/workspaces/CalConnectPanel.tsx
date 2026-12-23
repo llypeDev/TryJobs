@@ -355,7 +355,7 @@ function CalConnectForm({
             id="cal-booking-url"
             value={bookingUrl}
             onChange={(event) => setBookingUrl(event.target.value)}
-            placeholder="https://cal.com/your-team/interview"
+            placeholder="https://cal.com/sua-equipe/entrevista"
           />
           <p className="text-xs text-muted-foreground">
             {t("bookingUrlHelp")}

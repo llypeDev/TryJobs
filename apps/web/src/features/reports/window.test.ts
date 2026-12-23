@@ -230,10 +230,16 @@ describe("percent change", () => {
 
 describe("bucket labels", () => {
   it("labels months and days without shifting them into another zone", () => {
-    expect(monthLabel("2026-02")).toBe("Feb");
-    expect(monthLabel("2026-12")).toBe("Dec");
-    expect(dayLabel("2026-10-01")).toBe("Oct 1");
-    expect(dayLabel("2026-03-31")).toBe("Mar 31");
+    expect(monthLabel("2026-02", "en")).toBe("Feb");
+    expect(monthLabel("2026-12", "en")).toBe("Dec");
+    expect(dayLabel("2026-10-01", "en")).toBe("Oct 1");
+    expect(dayLabel("2026-03-31", "en")).toBe("Mar 31");
+  });
+
+  it("writes them in Portuguese when the caller has no language", () => {
+    expect(monthLabel("2026-02")).toBe("fev.");
+    expect(monthLabel("2026-12", undefined, "long")).toBe("dezembro de 2026");
+    expect(dayLabel("2026-10-01")).toBe("1 de out.");
   });
 });
 

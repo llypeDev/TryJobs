@@ -46,6 +46,23 @@
       "chart-3": { "$value": "{color.status.status-quiet-ink}", "$description": "Terceira série" },
       "chart-4": { "$value": "{color.status.warning-clay}", "$description": "Quarta série" },
       "chart-5": { "$value": "{color.status.danger-rust}", "$description": "Quinta série" }
+    },
+    "stage": {
+      "$description": "Etapas do funil",
+      "stage-sky": { "$value": "#0284c7", "$description": "Azul: Candidatura" },
+      "stage-lavender": { "$value": "#7c3aed", "$description": "Roxo: Triagem" },
+      "stage-amber": { "$value": "#d97706", "$description": "Âmbar: Entrevista" },
+      "stage-mint": { "$value": "#16a34a", "$description": "Verde: Proposta" },
+      "stage-teal": { "$value": "#0d9488", "$description": "Turquesa: Contratado" },
+      "stage-rose": { "$value": "#dc2626", "$description": "Vermelho: Reprovado" },
+      "stage-pink": { "$value": "#db2777", "$description": "Rosa: livre para etapas próprias" },
+      "stage-stone": { "$value": "#78716c", "$description": "Cinza: livre para etapas próprias" }
+    },
+    "overlay": {
+      "$description": "Fundo de janela e rolagem",
+      "scrim": { "$value": "#1717174c", "$description": "Tela atrás de janela, menu lateral e painel" },
+      "scroll-thumb": { "$value": "#17171738", "$description": "Barra de rolagem" },
+      "scroll-thumb-hover": { "$value": "#17171766", "$description": "Barra de rolagem com o mouse em cima" }
     }
   }
 }

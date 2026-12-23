@@ -21,7 +21,7 @@ const meta = {
   parameters: {
     docs: {
       story: { inline: false, height: "420px" },
-      description: { component: "Para uma decisão ou um formulário curto. Larguras de 400, 480 (padrão), 640 e 860 px, com 24 px de espaço interno. O fundo escurece 30%, sem desfoque. Uma janela nunca abre outra." },
+      description: { component: "Para uma decisão ou um formulário curto. Larguras de 400, 480 (padrão), 640 e 860 px, com 24 px de espaço interno. O fundo escurece 30% no tema claro e 60% no escuro, sem desfoque. Uma janela nunca abre outra." },
     },
   },
 } satisfies Meta<typeof Dialog>;

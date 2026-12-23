@@ -242,6 +242,11 @@ Stages belong to one job. Each stage has a `kind` (`applied`, `screening`,
 decides what happens to an application that enters it. The `name` is display
 text only: renaming a stage never changes its outcome.
 
+Compare stages by `kind`, not by `name`. The default stages are stored in
+Portuguese (*Entrevista*) on jobs created with 0.13.0 or later and in English
+(*Interview*) on older ones, and the API returns the stored name.
+[Webhooks](/developers/webhooks) carry the kind as `toStageKind`.
+
 | Operation | Endpoint | Notes |
 | --- | --- | --- |
 | List | `GET /api/v1/jobs/{id}/stages` | Active stages in order. Add `?includeArchived=true` to include archived ones. |

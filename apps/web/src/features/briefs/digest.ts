@@ -51,6 +51,7 @@ export function renderBriefDigestHtml(input: {
   name: string;
 }): { subject: string; html: string } {
   const t = translatorFor(input.locale, "features.briefs");
+  const tStages = translatorFor(input.locale, "labels.pipeline.stages");
   const firstName = input.name.trim().split(/\s+/)[0] ?? "";
   const subject = t("digest.subject", { count: input.brief.totalItems });
   const parts: string[] = [];
@@ -68,10 +69,10 @@ export function renderBriefDigestHtml(input: {
     );
     parts.push("<ul style=\"margin:0;padding-left:18px;\">");
     for (const entry of section.items) {
-      const context = briefItemContext(t, entry);
+      const context = briefItemContext(t, tStages, entry);
       parts.push(
         `<li style="margin:4px 0;"><a href="${escapeHtml(`${input.origin}${entry.href}`)}">${escapeHtml(
-          briefItemText(t, entry),
+          briefItemText(t, tStages, entry),
         )}</a>${context ? ` <span style="color:#6b6b6b;">· ${escapeHtml(context)}</span>` : ""}</li>`,
       );
     }

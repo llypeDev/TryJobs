@@ -35,15 +35,27 @@ export type TerminalStageKind = (typeof TERMINAL_STAGE_KINDS)[number];
 /** Mirrors the `application_status` enum values an application can hold. */
 export type ApplicationOutcome = "active" | "hired" | "rejected" | "withdrawn";
 
-export const STAGE_KIND_LABELS: Record<StageKind, string> = {
-  applied: "Applied",
-  screening: "Screening",
-  interview: "Interview",
-  offer: "Offer",
-  hired: "Hired",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
-  custom: "Custom",
+/** The kinds the product has a name for. A `custom` stage is always named by a person. */
+export type NamedStageKind = Exclude<StageKind, "custom">;
+
+/**
+ * The names the product itself gives to stages. `name` is what a new stage is
+ * stored with, in the product's own language (`defaultEmailLocale` in
+ * `@tryjobs/config`). `english` is what versions up to 0.12 stored; those rows
+ * are never rewritten, so both are the same name to the product: screens show
+ * either one in the reader's language ({@link builtInStageKind}) and comparisons
+ * treat them as equal ({@link stageNameKey}).
+ */
+export const BUILT_IN_STAGE_NAMES: Readonly<
+  Record<NamedStageKind, { name: string; english: string }>
+> = {
+  applied: { name: "Candidatura", english: "Applied" },
+  screening: { name: "Triagem", english: "Screening" },
+  interview: { name: "Entrevista", english: "Interview" },
+  offer: { name: "Proposta", english: "Offer" },
+  hired: { name: "Contratado", english: "Hired" },
+  rejected: { name: "Reprovado", english: "Rejected" },
+  withdrawn: { name: "Desistência", english: "Withdrawn" },
 };
 
 /**
@@ -81,6 +93,66 @@ function trimStageName(name: string): string {
   while (start < end && STAGE_NAME_TRIM_CHARS.includes(name[start])) start += 1;
   while (end > start && STAGE_NAME_TRIM_CHARS.includes(name[end - 1])) end -= 1;
   return name.slice(start, end);
+}
+
+const BUILT_IN_KIND_BY_NAME: ReadonlyMap<string, NamedStageKind> = new Map(
+  (Object.keys(BUILT_IN_STAGE_NAMES) as NamedStageKind[]).flatMap((kind) => {
+    const { name, english } = BUILT_IN_STAGE_NAMES[kind];
+    return [
+      [name.toLowerCase(), kind],
+      [english.toLowerCase(), kind],
+    ] as const;
+  }),
+);
+
+/**
+ * The kind this built-in name belongs to, or null for a name a person typed.
+ * This is about the text only: what a stage *means* is its stored `kind`.
+ */
+export function builtInStageKind(name: string): NamedStageKind | null {
+  return BUILT_IN_KIND_BY_NAME.get(trimStageName(name).toLowerCase()) ?? null;
+}
+
+/**
+ * What to compare stage names by. Case and outer spaces do not count, and the
+ * built-in names of one kind are one name: "Interview" on a job opened before
+ * 0.13 equals "Entrevista" on a newer one.
+ */
+export function stageNameKey(name: string): string {
+  return builtInStageKind(name) ?? normalizeStageName(name).toLowerCase();
+}
+
+/** Every lowercased name with the same {@link stageNameKey}. */
+export function equalStageNames(name: string): string[] {
+  const kind = builtInStageKind(name);
+  if (!kind) return [normalizeStageName(name).toLowerCase()];
+  const { name: current, english } = BUILT_IN_STAGE_NAMES[kind];
+  return [current.toLowerCase(), english.toLowerCase()];
+}
+
+/** SQL equivalent of comparing two names by {@link stageNameKey}. */
+export function stageNameEqualsSql(column: AnyColumn, name: string): SQL<boolean> {
+  return sql<boolean>`lower(btrim(${column}, ${STAGE_NAME_TRIM_CHARS})) in (${sql.join(
+    equalStageNames(name).map((candidate) => sql`${candidate}`),
+    sql`, `,
+  )})`;
+}
+
+/**
+ * One entry per distinct name, for pickers that list the stage names of many
+ * jobs. The two built-in names of a kind become one entry, the current one.
+ */
+export function distinctStageNames(names: readonly string[]): string[] {
+  const byKey = new Map<string, string>();
+  for (const raw of names) {
+    const name = normalizeStageName(raw);
+    if (!name) continue;
+    const key = stageNameKey(name);
+    if (byKey.has(key)) continue;
+    const kind = builtInStageKind(name);
+    byKey.set(key, kind ? BUILT_IN_STAGE_NAMES[kind].name : name);
+  }
+  return [...byKey.values()];
 }
 
 /** Classify a stage by its legacy display name. Unknown names are `custom`. */
@@ -202,12 +274,12 @@ export type DefaultStageDefinition = {
  * job creation (UI and API), the AI job tool and demo seeding all read it.
  */
 export const DEFAULT_PIPELINE_STAGES: readonly DefaultStageDefinition[] = [
-  { name: "Applied", color: "#E0F2FE", kind: "applied" },
-  { name: "Screening", color: "#F5F3FF", kind: "screening" },
-  { name: "Interview", color: "#FEF3C7", kind: "interview" },
-  { name: "Offer", color: "#DCFCE7", kind: "offer" },
-  { name: "Hired", color: "#CCFBF1", kind: "hired" },
-  { name: "Rejected", color: "#FEE2E2", kind: "rejected" },
+  { name: BUILT_IN_STAGE_NAMES.applied.name, color: "#E0F2FE", kind: "applied" },
+  { name: BUILT_IN_STAGE_NAMES.screening.name, color: "#F5F3FF", kind: "screening" },
+  { name: BUILT_IN_STAGE_NAMES.interview.name, color: "#FEF3C7", kind: "interview" },
+  { name: BUILT_IN_STAGE_NAMES.offer.name, color: "#DCFCE7", kind: "offer" },
+  { name: BUILT_IN_STAGE_NAMES.hired.name, color: "#CCFBF1", kind: "hired" },
+  { name: BUILT_IN_STAGE_NAMES.rejected.name, color: "#FEE2E2", kind: "rejected" },
 ];
 
 /** Default stage rows ready to insert for a job. */

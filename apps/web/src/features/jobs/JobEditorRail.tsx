@@ -95,7 +95,7 @@ export function JobEditorRail({
                     >
                       {isDone ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
                     </span>
-                    <span className="min-w-0 truncate">{s.label}</span>
+                    <span className="min-w-0 leading-snug [overflow-wrap:anywhere]">{s.label}</span>
                     {isDone ? <span className="sr-only">{t("visited")}</span> : null}
                   </button>
                 </li>

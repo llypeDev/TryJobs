@@ -276,7 +276,7 @@ export function AiScoreCard({
                 <ScoreRing score={evaluation.score} compact />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="truncate text-sm font-semibold">{application.jobTitle}</p>
+                    <p className="min-w-0 text-sm font-semibold break-words">{application.jobTitle}</p>
                     <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", meta.className)}>
                       {t(meta.labelKey)}
                     </span>
@@ -286,7 +286,7 @@ export function AiScoreCard({
                       {highlights.map((item) => (
                         <li key={item} className="flex gap-1.5 text-xs text-muted-foreground">
                           <span className="mt-1.5 size-1 shrink-0 rounded-full bg-current opacity-60" />
-                          <span className="line-clamp-1">{evaluationText.sentence(item)}</span>
+                          <span className="line-clamp-2">{evaluationText.sentence(item)}</span>
                         </li>
                       ))}
                     </ul>

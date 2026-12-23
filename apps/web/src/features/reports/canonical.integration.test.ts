@@ -500,9 +500,9 @@ describe.skipIf(!runPipelineIntegration)("canonical hiring metrics (database)", 
     const funnel = await getJobFunnel({ workspaceId: fx.workspaceId, jobId: fx.jobId, window: WINDOW });
     expect(funnel.applicationsReceived).toBe(2);
     const byName = Object.fromEntries(funnel.stages.map((s) => [s.name, s.reached]));
-    // The second application sits in Applied now, so it has reached Applied.
-    expect(byName).toMatchObject({ Applied: 1, Screening: 1, Interview: 1, Hired: 0 });
-    expect(funnel.stages.map((s) => s.name)).toEqual(["Applied", "Screening", "Interview", "Offer", "Hired", "Rejected"]);
+    // The second application sits in the first stage now, so it has reached it.
+    expect(byName).toMatchObject({ Candidatura: 1, Triagem: 1, Entrevista: 1, Contratado: 0 });
+    expect(funnel.stages.map((s) => s.name)).toEqual(["Candidatura", "Triagem", "Entrevista", "Proposta", "Contratado", "Reprovado"]);
   });
 
   it("breaks sources into applications and hires, with a null conversion when there are no applications", async () => {

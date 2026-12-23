@@ -165,7 +165,7 @@ function StatCell({
       <p className="font-display mt-1 text-[28px] leading-none tabular-nums text-near-ink">
         <ValueSwap value={value} />
       </p>
-      <p className="mt-1 truncate text-xs text-soft-ink">{hint}</p>
+      <p className="mt-1 text-xs leading-snug text-soft-ink">{hint}</p>
     </motion.div>
   );
 }
@@ -292,13 +292,13 @@ export function ReportsDashboard({ data, diversity = null, canViewCandidates = f
         key: "applications",
         label: t("stats.applications"),
         color: "var(--chart-1)",
-        points: data.applicationsByMonth.map((p) => ({ label: monthLabel(p.month, locale), sub: p.month, value: p.count })),
+        points: data.applicationsByMonth.map((p) => ({ label: monthLabel(p.month, locale), sub: monthLabel(p.month, locale, "long"), value: p.count })),
       },
       {
         key: "hires",
         label: t("stats.hires"),
         color: "var(--chart-2)",
-        points: data.hiresByMonth.map((p) => ({ label: monthLabel(p.month, locale), sub: p.month, value: p.count })),
+        points: data.hiresByMonth.map((p) => ({ label: monthLabel(p.month, locale), sub: monthLabel(p.month, locale, "long"), value: p.count })),
       },
     ],
     [data.applicationsByMonth, data.hiresByMonth, t, locale],

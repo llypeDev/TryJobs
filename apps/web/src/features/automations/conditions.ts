@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, isNull } from "drizzle-orm";
 
 import { db, aiEvaluations, applications, candidates, jobs } from "@tryjobs/db";
+import { stageNameKey } from "@tryjobs/db/stage-kind";
 
 import type {
   ConditionNode,
@@ -354,9 +355,27 @@ function evaluateNode(node: ConditionNode, ctx: ConditionContext): ConditionEval
   }
 }
 
+/** Payload keys that hold a stage name. */
+const STAGE_NAME_KEYS: ReadonlySet<string> = new Set(["toStageName", "fromStageName", "stageName"]);
+
+/** Operators that ask whether two values are the same, not what a text contains. */
+const EQUALITY_OPS: ReadonlySet<Operator> = new Set(["eq", "ne", "in", "not_in"]);
+
+/** Stage names compare by key, so a rule written for "Interview" also covers "Entrevista". */
+function comparableStageName(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(comparableStageName);
+  return typeof value === "string" && value.trim() ? stageNameKey(value) : value;
+}
+
 function evaluateLeaf(node: LeafCondition, ctx: ConditionContext): ConditionEvaluation {
   const left = resolveField(node.field, ctx);
-  const matched = applyOp(node.op, left, node.value);
+  const byStageName =
+    node.field.kind !== "literal" &&
+    STAGE_NAME_KEYS.has(node.field.path) &&
+    EQUALITY_OPS.has(node.op);
+  const matched = byStageName
+    ? applyOp(node.op, comparableStageName(left), comparableStageName(node.value))
+    : applyOp(node.op, left, node.value);
   return {
     kind: "leaf",
     matched,
@@ -448,17 +467,20 @@ export function readTriggerFilterValue(
 /**
  * Cheap evaluation of a trigger filter against the event payload (§2.3).
  * Returns true when the workflow should fire. Each filter key must match:
- * a scalar value uses equality (strings case-insensitive), an array value
- * uses membership (`in`). Empty filter values are ignored.
+ * a scalar value uses equality (strings case-insensitive, stage names by key),
+ * an array value uses membership (`in`). Empty filter values are ignored.
  */
 export function matchesTriggerFilter(
   filter: Record<string, unknown> | undefined,
   payload: Record<string, unknown>,
 ): boolean {
   if (!filter) return true;
-  for (const [key, expected] of Object.entries(filter)) {
-    if (expected === undefined || expected === null || expected === "") continue;
-    const actual = readTriggerFilterValue(payload, key);
+  for (const [key, wanted] of Object.entries(filter)) {
+    if (wanted === undefined || wanted === null || wanted === "") continue;
+    const isStageName = STAGE_NAME_KEYS.has(key);
+    const expected = isStageName ? comparableStageName(wanted) : wanted;
+    const read = readTriggerFilterValue(payload, key);
+    const actual = isStageName ? comparableStageName(read) : read;
     if (Array.isArray(expected)) {
       if (!expected.some((item) => scalarEquals(actual, item))) return false;
     } else if (!scalarEquals(actual, expected)) {

@@ -25,6 +25,7 @@ import { UserAvatar } from "@/components/ui/UserAvatar";
 import { GithubIcon } from "@/components/ui/icons/GithubIcon";
 import { WorkspaceMark } from "@/components/dashboard/WorkspaceSwitcher";
 import { Badge } from "@/components/ui/badge";
+import { EmailText } from "@/components/ui/email-text";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -155,15 +156,19 @@ export function UserMenu({
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-80 overflow-hidden rounded-xl border bg-popover p-0 shadow-xl shadow-black/5"
+        collisionPadding={8}
+        // The menu fits a laptop window of about 600 px. In a shorter one only
+        // the middle scrolls: who is signed in and the sign-out button always
+        // stay in sight.
+        className="flex w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border bg-popover p-0 shadow-xl shadow-black/5"
       >
         {/* ── User info ── */}
-        <div className="flex items-center gap-3 px-4 py-4">
+        <div className="flex shrink-0 items-center gap-3 px-4 py-3">
           <UserAvatar name={user.name} src={user.image} size="lg" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {user.email}
+            <p className="truncate text-sm font-semibold" title={user.name}>{user.name}</p>
+            <p className="text-xs break-words text-muted-foreground">
+              <EmailText value={user.email} />
             </p>
           </div>
           <Badge
@@ -174,167 +179,159 @@ export function UserMenu({
           </Badge>
         </div>
 
-        {/* Workspace switcher — hidden when there are no options
-            (e.g. demo mode passes an empty list on purpose). */}
-        {workspaceOptions.length > 0 ? (
-          <>
-            <DropdownMenuSeparator className="m-0" />
+        <DropdownMenuSeparator className="m-0 shrink-0" />
 
-            <div className="px-3 py-3">
-              <p className="mb-2 px-1 text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
-                {t("workspace")}
-              </p>
-              <div className="space-y-0.5">
-                {workspaceOptions.map((ws) => (
-                  <DropdownMenuItem
-                    key={ws.authOrganizationId}
-                    disabled={isPending}
-                    onSelect={() => switchTo(ws.authOrganizationId)}
-                    className={cn(
-                      "gap-2.5 rounded-lg px-2 py-2 text-sm hover:bg-accent",
-                      ws.isActive && "bg-accent/50",
-                    )}
-                  >
-                    <WorkspaceMark
-                      name={ws.name}
-                      logoUrl={ws.logoUrl}
-                      className="size-7 shrink-0"
-                    />
-                    <span className="flex-1 truncate text-left">
-                      {ws.name}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {/* Workspace switcher: only with somewhere to switch to, like the one
+              in the top bar (demo mode passes an empty list on purpose). */}
+          {workspaceOptions.length > 1 ? (
+            <>
+              <div className="px-3 py-3">
+                <p className="mb-2 px-1 text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+                  {t("workspace")}
+                </p>
+                <div className="space-y-0.5">
+                  {workspaceOptions.map((ws) => (
+                    <DropdownMenuItem
+                      key={ws.authOrganizationId}
+                      disabled={isPending}
+                      onSelect={() => switchTo(ws.authOrganizationId)}
+                      className={cn(
+                        "gap-2.5 rounded-lg px-2 py-2 text-sm hover:bg-accent",
+                        ws.isActive && "bg-accent/50",
+                      )}
+                    >
+                      <WorkspaceMark
+                        name={ws.name}
+                        logoUrl={ws.logoUrl}
+                        className="size-7 shrink-0"
+                      />
+                      <span className="flex-1 truncate text-left">
+                        {ws.name}
+                      </span>
+                      {ws.isActive && (
+                        <Check className="size-3.5 shrink-0 text-primary" />
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+              </div>
+              <DropdownMenuSeparator className="m-0" />
+            </>
+          ) : null}
+
+          {/* ── Nav actions ── */}
+          <div className="px-3 py-1.5">
+            {user.username && (
+              <DropdownMenuItem asChild className={itemClass}>
+                <Link href={`/people/${user.username}` as Route}>
+                  <ExternalLink
+                    className="size-4 text-muted-foreground"
+                  />
+                  {t("viewProfile")}
+                </Link>
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem asChild className={itemClass}>
+              <Link href={"/account" as Route}>
+                <UserRound
+                  className="size-4 text-muted-foreground"
+                />
+                {t("accountSettings")}
+              </Link>
+            </DropdownMenuItem>
+            {canManageSettings ? (
+              <DropdownMenuItem asChild className={itemClass}>
+                <Link href="/settings">
+                  <Building2
+                    className="size-4 text-muted-foreground"
+                  />
+                  {t("organizationSettings")}
+                </Link>
+              </DropdownMenuItem>
+            ) : null}
+            {onInvite ? (
+              <DropdownMenuItem
+                onSelect={() => onInvite()}
+                className={itemClass}
+              >
+                <UserPlus
+                  className="size-4 text-muted-foreground"
+                />
+                {t("inviteTeammates")}
+              </DropdownMenuItem>
+            ) : null}
+            <ThemeItem />
+            {canRestoreChecklist ? (
+              <DropdownMenuItem
+                disabled={isPending}
+                // Stay open until the restore finishes; showSetupChecklist closes it.
+                onSelect={(event) => {
+                  event.preventDefault();
+                  showSetupChecklist();
+                }}
+                className={itemClass}
+              >
+                <ListChecks
+                  className="size-4 text-muted-foreground"
+                />
+                {t("showSetupChecklist")}
+              </DropdownMenuItem>
+            ) : null}
+          </div>
+
+          {/* ── Public beta: quiet status, plus where to get help ── */}
+          {showProductLinks ? (
+            <>
+              <DropdownMenuSeparator className="m-0" />
+              <div className="px-3 py-1.5">
+                <div className="flex items-center justify-between px-2 py-0.5">
+                  <Badge variant="outline" className="text-[11px] font-normal">
+                    {t("publicBeta")}
+                  </Badge>
+                  {version ? (
+                    <span className="font-mono text-[0.65rem] text-muted-foreground">
+                      v{version}
                     </span>
-                    {ws.isActive && (
-                      <Check className="size-3.5 shrink-0 text-primary" />
-                    )}
-                  </DropdownMenuItem>
-                ))}
+                  ) : null}
+                </div>
+                <DropdownMenuItem asChild className={itemClass}>
+                  <a href={DOCS_URL} target="_blank" rel="noreferrer">
+                    <BookOpen className="size-4 text-muted-foreground" />
+                    <span className="flex-1">{t("documentation")}</span>
+                    <ExternalLink className="size-3 text-muted-foreground/60" />
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className={itemClass}>
+                  <a href={DESIGN_SYSTEM_URL} target="_blank" rel="noreferrer">
+                    <SwatchBook className="size-4 text-muted-foreground" />
+                    <span className="flex-1">{t("designSystem")}</span>
+                    <ExternalLink className="size-3 text-muted-foreground/60" />
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className={itemClass}>
+                  <a href={ISSUES_URL} target="_blank" rel="noreferrer">
+                    <MessageSquare className="size-4 text-muted-foreground" />
+                    <span className="flex-1">{t("reportIssue")}</span>
+                    <ExternalLink className="size-3 text-muted-foreground/60" />
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className={itemClass}>
+                  <a href={REPO_URL} target="_blank" rel="noreferrer">
+                    <GithubIcon className="size-4 text-muted-foreground" />
+                    <span className="flex-1">{t("starOnGithub")}</span>
+                    <ExternalLink className="size-3 text-muted-foreground/60" />
+                  </a>
+                </DropdownMenuItem>
               </div>
-            </div>
-          </>
-        ) : null}
-
-        <DropdownMenuSeparator className="m-0" />
-
-        {/* ── Nav actions ── */}
-        <div className="px-3 py-2">
-          {user.username && (
-            <DropdownMenuItem asChild className={itemClass}>
-              <Link href={`/people/${user.username}` as Route}>
-                <ExternalLink
-                  className="size-4 text-muted-foreground"
-                />
-                {t("viewProfile")}
-              </Link>
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem asChild className={itemClass}>
-            <Link href={"/account" as Route}>
-              <UserRound
-                className="size-4 text-muted-foreground"
-              />
-              {t("accountSettings")}
-            </Link>
-          </DropdownMenuItem>
-          {canManageSettings ? (
-            <DropdownMenuItem asChild className={itemClass}>
-              <Link href="/settings">
-                <Building2
-                  className="size-4 text-muted-foreground"
-                />
-                {t("organizationSettings")}
-              </Link>
-            </DropdownMenuItem>
-          ) : null}
-          {onInvite ? (
-            <DropdownMenuItem
-              onSelect={() => onInvite()}
-              className={itemClass}
-            >
-              <UserPlus
-                className="size-4 text-muted-foreground"
-              />
-              {t("inviteTeammates")}
-            </DropdownMenuItem>
-          ) : null}
-          <ThemeItem />
-          {canRestoreChecklist ? (
-            <DropdownMenuItem
-              disabled={isPending}
-              // Stay open until the restore finishes; showSetupChecklist closes it.
-              onSelect={(event) => {
-                event.preventDefault();
-                showSetupChecklist();
-              }}
-              className={itemClass}
-            >
-              <ListChecks
-                className="size-4 text-muted-foreground"
-              />
-              {t("showSetupChecklist")}
-            </DropdownMenuItem>
+            </>
           ) : null}
         </div>
 
-        {/* ── GitHub ── */}
-        {showProductLinks ? (
-        <>
-        <DropdownMenuSeparator className="m-0" />
-        <div className="px-3 py-2">
-          <DropdownMenuItem asChild className={itemClass}>
-            <a href={REPO_URL} target="_blank" rel="noreferrer">
-              <GithubIcon className="size-4 text-muted-foreground" />
-              <span className="flex-1">{t("starOnGithub")}</span>
-              <ExternalLink className="size-3 text-muted-foreground/60" />
-            </a>
-          </DropdownMenuItem>
-        </div>
-        </>
-        ) : null}
-
-        {/* ── Public beta: quiet status, plus where to get help ── */}
-        {showProductLinks ? (
-          <>
-            <DropdownMenuSeparator className="m-0" />
-            <div className="px-3 py-2">
-              <div className="flex items-center justify-between px-2 py-1.5">
-                <Badge variant="outline" className="text-[11px] font-normal">
-                  {t("publicBeta")}
-                </Badge>
-                {version ? (
-                  <span className="font-mono text-[0.65rem] text-muted-foreground">
-                    v{version}
-                  </span>
-                ) : null}
-              </div>
-              <DropdownMenuItem asChild className={itemClass}>
-                <a href={DOCS_URL} target="_blank" rel="noreferrer">
-                  <BookOpen className="size-4 text-muted-foreground" />
-                  <span className="flex-1">{t("documentation")}</span>
-                  <ExternalLink className="size-3 text-muted-foreground/60" />
-                </a>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className={itemClass}>
-                <a href={DESIGN_SYSTEM_URL} target="_blank" rel="noreferrer">
-                  <SwatchBook className="size-4 text-muted-foreground" />
-                  <span className="flex-1">{t("designSystem")}</span>
-                  <ExternalLink className="size-3 text-muted-foreground/60" />
-                </a>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className={itemClass}>
-                <a href={ISSUES_URL} target="_blank" rel="noreferrer">
-                  <MessageSquare className="size-4 text-muted-foreground" />
-                  <span className="flex-1">{t("reportIssue")}</span>
-                  <ExternalLink className="size-3 text-muted-foreground/60" />
-                </a>
-              </DropdownMenuItem>
-            </div>
-          </>
-        ) : null}
-
-        <DropdownMenuSeparator className="m-0" />
+        <DropdownMenuSeparator className="m-0 shrink-0" />
 
         {/* ── Sign out ── */}
-        <div className="px-3 py-2">
+        <div className="shrink-0 px-3 py-1.5">
           <DropdownMenuItem
             variant="destructive"
             disabled={isPending}

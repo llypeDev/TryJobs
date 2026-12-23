@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusPill } from "@/components/ui/status-pill";
+import { EmailText } from "@/components/ui/email-text";
 import { createSignatureShareLink, remindSignatureRecipient } from "./actions";
 import { SignatureTimeline } from "./SignatureTimeline";
 import type { SignatureTimeline as Timeline } from "@/lib/esign/native/timeline";
@@ -164,12 +165,12 @@ function SignerRow({
       </span>
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <p className="min-w-0 truncate text-[13.5px] font-medium text-near-ink">{signer.name}</p>
+          <p className="min-w-0 text-[13.5px] font-medium break-words text-near-ink">{signer.name}</p>
           <StatusPill size="sm" tone={TONE_TO_PILL[meta.tone]}>
             {tLabels(`signerState.${signer.state}`)}
           </StatusPill>
         </div>
-        <p className="truncate text-[12.5px] text-soft-ink">{signer.email}</p>
+        <p className="text-[12.5px] break-words text-soft-ink"><EmailText value={signer.email} /></p>
         {detail ? <p className="text-[12px] leading-snug text-soft-ink">{detail}</p> : null}
         {canAct && signer.state === "invited" ? (
           <div className="flex flex-wrap gap-1.5 pt-1">

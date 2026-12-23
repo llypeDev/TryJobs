@@ -55,14 +55,14 @@ export function CandidatesNeedingReview({
                       size="sm"
                     />
                     <div className="min-w-0 flex-[1.3]">
-                      <p className="truncate text-sm font-medium" title={c.name}>{c.name}</p>
-                      <p className="truncate text-xs text-soft-ink" title={c.job}>{c.job}</p>
+                      <p className="text-sm font-medium break-words">{c.name}</p>
+                      <p className="text-xs break-words text-soft-ink">{c.job}</p>
                     </div>
                     <Badge variant="neutral" dot={false} className="hidden shrink-0 sm:inline-flex">
                       {stageLabel(c.stage, tStages)}
                     </Badge>
                     <div className="hidden w-36 shrink-0 text-right md:block">
-                      <p className="truncate text-sm font-medium">{t(c.action)}</p>
+                      <p className="text-sm font-medium break-words">{t(c.action)}</p>
                       <p
                         className={cn(
                           "truncate text-xs",

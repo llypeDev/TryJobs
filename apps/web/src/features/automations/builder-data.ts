@@ -8,6 +8,7 @@ import {
   candidateTags,
   candidates,
   db,
+  distinctStageNames,
   documents,
   emailTemplates,
   interviews,
@@ -19,6 +20,7 @@ import {
   workflowDocumentTemplates,
 } from "@tryjobs/db";
 
+import { builtInStageNamesMatching } from "@/features/pipeline/stage-label";
 import { getWorkspaceTimeZone } from "@/features/reports/canonical";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import { createLogger } from "@/lib/logger";
@@ -314,7 +316,9 @@ export async function getBuilderData(workflowId?: string) {
       .limit(1),
   ]);
 
-  const stageNames = Array.from(new Set(stageRows.map((r) => r.name))).sort();
+  const stageNames = distinctStageNames(stageRows.map((r) => r.name)).sort((a, b) =>
+    a.localeCompare(b),
+  );
   const stages = stageRows.map((row) => ({
     id: row.id,
     name: row.name,
@@ -665,7 +669,13 @@ export async function searchBuilderOptions(input: {
         exactId
           ? eq(jobStages.id, exactId)
           : needle
-            ? ilike(jobStages.name, like(needle))
+            ? or(
+                ilike(jobStages.name, like(needle)),
+                ...builtInStageNamesMatching(
+                  needle,
+                  await getTranslations("labels.pipeline.stages"),
+                ).map((name) => sql`lower(btrim(${jobStages.name})) = ${name}`),
+              )
             : undefined,
       ),
     )

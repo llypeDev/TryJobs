@@ -1,6 +1,6 @@
 /** Column template for the hub list; the route's loading skeleton uses the same one. */
 export const DOCUMENT_LIST_GRID =
-  "md:grid-cols-[2.5rem_minmax(14rem,2.2fr)_8.5rem_minmax(7rem,1fr)_minmax(7rem,1fr)_7.5rem_6.5rem]";
+  "md:grid-cols-[1.5rem_minmax(10rem,2.2fr)_8.5rem_minmax(5.5rem,1fr)_minmax(6rem,1fr)_6.5rem_6rem]";
 
 export const DOCUMENT_MAX_SIZE = 25 * 1024 * 1024;
 
