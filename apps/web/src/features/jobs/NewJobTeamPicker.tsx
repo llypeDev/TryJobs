@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { EmailText } from "@/components/ui/email-text";
 
 import type { HiringTeamRole, WorkspaceMemberOption } from "./hiring-team-data";
 
@@ -93,45 +94,47 @@ export function NewJobTeamPicker({
         const member = byId.get(entry.userId);
         if (!member) return null;
         return (
-          <div key={entry.userId} className="flex items-center gap-3 px-2 py-2">
+          <div key={entry.userId} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-2 py-2">
             <UserAvatar name={member.name} src={member.image} size="sm" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{member.name}</p>
-              <p className="truncate text-xs text-muted-foreground">{member.email}</p>
+            <div className="min-w-0 flex-1 basis-40">
+              <p className="text-sm font-medium break-words">{member.name}</p>
+              <p className="text-xs break-words text-muted-foreground"><EmailText value={member.email} /></p>
             </div>
-            <Select
-              value={entry.role}
-              onValueChange={(role) =>
-                setTeam((current) =>
-                  current.map((row) =>
-                    row.userId === entry.userId ? { ...row, role: role as HiringTeamRole } : row,
-                  ),
-                )
-              }
-            >
-              <SelectTrigger size="sm" className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {ROLES.map((role) => (
-                  <SelectItem key={role} value={role}>
-                    {roleLabels[role]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="text-muted-foreground hover:text-destructive"
-              aria-label={t("removeMember", { name: member.name })}
-              onClick={() =>
-                setTeam((current) => current.filter((row) => row.userId !== entry.userId))
-              }
-            >
-              <X className="size-4" />
-            </Button>
+            <div className="ml-auto flex items-center gap-3">
+              <Select
+                value={entry.role}
+                onValueChange={(role) =>
+                  setTeam((current) =>
+                    current.map((row) =>
+                      row.userId === entry.userId ? { ...row, role: role as HiringTeamRole } : row,
+                    ),
+                  )
+                }
+              >
+                <SelectTrigger size="sm" className="w-52">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ROLES.map((role) => (
+                    <SelectItem key={role} value={role}>
+                      {roleLabels[role]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground hover:text-destructive"
+                aria-label={t("removeMember", { name: member.name })}
+                onClick={() =>
+                  setTeam((current) => current.filter((row) => row.userId !== entry.userId))
+                }
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
           </div>
         );
       })}

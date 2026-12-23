@@ -21,7 +21,6 @@ import {
 import { AlertTriangle, ChevronDown, RefreshCw } from "lucide-react";
 import type { StageKind } from "@tryjobs/db/stage-kind";
 import { useLocale, useTranslations } from "next-intl";
-import { stageLabel } from "@/features/pipeline/stage-label";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -70,7 +69,6 @@ export function StageEditor({
   const t = useTranslations("features.pipeline.StageEditor");
   const labels = useTranslations("labels.pipeline.stageEditor");
   const kindNames = useTranslations("labels.pipeline.stageKinds");
-  const tStages = useTranslations("labels.pipeline.stages");
   const locale = useLocale();
   const router = useRouter();
   const motionSafe = useMotionSafe();
@@ -131,7 +129,7 @@ export function StageEditor({
           <SheetDescription>{t("description", { jobTitle })}</SheetDescription>
         </SheetHeader>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+        <div className="relative flex-1 space-y-6 overflow-y-auto px-3 py-5 sm:px-5">
           <p className="sr-only" role="status" aria-live="polite">
             {state.announcement}
           </p>
@@ -266,7 +264,7 @@ export function StageEditor({
                     >
                       {archived.map((stage) => (
                         <li key={stage.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm">
-                          <span className="font-medium text-foreground">{stageLabel(stage.name, tStages)}</span>
+                          <span className="font-medium text-foreground">{stage.name}</span>
                           <span className="text-xs text-muted-foreground">
                             {t("archivedStageMeta", {
                               kind: kindNames(stage.kind),

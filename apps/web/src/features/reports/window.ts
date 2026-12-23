@@ -11,6 +11,8 @@
  * reuse the same validation.
  */
 
+import { defaultLocale } from "@/i18n/config";
+
 export const UTC_TIME_ZONE = "UTC";
 
 export type ReportWindow = {
@@ -228,14 +230,20 @@ export function trailingMonths(
 }
 
 /**
- * Short month name for a `YYYY-MM` key, in the given locale. Defaults to English
- * for server callers that have no request locale (scheduled email, AI tools).
+ * Month name for a `YYYY-MM` key: "dez." for an axis, or "dezembro de 2026" with
+ * `style: "long"`. Server callers that have no request locale (scheduled email,
+ * AI tools) get the product's default language.
  */
-export function monthLabel(monthKey: string, locale = "en"): string {
+export function monthLabel(
+  monthKey: string,
+  locale: string = defaultLocale,
+  style: "short" | "long" = "short",
+): string {
   const [year, month] = monthKey.split("-").map(Number);
   if (!Number.isFinite(year) || !Number.isFinite(month)) return monthKey;
   return new Intl.DateTimeFormat(locale, {
-    month: "short",
+    month: style,
+    year: style === "long" ? "numeric" : undefined,
     timeZone: UTC_TIME_ZONE,
   }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
@@ -244,7 +252,7 @@ export function monthLabel(monthKey: string, locale = "en"): string {
  * `Oct 28` for a `YYYY-MM-DD` key, in the given locale. Pure calendar
  * formatting, no zone shift.
  */
-export function dayLabel(dateKey: string, locale = "en"): string {
+export function dayLabel(dateKey: string, locale: string = defaultLocale): string {
   const [year, month, day] = dateKey.split("-").map(Number);
   return new Intl.DateTimeFormat(locale, {
     month: "short",

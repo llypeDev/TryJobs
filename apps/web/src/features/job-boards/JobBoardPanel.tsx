@@ -30,6 +30,7 @@ import {
   type JobBoardStatus,
 } from "./catalog";
 import type { JobBoardPanelData } from "./data";
+import { IncompleteLocations } from "./IncompleteLocations";
 import { jobBoardLogo } from "./JobBoardLogo";
 
 const STATUS_TONE: Record<JobBoardStatus, StatusPillTone> = {
@@ -175,7 +176,7 @@ export function JobBoardPanel({
                       setValues((current) => ({ ...current, [field]: event.target.value }));
                       setMissing((current) => (current === field ? null : current));
                     }}
-                    placeholder={field === "contactEmail" ? "jobs@example.com" : field === "companyId" ? "1234567" : "https://"}
+                    placeholder={field === "contactEmail" ? "vagas@suaempresa.com.br" : field === "companyId" ? "1234567" : "https://"}
                     autoComplete="off"
                     aria-invalid={missing === field}
                     aria-describedby={`job-board-${field}-hint`}
@@ -253,6 +254,7 @@ export function JobBoardPanel({
               </ul>
             </div>
           ) : null}
+          <IncompleteLocations name={name} jobs={data.incomplete} />
         </Card>
       ) : null}
 

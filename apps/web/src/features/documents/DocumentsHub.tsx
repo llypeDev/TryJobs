@@ -252,7 +252,7 @@ function LinkedPicker({
           )}
         >
           <span className="text-soft-ink">{t("filters.linkedTo")}</span>
-          <span className="max-w-32 truncate font-medium text-near-ink">
+          <span className="max-w-52 truncate font-medium text-near-ink">
             {current?.label ?? (value ? t("linkedPicker.selected") : t("filters.anyone"))}
           </span>
           <ChevronsUpDown className="size-3.5 text-quiet-mist" />
@@ -858,7 +858,7 @@ export function DocumentsHub({
         </section>
       ) : null}
       {view === "list" ? (
-        <section className="overflow-hidden rounded-[var(--radius-card)] bg-card shadow-[var(--shadow-card)] duration-500 animate-in fade-in slide-in-from-bottom-3">
+        <section className="overflow-x-auto rounded-[var(--radius-card)] bg-card shadow-[var(--shadow-card)] duration-500 animate-in fade-in slide-in-from-bottom-3">
           <div
             className={`hidden gap-4 border-b border-hairline px-4 py-3 text-[11px] font-medium tracking-wide text-soft-ink md:grid ${DOCUMENT_LIST_GRID}`}
           >

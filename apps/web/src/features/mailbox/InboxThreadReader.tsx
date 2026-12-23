@@ -16,6 +16,7 @@ import {
   PaperPlaneDuotoneIcon,
   TrayIcon,
 } from "@/components/ui/icons/phosphor";
+import { EmailText } from "@/components/ui/email-text";
 import { RelativeTime } from "@/lib/date-hydration";
 import { cn } from "@/lib/utils";
 import { MailComposer, type ComposerAttachment, type ComposerTemplate } from "@/features/mailbox/MailComposer";
@@ -289,59 +290,60 @@ export function InboxThreadReader({
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-card duration-200 animate-in fade-in-0 motion-reduce:animate-none" aria-label={t("conversation")} aria-busy={isPending}>
-      <header className="flex items-start justify-between gap-3 border-b border-hairline px-4 py-3 sm:px-5">
-        <div className="flex min-w-0 items-start gap-3">
-          {onBack ? (
-            <Button variant="ghost" size="icon-sm" className="-ml-2 mt-0.5 shrink-0 lg:hidden" aria-label={t("backToConversations")} title={t("backToConversations")} onClick={onBack}>
-              <CaretLeftIcon className="size-4" />
+      <header className="flex items-start gap-3 border-b border-hairline px-4 py-3 sm:px-5">
+        {onBack ? (
+          <Button variant="ghost" size="icon-sm" className="-ml-2 mt-0.5 shrink-0 lg:hidden" aria-label={t("backToConversations")} title={t("backToConversations")} onClick={onBack}>
+            <CaretLeftIcon className="size-4" />
+          </Button>
+        ) : null}
+        <UserAvatar name={participantName} src={thread.candidateAvatarUrl} size="md" className="mt-0.5 shrink-0 max-sm:hidden" />
+        {/* The subject shares its line with the actions only while both fit. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-start justify-end gap-x-3 gap-y-1.5">
+          <h2 className="min-w-0 flex-1 basis-56 pt-0.5 text-[15px] leading-snug font-semibold tracking-[-0.02em] break-words text-near-ink">{thread.subject}</h2>
+          <div className="flex shrink-0 items-center gap-1">
+            {unread ? (
+              <Button size="sm" variant="ghost" onClick={() => onMarkRead(thread)} title={t("markAsReadTitle")}>
+                <CheckIcon className="size-4" />
+                <span className="hidden md:inline">{t("markRead")}</span>
+              </Button>
+            ) : null}
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              onClick={() => onToggleArchive(thread)}
+              disabled={isPending}
+              aria-label={archived ? t("moveBackToInbox") : t("archiveConversation")}
+              aria-keyshortcuts={archived ? undefined : "E"}
+              title={archived ? t("moveBackToInbox") : t("archiveShortcut")}
+            >
+              <TrayIcon className="size-4" />
             </Button>
-          ) : null}
-          <UserAvatar name={participantName} src={thread.candidateAvatarUrl} size="md" className="mt-0.5 shrink-0" />
-          <div className="min-w-0">
-            <h2 className="truncate text-[15px] font-semibold tracking-[-0.02em] text-near-ink">{thread.subject}</h2>
-            <p className="mt-0.5 truncate text-xs text-soft-ink">
+            {onOpenContext ? (
+              <Button size="sm" variant="outline" className="xl:hidden" onClick={onOpenContext}>
+                {t("details")}
+              </Button>
+            ) : null}
+            {canSendReply ? (
+              <Button size="sm" className="hidden active:scale-[0.97] motion-reduce:active:scale-100 sm:inline-flex" onClick={() => onComposerOpenChange(true)} aria-expanded={composerOpen} aria-keyshortcuts="R">
+                <PaperPlaneDuotoneIcon className="size-4" />
+                {t("reply")}
+              </Button>
+            ) : null}
+          </div>
+          <div className="w-full min-w-0">
+            <p className="text-xs break-words text-soft-ink">
               <span className="font-medium text-near-ink/80">{participantName}</span>
-              {thread.participantEmail && thread.candidateName ? <span> · {thread.participantEmail}</span> : null}
+              {thread.participantEmail && thread.candidateName ? <span> · <EmailText value={thread.participantEmail} /></span> : null}
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <ThreadChips thread={thread} />
+              <ThreadChips thread={thread} whole />
               {archived ? <span className="rounded-full bg-card-inset px-2 py-0.5 text-[11px] font-medium text-soft-ink">{t("archived")}</span> : null}
             </div>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {unread ? (
-            <Button size="sm" variant="ghost" onClick={() => onMarkRead(thread)} title={t("markAsReadTitle")}>
-              <CheckIcon className="size-4" />
-              <span className="hidden md:inline">{t("markRead")}</span>
-            </Button>
-          ) : null}
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            onClick={() => onToggleArchive(thread)}
-            disabled={isPending}
-            aria-label={archived ? t("moveBackToInbox") : t("archiveConversation")}
-            aria-keyshortcuts={archived ? undefined : "E"}
-            title={archived ? t("moveBackToInbox") : t("archiveShortcut")}
-          >
-            <TrayIcon className="size-4" />
-          </Button>
-          {onOpenContext ? (
-            <Button size="sm" variant="outline" className="xl:hidden" onClick={onOpenContext}>
-              {t("details")}
-            </Button>
-          ) : null}
-          {canSendReply ? (
-            <Button size="sm" className="hidden active:scale-[0.97] motion-reduce:active:scale-100 sm:inline-flex" onClick={() => onComposerOpenChange(true)} aria-expanded={composerOpen} aria-keyshortcuts="R">
-              <PaperPlaneDuotoneIcon className="size-4" />
-              {t("reply")}
-            </Button>
-          ) : null}
-        </div>
       </header>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {!messagesReady ? (
           <ReaderSkeleton />
         ) : messages.length ? (

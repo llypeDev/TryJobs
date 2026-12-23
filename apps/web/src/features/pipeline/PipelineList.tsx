@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEnumLabels } from "@/lib/enum-labels";
 import { stageLabel } from "@/features/pipeline/stage-label";
+import { StageDot } from "@/components/ui/stage-dot";
 import {
   ArrowRightLeft,
   CheckCircle2,
@@ -84,6 +85,9 @@ type PipelineListProps = {
 };
 
 const ALL = "__all__";
+
+/** Shared by the header and every row, so the columns line up whatever a row holds. */
+const ROW_COLUMNS = "sm:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_9.5rem]";
 
 export function PipelineList({
   stages,
@@ -348,7 +352,7 @@ export function PipelineList({
         <div
           role="tablist"
           aria-label={t("filterByStage")}
-          className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto"
+          className="flex min-w-0 flex-1 basis-80 flex-wrap items-center gap-1.5"
         >
           <StageTab
             label={t("all")}
@@ -360,6 +364,7 @@ export function PipelineList({
               <StageTab
                 key={stage.id}
                 label={stageLabel(stage.name, tStages)}
+                color={stage.color}
                 count={counts.get(stage.id) ?? 0}
                 active={activeStage === stage.id}
                 onClick={() => setActiveStage(stage.id)}
@@ -406,6 +411,7 @@ export function PipelineList({
                 <DropdownMenuLabel>{t("moveTo")}</DropdownMenuLabel>
                 {orderedStages.map((stage) => (
                     <DropdownMenuItem key={stage.id} onSelect={() => moveToStage(selectedIds, stage)}>
+                      <StageDot color={stage.color} />
                       {stageLabel(stage.name, tStages)}
                     </DropdownMenuItem>
                   ))}
@@ -464,7 +470,7 @@ export function PipelineList({
 
       {/* Rows */}
       <div className="overflow-hidden rounded-b-[var(--radius-card)]">
-        <div className="flex items-center gap-3 border-y border-hairline px-4 py-2.5 sm:px-5">
+        <div className={cn("grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 border-y border-hairline px-4 py-2.5 sm:px-5", ROW_COLUMNS)}>
           <Checkbox
             id={selectAllId}
             checked={allVisibleSelected}
@@ -472,7 +478,7 @@ export function PipelineList({
             aria-label={t("selectAllVisible", { count: filtered.length })}
           />
           <label htmlFor={selectAllId} className="text-[12.5px] font-medium text-soft-ink">{t("selectAllVisible", { count: filtered.length })}</label>
-          <span className="type-col-head ml-auto hidden uppercase sm:block">{t("stageHeader")}</span>
+          <span className="type-col-head hidden uppercase sm:block">{t("stageHeader")}</span>
         </div>
         <div className="divide-y divide-hairline">
           {filtered.map((a) => {
@@ -496,7 +502,10 @@ export function PipelineList({
                     router.push(href as Route);
                   }
                 }}
-                className="group grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-3.5 transition-colors hover:bg-row-wash/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-near-ink data-[state=selected]:bg-lime-wash sm:px-5 sm:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_auto]"
+                className={cn(
+                  "group grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-3.5 transition-colors hover:bg-row-wash/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-near-ink data-[state=selected]:bg-lime-wash sm:px-5",
+                  ROW_COLUMNS,
+                )}
               >
                 <div onClick={(e) => e.stopPropagation()}>
                   <Checkbox
@@ -517,10 +526,10 @@ export function PipelineList({
                     size="sm"
                   />
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-near-ink">
+                    <p className="font-medium break-words text-near-ink">
                       {fullName}
                     </p>
-                    <p className="truncate text-xs text-soft-ink">
+                    <p className="text-xs break-words text-soft-ink sm:truncate">
                       {a.source ? t("emailVia", { email: a.candidateEmail, source: labels.applicationSource(a.source) }) : a.candidateEmail}
                     </p>
                   </div>
@@ -547,7 +556,7 @@ export function PipelineList({
                   ) : null}
                 </div>
                 <div
-                  className="col-start-2 flex items-center gap-1 sm:col-auto sm:self-center"
+                  className="col-start-2 flex items-center gap-1 sm:col-auto sm:self-center sm:justify-self-end"
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
                 >
@@ -698,6 +707,7 @@ function RowActions({
                   disabled={stage.id === currentStageId}
                   onSelect={() => onMove(stage)}
                 >
+                  <StageDot color={stage.color} />
                   {stageLabel(stage.name, tStages)}
                 </DropdownMenuItem>
               ))}
@@ -733,11 +743,14 @@ function RowActions({
 
 function StageTab({
   label,
+  color,
   count,
   active,
   onClick,
 }: {
   label: string;
+  /** The stage's colour; left out for the "All" tab. */
+  color?: string | null;
   count: number;
   active: boolean;
   onClick: () => void;
@@ -755,6 +768,7 @@ function StageTab({
           : "bg-soft-kraft text-soft-ink hover:bg-row-wash hover:text-near-ink",
       )}
     >
+      {color === undefined ? null : <StageDot color={color} />}
       {label}
       <span
         className={cn(

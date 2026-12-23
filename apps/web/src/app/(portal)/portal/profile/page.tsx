@@ -15,6 +15,7 @@ import { getPortalAuthMethods } from "@/lib/portal-auth-methods";
 import { countRecoveryCodes, hasCandidatePassword } from "@/lib/portal-credentials";
 import { listCandidatePasskeys } from "@/lib/portal-passkey";
 import { PortalPrivacyControls } from "@/features/portal/PortalPrivacyControls";
+import { EmailText } from "@/components/ui/email-text";
 
 export const dynamic = "force-dynamic";
 
@@ -83,11 +84,11 @@ export default async function PortalProfilePage({
             className="size-16"
           />
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold text-foreground">{fullName}</h1>
+            <h1 className="text-lg leading-snug font-semibold break-words text-foreground">{fullName}</h1>
             {candidate.headline && (
-              <p className="mt-0.5 truncate text-sm text-muted-foreground">{candidate.headline}</p>
+              <p className="mt-0.5 text-sm break-words text-muted-foreground">{candidate.headline}</p>
             )}
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{candidate.email}</p>
+            <p className="mt-0.5 text-xs break-words text-muted-foreground"><EmailText value={candidate.email} /></p>
           </div>
         </div>
 

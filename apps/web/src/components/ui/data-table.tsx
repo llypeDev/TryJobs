@@ -189,7 +189,7 @@ export function FilterChip({
         className={cn(chipBase, "w-auto", active && "border-near-ink", className)}
       >
         <span className="text-soft-ink">{label}</span>
-        <span className={cn("max-w-32 truncate", active ? "text-near-ink" : "text-soft-ink")}>
+        <span className={cn("max-w-52 truncate", active ? "text-near-ink" : "text-soft-ink")}>
           {display}
         </span>
       </SelectTrigger>

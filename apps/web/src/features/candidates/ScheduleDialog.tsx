@@ -355,7 +355,7 @@ export function ScheduleDialog({
             </Field>
 
             <FormSection title={t("sectionWhen")}>
-              <div className="grid gap-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
                 <Field label={t("date")} htmlFor="schedule-date">
                   <DatePicker
                     id="schedule-date"

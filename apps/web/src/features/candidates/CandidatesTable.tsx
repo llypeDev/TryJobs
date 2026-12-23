@@ -1,11 +1,8 @@
 "use client";
 
 import type { CustomFieldValues } from "@tryjobs/db";
-import {
-  customFieldValueText,
-  sanitizeStoredValues,
-  type CustomFieldDefinitionView,
-} from "@/features/custom-fields/shared";
+import type { CustomFieldDefinitionView } from "@/features/custom-fields/shared";
+import { stageNameKey, type StageKind } from "@tryjobs/db/stage-kind";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
@@ -43,7 +40,9 @@ import {
   ApplicationChoiceDialog,
   type ApplicationChoiceRow,
 } from "@/features/candidates/ApplicationChoiceDialog";
+import { directoryCsv } from "@/features/candidates/directory-csv";
 import { toSafeCsv } from "@/lib/csv";
+import { useEnumLabels } from "@/lib/enum-labels";
 import { candidateHref, directoryOrigin } from "@/features/candidates/origin";
 import { BulkEmailDrawer } from "@/features/candidates/BulkEmailDrawer";
 import {
@@ -106,6 +105,7 @@ export type CandidateRow = {
   role: string | null;
   department: string | null;
   stage: string | null;
+  stageKind: StageKind | null;
   status: "active" | "hired" | "rejected" | "withdrawn" | null;
   source: string | null;
   tags: string[];
@@ -151,40 +151,25 @@ function uniqueSorted(values: (string | null)[]) {
   ).sort((a, b) => a.localeCompare(b));
 }
 
-function candidateToCsvRow(
-  row: CandidateRow,
-  customFieldDefinitions: CustomFieldDefinitionView[],
-  words: { yes: string; no: string },
-): string[] {
-  const customValues = sanitizeStoredValues(row.customFields);
-  return [
-    row.fullName,
-    row.email,
-    row.phone ?? "",
-    row.location ?? "",
-    row.role ?? "",
-    row.department ?? "",
-    row.stage ?? "",
-    row.status ?? "",
-    row.source ?? "",
-    row.tags.join("; "),
-    row.appliedAt ? new Date(row.appliedAt).toISOString().slice(0, 10) : "",
-    ...customFieldDefinitions.map((definition) =>
-      customFieldValueText(definition, customValues[definition.key], words),
-    ),
-  ];
+/** Filter options in the order the reader sees them, with the label of each value. */
+function labelledOptions(values: readonly string[], labelOf: (value: string) => string) {
+  const labelMap = Object.fromEntries(values.map((value) => [value, labelOf(value)]));
+  return {
+    labelMap,
+    options: [...values].sort((a, b) => labelMap[a].localeCompare(labelMap[b])),
+  };
 }
 
 // Leading BOM helps Excel detect UTF-8 (accented names, etc.) on download.
 const UTF8_BOM = String.fromCharCode(0xfeff);
 
-function downloadCsv(filename: string, rows: string[][]) {
-  const csv = toSafeCsv(rows);
+/** Saves the file as "<noun>-<day>.csv", the noun in the reader's language. */
+function downloadCsv(noun: string, csv: string) {
   const blob = new Blob([UTF8_BOM + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = filename;
+  link.download = `${noun.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`;
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -263,6 +248,7 @@ export function CandidatesTable({
   const tChoice = useTranslations("features.candidates.applicationFocus");
   const stageLabel = useStageLabel();
   const statusLabel = useApplicationStatusLabel();
+  const enumLabels = useEnumLabels();
   const router = useRouter();
   const canReject = access?.canReject !== false;
   const canDelete = access?.canDelete !== false;
@@ -329,10 +315,12 @@ export function CandidatesTable({
   );
   const roles = useMemo(() => filterOptions?.roles ?? uniqueSorted(rows.map((r) => r.role)), [filterOptions?.roles, rows]);
   const stages = useMemo(() => filterOptions?.stages ?? uniqueSorted(rows.map((r) => r.stage)), [filterOptions?.stages, rows]);
+  const stageFilter = labelledOptions(stages, stageLabel);
   const sources = useMemo(
     () => filterOptions?.sources ?? uniqueSorted(rows.map((r) => r.source)),
     [filterOptions?.sources, rows],
   );
+  const sourceFilter = labelledOptions(sources, enumLabels.applicationSource);
   const tagOptions = useMemo(
     () => filterOptions?.tags ?? uniqueSorted(rows.flatMap((r) => r.tags)),
     [filterOptions?.tags, rows],
@@ -340,6 +328,7 @@ export function CandidatesTable({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const stageKey = stage === FILTER_ALL ? null : stageNameKey(stage);
     const base = rows.filter((r) => {
       // The same word-by-word match the server applies to the submitted query.
       if (q && !textsMatchQuery([r.fullName, r.email, r.phone, r.role, r.department, r.location], q)) {
@@ -347,7 +336,7 @@ export function CandidatesTable({
       }
       if (dept !== FILTER_ALL && r.department !== dept) return false;
       if (role !== FILTER_ALL && r.role !== role) return false;
-      if (stage !== FILTER_ALL && r.stage !== stage) return false;
+      if (stageKey !== null && (r.stage === null || stageNameKey(r.stage) !== stageKey)) return false;
       if (status !== FILTER_ALL && r.status !== status) return false;
       if (source !== FILTER_ALL && r.source !== source) return false;
       if (tag !== FILTER_ALL && !r.tags.includes(tag)) return false;
@@ -643,25 +632,26 @@ export function CandidatesTable({
       return;
     }
     if (selectedCount > 0) {
-      downloadCsv(`candidates-${new Date().toISOString().slice(0, 10)}.csv`, [
-        [
-          t("fullName"),
-          t("email"),
-          t("phone"),
-          t("location"),
-          t("role"),
-          t("department"),
-          t("stage"),
-          t("status"),
-          t("source"),
-          t("tags"),
-          t("appliedAt"),
-          ...customFieldDefinitions.map((definition) => definition.label),
-        ],
-        ...exportRows.map((row) =>
-          candidateToCsvRow(row, customFieldDefinitions, { yes: tValues("yes"), no: tValues("no") }),
+      downloadCsv(
+        tx("nounPlural"),
+        toSafeCsv(
+          directoryCsv(
+            exportRows.map((row) => ({
+              ...row,
+              appliedAt: row.appliedAt === null ? null : new Date(row.appliedAt),
+            })),
+            customFieldDefinitions,
+            {
+              column: (key) => t(key),
+              stage: stageLabel,
+              status: statusLabel,
+              source: enumLabels.applicationSource,
+              yes: tValues("yes"),
+              no: tValues("no"),
+            },
+          ),
         ),
-      ]);
+      );
       return;
     }
 
@@ -687,13 +677,7 @@ export function CandidatesTable({
         toast.error(result.error ?? tx("couldNotExportCandidates"));
         return;
       }
-      const blob = new Blob([UTF8_BOM + result.csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `candidates-${new Date().toISOString().slice(0, 10)}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
+      downloadCsv(tx("nounPlural"), result.csv);
       toast.success(tx("exported", { count: result.count }));
     });
   }
@@ -732,7 +716,7 @@ export function CandidatesTable({
             label={t("stage")}
             value={stage}
             onChange={(value) => { setStage(value); navigateWithFilter("stage", value); }}
-            options={stages}
+            {...stageFilter}
           />
           <FilterChip
             label={t("status")}
@@ -751,7 +735,7 @@ export function CandidatesTable({
               label={t("source")}
               value={source}
               onChange={(value) => { setSource(value); navigateWithFilter("source", value); }}
-              options={sources}
+              {...sourceFilter}
             />
           ) : null}
           {tagOptions.length > 0 ? (
@@ -947,6 +931,7 @@ export function CandidatesTable({
                             </p>
                             <PipelineSpine
                               current={row.stage}
+                              currentKind={row.stageKind}
                               className="mt-1.5 max-w-40"
                             />
                           </>

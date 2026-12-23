@@ -182,8 +182,8 @@ export async function anonymizeCandidateForRetention(
       const [updated] = await tx
         .update(candidates)
         .set({
-          firstName: "Redacted",
-          lastName: "Candidate",
+          firstName: "Candidato",
+          lastName: "anonimizado",
           email: `redacted+${candidateId}@anonymized.invalid`,
           phone: null,
           address: null,

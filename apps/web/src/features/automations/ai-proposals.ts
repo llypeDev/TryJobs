@@ -31,6 +31,7 @@ import {
   operationalPolicyPatchSchema,
   type OperationalPolicyPatch,
 } from "./definition/plan-compiler";
+import { UNTITLED_WORKFLOW_NAME } from "./schema";
 import { canonicalJson, semanticGraphHash } from "./definition/hash";
 import { selectAutomationSubgraph } from "./definition/subgraph";
 import {
@@ -438,7 +439,7 @@ export async function prepareAutomationProposal(input: {
     baseDescription = workflow.description;
     baseOperationalPolicy = workflowOperationalPolicy(workflow);
   }
-  const name = input.name.trim().slice(0, 120) || "Untitled automation";
+  const name = input.name.trim().slice(0, 120) || UNTITLED_WORKFLOW_NAME;
   const description = input.description?.slice(0, 2000) ?? null;
   const diff = diffAutomationProposal({
     before: baseGraph,

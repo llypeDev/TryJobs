@@ -10,6 +10,7 @@ import {
   getWorkspaceAutomationPolicy,
   serializeWorkflow,
 } from "@/features/automations/data";
+import { listJobOptions } from "@/features/jobs/data";
 import { requirePagePermission } from "@/features/workspaces/permissions-server";
 import { WorkspaceAutomationControls } from "@/features/automations/WorkspaceAutomationControls";
 
@@ -27,6 +28,7 @@ export default async function AutomationsPage() {
     workspaceId: workspace.organization.id,
     actorId: workspace.user.id,
   });
+  const jobOptions = workflows.length > 0 ? await listJobOptions() : [];
 
   const [pausedBy] =
     !policy.enabled && policy.pausedById
@@ -43,6 +45,7 @@ export default async function AutomationsPage() {
       <AutomationsManager
         initialWorkflows={workflows.map(serializeWorkflow)}
         initialApprovals={approvals}
+        jobTitles={Object.fromEntries(jobOptions.map((job) => [job.id, job.title]))}
       />
     </>
   );

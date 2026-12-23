@@ -20,6 +20,7 @@ import {
   db,
   jobStages,
   jobs,
+  stageNameEqualsSql,
 } from "@tryjobs/db";
 
 import { myApplicationSql } from "@/features/applications/mine";
@@ -80,7 +81,7 @@ export function applicationFilterPredicates(
   const predicates: SQL[] = [];
   if (filters.department) predicates.push(eq(jobs.department, filters.department));
   if (filters.role) predicates.push(eq(jobs.title, filters.role));
-  if (filters.stage) predicates.push(eq(jobStages.name, filters.stage));
+  if (filters.stage) predicates.push(stageNameEqualsSql(jobStages.name, filters.stage));
   if (filters.status) predicates.push(eq(applications.status, filters.status));
   if (filters.source) predicates.push(eq(applications.source, filters.source));
   if (filters.overSla) predicates.push(overSlaSql());
@@ -120,6 +121,7 @@ export function latestMatchingApplication(
       jobTitle: jobs.title,
       jobDepartment: jobs.department,
       stageName: jobStages.name,
+      stageKind: jobStages.kind,
       status: applications.status,
       source: applications.source,
       appliedAt: applications.appliedAt,

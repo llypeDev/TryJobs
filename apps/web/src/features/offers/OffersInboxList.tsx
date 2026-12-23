@@ -41,11 +41,11 @@ export function OffersInboxList({
             <div className="min-w-0 flex-1 basis-56">
               <Link
                 href={offerCandidateHref(item) as Route}
-                className="block truncate text-[14px] font-medium text-near-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
+                className="block text-[14px] font-medium break-words text-near-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
               >
                 {item.candidateName}
               </Link>
-              <p className="truncate text-[12.5px] text-soft-ink">
+              <p className="text-[12.5px] break-words text-soft-ink">
                 {showJob ? `${item.title} · ${item.jobTitle}` : item.title}
               </p>
             </div>

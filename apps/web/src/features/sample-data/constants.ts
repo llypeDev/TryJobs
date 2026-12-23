@@ -6,14 +6,19 @@
 export const SAMPLE_EMAIL_DOMAIN = "careers.example";
 const LEGACY_SAMPLE_EMAIL_DOMAIN = "sample.invalid";
 
-/** Legacy prefix remains recognized when removing older sample batches. */
+/** Titles of older sample batches, still recognized when removing them. */
 export const SAMPLE_TITLE_PREFIX = "Sample ·";
-export const SAMPLE_JOB_TITLE = "Senior Product Engineer";
+const LEGACY_SAMPLE_JOB_TITLE = "Senior Product Engineer";
+export const SAMPLE_JOB_TITLE = "Engenheiro(a) de Produto Sênior";
 
 export function isSampleJobTitle(title: string): boolean {
-  return title === SAMPLE_JOB_TITLE || title.startsWith(SAMPLE_TITLE_PREFIX);
+  return (
+    title === SAMPLE_JOB_TITLE ||
+    title === LEGACY_SAMPLE_JOB_TITLE ||
+    title.startsWith(SAMPLE_TITLE_PREFIX)
+  );
 }
-export const SAMPLE_JOB_SLUG_BASE = "sample-senior-product-engineer";
+export const SAMPLE_JOB_SLUG_BASE = "exemplo-engenharia-de-produto-senior";
 export const SAMPLE_SOURCE = "Referral";
 
 /** Entity types written by a sample batch, in the order removal must respect. */

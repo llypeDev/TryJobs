@@ -7,6 +7,7 @@ import { db, jobBoardSettings, organization, workspaceSettings } from "@tryjobs/
 
 import {
   feedJobTakesApply,
+  incompleteIndeedLocations,
   jobFeedExclusion,
   jobFeedPath,
   summarizeJobFeed,
@@ -212,6 +213,8 @@ export async function getJobBoardPanelData(workspaceId: string, board: JobBoardD
     openJobs: feed.jobs.length,
     included: summary.included,
     excluded: summary.excluded,
+    // Jobs the site gets but will probably not show, and what to fill in.
+    incomplete: board.format === "indeed" ? incompleteIndeedLocations(feed.jobs, feed.context.labels) : [],
     feedUrl: board.mode === "feed" ? `${origin}${jobFeedPath(base, board.id)}` : null,
     // Where the site sends applications made on it, and how many open jobs can take them.
     apply:

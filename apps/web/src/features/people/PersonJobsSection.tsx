@@ -32,7 +32,7 @@ export async function PersonJobsSection({ jobs }: { jobs: PersonJobRow[] }) {
               className="group flex items-center gap-3 rounded-[var(--radius-inner)] px-3 py-2.5 text-body transition-colors hover:bg-row-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium text-near-ink">{job.title}</span>
+                <span className="block font-medium break-words text-near-ink">{job.title}</span>
                 <span className="block text-caption text-soft-ink">
                   {roleKey ? t(`roles.${roleKey}`) : job.role}
                 </span>

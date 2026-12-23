@@ -7,7 +7,7 @@ import { ApiError } from "@tryjobs/api";
 import {
   applicationStageHistory,
   applicationStatusForStage,
-  STAGE_KIND_LABELS,
+  BUILT_IN_STAGE_NAMES,
   DEFAULT_PIPELINE_STAGES,
   db,
   effectiveStageKind,
@@ -15,9 +15,10 @@ import {
   findStageByKind,
   jobs,
   jobStages,
-  normalizeStageName,
+  stageNameKey,
   type ApplicationOutcome,
   type JobStage,
+  type NamedStageKind,
   type StageKind,
 } from "@tryjobs/db";
 
@@ -112,13 +113,6 @@ export async function lockStageForPlacement(
 
 const MAX_ENSURE_ATTEMPTS = 3;
 
-function defaultNameForKind(kind: StageKind): string {
-  return (
-    DEFAULT_PIPELINE_STAGES.find((stage) => stage.kind === kind)?.name ??
-    STAGE_KIND_LABELS[kind]
-  );
-}
-
 function defaultColorForKind(kind: StageKind): string | null {
   return DEFAULT_PIPELINE_STAGES.find((stage) => stage.kind === kind)?.color ?? null;
 }
@@ -136,7 +130,7 @@ function defaultColorForKind(kind: StageKind): string | null {
  */
 export async function ensureStageOfKind(
   tx: StageExecutor,
-  scope: JobScope & { kind: StageKind },
+  scope: JobScope & { kind: NamedStageKind },
 ): Promise<JobStage> {
   // Serialize with stage lifecycle changes so a concurrent createStage of the
   // same name, or a kind change, cannot interleave with this read.
@@ -157,12 +151,11 @@ export async function ensureStageOfKind(
         ),
       );
 
-    const taken = new Set(
-      stages.map((stage) => normalizeStageName(stage.name).toLowerCase()),
-    );
-    let name = defaultNameForKind(scope.kind);
-    for (let suffix = 2; taken.has(name.toLowerCase()); suffix += 1) {
-      name = `${defaultNameForKind(scope.kind)} (${suffix})`;
+    const taken = new Set(stages.map((stage) => stageNameKey(stage.name)));
+    const builtIn = BUILT_IN_STAGE_NAMES[scope.kind].name;
+    let name = builtIn;
+    for (let suffix = 2; taken.has(stageNameKey(name)); suffix += 1) {
+      name = `${builtIn} (${suffix})`;
     }
 
     const [created] = await tx

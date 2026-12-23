@@ -10,11 +10,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { commandChord, useIsMac } from "@/lib/platform";
 import { Kbd } from "./Kbd";
 import {
   displayKey,
   GROUP_ORDER,
-  RESERVED_CHORDS,
+  RESERVED_KEYS,
   SHORTCUTS,
 } from "./catalog";
 import { setShortcutsHelpOpen, useShortcutsHelpOpen } from "./shortcut-ui-store";
@@ -26,6 +27,8 @@ const GROUP_KEYS: Record<string, string> = { General: "general", "Go to": "goTo"
 export function ShortcutsDialog() {
   const t = useTranslations("shell.shortcuts");
   const open = useShortcutsHelpOpen();
+  const isMac = useIsMac();
+  const command = isMac ? "⌘" : "Ctrl";
 
   return (
     <Dialog open={open} onOpenChange={setShortcutsHelpOpen}>
@@ -44,11 +47,11 @@ export function ShortcutsDialog() {
             </h3>
             <ul className="divide-y divide-hairline">
               <Row label={t("searchCommands")}>
-                <Kbd>⌘</Kbd>
+                <Kbd>{command}</Kbd>
                 <Kbd>K</Kbd>
               </Row>
               <Row label={t("askAssistant")}>
-                <Kbd>⌘</Kbd>
+                <Kbd>{command}</Kbd>
                 <Kbd>J</Kbd>
               </Row>
             </ul>
@@ -82,7 +85,7 @@ export function ShortcutsDialog() {
             );
           })}
         </div>
-        <span className="sr-only">{t("reserved", { chords: RESERVED_CHORDS.join(", ") })}</span>
+        <span className="sr-only">{t("reserved", { chords: RESERVED_KEYS.map((key) => commandChord(key, isMac)).join(", ") })}</span>
       </DialogContent>
     </Dialog>
   );

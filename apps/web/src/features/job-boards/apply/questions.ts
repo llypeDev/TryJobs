@@ -24,8 +24,9 @@ export type BoardApplyPrivacy = {
   /** The workspace has legal pages, so the candidate must tick a box. */
   consentRequired: boolean;
   text: string;
-  /** Label of the only answer to the consent question. */
+  /** Label of the only answer to the consent question, and of a job's own consent questions without one. */
   agreeLabel: string;
+  disagreeLabel: string;
 };
 
 /** Id of the privacy item in a site's form. Never a job question id (those are slugs without this prefix). */
@@ -145,8 +146,8 @@ export function boardApplyQuestions(
           question: question.label,
           ...required,
           options: [
-            { value: AGREE, label: question.agreeLabel?.trim() || "I agree" },
-            { value: DISAGREE, label: question.disagreeLabel?.trim() || "I do not agree" },
+            { value: AGREE, label: question.agreeLabel?.trim() || privacy.agreeLabel },
+            { value: DISAGREE, label: question.disagreeLabel?.trim() || privacy.disagreeLabel },
           ],
         });
         break;
@@ -201,7 +202,7 @@ const MAX_ANSWER_LENGTH = 10_000;
  */
 export function boardApplyAnswers(
   config: JobApplicationConfig,
-  privacy: Pick<BoardApplyPrivacy, "agreeLabel">,
+  privacy: Pick<BoardApplyPrivacy, "agreeLabel" | "disagreeLabel">,
   raw: ReadonlyMap<string, unknown>,
 ): { answers: Record<string, string>; privacyAccepted: boolean } {
   const answers: Record<string, string> = {};
@@ -209,8 +210,8 @@ export function boardApplyAnswers(
     if (question.type === "info") continue;
     const text = answerText(raw.get(question.id)).slice(0, MAX_ANSWER_LENGTH);
     if (question.type === "consent") {
-      const agree = question.agreeLabel?.trim() || "I agree";
-      const disagree = question.disagreeLabel?.trim() || "I do not agree";
+      const agree = question.agreeLabel?.trim() || privacy.agreeLabel;
+      const disagree = question.disagreeLabel?.trim() || privacy.disagreeLabel;
       answers[question.id] = text === AGREE || text === agree ? AGREE : text === DISAGREE || text === disagree ? DISAGREE : "";
       continue;
     }

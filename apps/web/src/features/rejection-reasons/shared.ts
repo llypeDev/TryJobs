@@ -12,15 +12,29 @@ import { isRejectionEmailDelay } from "@/lib/email/rejection-delay";
  * catalog's current one, with the activity entry keeping a snapshot.
  */
 
+/**
+ * The reasons every workspace starts with. `label` is what a new workspace
+ * stores, in the product's own language; `english` is what versions up to 0.12
+ * stored. Those rows are never rewritten: a reason nobody renamed is shown in
+ * the reader's language, whichever of the two it holds.
+ */
 export const DEFAULT_REJECTION_REASONS = [
-  { code: "not_enough_experience", label: "Not enough experience" },
-  { code: "skills_mismatch", label: "Skills mismatch" },
-  { code: "salary_expectations", label: "Salary expectations" },
-  { code: "location_visa", label: "Location/visa" },
-  { code: "position_filled", label: "Position filled" },
-  { code: "withdrew_interest", label: "Withdrew interest" },
-  { code: "other", label: "Other" },
+  { code: "not_enough_experience", label: "Experiência insuficiente", english: "Not enough experience" },
+  { code: "skills_mismatch", label: "Habilidades não compatíveis", english: "Skills mismatch" },
+  { code: "salary_expectations", label: "Pretensão salarial", english: "Salary expectations" },
+  { code: "location_visa", label: "Localização/visto", english: "Location/visa" },
+  { code: "position_filled", label: "Vaga preenchida", english: "Position filled" },
+  { code: "withdrew_interest", label: "Perdeu o interesse", english: "Withdrew interest" },
+  { code: "other", label: "Outro", english: "Other" },
 ] as const;
+
+/** Whether this is a default reason that still has its original name. */
+export function isUnrenamedDefaultReason(reason: { code: string; label: string }): boolean {
+  return DEFAULT_REJECTION_REASONS.some(
+    ({ code, label, english }) =>
+      code === reason.code && (label === reason.label || english === reason.label),
+  );
+}
 
 /**
  * Reason recorded for callers that reject without choosing one: the public

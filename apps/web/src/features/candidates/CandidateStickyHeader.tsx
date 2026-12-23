@@ -85,7 +85,7 @@ export function CandidateStickyHeader({
         inert={!pinned}
       >
         <div
-          className="flex h-12 items-center gap-3 overflow-hidden border-b border-hairline bg-card/90 px-3 backdrop-blur-md supports-[backdrop-filter]:bg-card/75 transition-[opacity,transform] duration-150 sm:px-4"
+          className="flex h-12 items-center gap-3 overflow-hidden border-b border-hairline bg-card px-3 transition-[opacity,transform] duration-150 sm:px-4"
           style={{
             opacity: pinned ? 1 : 0,
             transform: pinned ? "translateY(0)" : "translateY(-100%)",

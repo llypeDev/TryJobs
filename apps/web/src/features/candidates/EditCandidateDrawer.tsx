@@ -170,7 +170,7 @@ export function EditCandidateDrawer({
           </div>
           <Field name="linkedinUrl" label="LinkedIn" type="url" defaultValue={candidate.linkedinUrl ?? ""} placeholder="https://linkedin.com/in/…" icon={<LinkedinLogo className="size-3.5" />} />
           <Field name="githubUrl" label="GitHub" type="url" defaultValue={candidate.githubUrl ?? ""} placeholder="https://github.com/…" icon={<GithubIcon className="size-3.5" />} />
-          <Field name="websiteUrl" label={t("website")} type="url" defaultValue={candidate.websiteUrl ?? ""} placeholder="https://yoursite.com" icon={<Globe className="size-3.5" />} />
+          <Field name="websiteUrl" label={t("website")} type="url" defaultValue={candidate.websiteUrl ?? ""} placeholder="https://seusite.com" icon={<Globe className="size-3.5" />} />
           <CustomFieldInputs
             entity="candidate"
             initialValues={candidate.customFields}

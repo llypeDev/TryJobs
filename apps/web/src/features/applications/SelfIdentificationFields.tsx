@@ -44,6 +44,8 @@ export function SelfIdentificationFields({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [consent, setConsent] = useState(false);
   const shares = Object.values(answers).some((value) => value && value !== DECLINED);
+  // The official wording stays in its own language: say so when it is not the reader's.
+  const foreignWording = form.officialWording && form.language !== locale.split("-")[0];
 
   function set(question: SelfIdQuestion, value: string) {
     setAnswers((current) => ({ ...current, [question.key]: value }));
@@ -74,8 +76,8 @@ export function SelfIdentificationFields({
           <li>{t("pointSeparate")}</li>
           <li>{t("pointAggregate")}</li>
         </ul>
-        {form.officialWording && !locale.startsWith("en") ? (
-          <p className="text-[13px]">{t("officialEnglish")}</p>
+        {foreignWording ? (
+          <p className="text-[13px]">{form.language === "pt" ? t("officialPortuguese") : t("officialEnglish")}</p>
         ) : null}
       </div>
 

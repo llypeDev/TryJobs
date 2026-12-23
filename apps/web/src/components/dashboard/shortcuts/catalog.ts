@@ -41,8 +41,8 @@ export type ShortcutId = keyof typeof SHORTCUTS;
 
 export const GROUP_ORDER: readonly ShortcutGroup[] = ["General", "Go to", "Candidate page", "Inbox"];
 
-/** Reserved by the app; a catalog entry must never reuse these. */
-export const RESERVED_CHORDS = ["⌘K", "⌘J"] as const;
+/** Reserved by the app with ⌘ or Ctrl; a catalog entry must never reuse these. */
+export const RESERVED_KEYS = ["K", "J"] as const;
 
 export function shortcutKeys(id: ShortcutId): string[] {
   return SHORTCUTS[id].keys.split(" ");

@@ -275,14 +275,25 @@ export type FeedLocation = {
   country: string | null;
 };
 
+type FeedJobPlace = Pick<
+  FeedJob,
+  "location" | "jobLocationCountry" | "jobLocationRegion" | "workplaceType" | "remoteEligibleCountries"
+>;
+
+/**
+ * A location that starts by saying the job is remote, in the languages of
+ * TryJobs, names no city: "Remote", "Remoto (Brasil)", "Home office".
+ */
+const REMOTE_LOCATION = /^(remote|remoto|remota|à distance|a distancia|télétravail|op afstand|home[ -]?office)\b/i;
+
 /**
  * City, state and country from the job's location text and its structured
  * country and region: "Porto Alegre, RS" → city "Porto Alegre", state "RS".
  */
-export function feedLocation(job: Pick<FeedJob, "location" | "jobLocationCountry" | "jobLocationRegion" | "workplaceType" | "remoteEligibleCountries">): FeedLocation {
+export function feedLocation(job: FeedJobPlace): FeedLocation {
   const display = job.location?.trim() || null;
   const parts = (display ?? "").split(",").map((part) => part.trim()).filter(Boolean);
-  const looksRemote = /^(remote|remoto|remota|à distance|a distancia|télétravail)$/i.test(parts[0] ?? "");
+  const looksRemote = REMOTE_LOCATION.test(parts[0] ?? "");
   const city = parts.length > 0 && !looksRemote ? parts[0] : null;
   const state = job.jobLocationRegion?.trim() || (parts.length >= 2 ? parts[1] : null);
   const countryCode = job.jobLocationCountry?.trim().toUpperCase() || null;
@@ -445,6 +456,29 @@ const INDEED_REMOTE_TYPE: Record<FeedJob["workplaceType"], string | null> = {
   onsite: null,
 };
 
+/** A fully remote job that names no city: it is open wherever its country or state allows. */
+function isRemoteWithoutCity(job: FeedJobPlace, location: FeedLocation): boolean {
+  return job.workplaceType === "remote" && !location.city;
+}
+
+/**
+ * The location as Indeed takes it. A fully remote job that names no city goes
+ * out as "Remote" in the city, or with its state alone when it is for residents
+ * of one: Indeed refuses "remote" next to a real place. That state is the job's
+ * own field, because what follows "Remote" in the location is usually a country
+ * or an area ("Remote, LATAM"). In Japan, Indeed asks for both to stay blank.
+ */
+function indeedLocation(job: FeedJobPlace, location: FeedLocation): FeedLocation {
+  if (!isRemoteWithoutCity(job, location)) return location;
+  const state = job.jobLocationRegion?.trim() || null;
+  return { ...location, city: state || location.country === "JP" ? null : "Remote", state };
+}
+
+function indeedLocationElements(job: FeedJobPlace, location: FeedLocation): string[] {
+  const { city, state, country } = indeedLocation(job, location);
+  return [requiredElement("city", city), requiredElement("state", state), requiredElement("country", country)];
+}
+
 /**
  * `indeed-apply-data`: the settings of Indeed Apply for one job, URL-encoded
  * and never empty (docs.indeed.com/indeed-apply/add-indeed-apply). Left out
@@ -454,7 +488,8 @@ const INDEED_REMOTE_TYPE: Record<FeedJob["workplaceType"], string | null> = {
 function indeedApplyData(job: FeedJob, ctx: JobFeedContext, location: FeedLocation, url: string): string {
   const apply = ctx.apply;
   if (!apply?.clientId || !job.apply || !feedJobTakesApply(job, "indeed")) return "";
-  const place = location.display ?? [location.city, location.state, location.country].filter(Boolean).join(", ");
+  const { display, city, state, country } = indeedLocation(job, location);
+  const place = display ?? [city, state, country].filter(Boolean).join(", ");
   const params = new URLSearchParams({
     "indeed-apply-apiToken": apply.clientId,
     "indeed-apply-jobTitle": job.title.trim(),
@@ -484,9 +519,7 @@ function indeedJob(job: FeedJob, ctx: JobFeedContext): string {
     requiredElement("url", url),
     requiredElement("company", ctx.companyName),
     requiredElement("sourcename", ctx.companyName),
-    requiredElement("city", location.city),
-    requiredElement("state", location.state),
-    requiredElement("country", location.country),
+    ...indeedLocationElements(job, location),
     requiredElement("email", ctx.contactEmail),
     requiredElement("description", sanitizeForIndeedSync(composeFeedDescription(job, ctx.labels))),
     requiredElement("salary", ctx.compensation(job)),
@@ -753,6 +786,24 @@ const BUILDERS: Record<JobFeedFormat, (jobs: FeedJob[], ctx: JobFeedContext) => 
 
 export function buildJobFeed(format: JobFeedFormat, jobs: FeedJob[], ctx: JobFeedContext): string {
   return BUILDERS[format](jobs, ctx);
+}
+
+export type FeedLocationPart = "city" | "state" | "country";
+
+/**
+ * The jobs in the Indeed feed whose place is incomplete, and what is missing.
+ * They stay in the feed, because Indeed refuses one that leaves jobs out, but by
+ * default it does not show them for free. A fully remote job that names no city
+ * needs only its country.
+ */
+export function incompleteIndeedLocations(jobs: FeedJob[], labels: JobFeedContext["labels"]) {
+  return jobs.flatMap((job) => {
+    if (jobFeedExclusion(job, "indeed", labels)) return [];
+    const location = feedLocation(job);
+    const needed: FeedLocationPart[] = isRemoteWithoutCity(job, location) ? ["country"] : ["city", "state", "country"];
+    const missing = needed.filter((part) => !location[part]);
+    return missing.length > 0 ? [{ id: job.id, title: job.title, missing }] : [];
+  });
 }
 
 /** How many jobs a feed lists and which are left out, for the settings panels. */

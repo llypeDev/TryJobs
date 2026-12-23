@@ -269,7 +269,7 @@ export function EmailSettingsForm({ status }: {
             id="email-from"
             value={from}
             onChange={(event) => setFrom(event.target.value)}
-            placeholder="Acme <hello@acme.com>"
+            placeholder={t("fromPlaceholder")}
           />
           <p className="text-xs text-muted-foreground">
             {t("fromHelp")}

@@ -16,7 +16,8 @@ import {
   AUTOMATION_LIFECYCLE_STAGE_META,
   runLifecycleStage,
 } from "../lifecycle-status";
-import { actionMeta } from "./catalog";
+import type { WorkflowEvent } from "../schema";
+import { actionMeta, triggerMeta } from "./catalog";
 import { BuilderSelect } from "./inspector/BuilderSelect";
 import type { SerializedRun, SerializedRunStep } from "./types";
 import { useErrorText } from "@/i18n/use-error-text";
@@ -109,6 +110,7 @@ function RunRow({
   const [pending, startLoad] = useTransition();
   const t = useTranslations("features.automations.runsTimeline");
   const tLifecycle = useTranslations("labels.automations.lifecycle");
+  const tBuilder = useTranslations("labels.automations");
   const errorText = useErrorText();
   const statusNames = statusNameMap(t);
   const logicalStatus = run.logicalStatus ?? run.status;
@@ -162,14 +164,15 @@ function RunRow({
           <StatusBadge status={logicalStatus} />
           <span
             className="rounded-full bg-muted/60 px-2 py-px text-[10px] font-medium text-muted-foreground"
-            title={lifecycle.reason}
+            title={tLifecycle(AUTOMATION_LIFECYCLE_STAGE_META[lifecycle.stage].description)}
           >
             {tLifecycle(AUTOMATION_LIFECYCLE_STAGE_META[lifecycle.stage].label)}
           </span>
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-foreground">
-            <span className="text-soft-ink">{t("triggerLabel")}</span> {run.triggerEvent}
+            <span className="text-soft-ink">{t("triggerLabel")}</span>{" "}
+            {triggerMeta(run.triggerEvent as WorkflowEvent, tBuilder).label}
           </p>
           <p className="text-xs text-soft-ink">
             <RelativeTime value={run.startedAt} /> · {statusNames[logicalStatus] ?? logicalStatus}

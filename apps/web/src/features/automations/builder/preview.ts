@@ -12,11 +12,67 @@
  * text (note/email bodies) is truncated to a preview.
  */
 
-import type { Action, ConditionNode, FieldRef, Operator, Trigger, WorkflowEvent } from "../schema";
+import type { Action, ConditionNode, Operator, Trigger, WorkflowEvent } from "../schema";
 import type { WorkflowGraphV2, WorkflowNode } from "../definition/schema-v2";
 import { actionMeta, operatorMeta, triggerMeta, type BuilderT } from "./catalog";
 
 const BODY_PREVIEW = 60;
+
+/**
+ * How people know the values a workflow stores: a stage by its name in their
+ * language, a job by its title. A value without a name is shown as stored.
+ */
+export type PreviewNames = Partial<
+  Record<
+    "stage" | "status" | "source" | "job" | "employmentType" | "workplaceType",
+    (value: string) => string | undefined
+  >
+>;
+
+/** The label (under `preview.fields`) of each field path. Any other path is shown as written. */
+const FIELD_LABELS: Readonly<Record<string, string>> = {
+  "candidate.firstName": "firstName",
+  "candidate.lastName": "lastName",
+  "candidate.email": "email",
+  "candidate.location": "candidateLocation",
+  "candidate.source": "source",
+  "candidate.headline": "headline",
+  "candidate.tags": "tags",
+  "application.status": "applicationStatus",
+  "application.stage": "stage",
+  "application.stageId": "stage",
+  "application.jobId": "job",
+  "application.source": "source",
+  "job.id": "job",
+  "job.title": "job",
+  "job.department": "department",
+  "job.location": "jobLocation",
+  "job.employmentType": "employmentType",
+  "job.workplaceType": "workplaceType",
+  "job.seniority": "seniority",
+  "ai.score": "aiScore",
+  "ai.recommendation": "aiRecommendation",
+  "ai.summary": "aiSummary",
+  "ai.tags": "aiTags",
+  "trigger.jobId": "job",
+  "trigger.toStageId": "stage",
+  "trigger.toStageName": "stage",
+  "trigger.stageName": "stage",
+  "trigger.candidateId": "candidate",
+  "trigger.applicationId": "application",
+};
+
+/** Field labels whose values {@link PreviewNames} can name. */
+const VALUE_NAMES: Readonly<Record<string, keyof PreviewNames>> = {
+  stage: "stage",
+  applicationStatus: "status",
+  source: "source",
+  job: "job",
+  employmentType: "employmentType",
+  workplaceType: "workplaceType",
+};
+
+const RECORD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
 
 function quote(value: string): string {
   return value.length > BODY_PREVIEW ? `"${value.slice(0, BODY_PREVIEW).trim()}…"` : `"${value}"`;
@@ -51,32 +107,55 @@ function describeValue(value: unknown, t: BuilderT): string {
   return String(value);
 }
 
-function describeField(field: FieldRef, t: BuilderT): string {
-  if (field.kind === "literal") return describeValue(field.value, t);
-  return `${field.kind}.${field.path}`;
+/** The stored value of a field, in the words people use for it. */
+function describeFieldValue(path: string, value: unknown, t: BuilderT, names: PreviewNames): string {
+  const field = FIELD_LABELS[path];
+  const nameOf = field ? names[VALUE_NAMES[field]!] : undefined;
+  if (typeof value === "string") {
+    const name = nameOf?.(value);
+    if (name) return quote(name);
+    // Nobody recognises a record id: say what it stands for instead.
+    if (RECORD_ID.test(value) && field === "job") return t("preview.oneJob");
+    if (RECORD_ID.test(value) && field === "stage") return t("preview.oneStage");
+  }
+  if (Array.isArray(value) && nameOf) {
+    return describeValue(value.map((item) => (typeof item === "string" ? (nameOf(item) ?? item) : item)), t);
+  }
+  return describeValue(value, t);
+}
+
+function describePath(path: string, t: BuilderT): string {
+  const label = FIELD_LABELS[path];
+  return label ? t(`preview.fields.${label}`) : path;
 }
 
 function describeLeaf(
   leaf: Extract<ConditionNode, { type: "leaf" }>,
   t: BuilderT,
+  names: PreviewNames,
 ): string {
   const op = operatorMeta(leaf.op as Operator, t);
-  const field = describeField(leaf.field, t);
+  const path = leaf.field.kind === "literal" ? "" : `${leaf.field.kind}.${leaf.field.path}`;
+  const field = leaf.field.kind === "literal" ? describeValue(leaf.field.value, t) : describePath(path, t);
   if (!op.wantsValue) {
     // is_set / is_empty read as "X is set" / "X is empty".
     return t("preview.leafWithoutValue", { field, operator: op.label });
   }
-  return t("preview.leafWithValue", { field, operator: op.label, value: describeValue(leaf.value, t) });
+  return t("preview.leafWithValue", {
+    field,
+    operator: op.label,
+    value: describeFieldValue(path, leaf.value, t, names),
+  });
 }
 
-function describeNode(node: ConditionNode, t: BuilderT): string {
+function describeNode(node: ConditionNode, t: BuilderT, names: PreviewNames): string {
   switch (node.type) {
     case "leaf":
-      return describeLeaf(node, t);
+      return describeLeaf(node, t, names);
     case "and": {
       if (node.children.length === 0) return t("preview.always");
       const parts = node.children.map((c, i) => {
-        const text = describeNode(c, t);
+        const text = describeNode(c, t, names);
         // Wrap sub-groups (and/or/not) in parens so precedence reads.
         return i > 0 && (c.type === "and" || c.type === "or") ? `(${text})` : text;
       });
@@ -85,47 +164,62 @@ function describeNode(node: ConditionNode, t: BuilderT): string {
     case "or": {
       if (node.children.length === 0) return t("preview.never");
       const parts = node.children.map((c) => {
-        const text = describeNode(c, t);
+        const text = describeNode(c, t, names);
         return c.type === "and" ? `(${text})` : text;
       });
       return joinOr(parts, t);
     }
     case "not":
-      return t("preview.not", { condition: describeNode(node.child, t) });
+      return t("preview.not", { condition: describeNode(node.child, t, names) });
   }
 }
 
 /** Render a list of root condition nodes as "if …" text. Empty = "always". */
-export function describeConditions(roots: ConditionNode[] | undefined, t: BuilderT): string {
+export function describeConditions(
+  roots: ConditionNode[] | undefined,
+  t: BuilderT,
+  names: PreviewNames = {},
+): string {
   if (!roots || roots.length === 0) return t("preview.always");
-  if (roots.length === 1) return describeNode(roots[0]!, t);
+  if (roots.length === 1) return describeNode(roots[0]!, t, names);
   // Multiple roots = implicit AND (conditionsSchema normalizes to array).
-  return joinAnd(roots.map((r) => describeNode(r, t)), t);
+  return joinAnd(roots.map((r) => describeNode(r, t, names)), t);
 }
 
 /** Trigger phrase, with the filter appended when there is one. */
-export function describeTrigger(trigger: Trigger, t: BuilderT): string {
+export function describeTrigger(trigger: Trigger, t: BuilderT, names: PreviewNames = {}): string {
   const phrase = triggerMeta(trigger.event as WorkflowEvent, t).phrase;
   const filter = trigger.filter;
   if (!filter || Object.keys(filter).length === 0) return phrase;
-  const parts = Object.entries(filter).map(([key, value]) =>
-    t("preview.filterIs", { key, value: describeValue(value, t) }),
-  );
+  const parts = Object.entries(filter)
+    // A stage picked from one job stores its id and its name: the name says it.
+    .filter(([key]) => key !== "toStageId" || !filter.toStageName)
+    .map(([key, value]) =>
+      t("preview.filterIs", {
+        key: describePath(`trigger.${key}`, t).replace(/^trigger\./, ""),
+        value: describeFieldValue(`trigger.${key}`, value, t, names),
+      }),
+    );
   return t("preview.triggerWhere", { trigger: phrase, filters: joinAnd(parts, t) });
 }
 
 /** One-line summary of an action's config, e.g. "move to Phone screen". */
-export function describeAction(action: Action, t: BuilderT): string {
+export function describeAction(action: Action, t: BuilderT, names: PreviewNames = {}): string {
   const meta = actionMeta(action.type, t);
   if (!meta) return action.type;
   const c = action.config as Record<string, unknown>;
   switch (action.type) {
     case "move_stage":
       return t("preview.moveTo", {
-        stage: String(c.toStageName ?? c.toStageId ?? t("preview.stageFallback")),
+        stage:
+          typeof c.toStageName === "string"
+            ? (names.stage?.(c.toStageName) ?? c.toStageName)
+            : t("preview.stageFallback"),
       });
     case "set_status":
-      return t("preview.setStatus", { status: String(c.status ?? "—") });
+      return t("preview.setStatus", {
+        status: typeof c.status === "string" ? (names.status?.(c.status) ?? c.status) : "—",
+      });
     case "add_note":
       return t("preview.addNote", { body: describeValue(c.body, t) });
     case "add_tag":
@@ -184,10 +278,10 @@ export function describeAction(action: Action, t: BuilderT): string {
   }
 }
 
-function describeActions(actions: Action[], t: BuilderT): string {
+function describeActions(actions: Action[], t: BuilderT, names: PreviewNames): string {
   if (actions.length === 0) return t("preview.doNothing");
   return joinAnd(
-    actions.map((action) => describeAction(action, t)),
+    actions.map((action) => describeAction(action, t, names)),
     t,
   );
 }
@@ -200,10 +294,11 @@ export function describeWorkflow(
     actions: Action[];
   },
   t: BuilderT,
+  names: PreviewNames = {},
 ): string {
-  const trigger = describeTrigger(input.trigger, t);
-  const conditions = describeConditions(input.conditions, t);
-  const actions = describeActions(input.actions, t);
+  const trigger = describeTrigger(input.trigger, t, names);
+  const conditions = describeConditions(input.conditions, t, names);
+  const actions = describeActions(input.actions, t, names);
   if (conditions === t("preview.always")) {
     return t("preview.workflowNoCondition", { trigger, actions });
   }
@@ -222,8 +317,8 @@ function graphTrigger(graph: WorkflowGraphV2): Trigger {
  * Honest summary for v2 list cards. It deliberately describes the graph's
  * shape instead of flattening it through the lossy legacy adapter.
  */
-export function describeGraphWorkflow(graph: WorkflowGraphV2, t: BuilderT): string {
-  const trigger = describeTrigger(graphTrigger(graph), t);
+export function describeGraphWorkflow(graph: WorkflowGraphV2, t: BuilderT, names: PreviewNames = {}): string {
+  const trigger = describeTrigger(graphTrigger(graph), t, names);
   const counts = graph.nodes.reduce(
     (result, node) => {
       result[node.type] += 1;

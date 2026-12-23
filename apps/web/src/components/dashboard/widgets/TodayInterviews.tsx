@@ -59,14 +59,14 @@ export function TodayInterviews({
               >
                 <Link
                   href={`/dashboard/candidates/${iv.candidateId}` as Route}
-                  className="flex min-w-0 flex-1 items-start gap-3 rounded-[var(--radius-md)] py-2.5 pl-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
+                  className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1.5 rounded-[var(--radius-md)] py-2.5 pl-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
                 >
                   <span className="w-16 shrink-0 pt-0.5 text-xs font-medium tabular-nums text-soft-ink">
                     {timeFmt.format(new Date(iv.scheduledAt))}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{iv.candidate}</p>
-                    <p className="truncate text-xs text-soft-ink">{iv.job}</p>
+                  <div className="min-w-0 flex-1 basis-48">
+                    <p className="text-sm font-medium break-words">{iv.candidate}</p>
+                    <p className="text-xs break-words text-soft-ink">{iv.job}</p>
                     {iv.interviewer ? (
                       <span className="mt-1.5 flex items-center gap-1.5 text-xs text-soft-ink">
                         <UserAvatar
@@ -79,7 +79,7 @@ export function TodayInterviews({
                       </span>
                     ) : null}
                   </div>
-                  <Badge variant="neutral" dot={false} className="shrink-0">
+                  <Badge variant="neutral" dot={false} className="ml-auto shrink-0">
                     {iv.label}
                   </Badge>
                 </Link>
@@ -131,8 +131,8 @@ export function TodayInterviews({
                     className="flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 transition-colors hover:bg-row-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{iv.candidate}</p>
-                      <p className="truncate text-xs text-soft-ink">
+                      <p className="text-sm font-medium break-words">{iv.candidate}</p>
+                      <p className="text-xs break-words text-soft-ink">
                         {iv.job} · {iv.label}
                       </p>
                     </div>
@@ -163,8 +163,8 @@ export function TodayInterviews({
                     className="flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 transition-colors hover:bg-row-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{c.name}</p>
-                      <p className="truncate text-xs text-soft-ink">
+                      <p className="text-sm font-medium break-words">{c.name}</p>
+                      <p className="text-xs break-words text-soft-ink">
                         {c.job} · {stageLabel(c.stage, tStages)}
                       </p>
                     </div>

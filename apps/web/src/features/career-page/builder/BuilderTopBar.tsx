@@ -1,10 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { FocusModeTopBar } from "@/components/focus-mode/FocusModeTopBar";
+import { commandChord, useIsMac } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 
 import { ArrowLeftIcon, ExternalLinkIcon, LoaderIcon } from "./builder-icons";
@@ -42,12 +42,7 @@ export function BuilderTopBar({
 }) {
   const t = useTranslations("features.careerPage.builderTopBar");
   const canPublish = state === "dirty" || state === "never";
-  // Server snapshot is false so the shortcut hint never causes a hydration mismatch.
-  const isMac = useSyncExternalStore(
-    () => () => {},
-    () => /Mac|iPhone|iPad/.test(navigator.platform),
-    () => false,
-  );
+  const isMac = useIsMac();
 
   return (
     <FocusModeTopBar
@@ -100,7 +95,7 @@ export function BuilderTopBar({
             {state === "publishing" ? t("publishing") : t("publish")}
             {canPublish ? (
               <kbd className="ml-1 hidden rounded bg-near-ink/10 px-1 font-sans text-[11px] font-medium lg:inline">
-                {isMac ? "⌘S" : "Ctrl S"}
+                {commandChord("S", isMac)}
               </kbd>
             ) : null}
           </Button>

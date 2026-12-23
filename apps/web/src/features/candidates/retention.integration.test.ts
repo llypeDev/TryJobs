@@ -140,7 +140,7 @@ describe.skipIf(!runPipelineIntegration)("candidate retention (database)", () =>
 
     expect(await anonymizeCandidateForRetention(id, fx.workspaceId, 12)).toBe("anonymized");
     const [row] = await db.select().from(candidates).where(eq(candidates.id, id));
-    expect(row).toMatchObject({ firstName: "Redacted", lastName: "Candidate", phone: null });
+    expect(row).toMatchObject({ firstName: "Candidato", lastName: "anonimizado", phone: null });
     expect(row?.email).toBe(`redacted+${id}@anonymized.invalid`);
     expect(row?.anonymizedAt).toBeInstanceOf(Date);
     expect(storageDelete).toHaveBeenCalledWith(key);

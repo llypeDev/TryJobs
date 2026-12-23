@@ -9,7 +9,7 @@ import { createDatabaseClient, schema } from "./index";
 import { SYNTRIX_NDA_PDF_BASE64, SYNTRIX_OFFER_LETTER_PDF_BASE64 } from "./seed-demo-documents";
 import { DEMO_JOB_DESCRIPTIONS } from "./demo-job-descriptions";
 import { buildResumeLines, linesToPdf } from "./fake-resumes";
-import { DEFAULT_PIPELINE_STAGES, defaultStageRows } from "./stage-kind";
+import { BUILT_IN_STAGE_NAMES, defaultStageRows, type NamedStageKind, type StageKind } from "./stage-kind";
 
 type SeedClient = ReturnType<typeof createDatabaseClient>;
 
@@ -195,7 +195,7 @@ function resolveUploadsRoot(explicit?: string): string {
     : path.resolve(process.cwd(), "uploads");
 }
 
-type StageName = (typeof DEFAULT_PIPELINE_STAGES)[number]["name"];
+type DemoStage = Exclude<NamedStageKind, "withdrawn">;
 
 // Demo teammates — real `user` + `member` rows (no auth) so the dashboard can
 // show ownership, interviewers and a live team-activity feed.
@@ -410,31 +410,31 @@ const CANDIDATES = [
 // order; `STAGE_AGE[order]` = days the candidate has sat in its current stage,
 // which drives the dashboard's aging/severity (a deliberate mix: fresh today,
 // due in a couple of days, and a few genuinely overdue).
-const APPLICATIONS: { c: number; j: number; stage: StageName; source: string }[] = [
-  { c: 0, j: 0, stage: "Offer", source: "LinkedIn" },
-  { c: 6, j: 0, stage: "Interview", source: "Referral" },
-  { c: 12, j: 0, stage: "Screening", source: "Company website" },
-  { c: 17, j: 0, stage: "Applied", source: "Indeed" },
-  { c: 2, j: 0, stage: "Rejected", source: "LinkedIn" },
-  { c: 3, j: 1, stage: "Hired", source: "Referral" },
-  { c: 4, j: 1, stage: "Interview", source: "LinkedIn" },
-  { c: 11, j: 1, stage: "Screening", source: "Company website" },
-  { c: 19, j: 1, stage: "Applied", source: "Career fair" },
-  { c: 2, j: 2, stage: "Offer", source: "Dribbble" },
-  { c: 8, j: 2, stage: "Interview", source: "Referral" },
-  { c: 18, j: 2, stage: "Screening", source: "LinkedIn" },
-  { c: 12, j: 2, stage: "Applied", source: "Company website" },
-  { c: 9, j: 3, stage: "Hired", source: "Indeed" },
-  { c: 14, j: 3, stage: "Interview", source: "Company website" },
-  { c: 19, j: 3, stage: "Applied", source: "LinkedIn" },
-  { c: 5, j: 4, stage: "Interview", source: "LinkedIn" },
-  { c: 10, j: 4, stage: "Screening", source: "Referral" },
-  { c: 16, j: 4, stage: "Offer", source: "Company website" },
-  { c: 7, j: 5, stage: "Interview", source: "LinkedIn" },
-  { c: 15, j: 5, stage: "Screening", source: "Company website" },
-  { c: 7, j: 1, stage: "Applied", source: "Referral" },
-  { c: 13, j: 6, stage: "Applied", source: "LinkedIn" },
-  { c: 1, j: 0, stage: "Screening", source: "Referral" },
+const APPLICATIONS: { c: number; j: number; stage: DemoStage; source: string }[] = [
+  { c: 0, j: 0, stage: "offer", source: "LinkedIn" },
+  { c: 6, j: 0, stage: "interview", source: "Referral" },
+  { c: 12, j: 0, stage: "screening", source: "Company website" },
+  { c: 17, j: 0, stage: "applied", source: "Indeed" },
+  { c: 2, j: 0, stage: "rejected", source: "LinkedIn" },
+  { c: 3, j: 1, stage: "hired", source: "Referral" },
+  { c: 4, j: 1, stage: "interview", source: "LinkedIn" },
+  { c: 11, j: 1, stage: "screening", source: "Company website" },
+  { c: 19, j: 1, stage: "applied", source: "Career fair" },
+  { c: 2, j: 2, stage: "offer", source: "Dribbble" },
+  { c: 8, j: 2, stage: "interview", source: "Referral" },
+  { c: 18, j: 2, stage: "screening", source: "LinkedIn" },
+  { c: 12, j: 2, stage: "applied", source: "Company website" },
+  { c: 9, j: 3, stage: "hired", source: "Indeed" },
+  { c: 14, j: 3, stage: "interview", source: "Company website" },
+  { c: 19, j: 3, stage: "applied", source: "LinkedIn" },
+  { c: 5, j: 4, stage: "interview", source: "LinkedIn" },
+  { c: 10, j: 4, stage: "screening", source: "Referral" },
+  { c: 16, j: 4, stage: "offer", source: "Company website" },
+  { c: 7, j: 5, stage: "interview", source: "LinkedIn" },
+  { c: 15, j: 5, stage: "screening", source: "Company website" },
+  { c: 7, j: 1, stage: "applied", source: "Referral" },
+  { c: 13, j: 6, stage: "applied", source: "LinkedIn" },
+  { c: 1, j: 0, stage: "screening", source: "Referral" },
 ];
 const STAGE_AGE = [3, 1, 8, 1, 2, 3, 1, 15, 0, 4, 2, 1, 0, 1, 18, 2, 2, 3, 1, 2, 0, 1, 2, 1];
 // Precomputed evaluations so scores, recommendations and strengths/gaps show
@@ -499,13 +499,13 @@ const NOTES = [
 ];
 
 // `author` = teammate key, `aged` = days ago the scorecard was submitted.
-const SCORECARDS = [
-  { c: 0, rating: "strong", comment: "Top of the pile. Deep React + perf expertise, great communication.", stageName: "Interview", author: "emma", aged: 1 },
-  { c: 6, rating: "mixed", comment: "Good fundamentals, lighter on system design. Lean yes.", stageName: "Interview", author: "diego", aged: 0 },
-  { c: 4, rating: "strong", comment: "Strong backend + infra. Would hire.", stageName: "Interview", author: "sarah", aged: 2 },
-  { c: 2, rating: "strong", comment: "Exceptional design craft and process.", stageName: "Offer", author: "sofia", aged: 3 },
-  { c: 16, rating: "mixed", comment: "Great results, comp gap is the risk.", stageName: "Offer", author: "james", aged: 1 },
-  { c: 5, rating: "weak", comment: "Channel experience too narrow for this role.", stageName: "Interview", author: "emma", aged: 0 },
+const SCORECARDS: { c: number; rating: string; comment: string; stage: DemoStage; author: string; aged: number }[] = [
+  { c: 0, rating: "strong", comment: "Top of the pile. Deep React + perf expertise, great communication.", stage: "interview", author: "emma", aged: 1 },
+  { c: 6, rating: "mixed", comment: "Good fundamentals, lighter on system design. Lean yes.", stage: "interview", author: "diego", aged: 0 },
+  { c: 4, rating: "strong", comment: "Strong backend + infra. Would hire.", stage: "interview", author: "sarah", aged: 2 },
+  { c: 2, rating: "strong", comment: "Exceptional design craft and process.", stage: "offer", author: "sofia", aged: 3 },
+  { c: 16, rating: "mixed", comment: "Great results, comp gap is the risk.", stage: "offer", author: "james", aged: 1 },
+  { c: 5, rating: "weak", comment: "Channel experience too narrow for this role.", stage: "interview", author: "emma", aged: 0 },
 ];
 
 const MESSAGES = [
@@ -1184,7 +1184,7 @@ export async function seedDemoWorkspace(options: SeedDemoOptions): Promise<SeedD
 
     try {
     // ── Jobs + stages ──
-    const jobStageMap = new Map<number, Map<StageName, string>>();
+    const jobStageMap = new Map<number, Map<StageKind | null, string>>();
     const jobIds: string[] = [];
 
     for (let j = 0; j < JOBS.length; j++) {
@@ -1231,11 +1231,9 @@ export async function seedDemoWorkspace(options: SeedDemoOptions): Promise<SeedD
       const stageRows = await db
         .insert(schema.jobStages)
         .values(defaultStageRows({ workspaceId, jobId: created.id }))
-        .returning({ id: schema.jobStages.id, name: schema.jobStages.name });
+        .returning({ id: schema.jobStages.id, kind: schema.jobStages.kind });
 
-      const map = new Map<StageName, string>();
-      for (const row of stageRows) map.set(row.name as StageName, row.id);
-      jobStageMap.set(j, map);
+      jobStageMap.set(j, new Map(stageRows.map((row) => [row.kind, row.id])));
     }
 
     // ── Candidates ──
@@ -1298,17 +1296,17 @@ export async function seedDemoWorkspace(options: SeedDemoOptions): Promise<SeedD
     for (const app of APPLICATIONS) {
       const stageMap = jobStageMap.get(app.j)!;
       const stageId = stageMap.get(app.stage)!;
-      const appliedStageId = stageMap.get("Applied")!;
+      const appliedStageId = stageMap.get("applied")!;
       const status =
-        app.stage === "Hired"
+        app.stage === "hired"
           ? "hired"
-          : app.stage === "Rejected"
+          : app.stage === "rejected"
             ? "rejected"
             : "active";
       const stageAge = STAGE_AGE[order] ?? 3;
       // Applied a few days before landing in the current stage (or just now if
       // still in Applied).
-      const appliedExtra = app.stage === "Applied" ? 0 : 2 + (order % 4);
+      const appliedExtra = app.stage === "applied" ? 0 : 2 + (order % 4);
       const appliedAt = daysAgo(stageAge + appliedExtra);
       const enteredCurrentAt = daysAgoAt(stageAge, 9 + (order % 8));
       const moverId = teammateId(MOVERS[order % MOVERS.length]) ?? user.id;
@@ -1338,7 +1336,7 @@ export async function seedDemoWorkspace(options: SeedDemoOptions): Promise<SeedD
         movedById: user.id,
         createdAt: appliedAt,
       });
-      if (app.stage !== "Applied") {
+      if (app.stage !== "applied") {
         await db.insert(schema.applicationStageHistory).values({
           workspaceId,
           applicationId: created.id,
@@ -1355,7 +1353,7 @@ export async function seedDemoWorkspace(options: SeedDemoOptions): Promise<SeedD
         entityType: "application",
         entityId: created.id,
         type: "application.created",
-        metadata: { source: app.source, stage: app.stage },
+        metadata: { source: app.source, stage: BUILT_IN_STAGE_NAMES[app.stage].name },
         createdAt: appliedAt,
       });
     }
@@ -1407,7 +1405,7 @@ export async function seedDemoWorkspace(options: SeedDemoOptions): Promise<SeedD
       const appEntry = APPLICATIONS.find((a) => a.c === card.c);
       const applicationId = appEntry ? appIds.get(`${appEntry.c}-${appEntry.j}`) ?? null : null;
       const stageId = appEntry
-        ? jobStageMap.get(appEntry.j)?.get(card.stageName as StageName) ?? null
+        ? jobStageMap.get(appEntry.j)?.get(card.stage) ?? null
         : null;
       await db.insert(schema.scorecards).values({
         workspaceId,
@@ -1417,7 +1415,7 @@ export async function seedDemoWorkspace(options: SeedDemoOptions): Promise<SeedD
         authorId: teammateId(card.author) ?? user.id,
         rating: card.rating as "strong" | "mixed" | "weak",
         comment: card.comment,
-        stageName: card.stageName,
+        stageName: BUILT_IN_STAGE_NAMES[card.stage].name,
         criteria: [],
         createdAt: daysAgoAt(card.aged, 12),
       });

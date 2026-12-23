@@ -75,7 +75,7 @@ export function PipelineJobSelect({
                 job.id === selected?.id ? "opacity-100" : "opacity-0",
               )}
             />
-            <span className="min-w-0 flex-1 truncate">{job.title}</span>
+            <span className="min-w-0 flex-1 break-words">{job.title}</span>
             <JobStatusBadge status={job.status} />
           </DropdownMenuItem>
         ))}

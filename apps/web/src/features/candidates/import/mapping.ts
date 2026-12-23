@@ -30,17 +30,35 @@ export const IMPORT_FIELDS: ImportField[] = [
   { key: "headline", required: false },
 ];
 
+/** Columns of the template people download, headed by their labels in the reader's language. */
+export const TEMPLATE_FIELDS = [
+  "firstName",
+  "lastName",
+  "email",
+  "phone",
+  "location",
+  "linkedinUrl",
+  "githubUrl",
+  "websiteUrl",
+  "headline",
+] as const satisfies readonly ImportFieldKey[];
+
+/**
+ * Headers each field is recognised by, normalized. They include the field's own
+ * label in every language of the product, because that is how the downloaded
+ * template is headed.
+ */
 const HEADER_ALIASES: Record<ImportFieldKey, string[]> = {
-  fullName: ["full name", "name", "candidate name", "candidate", "nome completo", "nome do candidato", "candidato"],
-  firstName: ["first name", "firstname", "first", "given name", "nome", "primeiro nome"],
-  lastName: ["last name", "lastname", "last", "surname", "family name", "sobrenome", "ultimo nome"],
-  email: ["email", "email address", "e mail", "endereco de e mail", "e mail do candidato"],
-  phone: ["phone", "phone number", "mobile", "telephone", "cell", "telefone", "celular", "telefone celular", "telefone 1", "fone", "whatsapp"],
-  location: ["location", "city", "address", "cidade", "localizacao", "municipio", "endereco"],
-  linkedinUrl: ["linkedin", "linkedin url", "linkedin profile", "perfil linkedin", "perfil do linkedin", "url do linkedin"],
-  githubUrl: ["github", "github url", "github profile", "perfil github"],
-  websiteUrl: ["website", "website url", "portfolio", "personal site", "site", "site pessoal"],
-  headline: ["headline", "current title", "job title", "title", "role", "cargo", "cargo atual", "ultimo cargo"],
+  fullName: ["full name", "name", "candidate name", "candidate", "nome completo", "nome do candidato", "candidato", "nombre completo", "nom complet", "vollstandiger name", "volledige naam"],
+  firstName: ["first name", "firstname", "first", "given name", "nome", "primeiro nome", "nombre", "prenom", "vorname", "voornaam"],
+  lastName: ["last name", "lastname", "last", "surname", "family name", "sobrenome", "ultimo nome", "apellidos", "nom", "nachname", "achternaam"],
+  email: ["email", "email address", "e mail", "endereco de e mail", "e mail do candidato", "correo electronico"],
+  phone: ["phone", "phone number", "mobile", "telephone", "cell", "telefone", "celular", "telefone celular", "telefone 1", "fone", "whatsapp", "telefono", "telefon", "telefoon"],
+  location: ["location", "city", "address", "cidade", "localizacao", "municipio", "endereco", "ubicacion", "localisation", "standort", "locatie"],
+  linkedinUrl: ["linkedin", "linkedin url", "linkedin profile", "perfil linkedin", "perfil do linkedin", "url do linkedin", "url de linkedin", "url linkedin"],
+  githubUrl: ["github", "github url", "github profile", "perfil github", "url do github", "url de github", "url github"],
+  websiteUrl: ["website", "website url", "portfolio", "personal site", "site", "site pessoal", "url do site", "url del sitio web", "url du site web"],
+  headline: ["headline", "current title", "job title", "title", "role", "cargo", "cargo atual", "ultimo cargo", "titulo profissional", "titular", "titre"],
 };
 
 function normalizeHeader(header: string): string {

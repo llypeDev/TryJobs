@@ -28,16 +28,21 @@ import {
 } from "./actions";
 import { localizedTemplate, templateCopy, WORKFLOW_TEMPLATES, type WorkflowTemplate } from "./builder/templates";
 import { describeGraphWorkflow, describeWorkflow, graphActionCount } from "./builder/preview";
+import { usePreviewNames } from "./builder/use-preview-names";
 import { triggerMeta } from "./builder/catalog";
 import type { SerializedWorkflow } from "./builder/types";
 import { restoreAtIndex } from "./list-restore";
+import { isUntitledWorkflow } from "./schema";
 import { PendingApprovalsPanel } from "./PendingApprovalsPanel";
 import type { PendingWorkflowApproval } from "./data";
 
 export function AutomationsManager({
   initialWorkflows,
   initialApprovals,
+  jobTitles = {},
 }: {
+  /** Titles of the jobs the viewer can see, by id, for rules limited to one job. */
+  jobTitles?: Record<string, string>;
   initialWorkflows: SerializedWorkflow[];
   initialApprovals: PendingWorkflowApproval[];
 }) {
@@ -141,9 +146,10 @@ export function AutomationsManager({
           <WorkflowCard
             key={w.id}
             workflow={w}
+            jobTitles={jobTitles}
             onToggle={(enabled) => toggle(w.id, enabled, i)}
             onDelete={() =>
-              setPendingDelete({ id: w.id, index: i, name: w.name })
+              setPendingDelete({ id: w.id, index: i, name: isUntitledWorkflow(w.name) ? tl("untitled") : w.name })
             }
             disabled={pending}
           />
@@ -198,11 +204,13 @@ function Header({ count, onCreate }: { count: number; onCreate: () => void }) {
 
 function WorkflowCard({
   workflow,
+  jobTitles,
   onToggle,
   onDelete,
   disabled,
 }: {
   workflow: SerializedWorkflow;
+  jobTitles: Record<string, string>;
   onToggle: (enabled: boolean) => void;
   onDelete: () => void;
   disabled: boolean;
@@ -211,8 +219,9 @@ function WorkflowCard({
   const tl = useTranslations("labels.automations");
   const meta = triggerMeta(workflow.trigger.event, tl);
   const graph = workflow.engineVersion === 2 ? workflow.graph : undefined;
+  const names = usePreviewNames(jobTitles);
   const nl = graph
-    ? describeGraphWorkflow(graph, tl)
+    ? describeGraphWorkflow(graph, tl, names)
     : describeWorkflow(
         {
           trigger: workflow.trigger,
@@ -220,9 +229,11 @@ function WorkflowCard({
           actions: workflow.actions,
         },
         tl,
+        names,
       );
   const actionCount = graph ? graphActionCount(graph) : workflow.actions.length;
   const canToggle = workflow.status === "published" || workflow.status === "paused";
+  const name = isUntitledWorkflow(workflow.name) ? tl("untitled") : workflow.name;
 
   const statusLabel = workflow.hasUnpublishedChanges
     ? t("status.editsPending")
@@ -255,7 +266,7 @@ function WorkflowCard({
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="truncate text-sm font-semibold text-near-ink">{workflow.name}</span>
+            <span className="truncate text-sm font-semibold text-near-ink">{name}</span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-soft-kraft px-2 py-0.5 text-[11px] font-medium text-near-ink">
               <span
                 aria-hidden
@@ -285,7 +296,7 @@ function WorkflowCard({
         type="button"
         onClick={onDelete}
         disabled={disabled}
-        aria-label={t("deleteLabel", { name: workflow.name })}
+        aria-label={t("deleteLabel", { name })}
         className="inline-flex size-8 items-center justify-center rounded-full text-soft-ink transition-colors hover:bg-soft-kraft hover:text-danger-rust focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink disabled:opacity-50"
       >
         <TrashIcon className="size-4" />

@@ -184,8 +184,8 @@ export function RejectionReasonsCard({
                   <span
                     className={
                       reason.archived
-                        ? "min-w-0 flex-1 truncate text-body text-soft-ink"
-                        : "min-w-0 flex-1 truncate text-body text-near-ink"
+                        ? "min-w-0 flex-1 text-body break-words text-soft-ink"
+                        : "min-w-0 flex-1 text-body break-words text-near-ink"
                     }
                   >
                     {reason.label}

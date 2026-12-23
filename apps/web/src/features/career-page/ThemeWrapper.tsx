@@ -38,8 +38,9 @@ export function ThemeWrapper({
 
   const surfaceRef = useRef<HTMLDivElement>(null);
 
-  // The cookie banner lives outside this tree, so it otherwise follows the
-  // admin shell's `.dark` class. Publish the career mode for it to mirror.
+  // The cookie banner and the scrollbar lane live outside this tree, so they
+  // otherwise follow the admin shell's `.dark` class. Publish the career mode
+  // and canvas for them to mirror.
   // Preview frames are excluded — they must not restyle the surrounding app.
   useEffect(() => {
     const node = surfaceRef.current;
@@ -47,12 +48,14 @@ export function ThemeWrapper({
     const root = document.documentElement;
     const previous = root.dataset.careerTheme;
     root.dataset.careerTheme = mode;
+    root.style.setProperty("--career-page-canvas", effectiveBg);
     return () => {
+      root.style.removeProperty("--career-page-canvas");
       if (root.dataset.careerTheme !== mode) return;
       if (previous) root.dataset.careerTheme = previous;
       else delete root.dataset.careerTheme;
     };
-  }, [mode]);
+  }, [mode, effectiveBg]);
 
   return (
     <div

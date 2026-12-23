@@ -44,7 +44,7 @@ export const PERMISSIONS = [
   "invite_links:manage",
   "org_chart:view", // see the org chart, cut to the member's own unit by role scope
   "org_tags:apply", // see and set tags on the people below you
-  "org_tags:manage", // define the tags people can be given
+  "org_tags:manage", // define the tags people can be given and the levels of the org chart
   "settings:edit",
   "integrations:manage",
   "roles:manage",
@@ -342,8 +342,8 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       },
       {
         key: "org_tags:manage",
-        label: "Manage people tags",
-        hint: "Create, rename and retire the tags people can be given",
+        label: "Manage org chart tags and levels",
+        hint: "Create, rename and retire the tags people can be given, and set the levels of the org chart",
       },
     ],
   },

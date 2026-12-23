@@ -29,7 +29,7 @@ export function GreetingHeader({
     <header className="flex items-center gap-3 pt-4">
       <UserAvatar name={name} src={avatarUrl} size="md" priority />
       <div className="min-w-0">
-        <h1 className="font-display truncate text-[24px] leading-tight text-near-ink">
+        <h1 className="font-display text-[24px] leading-tight break-words text-near-ink">
           {t(greetingPeriod(hour), { name })}
         </h1>
         <p className="mt-0.5 text-[13px] text-soft-ink">{subline}</p>

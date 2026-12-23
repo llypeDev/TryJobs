@@ -29,16 +29,16 @@ describe.skipIf(!runPipelineIntegration)("stage resolver", () => {
   it("lists active stages in order and resolves entry and kind stages", async () => {
     const stages = await listActiveJobStages(db, fx);
     expect(stages.map((s) => s.name)).toEqual([
-      "Applied",
-      "Screening",
-      "Interview",
-      "Offer",
-      "Hired",
-      "Rejected",
+      "Candidatura",
+      "Triagem",
+      "Entrevista",
+      "Proposta",
+      "Contratado",
+      "Reprovado",
     ]);
-    expect((await resolveEntryStage(db, fx))?.name).toBe("Applied");
+    expect((await resolveEntryStage(db, fx))?.name).toBe("Candidatura");
     expect((await resolveStageByKind(db, { ...fx, kind: "offer" }))?.name).toBe(
-      "Offer",
+      "Proposta",
     );
     expect(await resolveStageByKind(db, { ...fx, kind: "withdrawn" })).toBeNull();
   });
@@ -60,7 +60,7 @@ describe.skipIf(!runPipelineIntegration)("stage resolver", () => {
       .from(jobStages)
       .where(eq(jobStages.jobId, fx.jobId));
     expect(rows.filter((r) => r.kind === "withdrawn")).toHaveLength(1);
-    expect(results[0].name).toBe("Withdrawn");
+    expect(results[0].name).toBe("Desistência");
     expect(results[0].order).toBe(6);
   });
 
@@ -78,7 +78,7 @@ describe.skipIf(!runPipelineIntegration)("stage resolver", () => {
     });
     expect(created.kind).toBe("hired");
     expect(created.id).not.toBe(other.stages.hired!.id);
-    expect(created.name).toBe("Hired");
+    expect(created.name).toBe("Contratado");
   });
 
   it("avoids a name collision with an unrelated stage", async () => {
@@ -92,6 +92,21 @@ describe.skipIf(!runPipelineIntegration)("stage resolver", () => {
       jobId: other.jobId,
       kind: "hired",
     });
-    expect(created.name).toBe("Hired (2)");
+    expect(created.name).toBe("Contratado (2)");
+  });
+
+  it("treats the English name of an older job as taken too", async () => {
+    const other = await fx.addJob();
+    // Both names read the same on screen, so a plain "Contratado" would look like a duplicate.
+    await db
+      .update(jobStages)
+      .set({ kind: "custom", name: "Hired" })
+      .where(eq(jobStages.id, other.stages.hired!.id));
+    const created = await ensureStageOfKind(db, {
+      workspaceId: fx.workspaceId,
+      jobId: other.jobId,
+      kind: "hired",
+    });
+    expect(created.name).toBe("Contratado (2)");
   });
 });

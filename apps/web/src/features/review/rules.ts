@@ -1,3 +1,5 @@
+import { stageNameKey } from "@tryjobs/db/stage-kind";
+
 /**
  * Review-queue rules: pure, no I/O, safe to import from client components.
  *
@@ -50,7 +52,7 @@ const byStageId = (applicationId: string, stageId: string) => `${applicationId}:
 // Scorecards written before stage ids were stored (or whose stage row was
 // later removed) only carry the stage name.
 const byStageName = (applicationId: string, stageName: string) =>
-  `${applicationId}::name:${stageName}`;
+  `${applicationId}::name:${stageNameKey(stageName)}`;
 
 /** Index of the scorecards the current user already submitted. */
 export function indexMyScorecards(scorecards: readonly MyScorecard[]): ReadonlySet<string> {

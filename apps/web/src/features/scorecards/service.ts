@@ -17,6 +17,7 @@ import {
   jobs,
   member,
   scorecards,
+  stageNameKey,
   type Scorecard,
 } from "@tryjobs/db";
 
@@ -271,7 +272,7 @@ export async function createScorecardForApi(input: {
   if (
     stage &&
     input.values.stageName &&
-    input.values.stageName !== stage.name
+    stageNameKey(input.values.stageName) !== stageNameKey(stage.name)
   ) {
     throw ApiError.unprocessable("Stage name does not match stage id.");
   }

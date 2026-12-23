@@ -66,8 +66,8 @@ export function ConversationThread({
         <div className="flex min-w-0 items-start gap-3">
           <UserAvatar name={candidateName} src={candidateAvatarUrl} size="sm" className="mt-0.5 shrink-0" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{first.subject}</p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            <p className="text-sm font-semibold break-words">{first.subject}</p>
+            <p className="mt-0.5 text-xs break-words text-muted-foreground">
               {candidateName} · {t("messageCount", { count: conversation.length })} ·{" "}
               <RelativeTime value={last.createdAt} />
             </p>

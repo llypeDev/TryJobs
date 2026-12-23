@@ -44,6 +44,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { EmailText } from "@/components/ui/email-text";
 import { cn, randomId } from "@/lib/utils";
 
 export type AssignableRole = { key: string; name: string };
@@ -288,7 +289,7 @@ export function InviteTeammatesSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+        <div className="relative flex-1 space-y-6 overflow-y-auto px-5 py-5">
           {/* Per-row email + role */}
           <div className="space-y-2">
             {rows.map((row) => {
@@ -429,7 +430,7 @@ export function InviteTeammatesSheet({
                     className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{inv.email}</p>
+                      <p className="font-medium break-words"><EmailText value={inv.email} /></p>
                       <p className="text-xs capitalize text-muted-foreground">
                         {inv.role.replace("_", " ")}
                       </p>

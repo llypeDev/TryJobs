@@ -155,7 +155,7 @@ describe("automations data — createWorkflow re-validates jsonb (§3.4)", () =>
       createdById: "user-1",
     });
     expect(dbState.inserted[0]).toMatchObject({
-      name: "Untitled recipe",
+      name: "Automação sem nome",
       actions: [],
       triggerEvent: "application.created",
     });

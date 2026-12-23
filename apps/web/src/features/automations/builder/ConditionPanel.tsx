@@ -7,6 +7,7 @@ import type { ConditionNode, FieldRef, LeafCondition, Operator } from "../schema
 import { fieldKindCatalog, fieldKindMeta, operatorMeta, RECRUITER_OPERATORS } from "./catalog";
 import { BuilderSelect } from "./inspector/BuilderSelect";
 import { builderFieldClass } from "./field-styles";
+import { stageNameKey } from "@tryjobs/db/stage-kind";
 import { useStageLabel } from "@/features/pipeline/use-labels";
 
 /**
@@ -582,7 +583,7 @@ function SmartValueInput({
   if (preset === "stage" && stageNames.length > 0) {
     return (
       <BuilderSelect
-        value={String(value ?? "")}
+        value={stageNames.find((name) => stageNameKey(name) === stageNameKey(String(value ?? ""))) ?? ""}
         onChange={(e) => onChange(e.target.value)}
         aria-label={t("stageValue")}
         className={builderFieldClass()}

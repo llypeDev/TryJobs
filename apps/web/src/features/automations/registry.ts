@@ -29,6 +29,7 @@ import {
   workspaceSettings,
   normalizeStageName,
   candidateFacingStageName,
+  stageNameEqualsSql,
 } from "@tryjobs/db";
 import { ApiError } from "@tryjobs/api";
 import { automationTransitionActor } from "@/features/applications/transition-actors";
@@ -811,7 +812,7 @@ async function resolveStageId(
         and(
           eq(jobStages.workspaceId, workspaceId),
           isNull(jobStages.archivedAt),
-          sql`lower(trim(${jobStages.name})) = lower(trim(${config.toStageName}))`,
+          stageNameEqualsSql(jobStages.name, config.toStageName),
         ),
       )
       .orderBy(asc(jobStages.order));

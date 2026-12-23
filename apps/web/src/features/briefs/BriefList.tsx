@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { OfferExtendDialog } from "@/features/offers/OfferDialogs";
+import { useErrorText } from "@/i18n/use-error-text";
 import { confirmAgentWriteAction, prepareAgentWriteAction } from "@/lib/ai/agent/write-actions";
 import { toast } from "@/lib/notification-island/toast";
 
@@ -46,6 +47,8 @@ export function BriefList({
   aiAvailable: boolean;
 }) {
   const t = useTranslations("features.briefs");
+  const errorText = useErrorText();
+  const tStages = useTranslations("labels.pipeline.stages");
   const router = useRouter();
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [summary, setSummary] = useState<BriefSummary | null>(initialSummary);
@@ -111,9 +114,9 @@ export function BriefList({
     if (!suggestion || !("tool" in suggestion) || suggestion.action !== "extendOffer") return t("actionFailed");
     const input = { offerId: suggestion.input.offerId, expiresAt: expiresAtIso };
     const preview = await prepareAgentWriteAction("extendOfferDeadline", input);
-    if (!preview.ok) return preview.error ?? t("actionFailed");
+    if (!preview.ok) return preview.error ? errorText(preview.error) : t("actionFailed");
     const result = await confirmAgentWriteAction("extendOfferDeadline", input, newActionId());
-    if (!result.success) return result.error ?? t("actionFailed");
+    if (!result.success) return result.error ? errorText(result.error) : t("actionFailed");
     toast.success(t("confirm.extendOffer.done"));
     setHidden((previous) => new Set(previous).add(entry.key));
     router.refresh();
@@ -160,21 +163,21 @@ export function BriefList({
           </div>
           <ul className="flex flex-col">
             {section.items.map((entry) => {
-              const context = briefItemContext(t, entry);
+              const context = briefItemContext(t, tStages, entry);
               const suggestion = entry.suggestion;
               return (
                 <li
                   key={entry.key}
-                  className="group flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 transition-colors hover:bg-row-wash"
+                  className="group flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 transition-colors hover:bg-row-wash sm:flex-nowrap"
                 >
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                     <Link
                       href={entry.href as Route}
-                      className="block truncate text-[13.5px] font-medium text-near-ink hover:underline"
+                      className="block text-[13.5px] font-medium break-words text-near-ink hover:underline"
                     >
-                      {briefItemText(t, entry)}
+                      {briefItemText(t, tStages, entry)}
                     </Link>
-                    {context ? <p className="truncate text-[12px] text-soft-ink">{context}</p> : null}
+                    {context ? <p className="text-[12px] break-words text-soft-ink">{context}</p> : null}
                   </div>
                   {suggestion ? (
                     "href" in suggestion ? (
@@ -238,6 +241,7 @@ function ConfirmSuggestionDialog({
   onDone: (entry: BriefItem) => void;
 }) {
   const t = useTranslations("features.briefs");
+  const errorText = useErrorText();
   const [checked, setChecked] = useState<{ key: string; error: string | null } | null>(null);
   const [pending, startTransition] = useTransition();
   const key = target ? `${target.item.key}:${target.tool}` : null;
@@ -247,7 +251,9 @@ function ConfirmSuggestionDialog({
     let cancelled = false;
     void prepareAgentWriteAction(target.tool, target.input)
       .then((preview) => {
-        if (!cancelled) setChecked({ key, error: preview.ok ? null : (preview.error ?? t("actionFailed")) });
+        if (cancelled) return;
+        const problem = preview.error ? errorText(preview.error) : t("actionFailed");
+        setChecked({ key, error: preview.ok ? null : problem });
       })
       .catch(() => {
         if (!cancelled) setChecked({ key, error: t("actionFailed") });
@@ -255,7 +261,7 @@ function ConfirmSuggestionDialog({
     return () => {
       cancelled = true;
     };
-  }, [key, target, t]);
+  }, [errorText, key, target, t]);
 
   if (!target) return null;
   const suggestion = target.item.suggestion;
@@ -274,7 +280,7 @@ function ConfirmSuggestionDialog({
     startTransition(async () => {
       const result = await confirmAgentWriteAction(target.tool, target.input, newActionId());
       if (!result.success) {
-        toast.error(result.error ?? t("actionFailed"));
+        toast.error(result.error ? errorText(result.error) : t("actionFailed"));
         return;
       }
       toast.success(t(`confirm.${action}.done`, values));

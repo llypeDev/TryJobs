@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, asc, eq, isNull } from "drizzle-orm";
 
-import { db, jobStages } from "@tryjobs/db";
+import { db, jobStages, stageNameEqualsSql } from "@tryjobs/db";
 
 type StageReader = Pick<typeof db, "select">;
 
@@ -30,7 +30,7 @@ export async function findActiveJobStage(
         eq(jobStages.jobId, input.jobId),
         input.stageId
           ? eq(jobStages.id, input.stageId)
-          : eq(jobStages.name, input.stageName!),
+          : stageNameEqualsSql(jobStages.name, input.stageName!),
         isNull(jobStages.archivedAt),
       ),
     )

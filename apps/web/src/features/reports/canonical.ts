@@ -5,6 +5,7 @@ import { and, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import {
+  BUILT_IN_STAGE_NAMES,
   candidates,
   db,
   effectiveStageKindSql,
@@ -402,14 +403,6 @@ export const getHiringKpis = memoForWindow(computeHiringKpis);
 
 // ── Funnel ──────────────────────────────────────────────────────────────────
 
-const FUNNEL_LABELS: Record<FunnelKind, string> = {
-  applied: "Applied",
-  screening: "Screening",
-  interview: "Interview",
-  offer: "Offer",
-  hired: "Hired",
-};
-
 async function computeWorkspaceFunnel({ workspaceId, window }: ScopedWindow): Promise<{
   applicationsReceived: number;
   stages: WorkspaceFunnelStage[];
@@ -460,7 +453,7 @@ async function computeWorkspaceFunnel({ workspaceId, window }: ScopedWindow): Pr
       const count = kind === "applied" ? receivedRows : (reached.get(kind) ?? 0);
       return {
         kind,
-        label: FUNNEL_LABELS[kind],
+        label: BUILT_IN_STAGE_NAMES[kind].name,
         reached: count,
         pct: wholePercent(count, receivedRows),
         activeNow: current.get(kind) ?? 0,

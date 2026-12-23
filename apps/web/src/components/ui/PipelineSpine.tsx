@@ -1,4 +1,4 @@
-import type { StageKind } from "@tryjobs/db/stage-kind";
+import { BUILT_IN_STAGE_NAMES, type StageKind } from "@tryjobs/db/stage-kind";
 import { useTranslations } from "next-intl";
 
 import { stageLabel } from "@/features/pipeline/stage-label";
@@ -16,13 +16,9 @@ import { cn } from "@/lib/utils";
  * only used to find a position when no stage id is supplied.
  */
 
-const CANONICAL_STAGES: readonly PipelineSpineStage[] = [
-  { name: "Applied", kind: "applied" },
-  { name: "Screening", kind: "screening" },
-  { name: "Interview", kind: "interview" },
-  { name: "Offer", kind: "offer" },
-  { name: "Hired", kind: "hired" },
-];
+const CANONICAL_STAGES: readonly PipelineSpineStage[] = (
+  ["applied", "screening", "interview", "offer", "hired"] as const
+).map((kind) => ({ name: BUILT_IN_STAGE_NAMES[kind].name, kind }));
 
 export type PipelineSpineStage = {
   id?: string;

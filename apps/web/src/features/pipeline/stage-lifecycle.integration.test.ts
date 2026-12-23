@@ -86,13 +86,13 @@ describe.skipIf(!runPipelineIntegration)("stage lifecycle", () => {
       expect(created.kind).toBe("custom");
       expect(created.applicationCount).toBe(0);
       expect(await activeNames(job.jobId)).toEqual([
-        "Applied",
-        "Screening",
-        "Interview",
-        "Offer",
+        "Candidatura",
+        "Triagem",
+        "Entrevista",
+        "Proposta",
         "Panel",
-        "Hired",
-        "Rejected",
+        "Contratado",
+        "Reprovado",
       ]);
 
       const events = await db
@@ -183,7 +183,8 @@ describe.skipIf(!runPipelineIntegration)("stage lifecycle", () => {
     it("persists the effective kind of a legacy NULL-kind row when it is renamed", async () => {
       const job = await fx.addJob();
       const hired = job.stages.hired!;
-      await db.update(jobStages).set({ kind: null }).where(eq(jobStages.id, hired.id));
+      // Builds that left the kind NULL named their stages in English.
+      await db.update(jobStages).set({ kind: null, name: "Hired" }).where(eq(jobStages.id, hired.id));
 
       const updated = await updateStage({
         workspaceId: fx.workspaceId,
@@ -366,12 +367,12 @@ describe.skipIf(!runPipelineIntegration)("stage lifecycle", () => {
 
       expect(result.map((stage) => stage.id)).toEqual(reversed);
       expect(await activeNames(job.jobId)).toEqual([
-        "Rejected",
-        "Hired",
-        "Offer",
-        "Interview",
-        "Screening",
-        "Applied",
+        "Reprovado",
+        "Contratado",
+        "Proposta",
+        "Entrevista",
+        "Triagem",
+        "Candidatura",
       ]);
     });
 
@@ -482,7 +483,7 @@ describe.skipIf(!runPipelineIntegration)("stage lifecycle", () => {
       expect(oldRows.length).toBeGreaterThan(0);
 
       const active = await listJobStages({ workspaceId: fx.workspaceId, jobId: job.jobId });
-      expect(active.map((stage) => stage.name)).not.toContain("Screening");
+      expect(active.map((stage) => stage.name)).not.toContain("Triagem");
       const withArchived = await listJobStages({
         workspaceId: fx.workspaceId,
         jobId: job.jobId,

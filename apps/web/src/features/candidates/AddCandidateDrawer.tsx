@@ -203,7 +203,7 @@ export function AddCandidateDrawer({
           </div>
           <Field name="linkedinUrl" label="LinkedIn" type="url" placeholder="https://linkedin.com/in/…" />
           <Field name="githubUrl" label="GitHub" type="url" placeholder="https://github.com/…" />
-          <Field name="websiteUrl" label={t("website")} type="url" placeholder="https://yoursite.com" />
+          <Field name="websiteUrl" label={t("website")} type="url" placeholder="https://seusite.com" />
           {open ? <CustomFieldInputs entity="candidate" idPrefix="add-candidate-field" /> : null}
 
           <div className="space-y-1.5">

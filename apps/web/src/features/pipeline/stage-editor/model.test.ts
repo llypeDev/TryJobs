@@ -9,6 +9,7 @@ import {
   decideKindChange,
   describeShapeIssue,
   insertionRange,
+  keepsStageName,
   kindLockNote,
   mergeMessage,
   nameErrorMessage,
@@ -31,6 +32,7 @@ function stage(overrides: Partial<EditorStage> & Pick<EditorStage, "name" | "kin
   counter += 1;
   return {
     id: overrides.id ?? `stage-${counter}`,
+    storedName: overrides.name,
     publicName: null,
     slaDays: null,
     color: null,
@@ -113,12 +115,38 @@ describe("checkStageName", () => {
     });
   });
 
+  it("compares with the name on screen and with the stored one", () => {
+    // Stored by 0.12 as "Interview", read in French.
+    const french = [stage({ id: "interview", name: "Entretien", storedName: "Interview", kind: "interview" })];
+    for (const typed of ["entretien", "Interview", "Entrevista"]) {
+      expect(checkStageName(typed, french)).toEqual({ ok: false, code: "duplicate", existingName: "Entretien" });
+    }
+    expect(checkStageName("Entretien final", french).ok).toBe(true);
+  });
+
   it("ignores archived stages when checking for clashes", () => {
     const withArchived = [
       ...active,
       stage({ id: "gone", name: "Take-home", kind: "custom", archivedAt: new Date() }),
     ];
     expect(checkStageName("take-home", withArchived).ok).toBe(true);
+  });
+});
+
+describe("keepsStageName", () => {
+  const builtIn = stage({ name: "Interview", storedName: "Entrevista", kind: "interview" });
+  const typed = stage({ name: "Technical test", kind: "custom" });
+
+  it("does not save a built-in name again just because the reader sees it translated", () => {
+    expect(keepsStageName(builtIn, "Interview")).toBe(true);
+    expect(keepsStageName(builtIn, "Entrevista")).toBe(true);
+  });
+
+  it("saves a new name, and a change of case in a typed one", () => {
+    expect(keepsStageName(builtIn, "Final interview")).toBe(false);
+    expect(keepsStageName(builtIn, "Offer")).toBe(false);
+    expect(keepsStageName(typed, "Technical test")).toBe(true);
+    expect(keepsStageName(typed, "Technical Test")).toBe(false);
   });
 });
 
@@ -209,6 +237,18 @@ describe("mergeMessage and candidateCount", () => {
     expect(mergeMessage(1, "Screening", t)).toBe("1 application will move to Screening. History is kept.");
     expect(t("candidateCount", { count: 1 })).toBe("1 application");
     expect(t("candidateCount", { count: 0 })).toBe("0 applications");
+  });
+});
+
+describe("two stages that read the same", () => {
+  it("does not block a pipeline whose stored names differ", () => {
+    const stages = [
+      stage({ id: "old", name: "Entrevista", storedName: "Interview", kind: "interview", order: 0 }),
+      stage({ id: "imported", name: "Entrevista", kind: "custom", order: 1 }),
+      stage({ id: "extra", name: "Teste", kind: "custom", order: 2 }),
+    ];
+    expect(planArchive(stages[2], stages, t, "")).toEqual({ mode: "confirm" });
+    expect(decideKindChange({ stage: stages[2], stages, nextKind: "screening" }, t)).toEqual({ allowed: true });
   });
 });
 
@@ -396,7 +436,7 @@ describe("sameStageState", () => {
 
   it("detects a rename, an order change, a new candidate or a different length", () => {
     const stages = defaultPipeline();
-    const renamed = stages.map((s) => (s.id === "applied" ? { ...s, name: "New" } : s));
+    const renamed = stages.map((s) => (s.id === "applied" ? { ...s, name: "New", storedName: "New" } : s));
     const moved = stages.map((s) => (s.id === "applied" ? { ...s, order: 2 } : s));
     const counted = stages.map((s) => (s.id === "applied" ? { ...s, applicationCount: 1 } : s));
     expect(sameStageState(stages, renamed)).toBe(false);
@@ -426,18 +466,23 @@ describe("email config normalization", () => {
   });
 
   it("converts a server summary into the editor shape", () => {
-    const converted = toEditorStage({
-      id: "x",
-      name: "X",
-      publicName: null,
-      slaDays: null,
-      color: null,
-      kind: "custom",
-      order: 0,
-      archivedAt: null,
-      applicationCount: 0,
-      emailConfig: { candidateUpdatesEnabled: false },
-    });
+    const converted = toEditorStage(
+      {
+        id: "x",
+        name: "Interview",
+        publicName: null,
+        slaDays: null,
+        color: null,
+        kind: "interview",
+        order: 0,
+        archivedAt: null,
+        applicationCount: 0,
+        emailConfig: { candidateUpdatesEnabled: false },
+      },
+      (name) => (name === "Interview" ? "Entrevista" : name),
+    );
     expect(converted.emailConfig).toEqual({ candidateUpdatesEnabled: false });
+    expect(converted.name).toBe("Entrevista");
+    expect(converted.storedName).toBe("Interview");
   });
 });

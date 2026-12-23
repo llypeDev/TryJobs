@@ -26,7 +26,7 @@ export function JobIdentity({
       <span className="min-w-0">
         <span
           className={cn(
-            "block truncate text-[14.5px] font-medium",
+            "block text-[14.5px] leading-snug font-medium break-words",
             muted
               ? "text-soft-ink"
               : "text-near-ink group-hover:underline group-hover:underline-offset-4",
@@ -34,13 +34,13 @@ export function JobIdentity({
         >
           {title}
         </span>
-        <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-soft-ink">
+        <span className="mt-0.5 flex items-start gap-1 text-xs text-soft-ink">
           {deletedAt ? (
             <>{t("deleted", { time: format.relativeTime(deletedAt) })}</>
           ) : location ? (
             <>
-              <MapPin className="size-3 shrink-0" />
-              {[department, location].filter(Boolean).join(" · ")}
+              <MapPin className="mt-0.5 size-3 shrink-0" />
+              <span className="min-w-0 break-words">{[department, location].filter(Boolean).join(" · ")}</span>
             </>
           ) : (
             (department ?? t("noLocation"))

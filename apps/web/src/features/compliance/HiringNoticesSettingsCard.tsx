@@ -78,23 +78,23 @@ export function HiringNoticesSettingsCard({
           const id = `notice-${kind}`;
           return (
             <section key={kind} aria-labelledby={`${id}-title`} className="space-y-3 px-5 py-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 id={`${id}-title`} className="text-[13px] font-medium text-near-ink">
+              <div className="space-y-1">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 id={`${id}-title`} className="min-w-0 text-[13px] font-medium text-near-ink">
                     {tTitles(kind)}
                   </h3>
-                  <p className="text-[12.5px] leading-relaxed text-soft-ink">{t(`hints.${kind}`)}</p>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Label htmlFor={`${id}-enabled`} className="text-[12.5px] font-normal text-soft-ink">
+                      {t("everyJob")}
+                    </Label>
+                    <Switch
+                      id={`${id}-enabled`}
+                      checked={notice.enabled}
+                      onCheckedChange={(enabled) => update(kind, { enabled })}
+                    />
+                  </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Label htmlFor={`${id}-enabled`} className="text-[12.5px] font-normal text-soft-ink">
-                    {t("everyJob")}
-                  </Label>
-                  <Switch
-                    id={`${id}-enabled`}
-                    checked={notice.enabled}
-                    onCheckedChange={(enabled) => update(kind, { enabled })}
-                  />
-                </div>
+                <p className="text-[12.5px] leading-relaxed text-soft-ink">{t(`hints.${kind}`)}</p>
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
