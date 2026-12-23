@@ -864,7 +864,7 @@ export function CandidatesTable({
                         />
                       </td>
 
-                      <td className={cn(dirTd, "max-w-[360px] py-2")}>
+                      <td className={cn(dirTd, "min-w-56 max-w-[360px]")}>
                         <Link
                           href={profileHref(row) as Route}
                           className="flex min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
@@ -877,7 +877,7 @@ export function CandidatesTable({
                           />
                           <div className="min-w-0">
                             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                              <p className="truncate text-[14.5px] font-medium text-near-ink group-hover/row:underline">
+                              <p className="min-w-0 text-[14.5px] font-medium break-words text-near-ink group-hover/row:underline">
                                 {row.fullName}
                               </p>
                               {row.inPool ? (
@@ -896,7 +896,7 @@ export function CandidatesTable({
                                 </span>
                               ) : null}
                             </div>
-                            <p className="truncate text-[13px] text-soft-ink">
+                            <p className="text-[13px] break-words text-soft-ink">
                               {[row.role, row.location].filter(Boolean).join(" · ") ||
                                 row.email}
                             </p>

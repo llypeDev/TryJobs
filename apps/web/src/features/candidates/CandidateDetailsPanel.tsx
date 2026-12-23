@@ -160,15 +160,17 @@ function ApplicationDisclosure({
           <span className="flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-btn)] border border-hairline bg-pure-snow text-near-ink">
             <Briefcase className="size-3.5" />
           </span>
-          <h3 className="min-w-0 text-sm font-medium break-words text-foreground">
-            {application.jobTitle}
-          </h3>
-          <ApplicationStatusBadge status={application.status as never} />
-          <RejectionReasonTag
-            rejection={application.rejection}
-            showStatus={false}
-            className="truncate"
-          />
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h3 className="min-w-0 text-sm font-medium break-words text-foreground">
+              {application.jobTitle}
+            </h3>
+            <ApplicationStatusBadge status={application.status as never} />
+            <RejectionReasonTag
+              rejection={application.rejection}
+              showStatus={false}
+              className="min-w-0 text-left break-words"
+            />
+          </div>
         </div>
         <Button
           asChild
@@ -193,9 +195,9 @@ function ApplicationDisclosure({
           <ShortDate value={application.appliedAt} />
         </ApplicationMetaItem>
         {application.source ? (
-          <span className="inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+          <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
             <ApplicationSource source={application.source} />
-            {arrival ? <span className="truncate">· {labels.applicationArrival(arrival)}</span> : null}
+            {arrival ? <span>· {labels.applicationArrival(arrival)}</span> : null}
           </span>
         ) : null}
         {hasAnswers ? (

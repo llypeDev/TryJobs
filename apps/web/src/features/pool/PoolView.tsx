@@ -391,7 +391,7 @@ export function PoolView({ candidates, openJobs = [] }: PoolViewProps) {
                             onCheckedChange={() => toggleSelect(candidate.candidateId)}
                           />
                         </td>
-                        <td className={cn(dirTd, "py-2")}>
+                        <td className={dirTd}>
                           <Link
                             href={`/dashboard/candidates/${candidate.candidateId}`}
                             className="flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-near-ink"

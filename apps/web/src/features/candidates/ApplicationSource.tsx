@@ -9,7 +9,7 @@ export function ApplicationSource({ source }: { source: string }) {
   return (
     <span className="inline-flex max-w-full items-center gap-1.5 align-bottom">
       <SourceLogo source={source} className="size-3.5 shrink-0" />
-      <span className="truncate">{labels.applicationSource(source)}</span>
+      <span className="min-w-0 break-words">{labels.applicationSource(source)}</span>
     </span>
   );
 }

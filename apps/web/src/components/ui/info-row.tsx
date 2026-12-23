@@ -32,7 +32,7 @@ export function InfoRow({
       <span className="shrink-0 text-soft-ink">{label}</span>
       <span
         className={cn(
-          "min-w-0 truncate text-right font-medium",
+          "min-w-0 text-right font-medium [overflow-wrap:anywhere]",
           isEmpty ? "font-normal text-quiet-mist" : "text-near-ink",
         )}
       >
