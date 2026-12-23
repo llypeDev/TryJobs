@@ -20,6 +20,7 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ### Fixed
 
+- Fully remote jobs that name no city now go to Indeed as `Remote`, as its guide asks. They went out with a blank city, and "LATAM" in a location such as "Remote, LATAM" was sent as a state, so Indeed could leave them out of its free results. **Settings → Integrations → Indeed** now also lists the open jobs whose city, state or country is missing, with the fields to fill in. In every feed, a location such as "Home office" or "Remote - Brazil" is no longer sent as a city. The feed address does not change. See [Job sites](https://docs.tryjobs.dev/integrations/job-feeds).
 - On the Playful career template, job pages and application forms now show the banner and the logo at the same size as the career page. The banner was shorter there, which cut off its top and bottom, the logo sat small inside a white square, and the link back to the career page covered part of the image. That link is now next to the logo.
 
 ### Security
