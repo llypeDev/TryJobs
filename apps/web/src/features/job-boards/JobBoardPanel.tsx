@@ -30,6 +30,7 @@ import {
   type JobBoardStatus,
 } from "./catalog";
 import type { JobBoardPanelData } from "./data";
+import { IncompleteLocations } from "./IncompleteLocations";
 import { jobBoardLogo } from "./JobBoardLogo";
 
 const STATUS_TONE: Record<JobBoardStatus, StatusPillTone> = {
@@ -253,6 +254,7 @@ export function JobBoardPanel({
               </ul>
             </div>
           ) : null}
+          <IncompleteLocations name={name} jobs={data.incomplete} />
         </Card>
       ) : null}
 

@@ -11,6 +11,7 @@ import {
   feedJobTakesApply,
   feedLocation,
   feedSourceParam,
+  incompleteIndeedLocations,
   jobFeedExclusion,
   jobFeedPath,
   linkedinDate,
@@ -128,6 +129,19 @@ describe("field mapping", () => {
     ).toEqual({ display: "Remote", city: null, state: null, country: "BR" });
   });
 
+  it("does not take a location that says the job is remote for a city", () => {
+    const city = (location: string) => feedLocation(job({ location, jobLocationRegion: null })).city;
+    for (const location of [
+      "Remote", "remoto", "Remota", "À distance", "A distancia", "Télétravail", "Op afstand", "Home office", "Homeoffice",
+      "Remote, LATAM", "Remote - Brazil", "Remoto (Brasil)",
+    ]) {
+      expect(city(location), location).toBeNull();
+    }
+    for (const location of ["Porto Alegre", "Remotown, TX", "Homestead, FL"]) {
+      expect(city(location), location).toBe(location.split(",")[0]);
+    }
+  });
+
   it("maps experience only when the level starts with a known term", () => {
     expect(linkedinExperienceLevel("Senior · 3–5 years")).toBe("MID_SENIOR_LEVEL");
     expect(linkedinExperienceLevel("Estágio")).toBe("INTERNSHIP");
@@ -214,6 +228,76 @@ describe("buildIndeedFeed", () => {
     expect(names[0]).toEqual(names[1]);
     expect(xml).toContain("<education></education>");
     expect(xml).toContain("<salary></salary>");
+  });
+
+  describe("location", () => {
+    const remote = (overrides: Partial<FeedJob> = {}) =>
+      job({
+        workplaceType: "remote",
+        location: null,
+        jobLocationCountry: null,
+        jobLocationRegion: null,
+        remoteEligibleCountries: ["BR"],
+        ...overrides,
+      });
+    /** `[city, state, country, remotetype]` of the only job in the feed. Every element must be there. */
+    const place = (item: FeedJob) => {
+      const xml = buildIndeedFeed([item], ctx);
+      return ["city", "state", "country", "remotetype"].map(
+        (name) => xml.match(new RegExp(`<${name}>(?:<!\\[CDATA\\[(.*?)\\]\\]>)?</${name}>`))![1] ?? "",
+      );
+    };
+
+    it("sends a fully remote job with no city as Remote, with a blank state", () => {
+      expect(place(remote())).toEqual(["Remote", "", "BR", "Fully remote"]);
+      // What follows "Remote" is a country or an area, not a state.
+      for (const location of ["Remote", "Remoto", "Remote, LATAM", "Remoto, Brasil", "Home office"]) {
+        expect(place(remote({ location })), location).toEqual(["Remote", "", "BR", "Fully remote"]);
+      }
+    });
+
+    it("never sends Remote next to a real place", () => {
+      // Open to residents of one state: the state alone.
+      expect(place(remote({ location: "Remoto", jobLocationRegion: "RS" }))).toEqual(["", "RS", "BR", "Fully remote"]);
+      // A city the recruiter wrote stays.
+      expect(place(remote({ location: "Porto Alegre, RS" }))).toEqual(["Porto Alegre", "RS", "BR", "Fully remote"]);
+    });
+
+    it("leaves the city and the state of a remote job in Japan blank, as Indeed asks there", () => {
+      expect(place(remote({ remoteEligibleCountries: ["JP"] }))).toEqual(["", "", "JP", "Fully remote"]);
+    });
+
+    it("does not call an on-site or hybrid job remote when its city is missing", () => {
+      expect(place(job())).toEqual(["Porto Alegre", "RS", "BR", ""]);
+      expect(place(job({ location: null, jobLocationRegion: null }))).toEqual(["", "", "BR", ""]);
+      expect(place(job({ location: "Remote", jobLocationRegion: null, workplaceType: "hybrid" }))).toEqual(["", "", "BR", "Hybrid remote"]);
+    });
+
+    it("gives Indeed Apply a location that says the same", () => {
+      const applyLocation = (item: FeedJob) =>
+        applyData(buildIndeedFeed([item], { ...ctx, apply }), "indeed-apply-data").get("indeed-apply-jobLocation");
+      expect(applyLocation(remote())).toBe("Remote, BR");
+      expect(applyLocation(remote({ remoteEligibleCountries: [] }))).toBe("Remote");
+      expect(applyLocation(remote({ jobLocationRegion: "RS" }))).toBe("RS, BR");
+      expect(applyLocation(remote({ location: "Remoto, Brasil" }))).toBe("Remoto, Brasil");
+    });
+
+    it("says what is missing for Indeed to show each job for free", () => {
+      const missing = (item: FeedJob) => incompleteIndeedLocations([item], ctx.labels)[0]?.missing ?? [];
+      expect(missing(job())).toEqual([]);
+      expect(missing(job({ location: "Porto Alegre", jobLocationRegion: null }))).toEqual(["state"]);
+      expect(missing(job({ jobLocationCountry: null }))).toEqual(["country"]);
+      expect(missing(job({ location: null, jobLocationRegion: null, jobLocationCountry: null }))).toEqual(["city", "state", "country"]);
+      // A fully remote job needs only the country, unless it names a city.
+      expect(missing(remote())).toEqual([]);
+      expect(missing(remote({ location: "Remote, LATAM", remoteEligibleCountries: [] }))).toEqual(["country"]);
+      expect(missing(remote({ location: "Porto Alegre" }))).toEqual(["state"]);
+    });
+
+    it("names only the jobs the feed lists", () => {
+      const jobs = [job(), job({ id: "b", title: "B", jobLocationCountry: null }), job({ id: "c", jobLocationCountry: null, includeInJobFeeds: false })];
+      expect(incompleteIndeedLocations(jobs, ctx.labels)).toEqual([{ id: "b", title: "B", missing: ["country"] }]);
+    });
   });
 
   it("keeps only the tags Indeed documents for a description", () => {

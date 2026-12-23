@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 
-import { db, jobBoardSettings, workspaceSettings } from "@tryjobs/db";
+import { db, jobBoardSettings, jobs, workspaceSettings } from "@tryjobs/db";
 
 import { createPipelineFixture, runPipelineIntegration, type PipelineFixture } from "@/test-support/pipeline-fixture";
 
@@ -15,7 +15,8 @@ vi.mock("@/i18n/server", () => ({ getTranslations: async () => (key: string) => 
 import { saveJobFeedSettingsAction } from "@/features/job-feeds/actions";
 
 import { saveJobBoardSettingsAction } from "./actions";
-import { getJobBoardSettings, recordJobBoardRead } from "./data";
+import { getJobBoard, type JobBoardId } from "./catalog";
+import { getJobBoardPanelData, getJobBoardSettings, recordJobBoardRead } from "./data";
 
 /** Job board settings against a real Postgres. */
 describe.skipIf(!runPipelineIntegration)("job board settings (database)", () => {
@@ -83,6 +84,25 @@ describe.skipIf(!runPipelineIntegration)("job board settings (database)", () => 
       accountUrl: "https://example.test/acme",
       companyId: null,
     });
+  });
+
+  it("tells only the Indeed page which open jobs have an incomplete location", async () => {
+    const panel = async (board: JobBoardId) => (await getJobBoardPanelData(fx.workspaceId, getJobBoard(board)!))!;
+    const place = (values: Partial<typeof jobs.$inferInsert>) => db.update(jobs).set(values).where(eq(jobs.id, fx.jobId));
+    // The fixture's job is fully remote and names no country yet.
+    expect((await panel("indeed")).incomplete).toEqual([expect.objectContaining({ id: fx.jobId, missing: ["country"] })]);
+    await place({ remoteEligibleCountries: ["BR"] });
+    expect((await panel("indeed")).incomplete).toEqual([]);
+
+    await place({ workplaceType: "onsite", location: "Porto Alegre" });
+    const indeed = await panel("indeed");
+    expect(indeed.incomplete).toEqual([expect.objectContaining({ id: fx.jobId, missing: ["state", "country"] })]);
+    // The job is still in the feed: Indeed refuses one that leaves jobs out.
+    expect(indeed).toMatchObject({ openJobs: 1, included: 1, excluded: [] });
+    expect((await panel("jooble")).incomplete).toEqual([]);
+
+    await place({ location: "Porto Alegre, RS", jobLocationCountry: "BR" });
+    expect((await panel("indeed")).incomplete).toEqual([]);
   });
 
   it("records a read at most every five minutes and keeps the settings", async () => {
