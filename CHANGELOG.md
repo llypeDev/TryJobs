@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Fixed
+
+- Counts of 1,000 or more on the job list and on a job's page are written the way your language does, such as 1.234 in Portuguese. They always used the English format, 1,234.
+
 ## [0.13.0] - 2026-12-23
 
 This release makes Portuguese the native language of the text TryJobs stores, starts the org chart from the top of the company, and shows which job site brought each application. It also fixes text and controls that were cut off on a laptop or a phone. **Before updating, check three things:** a job that already asks the voluntary self-identification questions may change to the Brazilian ones (under Added); an integration that compares stage names should compare their `kind`, and a script that reads the exported candidate list needs its new column names (both under Changed). Two additive database migrations (`0185` and `0186`) run automatically on start.
