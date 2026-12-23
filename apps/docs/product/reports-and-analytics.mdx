@@ -151,13 +151,22 @@ Applications from the career site record the link the candidate followed:
 - **The previous site.** Without a tracking parameter, the external site the
   candidate came from is used, for example a Google search or a blog. The
   career site itself is never counted as a source.
-- **Otherwise** the source is the career page.
+- **Otherwise** the source is the career page, or the candidate portal when they
+  apply from there.
 
-The job page carries these values to the application form in the link, so they
-survive moving between the job description and the form; nothing is stored in
-the candidate's browser. `utm_medium`, `utm_campaign`, `utm_content` and
-`utm_term` are kept with the application for reference. Applications sent
-through the embed widget or the public API keep the source "Career page".
+Every page of the career site keeps these values in its links, and so does the
+candidate portal, so they survive opening another job, going back to the list, or
+signing in before applying. Nothing is stored in the candidate's browser. Signing
+in to the portal with an access code or a magic link, or resetting a password,
+starts without them. Applications sent through the embed widget or the
+public API keep the source "Career page".
+
+The candidate's page shows the source, how the application arrived and
+`utm_campaign`. `utm_medium`, `utm_content` and `utm_term` are kept with the
+application for reference. Leave `utm_medium=job_feed` and
+`utm_medium=job_post` to TryJobs: it puts them on the links it prepares for
+[job sites](/integrations/job-feeds#know-where-applicants-came-from), to tell what
+an integration brought from any other link to the same site.
 
 Each source shows its logo when TryJobs knows it, an icon for TryJobs's own
 channels (career page, candidate portal, API, CSV import, referral, email), a

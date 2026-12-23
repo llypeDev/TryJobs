@@ -587,6 +587,7 @@ export default async function CandidateDetailPage({
               jobTitle={focusedApplication?.jobTitle ?? null}
               stageName={focusedApplication?.currentStageName ?? null}
               source={focusedApplication?.source ?? null}
+              origin={focusedApplication?.origin ?? null}
               appliedAt={focusedApplication?.appliedAt.toISOString() ?? null}
               createdAt={candidate.createdAt.toISOString()}
               tags={tags}

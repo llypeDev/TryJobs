@@ -126,6 +126,22 @@ describe("applyToJobAction", () => {
     );
   });
 
+  it("records where the candidate came from, and keeps the portal as the source without it", async () => {
+    await applyToJobAction({ jobId: "job-1", answers: {}, attribution: "?utm_source=jooble&utm_medium=job_feed" });
+    expect(mocks.createApplication).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        channel: "portal",
+        source: "jooble",
+        attribution: expect.objectContaining({ sourceParam: "jooble", medium: "job_feed" }),
+      }),
+    );
+
+    await applyToJobAction({ jobId: "job-1", answers: {}, attribution: "" });
+    expect(mocks.createApplication).toHaveBeenLastCalledWith(
+      expect.objectContaining({ source: undefined, attribution: null }),
+    );
+  });
+
   it("validates against the job's current form, not stored question rows", async () => {
     await applyToJobAction({ jobId: "job-1", answers: {} });
 

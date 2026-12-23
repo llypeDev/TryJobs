@@ -30,6 +30,8 @@ export type MarketplaceIntegration = {
   status: "available" | "connected" | "attention" | "reconnect" | "coming-soon";
   /** Replaces the text that goes with `status` next to the name. */
   stateLabel?: string;
+  /** A result worth seeing without opening the entry, under the description. */
+  note?: string;
   actionLabel?: string;
 };
 
@@ -121,6 +123,9 @@ function IntegrationRow({
         <span className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
           {integration.description}
         </span>
+        {integration.note ? (
+          <span className="mt-0.5 block text-xs font-medium text-near-ink">{integration.note}</span>
+        ) : null}
       </span>
       <RowIndicator
         integration={integration}

@@ -43,6 +43,7 @@ import {
 import { directoryCsv } from "@/features/candidates/directory-csv";
 import { toSafeCsv } from "@/lib/csv";
 import { useEnumLabels } from "@/lib/enum-labels";
+import { ApplicationSource } from "@/features/candidates/ApplicationSource";
 import { candidateHref, directoryOrigin } from "@/features/candidates/origin";
 import { BulkEmailDrawer } from "@/features/candidates/BulkEmailDrawer";
 import {
@@ -837,6 +838,7 @@ export function CandidatesTable({
                   <th scope="col" className={dirTh}>{t("candidate")}</th>
                   <th scope="col" className={cn(dirTh, "hidden md:table-cell")}>{t("department")}</th>
                   <th scope="col" className={cn(dirTh, "hidden md:table-cell")}>{t("stage")}</th>
+                  <th scope="col" className={cn(dirTh, "hidden xl:table-cell")}>{t("source")}</th>
                   <th scope="col" className={cn(dirTh, "hidden xl:table-cell")}>{tOwner("ownerColumn")}</th>
                   <th scope="col" className={cn(dirTh, "hidden lg:table-cell")}>{t("applied")}</th>
                   <th scope="col" className={dirTh}>{t("status")}</th>
@@ -862,7 +864,7 @@ export function CandidatesTable({
                         />
                       </td>
 
-                      <td className={cn(dirTd, "max-w-[360px] py-2")}>
+                      <td className={cn(dirTd, "min-w-56 max-w-[360px]")}>
                         <Link
                           href={profileHref(row) as Route}
                           className="flex min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
@@ -875,7 +877,7 @@ export function CandidatesTable({
                           />
                           <div className="min-w-0">
                             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                              <p className="truncate text-[14.5px] font-medium text-near-ink group-hover/row:underline">
+                              <p className="min-w-0 text-[14.5px] font-medium break-words text-near-ink group-hover/row:underline">
                                 {row.fullName}
                               </p>
                               {row.inPool ? (
@@ -894,7 +896,7 @@ export function CandidatesTable({
                                 </span>
                               ) : null}
                             </div>
-                            <p className="truncate text-[13px] text-soft-ink">
+                            <p className="text-[13px] break-words text-soft-ink">
                               {[row.role, row.location].filter(Boolean).join(" · ") ||
                                 row.email}
                             </p>
@@ -945,6 +947,14 @@ export function CandidatesTable({
                             {tOwnership("overSla")}
                           </p>
                         ) : null}
+                      </td>
+
+                      <td className={cn(dirTd, "hidden max-w-44 text-[13px] text-near-ink xl:table-cell")}>
+                        {row.source ? (
+                          <ApplicationSource source={row.source} />
+                        ) : (
+                          <span className="text-quiet-mist">{t("none")}</span>
+                        )}
                       </td>
 
                       <td className={cn(dirTd, "hidden text-[13px] text-near-ink xl:table-cell")}>

@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { useEnumLabels } from "@/lib/enum-labels";
 
 import { cn } from "@/lib/utils";
+import { useAttributionCarry } from "@/features/applications/use-attribution-carry";
 import type { WorkspaceBoardBranding } from "@/features/workspaces/board";
 import type { CareerPageConfig } from "@/features/career-page/config";
 import type { Job } from "@/features/career-page/types";
@@ -77,6 +78,7 @@ export function JoinTemplate({
   const theme = careerTheme(config, workspace.primaryColor);
   const { accent, tintBg, tintInk } = theme;
   const base = boardBase(boardRoot);
+  const carry = useAttributionCarry();
   const enabled = config.positions.filters;
   const headline = config.hero.headline || t("defaultHeadline", { name: workspace.name });
   const deptId = useId();
@@ -311,7 +313,7 @@ export function JoinTemplate({
                 {shown.map((job, rowIdx) => (
                   <Link
                     key={job.id}
-                    href={`${base}/jobs/${job.slug}` as Route}
+                    href={`${base}/jobs/${job.slug}${carry}` as Route}
                     className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-row-wash motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:fill-mode-backwards"
                     style={{ animationDelay: `${Math.min(rowIdx, 8) * 30}ms` }}
                   >

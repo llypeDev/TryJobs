@@ -1,5 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 
+import { JOB_FEED_MEDIUM, type JobLinkMedium } from "@/lib/application-attribution";
+
 import { MIN_DESCRIPTION_LENGTH } from "./limits";
 
 /**
@@ -107,7 +109,7 @@ export type JobFeedContext = {
   labels: { requirements: string; benefits: string };
   /** Human salary range in the career site's language, or null. */
   compensation: (job: FeedJob) => string | null;
-  /** `utm_source` added to job URLs (null keeps the plain URL). */
+  /** `utm_source` added to job URLs (null when the reader did not say who it is). */
   utmSource: string | null;
   /** Address of this TryJobs, sent as the publisher's site to Indeed and Talent.com. */
   publisherUrl?: string | null;
@@ -162,19 +164,26 @@ export function feedSourceParam(raw: string | null | undefined): string | null {
 }
 
 /**
- * The job URL with `utm_source`, so TryJobs attributes the applications, and
- * any parameter the site itself asks for (Indeed's `source=Indeed`).
+ * The job URL a job site gets: `utm_source` names the site, `utm_medium` says
+ * the link came from the integration (its feed, or a post made by hand), so
+ * TryJobs can attribute the applications. `siteParams` are what the site itself
+ * asks for (Indeed's `source=Indeed`).
  */
 export function trackedJobUrl(
   url: string,
   utmSource: string | null,
+  utmMedium: JobLinkMedium,
   siteParams: Record<string, string> = {},
 ): string {
-  if (!utmSource && Object.keys(siteParams).length === 0) return url;
   const parsed = new URL(url);
   if (utmSource) parsed.searchParams.set("utm_source", utmSource);
+  parsed.searchParams.set("utm_medium", utmMedium);
   for (const [name, value] of Object.entries(siteParams)) parsed.searchParams.set(name, value);
   return parsed.toString();
+}
+
+function feedJobUrl(job: FeedJob, ctx: JobFeedContext, siteParams?: Record<string, string>): string {
+  return trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource, JOB_FEED_MEDIUM, siteParams);
 }
 
 function readableLength(html: string): number {
@@ -400,7 +409,7 @@ const XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>\n';
 
 function genericJob(job: FeedJob, ctx: JobFeedContext): string {
   const location = feedLocation(job);
-  const url = trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource);
+  const url = feedJobUrl(job, ctx);
   const description = sanitizeForIndeed(composeFeedDescription(job, ctx.labels));
   return [
     "<job>",
@@ -509,7 +518,7 @@ function indeedApplyData(job: FeedJob, ctx: JobFeedContext, location: FeedLocati
 
 function indeedJob(job: FeedJob, ctx: JobFeedContext): string {
   const location = feedLocation(job);
-  const url = trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource, { source: "Indeed" });
+  const url = feedJobUrl(job, ctx, { source: "Indeed" });
   return [
     "<job>",
     requiredElement("title", job.title),
@@ -566,7 +575,7 @@ function joobleJob(job: FeedJob, ctx: JobFeedContext): string {
   const location = feedLocation(job);
   return [
     `<job id="${job.id.replace(/[^A-Za-z0-9_-]/g, "")}">`,
-    element("link", trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource)),
+    element("link", feedJobUrl(job, ctx)),
     element("name", job.title),
     element("region", location.display ?? location.state ?? location.country ?? "Remote"),
     element("salary", ctx.compensation(job)),
@@ -696,7 +705,7 @@ function talentJob(job: FeedJob, ctx: JobFeedContext): string {
     element("dateposted", isoSeconds(job.publishedAt ?? job.createdAt)),
     job.validThrough ? element("expirationdate", talentExpiry(job.validThrough)) : "",
     element("referencenumber", job.id),
-    element("url", trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource, { source: "talent" })),
+    element("url", feedJobUrl(job, ctx, { source: "talent" })),
     element("description", sanitizeForIndeed(composeFeedDescription(job, ctx.labels))),
     talentSalary(job),
     element("jobtype", TALENT_JOB_TYPE[job.employmentType]),
@@ -744,7 +753,7 @@ function linkedinJob(job: FeedJob, ctx: JobFeedContext): string {
     companyId ? plain("companyId", companyId) : "",
     element("title", job.title),
     element("description", sanitizeForLinkedIn(composeFeedDescription(job, ctx.labels))),
-    element("applyUrl", trackedJobUrl(ctx.jobUrl(job.slug), ctx.utmSource)),
+    element("applyUrl", feedJobUrl(job, ctx)),
     element("location", location.display),
     element("city", location.city),
     element("state", location.state),

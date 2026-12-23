@@ -2342,6 +2342,8 @@
       "stage": "Etapa",
       "rejection": "Rechazo",
       "source": "Origen",
+      "arrival": "Llegó por",
+      "campaign": "Campaña",
       "applied": "Postulación",
       "applications": "Solicitudes",
       "tags": "Etiquetas",
@@ -11932,6 +11934,15 @@
       "on": "Activado",
       "off": "Desactivado",
       "enableSwitchLabel": "Activar o desactivar {name}",
+      "received": {
+        "title": "Postulaciones recibidas",
+        "window": "Últimos {days} días",
+        "integration": "{count, plural, =0 {Ninguna postulación llegó por esta integración.} one {# postulación llegó por esta integración.} other {# postulaciones llegaron por esta integración.}}",
+        "last": "La última fue el {date}.",
+        "other": "{count, plural, one {Otra postulación tiene el origen {source}, pero llegó por otro enlace.} other {Otras # postulaciones tienen el origen {source}, pero llegaron por otros enlaces.}}",
+        "view": "Ver candidatos con origen {source}",
+        "card": "{count, plural, one {# postulación} other {# postulaciones}} en los últimos {days} días"
+      },
       "howTitle": "Cómo funciona",
       "notes": {
         "linkedin": "LinkedIn solo lee feeds de empresas y socios que aprueba. Si tu empresa tiene LinkedIn Recruiter o Job Slots, pide a tu gerente de cuenta que configure el feed. Si no, escribe a LL-BD@linkedin.com con el promedio de vacantes abiertas, los países y la dirección del feed. Los anuncios básicos son gratuitos, pero LinkedIn puede no mostrarlos todos sin promoción.",
@@ -14413,6 +14424,14 @@
         "email": "Correo",
         "event": "Evento",
         "pandape_import": "Importación de Pandapé"
+      },
+      "applicationArrival": {
+        "site_apply": "Integración (postulación en el sitio)",
+        "job_feed": "Integración (feed de vacantes)",
+        "job_post": "Integración (publicación manual)",
+        "google_jobs": "Integración (Google for Jobs)",
+        "tagged_link": "Otro enlace rastreado",
+        "referrer": "Enlace sin rastreo en el sitio"
       }
     },
     "permissions": {

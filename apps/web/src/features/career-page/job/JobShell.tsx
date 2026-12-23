@@ -16,7 +16,7 @@ import { careerTheme } from "../theme";
 import { CareerFooter } from "../CareerFooter";
 import { PlayfulHero } from "../templates/playful/PlayfulHero";
 import { buildJobMeta, formatCompensation, type JobLike } from "./jobMeta";
-import { attributionQuery } from "@/lib/application-attribution";
+import { useAttributionCarry } from "@/features/applications/use-attribution-carry";
 
 const reveal =
   "duration-300 animate-in fade-in fill-mode-backwards motion-reduce:animate-none";
@@ -65,18 +65,8 @@ export function JobShell({
         : "max-w-4xl";
   // Carry where the candidate came from (tracking parameters, external
   // referrer) from page to page so the application records its source.
-  const [carry, setCarry] = useState("");
-  useEffect(() => {
-    // The address and referrer only exist in the browser, after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCarry(
-      attributionQuery(
-        new URLSearchParams(window.location.search),
-        document.referrer || null,
-        window.location.host,
-      ),
-    );
-  }, []);
+  const carry = useAttributionCarry();
+  const listHref = `${boardRoot || "/"}${carry}` as Route;
   const overviewHref = `${base}/jobs/${job.slug}${carry}` as Route;
   const applyHref = `${base}/apply/${job.slug}${carry}` as Route;
   const meta = buildJobMeta(job, locale, tMeta, labels);
@@ -183,7 +173,7 @@ export function JobShell({
           hero={config.hero}
         >
           <Link
-            href={(boardRoot || "/") as Route}
+            href={listHref}
             className="mb-1 inline-flex min-w-0 items-center gap-1.5 py-1.5 text-sm font-medium text-soft-ink transition-colors hover:text-near-ink sm:mb-3"
           >
             <ArrowLeft className="size-4 shrink-0" strokeWidth={2} aria-hidden />
@@ -194,7 +184,7 @@ export function JobShell({
         <header className="border-b border-hairline">
           <div className={cn("mx-auto flex items-center gap-2 px-6 py-4", widthClass)}>
             <Link
-              href={(boardRoot || "/") as Route}
+              href={listHref}
               className="inline-flex items-center gap-2 text-sm font-medium text-soft-ink transition-colors hover:text-near-ink"
             >
               <ArrowLeft className="size-4" strokeWidth={1.8} aria-hidden />
@@ -226,6 +216,7 @@ export function JobShell({
           activeTab={activeTab}
           applyHref={applyHref}
           overviewHref={overviewHref}
+          sharePath={`${base}/jobs/${job.slug}`}
         >
           {children}
         </JoinJobContent>
@@ -345,11 +336,11 @@ export function JobShell({
       <footer className="border-t border-hairline">
         {variant === "join" && (
           <div className={cn("mx-auto px-6 pt-6 text-xs text-soft-ink", widthClass)}>
-            <Link href={(boardRoot || "/") as Route} className="hover:text-near-ink">
+            <Link href={listHref} className="hover:text-near-ink">
               {t("home")}
             </Link>
             <span className="mx-1.5">/</span>
-            <Link href={(boardRoot || "/") as Route} className="hover:text-near-ink">
+            <Link href={listHref} className="hover:text-near-ink">
               {t("jobsAt", { name: workspace.name })}
             </Link>
             <span className="mx-1.5">/</span>
@@ -388,6 +379,7 @@ function JoinJobContent({
   activeTab,
   applyHref,
   overviewHref,
+  sharePath,
   children,
 }: {
   job: JobLike;
@@ -398,6 +390,8 @@ function JoinJobContent({
   activeTab: "overview" | "application";
   applyHref: Route;
   overviewHref: Route;
+  /** The job page without tracking: whoever receives it did not come from there. */
+  sharePath: string;
   children: React.ReactNode;
 }) {
   const t = useTranslations("features.careerPage.jobShell");
@@ -411,8 +405,7 @@ function JoinJobContent({
     try {
       // Always share the job details (overview) URL — never the apply form,
       // even when the candidate is currently on the Application tab.
-      const detailsUrl = new URL(overviewHref, window.location.origin).href;
-      await copyText(detailsUrl);
+      await copyText(new URL(sharePath, window.location.origin).href);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {

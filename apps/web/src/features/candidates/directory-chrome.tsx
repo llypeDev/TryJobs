@@ -320,7 +320,7 @@ export const dirTh =
   "h-11 whitespace-nowrap bg-card-inset px-4 text-left text-[12.5px] font-medium text-soft-ink first:pl-5 last:pr-5";
 export const dirTr =
   "group/row h-[60px] border-t border-hairline transition-colors duration-[120ms] hover:bg-row-wash/60 data-[state=selected]:bg-lime-wash";
-export const dirTd = "px-4 align-middle first:pl-5 last:pr-5";
+export const dirTd = "px-4 py-2 align-middle first:pl-5 last:pr-5";
 
 /* ── Floating bulk bar ───────────────────────────────────────────────────── */
 

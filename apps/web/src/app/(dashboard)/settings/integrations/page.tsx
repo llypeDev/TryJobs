@@ -29,9 +29,10 @@ import {
 } from "@/features/workspaces/integrations-registry";
 import { localizeIntegration } from "@/features/workspaces/integration-copy";
 import { integrationHealthKeyForSlug } from "@/features/integrations/health/registry-mapping";
-import { JOB_BOARDS, jobBoardStatus } from "@/features/job-boards/catalog";
+import { JOB_BOARDS, jobBoardStatus, RECEIVED_WINDOW_DAYS } from "@/features/job-boards/catalog";
 import { getJobBoardSettings } from "@/features/job-boards/data";
 import { jobBoardLogo } from "@/features/job-boards/JobBoardLogo";
+import { getReceivedApplications } from "@/features/job-boards/received";
 import { requirePagePermission } from "@/features/workspaces/permissions-server";
 import { SectionHeader } from "@/features/workspaces/settings-ui";
 import { Card } from "@/components/ui/card";
@@ -143,11 +144,17 @@ export default async function IntegrationsSettingsPage() {
   const tIntegrations = await getTranslations("labels.integrations");
   await requirePagePermission("integrations:manage");
   const { organization } = await getWorkspaceContext();
-  const [statuses, boardSettings, tBoards] = await Promise.all([
+  const [statuses, boardSettings, received, tBoards] = await Promise.all([
     getIntegrationStatuses(organization.id),
     getJobBoardSettings(organization.id),
+    getReceivedApplications(),
     getTranslations("features.jobBoards"),
   ]);
+  /** "12 applications in the last 90 days", for a job site that brought some. */
+  const receivedNote = (slug: string) => {
+    const count = received?.get(slug)?.integration;
+    return count ? tBoards("received.card", { count, days: RECEIVED_WINDOW_DAYS }) : undefined;
+  };
   const integrationsConfigured = INTEGRATIONS.some(
     (i) => !i.comingSoon && isConnected(i.slug, statuses),
   );
@@ -165,6 +172,7 @@ export default async function IntegrationsSettingsPage() {
       href: `/settings/integrations/${board.id}`,
       status: status === "off" ? "available" : status === "waiting" ? "attention" : "connected",
       stateLabel: status === "off" ? undefined : tBoards(`status.${status}`),
+      note: receivedNote(board.id),
     };
   });
 
@@ -186,6 +194,7 @@ export default async function IntegrationsSettingsPage() {
           logoClassName: i.logoClassName,
           tileSurface: i.tileSurface,
           href: i.externalHref ?? `/settings/integrations/${i.slug}`,
+          note: receivedNote(i.slug),
           status: i.comingSoon
             ? "coming-soon"
             : health?.reconnectRequired

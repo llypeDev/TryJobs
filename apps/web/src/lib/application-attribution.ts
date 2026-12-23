@@ -2,11 +2,12 @@
  * Where an application came from, from the link the candidate followed.
  *
  * Career sites are shared with tracking parameters (`?utm_source=linkedin`)
- * or reached from another site (the browser's referrer). The job page carries
- * those values to the application form in the URL (nothing is stored in the
- * candidate's browser), the form posts them, and the server turns them into
- * one `applications.source` value: a known source key ("linkedin", "google",
- * "whatsapp"…) or, for a site TryJobs does not know, its host name.
+ * or reached from another site (the browser's referrer). Every link of the
+ * career site carries those values to the application form in the URL (nothing
+ * is stored in the candidate's browser), the form posts them, and the server
+ * turns them into one `applications.source` value: a known source key
+ * ("linkedin", "google", "whatsapp"…) or, for a site TryJobs does not know, its
+ * host name. The values themselves stay in `applications.snapshot`.
  *
  * Shared by server and client, so it stays free of server-only imports.
  */
@@ -14,7 +15,7 @@
 /** Query parameters that name a source, in order of precedence. */
 export const SOURCE_PARAMS = ["utm_source", "source", "src", "ref", "gh_src", "lever-source"] as const;
 
-/** Every query parameter the job page carries to the application form. */
+/** Every query parameter the career site carries to the application form. */
 export const ATTRIBUTION_PARAMS = [
   ...SOURCE_PARAMS,
   "utm_medium",
@@ -27,6 +28,19 @@ export const ATTRIBUTION_PARAMS = [
 /** Form fields the application form posts (one per carried parameter). */
 export const ATTRIBUTION_FIELD_PREFIX = "attribution_";
 
+/**
+ * `utm_medium` on the links TryJobs prepares for job sites: the ones in a feed,
+ * and the ones copied for a site where a person posts the job. It tells an
+ * application that came through the integration from one that followed any
+ * other link naming the same site.
+ */
+export const JOB_FEED_MEDIUM = "job_feed";
+export const JOB_POST_MEDIUM = "job_post";
+export type JobLinkMedium = typeof JOB_FEED_MEDIUM | typeof JOB_POST_MEDIUM;
+
+/** The tag Google for Jobs adds to the links it shows ("google_jobs_apply"), compacted. */
+const GOOGLE_JOBS_TAG = "googlejobsapply";
+
 const MAX_VALUE_LENGTH = 120;
 
 /**
@@ -38,7 +52,7 @@ const SOURCE_ALIASES: Record<string, { names: string[]; hosts: string[] }> = {
   linkedin: { names: ["linkedin", "linkedinjobs", "li"], hosts: ["linkedin.com", "lnkd.in"] },
   indeed: { names: ["indeed"], hosts: ["indeed.com"] },
   glassdoor: { names: ["glassdoor"], hosts: ["glassdoor.com"] },
-  google: { names: ["google", "googlejobs", "googleforjobs"], hosts: ["google.com"] },
+  google: { names: ["google", "googlejobs", "googleforjobs", GOOGLE_JOBS_TAG], hosts: ["google.com"] },
   bing: { names: ["bing"], hosts: ["bing.com"] },
   duckduckgo: { names: ["duckduckgo", "ddg"], hosts: ["duckduckgo.com"] },
   chatgpt: { names: ["chatgpt", "chatgptcom", "openai"], hosts: ["chatgpt.com", "chat.openai.com"] },
@@ -63,7 +77,7 @@ const SOURCE_ALIASES: Record<string, { names: string[]; hosts: string[] }> = {
   catho: { names: ["catho"], hosts: ["catho.com.br"] },
   jooble: { names: ["jooble"], hosts: ["jooble.org"] },
   adzuna: { names: ["adzuna"], hosts: ["adzuna.com", "adzuna.com.br"] },
-  talentcom: { names: ["talentcom"], hosts: ["talent.com"] },
+  talentcom: { names: ["talentcom", "talent"], hosts: ["talent.com"] },
   careerjet: { names: ["careerjet"], hosts: ["careerjet.com", "careerjet.com.br"] },
   jobrapido: { names: ["jobrapido"], hosts: ["jobrapido.com"] },
   jobted: { names: ["jobted"], hosts: ["jobted.com", "jobted.com.br"] },
@@ -219,6 +233,10 @@ export function readAttribution(
   return Object.values(attribution).some(Boolean) ? attribution : null;
 }
 
+function isEmailMedium(medium: string | null): boolean {
+  return medium !== null && ["email", "e-mail", "newsletter"].includes(medium.toLowerCase());
+}
+
 /**
  * The `applications.source` value for carried attribution, or null to keep
  * the channel's default ("public_form").
@@ -245,13 +263,91 @@ export function resolveApplicationSource(attribution: ApplicationAttribution | n
       .slice(0, 60);
     if (slug) return slug;
   }
-  if (medium && ["email", "e-mail", "newsletter"].includes(medium.toLowerCase())) return "email";
+  if (isEmailMedium(medium)) return "email";
   if (referrerHost) return sourceKeyForHost(referrerHost) ?? referrerHost;
   return null;
 }
 
 /**
- * The query string the job page appends to its Apply link so the form knows
+ * How an application reached TryJobs. The first four came through an
+ * integration:
+ *
+ * - `site_apply`: the candidate applied on the job site, which posted it here
+ *   (Indeed Apply, Talent Apply).
+ * - `job_feed`: they followed the link in the site's feed.
+ * - `job_post`: they followed the link prepared for a job posted by hand.
+ * - `google_jobs`: they followed Google for Jobs.
+ * - `tagged_link`: another link with tracking parameters.
+ * - `referrer`: a link without them; the browser said which site it was on.
+ */
+export const APPLICATION_ARRIVALS = [
+  "site_apply",
+  "job_feed",
+  "job_post",
+  "google_jobs",
+  "tagged_link",
+  "referrer",
+] as const;
+export type ApplicationArrival = (typeof APPLICATION_ARRIVALS)[number];
+
+export function arrivedThroughIntegration(arrival: ApplicationArrival | null): boolean {
+  return arrival !== null && arrival !== "tagged_link" && arrival !== "referrer";
+}
+
+/** What an application keeps about its arrival, next to `applications.source`. */
+export type ApplicationOrigin = {
+  /** Null when nothing was recorded: a direct visit, or an application the team added. */
+  arrival: ApplicationArrival | null;
+  /** `utm_campaign` of the link, when a person chose it. */
+  campaign: string | null;
+  /** The external page's host, when the browser gave it. */
+  referrerHost: string | null;
+};
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" ? (value as Record<string, unknown>) : {};
+}
+
+/** Follows the order of `resolveApplicationSource`, so the arrival explains the source. */
+function arrivalOf(channel: unknown, link: ApplicationAttribution): ApplicationArrival | null {
+  if (channel === "job_board") return "site_apply";
+  if (link.medium === JOB_FEED_MEDIUM) return "job_feed";
+  if (link.medium === JOB_POST_MEDIUM) return "job_post";
+  if ([link.sourceParam, link.campaign].some((value) => value && compact(value) === GOOGLE_JOBS_TAG)) {
+    return "google_jobs";
+  }
+  if (link.sourceParam || isEmailMedium(link.medium)) return "tagged_link";
+  if (link.referrerHost) return "referrer";
+  return link.medium || link.campaign || link.content || link.term ? "tagged_link" : null;
+}
+
+/**
+ * Reads the arrival from a stored `applications.snapshot`, which holds the
+ * `channel` the application came through and the `attribution` of the link.
+ * The snapshot is JSON written by several versions, so nothing in it is assumed.
+ */
+export function readApplicationOrigin(snapshot: unknown): ApplicationOrigin {
+  const { channel, attribution } = asRecord(snapshot);
+  const stored = asRecord(attribution);
+  const link: ApplicationAttribution = {
+    sourceParam: clean(stored.sourceParam),
+    medium: clean(stored.medium),
+    campaign: clean(stored.campaign),
+    content: clean(stored.content),
+    term: clean(stored.term),
+    referrerHost: clean(stored.referrerHost),
+  };
+  const arrival = arrivalOf(channel, link);
+  return {
+    arrival,
+    // Google's own tag repeats what the arrival already says.
+    campaign: arrival === "google_jobs" ? null : link.campaign,
+    referrerHost: link.referrerHost,
+  };
+}
+
+/**
+ * The query string every link of the career site appends, so the form knows
  * where the candidate came from: the carried parameters of the current URL,
  * plus the external page the candidate arrived from when there is one.
  */

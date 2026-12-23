@@ -50,6 +50,8 @@ vi.mock("@/features/applications/notifications", () => ({
 }));
 vi.mock("@/features/applications/resume-upload", () => ({ verifyResumeUpload: mocks.verify }));
 
+import { readApplicationOrigin, type ApplicationAttribution } from "@/lib/application-attribution";
+
 import { createApplication, createApplicationInTx } from "./create-application";
 import { getPublicJobApplicationContext } from "./data";
 
@@ -146,6 +148,30 @@ describe.skipIf(!runPipelineIntegration)("createApplication (database)", () => {
     // Only the candidate-submitted application triggers the received emails.
     expect(mocks.sendApplicationReceivedEmails).toHaveBeenCalledTimes(1);
     expect(mocks.runApplicationIntakeJobs).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps how each application arrived, next to its source", async () => {
+    const jobId = await openJob();
+    const link: ApplicationAttribution = {
+      sourceParam: "jooble",
+      medium: "job_feed",
+      campaign: null,
+      content: null,
+      term: null,
+      referrerHost: null,
+    };
+    const arrivalOf = async (name: string, extra: object) => {
+      const outcome = await submit(jobId, email(name), extra);
+      expect(outcome.ok).toBe(true);
+      return outcome.ok ? [outcome.application.source, readApplicationOrigin(outcome.application.snapshot).arrival] : null;
+    };
+    expect(await arrivalOf("via-feed", { source: "jooble", attribution: link })).toEqual(["jooble", "job_feed"]);
+    expect(await arrivalOf("via-portal", { channel: "portal", source: "jooble", attribution: link })).toEqual([
+      "jooble",
+      "job_feed",
+    ]);
+    expect(await arrivalOf("on-the-site", { channel: "job_board", source: "indeed" })).toEqual(["indeed", "site_apply"]);
+    expect(await arrivalOf("nobody", {})).toEqual(["public_form", null]);
   });
 
   it("puts the application in the entry stage by kind and records stage history", async () => {

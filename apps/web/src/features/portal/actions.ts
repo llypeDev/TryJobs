@@ -29,6 +29,7 @@ import { getWorkspaceEmailSender } from "@/lib/email";
 import { passesPortalRateLimit, pseudonymize } from "@/lib/portal-rate-limit";
 import { getPortalAuthMethods } from "@/lib/portal-auth-methods";
 import { findActiveCandidateByEmail } from "@/lib/portal-credentials";
+import { readAttribution, resolveApplicationSource } from "@/lib/application-attribution";
 import { createLogger } from "@/lib/logger";
 import { isHoneypotTripped } from "@/lib/honeypot";
 import { normalizeJobApplicationConfig } from "@/features/jobs/config";
@@ -208,6 +209,8 @@ type ApplyInput = {
   resumeFileType?: string;
   resumeFileSize?: number;
   consentGiven?: boolean;
+  /** Query string of the page, with where the candidate came from (see use-attribution-carry). */
+  attribution?: string;
   /** Hidden bot-trap field; real people never fill it. */
   honeypot?: string;
 };
@@ -274,10 +277,18 @@ export async function applyToJobAction(
       }),
     );
 
+    // Unknown values keep the source "portal".
+    const carried = new URLSearchParams(input.attribution);
+    const attribution = readAttribution((name) => carried.get(name), {
+      siteHost: getTryJobsPublicOrigin(),
+    });
+
     const outcome = await createApplication({
       workspaceId: session.workspaceId,
       jobId: job.id,
       channel: "portal",
+      source: resolveApplicationSource(attribution) ?? undefined,
+      attribution,
       candidate: { kind: "existing", candidateId: session.candidateId },
       submission: {
         questionAnswers: validation.answers,

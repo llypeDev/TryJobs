@@ -164,7 +164,7 @@ export type CreateApplicationInput = {
   channel: ApplicationChannel;
   /** Overrides the channel's default `applications.source`. */
   source?: string;
-  /** Tracking parameters and referrer the candidate arrived with (public form). */
+  /** Tracking parameters and referrer the candidate arrived with (public form, portal). */
   attribution?: ApplicationAttribution | null;
   candidate:
     | { kind: "existing"; candidateId: string }
@@ -503,6 +503,8 @@ export async function createApplicationInTx(
         resumeFileName: verifiedResume?.fileName ?? null,
         resumeFileType: verifiedResume?.fileType ?? null,
         resumeFileSize: verifiedResume?.fileSize ?? null,
+        // How it arrived, read back by `readApplicationOrigin`.
+        channel: input.channel,
         ...(input.attribution ? { attribution: input.attribution } : {}),
       },
     })

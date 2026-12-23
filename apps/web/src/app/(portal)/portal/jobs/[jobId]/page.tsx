@@ -17,6 +17,7 @@ import {
 import { PORTAL_SESSION_COOKIE, resolvePortalSession } from "@/lib/portal-auth";
 import { PortalShell } from "@/features/portal/PortalShellServer";
 import { JobApplyForm } from "@/features/portal/JobApplyForm";
+import { PortalLink } from "@/features/portal/PortalLink";
 import { normalizeJobApplicationConfig } from "@/features/jobs/config";
 import { publicJobVisibilityConditions } from "@/features/jobs/visibility";
 import { resolveApplicationConsentText } from "@/features/applications/consent";
@@ -126,7 +127,7 @@ export default async function JobDetailPage({ params }: PageProps) {
   return (
     <PortalShell>
       <div className="mx-auto max-w-2xl space-y-6">
-        <Link
+        <PortalLink
           href="/portal/jobs"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
@@ -134,7 +135,7 @@ export default async function JobDetailPage({ params }: PageProps) {
             <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
           </svg>
           {t("backToJobs")}
-        </Link>
+        </PortalLink>
 
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">

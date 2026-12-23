@@ -2342,6 +2342,8 @@
       "stage": "Étape",
       "rejection": "Refus",
       "source": "Source",
+      "arrival": "Arrivée par",
+      "campaign": "Campagne",
       "applied": "Candidature déposée",
       "applications": "Candidatures",
       "tags": "Étiquettes",
@@ -11932,6 +11934,15 @@
       "on": "Activé",
       "off": "Désactivé",
       "enableSwitchLabel": "Activer ou désactiver {name}",
+      "received": {
+        "title": "Candidatures reçues",
+        "window": "{days} derniers jours",
+        "integration": "{count, plural, =0 {Aucune candidature n’est arrivée par cette intégration.} one {# candidature est arrivée par cette intégration.} other {# candidatures sont arrivées par cette intégration.}}",
+        "last": "La dernière date du {date}.",
+        "other": "{count, plural, one {# autre candidature a {source} comme source, mais est arrivée par un autre lien.} other {# autres candidatures ont {source} comme source, mais sont arrivées par d’autres liens.}}",
+        "view": "Voir les candidats avec la source {source}",
+        "card": "{count, plural, one {# candidature} other {# candidatures}} sur les {days} derniers jours"
+      },
       "howTitle": "Comment ça marche",
       "notes": {
         "linkedin": "LinkedIn ne lit que les flux des entreprises et partenaires qu’il approuve. Si votre entreprise a LinkedIn Recruiter ou des Job Slots, demandez à votre gestionnaire de compte de configurer le flux. Sinon, écrivez à LL-BD@linkedin.com avec votre nombre moyen d’offres ouvertes, vos pays et l’adresse du flux. Les annonces de base sont gratuites, mais LinkedIn peut ne pas toutes les afficher sans promotion.",
@@ -14413,6 +14424,14 @@
         "email": "E-mail",
         "event": "Événement",
         "pandape_import": "Import Pandapé"
+      },
+      "applicationArrival": {
+        "site_apply": "Intégration (candidature sur le site)",
+        "job_feed": "Intégration (flux d’offres)",
+        "job_post": "Intégration (publication manuelle)",
+        "google_jobs": "Intégration (Google for Jobs)",
+        "tagged_link": "Autre lien suivi",
+        "referrer": "Lien non suivi sur le site"
       }
     },
     "permissions": {

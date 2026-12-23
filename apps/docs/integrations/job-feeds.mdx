@@ -194,7 +194,9 @@ systems to send jobs. The page of each one lists your open jobs with two buttons
   application link.
 
 Turning one of these sites on only tells your team that you post there. Nothing
-is sent to the site.
+is sent to the site, and nothing comes back from it: TryJobs receives the
+candidates who follow the link. Someone who applies inside the site stays in your
+account there, so send candidates to the link whenever the site lets you.
 
 ## Google for Jobs
 
@@ -202,11 +204,39 @@ There is nothing to connect. Each open job already carries the structured data
 Google asks for. Submit your sitemap in Google Search Console so new jobs are
 found sooner.
 
+Google needs a country on every job. Fill in **Country code for search** in the
+job form and, for a remote job, **Eligible countries for remote work**. A remote
+job without eligible countries is published with its own country. Google also asks
+for a complete description, and for a remote job's description to say that the job
+is fully remote.
+
 ## Know where applicants came from
 
 Every link in a site's feed, and every link you copy for a site, is tagged with
-that site. Its applications show it as their source in the candidate record and
-in [Reports](/product/reports-and-analytics).
+that site. The tag stays while the candidate opens other jobs, goes back to the
+list or signs in to the candidate portal before applying. You then see it in four
+places:
+
+- **On the candidate's page.** Under **Details**, **Source** is the site and
+  **Arrived through** says how the application reached you.
+- **In the list of candidates**, in the **Source** column and filter.
+- **On each site's page** under **Settings → Integrations**: how many applications
+  came through it in the last 90 days, and when the last one did. It counts only
+  jobs you can open, and needs the `candidates:view` permission.
+- **In [Reports](/product/reports-and-analytics#source-effectiveness)**, which
+  compares every source over the period you choose.
+
+| Arrived through | What the candidate did |
+| --- | --- |
+| **Integration (job feed)** | Followed the link in the site's feed |
+| **Integration (posted by hand)** | Followed the link you copied for that site |
+| **Integration (applied on the site)** | Applied on the site itself, with Indeed Apply or Talent Apply |
+| **Integration (Google for Jobs)** | Followed the job from Google's job search |
+| **Another tracked link** | Followed a link that names the site but was not prepared here, such as a post with your own `utm_source`. Applications that a feed brought on an older version also show this |
+| **Untracked link on the site** | Followed a link without a tag, and the browser said which site it was on |
+
+**Arrived through** is left out when nothing says how the candidate arrived: they
+opened your career page directly, or your team added the application.
 
 For a site that isn't listed, add `?source=` to the **Other job sites** address:
 

@@ -215,6 +215,12 @@ export const JOB_BOARDS: readonly JobBoardDefinition[] = [
   },
 ];
 
+/**
+ * How far back the integration pages count applications: recent enough to say
+ * whether a site is bringing people now. Reports covers any other period.
+ */
+export const RECEIVED_WINDOW_DAYS = 90;
+
 const BY_ID = new Map<string, JobBoardDefinition>(JOB_BOARDS.map((board) => [board.id, board]));
 
 export function getJobBoard(id: string): JobBoardDefinition | undefined {

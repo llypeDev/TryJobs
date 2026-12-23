@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import { useEnumLabels } from "@/lib/enum-labels";
 
 import { cn } from "@/lib/utils";
+import { useAttributionCarry } from "@/features/applications/use-attribution-carry";
 import type { WorkspaceBoardBranding } from "@/features/workspaces/board";
 import type { CareerPageConfig } from "@/features/career-page/config";
 import type { Job } from "@/features/career-page/types";
@@ -75,6 +76,7 @@ export function AshbyTemplate({
   const theme = careerTheme(config, workspace.primaryColor);
   const { accent, onAccent } = theme;
   const base = boardBase(boardRoot);
+  const carry = useAttributionCarry();
   const headline = config.hero.headline || t("defaultHeadline", { name: workspace.name });
   const logo = workspace.logoUrl;
   const enabled = config.positions.filters;
@@ -285,7 +287,7 @@ export function AshbyTemplate({
                           {deptJobs.map((job) => (
                             <Link
                               key={job.id}
-                              href={`${base}/jobs/${job.slug}` as Route}
+                              href={`${base}/jobs/${job.slug}${carry}` as Route}
                               className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-row-wash active:bg-row-wash/70"
                             >
                               <span className="min-w-0 flex-1">

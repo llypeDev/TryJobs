@@ -50,7 +50,7 @@ async function resolveSignupState(token: string): Promise<SignupState> {
 export default async function PortalSignupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string | string[] }>;
+  searchParams: Promise<{ token?: string | string[]; next?: string | string[] }>;
 }) {
   const t = await getTranslations("pages.portalSignup.page");
   const params = await searchParams;
@@ -77,6 +77,7 @@ export default async function PortalSignupPage({
       <div className="w-full max-w-sm">
         <SignupPanel
           token={token}
+          next={typeof params.next === "string" ? params.next : undefined}
           view={{
             title,
             description,

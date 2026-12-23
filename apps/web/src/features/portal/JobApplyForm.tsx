@@ -8,6 +8,7 @@ import { toast } from "@/lib/notification-island/toast";
 import { HoneypotField } from "@/components/HoneypotField";
 import { HONEYPOT_FIELD } from "@/lib/honeypot";
 import { cn } from "@/lib/utils";
+import { usePortalAttributionCarry } from "@/features/applications/use-attribution-carry";
 import { applyToJobAction } from "@/features/portal/actions";
 import {
   maxResumeFileSize,
@@ -44,6 +45,7 @@ export function JobApplyForm({
 }) {
   const router = useRouter();
   const t = useTranslations("features.portal.JobApplyForm");
+  const attribution = usePortalAttributionCarry();
   const [isPending, start] = useTransition();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [resumeFile, setResumeFile] = useState<File | null>(null);
@@ -146,6 +148,7 @@ export function JobApplyForm({
         answers,
         resumeKey: resumeKey ?? undefined,
         consentGiven,
+        attribution,
       });
       if (!result.ok) {
         toast.error(result.error);
