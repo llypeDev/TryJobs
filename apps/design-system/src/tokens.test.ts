@@ -3,7 +3,10 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { loadTokens, toCss, toScss, toTailwind } from "../scripts/build-tokens.mjs";
+import { duration, easing, spring } from "../../web/src/lib/motion";
+
+import { loadTokens, toCss, toMotion, toScss, toTailwind } from "../scripts/build-tokens.mjs";
+import { contrast } from "./tools/color";
 
 /**
  * The product reads its values from `apps/web/src/app/globals.css`; this site
@@ -46,9 +49,18 @@ const tokens = await loadTokens();
 const cssName = (name: string) => name.replace(/^leading-(.+)$/, "text-$1--line-height");
 
 describe("design tokens", () => {
-  it.each(tokens.map((token) => [token.name, token] as const))("%s matches the product", (name, token) => {
+  it.each(tokens.filter((token) => token.category !== "spring").map((token) => [token.name, token] as const))("%s matches the product", (name, token) => {
     expect(token.light).toBe(resolve(cssName(name), light));
     expect(token.dark).toBe(resolve(cssName(name), dark));
+  });
+
+  it("has the springs, times and curves of the product's motion library", () => {
+    const springs = Object.fromEntries(tokens.filter((token) => token.spring && !token.name.endsWith("-duration")).map((token) => [token.name.replace("spring-", ""), token.spring]));
+    expect(springs).toEqual(Object.fromEntries(Object.entries(spring).map(([name, { type: _type, ...physics }]) => [name, { mass: 1, ...physics }])));
+    const value = (name: string) => tokens.find((token) => token.name === name)!.light;
+    for (const [name, seconds] of Object.entries(duration)) expect(value(`motion-${name}`)).toBe(`${seconds * 1000}ms`);
+    expect(value("ease-out")).toBe(`cubic-bezier(${easing.easeOut.join(", ")})`);
+    expect(value("ease-in-out")).toBe(`cubic-bezier(${easing.easeInOut.join(", ")})`);
   });
 
   it("documents every color the product defines", () => {
@@ -82,19 +94,24 @@ describe("exported files", () => {
     expect(toTailwind(tokens)).toContain("--color-near-ink: var(--near-ink);");
     expect(toTailwind(tokens)).toContain("--text-page--line-height: 36px;");
   });
-});
 
-/** WCAG 2 contrast ratio between two `#rrggbb` colors. */
-function contrast(first: string, second: string): number {
-  const luminance = (hex: string) => {
-    const [r, g, b] = [1, 3, 5]
-      .map((start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255)
-      .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const [high, low] = [luminance(first), luminance(second)].sort((a, b) => b - a);
-  return (high + 0.05) / (low + 0.05);
-}
+  it("gives the Tailwind file every name it uses", () => {
+    const output = toCss(tokens) + toTailwind(tokens);
+    const defined = new Set([...output.matchAll(/^\s*--([\w-]+):/gm)].map(([, name]) => name));
+    const used = new Set([...output.matchAll(/var\(--([\w-]+)\)/g)].map(([, name]) => name));
+    expect([...used].filter((name) => !defined.has(name))).toEqual([]);
+    for (const name of ["primary", "muted-foreground", "border", "input", "ring", "popover", "destructive"]) expect(output).toContain(`--color-${name}: var(--${name});`);
+  });
+
+  it("writes animations that stop under reduced motion", () => {
+    const output = toMotion();
+    const names = new Set([...output.matchAll(/@keyframes ([\w-]+)/g)].map(([, name]) => name));
+    const used = [...output.matchAll(/animation:\s*([\w-]+)/g)].map(([, name]) => name).filter((name) => name !== "none");
+    expect(used.length).toBeGreaterThan(5);
+    expect(used.filter((name) => !names.has(name))).toEqual([]);
+    expect(output.trimEnd().split("@media (prefers-reduced-motion: reduce)").at(-1)).toContain("animation-duration: 1ms !important");
+  });
+});
 
 describe("contrast promised in the pages", () => {
   const value = (name: string, theme: "light" | "dark") => tokens.find((token) => token.name === name)![theme];
@@ -103,12 +120,15 @@ describe("contrast promised in the pages", () => {
     ["soft-ink", "warm-paper"],
     ["soft-ink", "pure-snow"],
     ["soft-ink", "card-inset"],
+    ["faint-ink", "warm-paper"],
     ["faint-ink", "pure-snow"],
+    ["faint-ink", "card-inset"],
     ["primary-foreground", "near-ink"],
     ["chartreuse-ink", "chartreuse-signal"],
     ["sage-ink-c", "sage-wash"],
     ["success-olive", "sage-wash"],
     ["status-quiet-ink", "status-quiet"],
+    ...(["success-olive", "warning-clay", "danger-rust"] as const).flatMap((tone) => (["warm-paper", "pure-snow", "card-inset"] as const).map((surface) => [tone, surface] as const)),
   ] as const;
 
   it.each(pairs.flatMap(([text, surface]) => (["light", "dark"] as const).map((theme) => [text, surface, theme] as const)))(
@@ -117,4 +137,21 @@ describe("contrast promised in the pages", () => {
       expect(contrast(value(text, theme), value(surface, theme))).toBeGreaterThanOrEqual(4.5);
     },
   );
+
+  /** A color at 10% over a surface, the background of the status labels. */
+  function tint(color: string, surface: string) {
+    const channel = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16);
+    return `#${[1, 3, 5].map((at) => Math.round(channel(color, at) * 0.1 + channel(surface, at) * 0.9).toString(16).padStart(2, "0")).join("")}`;
+  }
+
+  it.each((["success-olive", "warning-clay", "danger-rust"] as const).flatMap((tone) => (["warm-paper", "pure-snow", "card-inset"] as const).flatMap((surface) => (["light", "dark"] as const).map((theme) => [tone, surface, theme] as const))))(
+    "%s on its own tint over %s is at least 4.5 in the %s theme",
+    (tone, surface, theme) => {
+      expect(contrast(value(tone, theme), tint(value(tone, theme), value(surface, theme)))).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it("white is at least 4.5 on the destructive button", () => {
+    expect(contrast("#ffffff", value("danger-rust", "light"))).toBeGreaterThanOrEqual(4.5);
+  });
 });

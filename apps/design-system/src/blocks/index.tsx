@@ -11,7 +11,7 @@ import tokens from "../../generated/tokens/tokens.json";
 
 type Token = (typeof tokens)[number];
 export type ColorGroup = "surface" | "ink" | "signal" | "status" | "chart" | "stage" | "overlay";
-export type TokenCategory = "radius" | "shadow" | "motion" | "ease" | "page" | "spacing";
+export type TokenCategory = "radius" | "shadow" | "motion" | "ease" | "spring" | "page" | "spacing";
 
 function Frame({ head, children }: { head: string[]; children: ReactNode }) {
   return (
@@ -116,6 +116,8 @@ export function TypeTable() {
   );
 }
 
+const moves = (category: string) => category === "motion" || category === "ease" || category === "spring";
+
 function Preview({ token }: { token: Token }) {
   if (token.category === "radius") {
     return <span aria-hidden className="block size-12 border border-near-ink bg-card-inset" style={{ borderRadius: token.light }} />;
@@ -123,8 +125,12 @@ function Preview({ token }: { token: Token }) {
   if (token.category === "shadow") {
     return <span aria-hidden className="block h-12 w-20 rounded-[var(--radius-inner)] bg-pure-snow" style={{ boxShadow: `var(--${token.name})` }} />;
   }
-  if (token.category === "motion" || token.category === "ease") {
-    const timing = token.category === "motion" ? `${token.light} var(--ease-out)` : `600ms ${token.light}`;
+  if (moves(token.category)) {
+    const timing = {
+      motion: `${token.light} var(--ease-out)`,
+      ease: `600ms ${token.light}`,
+      spring: `var(--${token.name}-duration) var(--${token.name})`,
+    }[token.category as "motion" | "ease" | "spring"];
     return (
       <span aria-hidden className="group/motion block w-32 rounded-full bg-card-inset p-1">
         <span
@@ -137,24 +143,36 @@ function Preview({ token }: { token: Token }) {
   return null;
 }
 
+/** A spring is easier to read as its numbers than as its curve. */
+function physics(token: Token): ReactNode {
+  if (!token.spring) return null;
+  const { stiffness, damping, mass } = token.spring;
+  const settles = tokens.find((other) => other.name === `${token.name}-duration`)!.light;
+  return (
+    <>
+      <span className="block whitespace-nowrap">rigidez {stiffness}, amortecimento {damping}</span>
+      <span className="mt-1 block whitespace-nowrap">peso {mass.toLocaleString("pt-BR")}, assenta em {settles.replace("ms", " ms")}</span>
+    </>
+  );
+}
+
 /** Any token group that is not a color or a text size. */
 export function TokenTable({ category }: { category: TokenCategory }) {
-  const moves = category === "motion" || category === "ease";
+  // The duration of a spring is part of the spring, not a row of its own.
+  const rows = tokens.filter((token) => token.category === category && !token.name.endsWith("-duration"));
   return (
-    <Frame head={[moves ? "Passe o mouse" : "Amostra", "Token", "Valor", "Uso"]}>
-      {tokens
-        .filter((token) => token.category === category)
-        .map((token) => (
-          <tr key={token.name} className={row}>
-            <td><Preview token={token} /></td>
-            <td><TokenName name={token.name} /></td>
-            <td className="font-mono text-caption text-soft-ink">
-              {token.light}
-              {token.dark === token.light ? null : <span className="mt-1 block">Escuro: {token.dark}</span>}
-            </td>
-            <td className="text-soft-ink">{token.description}</td>
-          </tr>
-        ))}
+    <Frame head={[moves(category) ? "Passe o mouse" : "Amostra", "Token", "Valor", "Uso"]}>
+      {rows.map((token) => (
+        <tr key={token.name} className={row}>
+          <td><Preview token={token} /></td>
+          <td><TokenName name={token.name} /></td>
+          <td className="font-mono text-caption text-soft-ink">
+            {physics(token) ?? token.light}
+            {token.dark === token.light ? null : <span className="mt-1 block">Escuro: {token.dark}</span>}
+          </td>
+          <td className="text-soft-ink">{token.description}</td>
+        </tr>
+      ))}
     </Frame>
   );
 }
@@ -183,10 +201,12 @@ export function DoDont({ certo, errado }: { certo: string; errado: string }) {
 const files = [
   { href: "tokens/design-system.md", name: "design-system.md", use: "O guia inteiro em um arquivo, para outro projeto ou para uma IA" },
   { href: "tokens/tryjobs.css", name: "tryjobs.css", use: "Variáveis CSS dos dois temas e a base da página" },
-  { href: "tokens/tryjobs.tailwind.css", name: "tryjobs.tailwind.css", use: "Classes do Tailwind 4, como bg-near-ink e rounded-btn" },
+  { href: "tokens/tryjobs.tailwind.css", name: "tryjobs.tailwind.css", use: "Classes do Tailwind 4, com os nomes que os componentes usam" },
+  { href: "tokens/tryjobs.motion.css", name: "tryjobs.motion.css", use: "As animações como classes CSS, para qualquer tecnologia" },
   { href: "tokens/tryjobs.scss", name: "tryjobs.scss", use: "Variáveis para projetos em SCSS" },
   { href: "tokens/tokens.json", name: "tokens.json", use: "Nome, valor e uso de cada token, para scripts e outras ferramentas" },
   { href: "fonts/instrument-sans-latin-wght-normal.woff2", name: "instrument-sans-latin-wght-normal.woff2", use: "A fonte Instrument Sans, pesos 400 a 700" },
+  { href: "fonts/geist-mono-wght-normal.woff2", name: "geist-mono-wght-normal.woff2", use: "A fonte Geist Mono, para código e nome técnico" },
 ];
 
 /** Plain links: Storybook turns relative Markdown links into page navigation. */

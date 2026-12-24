@@ -1,0 +1,73 @@
+/*
+ * Animations the product does not have yet, in the same scale: opacity and
+ * transform only, timing from the tokens. `scripts/product-css.mjs` exports
+ * them with the product's own.
+ */
+
+/* An answer the form refused: three short passes, then still. */
+@keyframes motion-shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.motion-shake {
+  animation: motion-shake var(--motion-slow) var(--ease-in-out);
+}
+
+/* Something just became true: a mark, a badge, a counter. */
+@keyframes motion-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.motion-pop {
+  animation: motion-pop var(--spring-snappy-duration) var(--spring-snappy) both;
+}
+
+/* The row that was just saved. The wash fades on its own layer, over 1.2 s, so
+   there is time to find it. */
+@keyframes motion-highlight {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.motion-highlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.motion-highlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--lime-wash);
+  opacity: 0;
+  pointer-events: none;
+  animation: motion-highlight 1.2s var(--ease-in-out);
+}
+
+/* Reduced motion: nothing moves. The highlight is only a fade, and the one sign
+   of what changed, so it keeps its time under the global guard. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-shake,
+  .motion-pop {
+    animation: none;
+  }
+  .motion-highlight::before {
+    animation-duration: 1.2s !important;
+  }
+}

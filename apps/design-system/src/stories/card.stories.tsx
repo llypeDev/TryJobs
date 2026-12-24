@@ -25,7 +25,7 @@ type Story = StoryObj<typeof meta>;
 export const ComDados: Story = {
   name: "Com dados",
   render: () => (
-    <Card className="w-[440px]">
+    <Card className="w-[min(440px,calc(100vw-104px))]">
       <CardHeader icon={Briefcase} title="Vaga" count={3} action={<Button variant="soft" size="sm">Editar</Button>} />
       <CardContent>
         <InfoRows>

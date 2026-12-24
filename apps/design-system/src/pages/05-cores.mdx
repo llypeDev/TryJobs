@@ -17,7 +17,7 @@ A tela é cinza quente e os cartões são brancos. Um bloco dentro do cartão us
 
 <ColorTable group="ink" />
 
-`quiet-mist` tem contraste de 2,82 sobre branco: serve para texto de exemplo e valor vazio, nunca para informação que a pessoa precisa ler. `faint-ink` passa sobre branco (4,57), mas não sobre o fundo da tela (4,18).
+`faint-ink` é o cinza mais claro que ainda se lê: passa de 4,5 sobre branco, sobre o fundo da tela e sobre `card-inset`. `quiet-mist` tem contraste de 2,82 sobre branco e nunca é cor de texto.
 
 ## Sinal
 
@@ -31,7 +31,7 @@ O verde-limão tem contraste de 1,35 sobre branco, então nunca é cor de texto 
 
 <ColorTable group="status" />
 
-As etiquetas usam a cor a 10% como fundo. Para texto corrido sobre esse fundo, prefira `warning-ink` e `danger-ink`, que passam de 4,5.
+As etiquetas usam a cor a 10% como fundo, e o texto na mesma cor passa de 4,5. Em um fundo mais forte, use `warning-ink` e `danger-ink`. Em um aviso com texto corrido, use `near-ink`.
 
 ## Gráficos
 

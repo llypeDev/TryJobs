@@ -63,6 +63,8 @@ a check cannot run (no Docker, no database), say so; never report it as passed.
 - **Visual changes.** A new or changed value in `apps/web/src/app/globals.css`
   goes into `apps/design-system/tokens` too, and a new shared component gets a
   story in `apps/design-system/src/stories`. The token test enforces the first.
+  Stories are also browser and accessibility tests:
+  `pnpm --filter @tryjobs/design-system test:browser`.
 - **Interface text.** User-facing strings in `apps/web` go through the message
   catalogs; add the English string and let translators handle the rest.
 - **Toolchain.** Some version ranges differ on purpose (see "Intentional

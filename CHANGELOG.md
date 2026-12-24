@@ -13,6 +13,14 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Added
+
+- **The Design System now covers animation, has tools, and can install its components in another project.** It is still at `/design-system` on your address. New there:
+  - **Movimento:** ready-made animations with live examples, such as a list that reorders, a panel that opens and a button that shows progress. All of them respect the reduced motion setting of the device.
+  - **Ferramentas:** a motion lab, a contrast checker, a generator that turns a brand color into light and dark theme values, and an icon search.
+  - **Instalar componentes:** a catalog that copies a component, with everything it needs, into another React and Tailwind project with one command. The catalog is served from your own address, so the other project has to be able to reach it.
+  - Ten new components, such as steps, timeline, pagination and slider, and pages for most TryJobs components that had none.
+
 ### Changed
 
 - **Webhook delivery history is now kept for 90 days.** It used to be kept forever, with the candidate data each delivery carries. After you update, deliveries older than that are deleted. To keep them longer, set `WEBHOOK_DELIVERY_RETENTION_DAYS` (30 to 730) **before updating**. Slack deliveries already worked this way.
@@ -24,6 +32,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 - **Webhook deliveries TryJobs gave up on now show as failed.** **Settings → Developers** left them out of the count of failures and showed the endpoint as active, and the API's `dead_letter` filter did not find them. Those from earlier versions show up as well. TryJobs also makes the last retry it promised, 24 hours after the previous one; it used to stop after about 8 and a half hours.
 - **The jobs widget no longer says “No open roles right now.” when it cannot load the jobs**, for example because its key expired, was revoked or belongs to someone who left the company. Visitors read that the jobs could not be loaded, in the language of your page, and the browser console shows the reason. **Settings → Developers** now marks those keys as expired or inactive, and no longer suggests one of them for the widget.
 - **The example application form in Settings → Developers works with a job's default settings.** Applications sent through it were refused when the job required a résumé or the workspace had legal pages, and the applicant saw no error. The new example uploads the résumé, asks for the consent and shows each error on its field. **If you use the earlier example on your site, copy it again.**
+- **Text that was too pale is easier to read.** Example text in fields, empty values, error and warning messages, status labels, the red button and the initials shown when a person has no photo now reach the contrast the accessibility guidelines ask for (WCAG AA, 4.5 to 1) in both themes. The red, orange, olive and light gray of TryJobs are slightly darker in the light theme, and the red slightly lighter in the dark one. Your brand color does not change.
+- **Screen readers now say the name of more controls:** the filters above lists, the text editor in jobs, templates, messages and legal pages, and the country button of the phone field, which also says which country is chosen. Uploading a document takes one Tab stop instead of two.
+- **In the application form, the Phone label belongs to the number.** Clicking it opened the list of countries, and screen readers did not announce the number field as Phone.
+- Design System: `tryjobs.tailwind.css` was missing names that TryJobs components use, so a component copied to another project lost part of its look. The monospaced font did not load, and on a phone some examples and tables were cut off.
 
 ## [0.13.1] - 2026-12-24
 

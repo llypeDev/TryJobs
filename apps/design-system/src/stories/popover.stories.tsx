@@ -25,7 +25,7 @@ export const Balao: Story = {
   render: () => (
     <Popover defaultOpen>
       <PopoverTrigger asChild><Button variant="outline">Como a nota é calculada</Button></PopoverTrigger>
-      <PopoverContent>
+      <PopoverContent aria-label="Nota do candidato">
         <PopoverHeader>
           <PopoverTitle>Nota do candidato</PopoverTitle>
           <PopoverDescription>Média das avaliações enviadas pelos entrevistadores.</PopoverDescription>

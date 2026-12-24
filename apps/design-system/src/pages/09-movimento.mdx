@@ -15,6 +15,31 @@ As animações são curtas e mostram de onde uma coisa veio e para onde foi.
 
 <TokenTable category="ease" />
 
+## Molas
+
+Uma mola não tem tempo fixo: ela para quando assenta. Use no que muda de lugar ou de tamanho. No Motion, use rigidez, amortecimento e peso. No CSS, use os dois tokens juntos, tempo e curva:
+
+```css
+.aba-ativa {
+  transition: translate var(--spring-pill-duration) var(--spring-pill);
+}
+```
+
+<TokenTable category="spring" />
+
+Para experimentar outros valores, abra o [Laboratório de movimento](?path=/docs/ferramentas-laboratório-de-movimento--guia).
+
+## Qual usar
+
+| O que acontece | Use |
+| --- | --- |
+| Algo aparece ou some | `motion-fast` com `ease-out` |
+| Painel, linha ou seção entra | `motion-base` com `ease-out` |
+| Item muda de lugar, cartão expande | `spring-gentle` |
+| Item solto depois de arrastar, marca de concluído | `spring-snappy` |
+| Fundo da aba ativa desliza | `spring-pill` |
+| Conteúdo abre no lugar | `motion-base` na altura, só neste caso |
+
 ## Em cada peça
 
 | Peça | Entrada | Saída | Efeito |
@@ -27,5 +52,8 @@ As animações são curtas e mostram de onde uma coisa veio e para onde foi.
 ## Regras
 
 - Anime só `opacity` e `transform`; o resto trava em computador lento.
+- A altura só anima quando um conteúdo abre no lugar.
 - A saída é mais rápida que a entrada.
+- Nada se move para enfeitar, nem se repete sem alguém pedir.
+- O que já estava na tela quando a página abriu não anima.
 - Com `prefers-reduced-motion`, tudo aparece de uma vez. Só o indicador de carregamento continua girando.

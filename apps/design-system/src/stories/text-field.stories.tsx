@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 export const Padrao: Story = {
   name: "Padrão",
   render: (args) => (
-    <div className="grid w-80 gap-1.5">
+    <div className="grid w-[min(320px,calc(100vw-104px))] gap-1.5">
       <Label htmlFor="email">E-mail</Label>
       <Input id="email" type="email" aria-describedby="email-dica" {...args} />
       <p id="email-dica" className="text-small text-soft-ink">Usado só para falar da vaga.</p>
@@ -35,7 +35,7 @@ export const Padrao: Story = {
 export const ComErro: Story = {
   name: "Com erro",
   render: () => (
-    <div className="grid w-80 gap-1.5">
+    <div className="grid w-[min(320px,calc(100vw-104px))] gap-1.5">
       <Label htmlFor="email-erro">E-mail</Label>
       <Input id="email-erro" defaultValue="nome@example" aria-invalid aria-describedby="email-erro-texto" />
       <p id="email-erro-texto" className="text-small text-danger-ink">Falta o final do endereço, como .com ou .com.br.</p>
@@ -45,7 +45,7 @@ export const ComErro: Story = {
 
 export const Desativado: Story = {
   render: () => (
-    <div className="grid w-80 gap-1.5">
+    <div className="grid w-[min(320px,calc(100vw-104px))] gap-1.5">
       <Label htmlFor="codigo">Código da vaga</Label>
       <Input id="codigo" defaultValue="VAGA-001" disabled />
     </div>
@@ -55,7 +55,7 @@ export const Desativado: Story = {
 export const TextoLongo: Story = {
   name: "Texto longo",
   render: () => (
-    <div className="grid w-96 gap-1.5">
+    <div className="grid w-[min(384px,calc(100vw-104px))] gap-1.5">
       <Label htmlFor="descricao">Descrição</Label>
       <Textarea id="descricao" rows={4} placeholder="Conte o que a pessoa vai fazer no dia a dia" />
     </div>

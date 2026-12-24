@@ -18,11 +18,14 @@ const config: StorybookConfig = {
     // MDX has no tables without this plugin.
     { name: "@storybook/addon-docs", options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } } },
     "@storybook/addon-a11y",
+    "@storybook/addon-vitest",
   ],
   staticDirs: [
     { from: "../public", to: "/" },
     { from: "../generated/tokens", to: "/tokens" },
-    { from: "../../web/src/app/fonts/instrument-sans", to: "/fonts" },
+    { from: "../generated/fonts", to: "/fonts" },
+    // The catalog other systems install the components from.
+    { from: "../generated/registry", to: "/r" },
   ],
   storySorts: [
     {
@@ -35,6 +38,10 @@ const config: StorybookConfig = {
         ["Estrutura de tela", "Estados"],
         "Componentes",
         ["Ações", ["Botão"], "Campos", ["Texto"], "Dados", ["Cartão", "Tabela"], "Janelas e menus", ["Janela"], "Avisos", "Navegação"],
+        "Movimento",
+        ["Entrada", "Lista que muda", "Abrir no lugar", "Botão com andamento"],
+        "Ferramentas",
+        ["Instalar componentes", "Laboratório de movimento", "Verificador de contraste", "Cor de marca", "Busca de ícones"],
       ],
     },
   ],
@@ -47,7 +54,7 @@ const config: StorybookConfig = {
       ...viteConfig.resolve,
       alias: { ...(viteConfig.resolve?.alias as Record<string, string>), "@": path.join(web, "src") },
       // The components resolve React from apps/web and the stories from here.
-      dedupe: ["react", "react-dom", "next-intl", "sonner"],
+      dedupe: ["react", "react-dom", "next-intl", "sonner", "motion", "radix-ui"],
     };
     return viteConfig;
   },

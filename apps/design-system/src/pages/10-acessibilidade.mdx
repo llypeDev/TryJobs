@@ -12,25 +12,24 @@ O alvo é o nível AA das WCAG 2.2. Os pares de cor abaixo passam por teste auto
 | --- | --- | --- |
 | `near-ink` | `warm-paper` | Acima de 4,5 |
 | `soft-ink` | `warm-paper`, `pure-snow` e `card-inset` | Acima de 4,5 |
-| `faint-ink` | `pure-snow` | Acima de 4,5 |
+| `faint-ink` | `warm-paper`, `pure-snow` e `card-inset` | Acima de 4,5 |
+| `danger-rust`, `warning-clay` e `success-olive` | As três superfícies, e o próprio tom a 10% sobre elas | Acima de 4,5 |
+| Branco | Botão destrutivo | Acima de 4,5 |
+| Iniciais brancas | As dez cores da foto sem imagem | Acima de 4,5 |
 | `primary-foreground` | `near-ink` | Acima de 4,5 |
 | `chartreuse-ink` | `chartreuse-signal` | Acima de 4,5 |
 | `success-olive` e `sage-ink-c` | `sage-wash` | Acima de 4,5 |
 | `status-quiet-ink` | `status-quiet` | Acima de 4,5 |
 
-### Pontos abaixo do alvo no tema claro
+### Cinza que não é para texto
 
-Estes casos existem hoje no produto. Em um sistema novo, comece pela alternativa.
+`quiet-mist` tem contraste de 2,82 sobre branco. Ele serve para ponto de situação, ícone ao lado de um texto e controle desativado. Texto de exemplo e valor vazio usam `faint-ink`.
 
-| Caso | Contraste | Use |
-| --- | --- | --- |
-| Etiqueta de erro: `danger-rust` sobre o próprio tom a 10% | 3,84 | `danger-ink` (5,33) |
-| Etiqueta de atenção: `warning-clay` sobre o próprio tom a 10% | 4,39 | `warning-ink` (5,47) |
-| Texto branco no botão destrutivo | 4,40 | Fundo `danger-ink` |
-| Texto `soft-ink` no bloco de aviso de atenção ou erro | 4,36 | `near-ink` |
-| Iniciais brancas na foto sem imagem, no tom verde-água | 2,42 | Um tom mais escuro da mesma cor |
+O [Verificador de contraste](?path=/docs/ferramentas-verificador-de-contraste--guia) testa qualquer par, com o nome do token ou a cor.
 
-O filtro da tabela também não tem nome para o leitor de tela. Em um sistema novo, dê a ele um `aria-label` com o nome do filtro.
+## O que o site confere sozinho
+
+Cada exemplo abre em um navegador de verdade, nos dois temas, a cada mudança no código. O teste falha se o exemplo quebrar ou tiver um problema de acessibilidade. As receitas de movimento passam mais uma vez com `prefers-reduced-motion`, e o teste falha se algo se mover.
 
 ## Teclado e foco
 
@@ -42,6 +41,9 @@ O filtro da tabela também não tem nome para o leitor de tela. Em um sistema no
 ## Leitor de tela
 
 - Todo campo tem `label` ligado a ele; o texto de exemplo não substitui o rótulo.
+- O nome de um filtro é só o rótulo dele; o leitor lê o valor em seguida.
+- O editor de texto recebe em `label` o texto do rótulo.
+- No telefone, o rótulo se liga ao número, e o botão de país diz o país e o código.
 - O erro de um campo usa `aria-invalid` e `aria-describedby`.
 - Total de resultados e avisos usam `aria-live`, para serem lidos quando mudam.
 

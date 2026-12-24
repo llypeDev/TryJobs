@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Linha: Story = {
   render: () => (
-    <Tabs defaultValue="candidatos" className="w-[520px]">
+    <Tabs defaultValue="candidatos" className="w-[min(520px,calc(100vw-104px))]">
       <TabsList variant="line">
         <TabsTrigger value="candidatos" count={12}>Candidatos</TabsTrigger>
         <TabsTrigger value="descricao">Descrição</TabsTrigger>

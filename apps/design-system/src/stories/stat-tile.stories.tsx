@@ -19,7 +19,7 @@ export const Padrao: Story = { name: "Padrão", render: (args) => <div className
 
 export const Conjunto: Story = {
   render: () => (
-    <Card className="w-[640px]">
+    <Card className="w-[min(640px,calc(100vw-104px))]">
       <CardContent className="grid grid-cols-3 gap-2">
         <StatTile label="Vagas abertas" value="12" selected />
         <StatTile label="Entrevistas na semana" value="7" />
