@@ -13,13 +13,17 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-24
+
+This release updates Next.js, the framework TryJobs runs on, to fix security problems its maintainers published. TryJobs 0.13.0 and earlier run on an affected version. **Update as soon as you can.** There is no database migration, and no setting or permission changes.
+
 ### Fixed
 
 - Counts of 1,000 or more on the job list and on a job's page are written the way your language does, such as 1.234 in Portuguese. They always used the English format, 1,234.
 
 ### Security
 
-- **Next.js, the framework TryJobs runs on, is updated to 16.5.3.** It includes the fixes for eight advisories its maintainers published on 2026-12-15, five of them high severity ([list](https://github.com/vercel/next.js/releases/tag/v16.5.2)). **What to do:** update as soon as you can. No setting, permission or migration changes.
+- **Next.js, the framework TryJobs runs on, is updated to 16.5.3.** It includes the fixes for eight advisories its maintainers published on 2026-12-15, five of them high severity ([list](https://github.com/vercel/next.js/releases/tag/v16.5.2)).
 - The image resizing address that comes with Next.js (`/_next/image`), which TryJobs does not use, is closed. Logos, photos and banners are not affected.
 - Links that TryJobs AI shows as pages of TryJobs, and links in automation alerts, can only point to TryJobs itself. Other links in an answer still open in a new tab.
 
@@ -1365,7 +1369,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.1
 [0.13.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.0
 [0.12.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.12.0
 [0.11.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.11.0
