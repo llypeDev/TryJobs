@@ -19,6 +19,7 @@ import {
   signatureEnvelopes,
   signatureEvidenceEvents,
   signatureRecipients,
+  workflowRuns,
 } from "@tryjobs/db";
 
 import { purgeExpiredAgentReceipts } from "@/lib/ai/agent/action-receipts";
@@ -98,7 +99,7 @@ describe.skipIf(!runPipelineIntegration)("what is left of people who no longer e
     const known = await allTables();
     const named = [...new Set([...migration.matchAll(/"(\w+)"/g)].map((match) => match[1]!))].filter((name) => known.includes(name));
 
-    const { found, left, emails, history, stubs, others } = await db.transaction(async (tx) => {
+    const { found, left, emails, history, stubs, runs, others } = await db.transaction(async (tx) => {
       // It cleans the whole database, which other tests are using. Temporary
       // tables with the same names come first, so it runs on copies.
       for (const table of named) {
@@ -126,6 +127,10 @@ describe.skipIf(!runPipelineIntegration)("what is left of people who no longer e
           .select({ id: candidates.id })
           .from(candidates)
           .where(inArray(candidates.id, [person.traces.mergedId, other.traces.mergedId])),
+        runs: await tx
+          .select({ id: workflowRuns.id, status: workflowRuns.status, logicalStatus: workflowRuns.logicalStatus })
+          .from(workflowRuns)
+          .where(inArray(workflowRuns.id, [person, other].flatMap(({ traces }) => [traces.legacyRunId, traces.graphRunId]))),
         others: { before, after: await findMarker(other.marker, tx) },
       };
     });
@@ -151,6 +156,13 @@ describe.skipIf(!runPipelineIntegration)("what is left of people who no longer e
       "native.signature.invitation", "native.signature.notice", "native.signature.otp",
     ]);
     expect(stubs.map((row) => row.id)).toEqual([other.traces.mergedId]);
+    // An automation still in progress stops: nobody is left to act on.
+    expect(Object.fromEntries(runs.map((run) => [run.id, [run.status, run.logicalStatus]]))).toEqual({
+      [person.traces.legacyRunId]: ["cancelled", null],
+      [person.traces.graphRunId]: ["cancelled", "cancelled"],
+      [other.traces.legacyRunId]: ["running", null],
+      [other.traces.graphRunId]: ["running", "waiting"],
+    });
     // Everyone's daily brief is written again on their next visit.
     delete others.before["member_briefs.summary_text"];
     expect(others.after).toEqual(others.before);

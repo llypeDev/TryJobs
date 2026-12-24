@@ -12,6 +12,10 @@
 -- applications, interviews, offers and tasks leave the database only when the
 -- person is erased. Ids are UUIDs, so one list of the records that still exist
 -- is enough whatever their table. Safe to run again.
+--
+-- A new installation runs every migration in one transaction, and PostgreSQL
+-- refuses the enum values an earlier one added until it commits. Those are
+-- compared as text, and turned into the enum only for a row that needs it.
 
 -- 1. The empty profile a merge leaves as a redirect. Once the profile it led to
 -- is gone it shows up in the trash as "Merged duplicate".
@@ -66,7 +70,7 @@ WITH "existing" AS (
 UPDATE "workflow_runs" r
 SET "trigger_payload" = 'null', "context_snapshot" = NULL, "condition_result" = NULL,
   "error" = CASE WHEN r."error" ~ '^[A-Z0-9_]+$' THEN r."error" END,
-  "status" = CASE WHEN r."status" = 'running' THEN 'cancelled' ELSE r."status" END,
+  "status" = CASE WHEN r."status" = 'running' THEN 'cancelled'::text::"workflow_run_status" ELSE r."status" END,
   "logical_status" = CASE WHEN r."status" = 'running' AND r."engine_version" = 2 THEN 'cancelled' ELSE r."logical_status" END,
   "cancelled_at" = CASE WHEN r."status" = 'running' THEN now() ELSE r."cancelled_at" END,
   "finished_at" = coalesce(r."finished_at", now()),
@@ -153,7 +157,7 @@ WITH "existing" AS (
   UNION ALL SELECT "entity_id" FROM "activity_events" WHERE "type" = 'document.deleted'
 )
 DELETE FROM "activity_events" e
-WHERE e."entity_type" IN ('candidate', 'application', 'task', 'document')
+WHERE e."entity_type"::text IN ('candidate', 'application', 'task', 'document')
   AND NOT EXISTS (SELECT 1 FROM "existing" x WHERE x."record" = e."entity_id");
 --> statement-breakpoint
 
