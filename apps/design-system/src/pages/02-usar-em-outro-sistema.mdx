@@ -13,7 +13,7 @@ Quatro passos bastam para um sistema novo começar com o visual do TryJobs. Os t
 
 ## 2. Carregue os tokens
 
-Copie `tryjobs.css` para o projeto e a fonte para a pasta pública `/fonts`. Importe o CSS antes dos seus estilos:
+Copie `tryjobs.css` para o projeto e as fontes para a pasta pública `/fonts`. Importe o CSS antes dos seus estilos:
 
 ```css
 @import "./tryjobs.css";
@@ -26,17 +26,21 @@ Copie `tryjobs.css` para o projeto e a fonte para a pasta pública `/fonts`. Imp
 }
 ```
 
-O arquivo já define o fundo da página, a fonte e o título. Se a fonte ficar em outro endereço, ajuste o caminho no `@font-face`.
+O arquivo já define o fundo da página, a fonte e o título. Se as fontes ficarem em outro endereço, ajuste o caminho no `@font-face`.
 
 Com Tailwind 4, importe também o arquivo de classes:
 
 ```css
 @import "tailwindcss";
+@import "tw-animate-css";
 @import "./tryjobs.css";
 @import "./tryjobs.tailwind.css";
+@import "./tryjobs.motion.css";
 ```
 
-Assim funcionam classes como `bg-pure-snow`, `text-soft-ink`, `rounded-card` e `text-page`.
+Assim funcionam classes como `bg-pure-snow`, `text-soft-ink`, `rounded-card` e `text-page`, e também as que os componentes usam, como `bg-primary`. O pacote `tw-animate-css` vem do npm e move menus e janelas.
+
+O `tryjobs.motion.css` também serve sem Tailwind: traz as animações como classes comuns.
 
 ## 3. Ligue o tema escuro
 
@@ -48,7 +52,13 @@ Coloque a classe `dark` no elemento `html`. Todas as cores trocam sozinhas, desd
 
 ## 4. Traga os componentes
 
-Em React com Tailwind, copie de `apps/web/src/components/ui` os componentes que precisar. A licença do TryJobs (MIT-0) permite copiar e alterar sem citar a origem. Eles usam Radix, `class-variance-authority` e Lucide. Alguns também leem textos do `next-intl`: nesses, troque a chamada por texto fixo se o seu sistema não tiver tradução.
+Em React com Tailwind 4, um comando copia o componente e tudo o que ele precisa:
+
+```bash
+npx shadcn@latest add @tryjobs/button
+```
+
+O endereço do catálogo e a lista completa estão em **Ferramentas**, **Instalar componentes**. O tema vem junto, então nesse caminho você não precisa dos arquivos do passo 1. A licença do TryJobs (MIT-0) permite copiar e alterar sem citar a origem.
 
 Em outra tecnologia, siga as medidas de cada página de **Componentes** e monte com os tokens.
 
@@ -64,4 +74,4 @@ Toda tela segue o design-system.md. Use só os tokens listados nele e rode a con
 
 - **Fica igual:** tokens, tipografia, medidas, componentes e regras de uso das cores.
 - **Troque:** logotipo, nome do produto e itens de menu.
-- **Decida uma vez:** se o verde-limão continua como sinal. Para usar outra cor de marca, troque os seis tokens do grupo **Sinal** nos dois temas e confira o contraste.
+- **Decida uma vez:** se o verde-limão continua como sinal. Para usar outra cor de marca, troque os seis tokens do grupo **Sinal** nos dois temas. A ferramenta **Cor de marca** calcula os doze valores e confere o contraste.

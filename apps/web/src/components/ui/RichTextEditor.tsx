@@ -11,6 +11,8 @@ import { useTranslations } from "next-intl";
 type EditorHandle = { insertText: (text: string) => void };
 
 type Props = {
+  /** Name of the field, read by screen readers. Use the text of its visible label. */
+  label: string;
   /** When provided, the HTML is mirrored into a hidden input with this name. */
   name?: string;
   defaultValue?: string | null;
@@ -25,6 +27,7 @@ type Props = {
 };
 
 export function RichTextEditor({
+  label,
   name,
   defaultValue,
   placeholder,
@@ -52,7 +55,7 @@ export function RichTextEditor({
     immediatelyRender: false,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
-      attributes: { style: `min-height: ${minHeight}` },
+      attributes: { "aria-label": label, "aria-multiline": "true", style: `min-height: ${minHeight}` },
     },
     onUpdate({ editor }) {
       const html = editor.getHTML();

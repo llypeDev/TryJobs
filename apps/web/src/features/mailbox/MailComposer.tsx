@@ -304,7 +304,7 @@ export function MailComposer({
         </div>
       ) : null}
 
-      <RichTextEditor key={editorKey} defaultValue={editorInitial} placeholder={placeholderText} minHeight={editorMinHeight} onChange={setHtml} autoFocus={autoFocus} />
+      <RichTextEditor label={t("message")} key={editorKey} defaultValue={editorInitial} placeholder={placeholderText} minHeight={editorMinHeight} onChange={setHtml} autoFocus={autoFocus} />
 
       {attachments.length ? (
         <ul className="flex flex-wrap gap-1.5">
@@ -366,7 +366,7 @@ export function MailComposer({
         ) : null}
         <div className="ml-auto flex items-center gap-2">
           {footerNote ? <span className="text-[11px] text-muted-foreground">{footerNote}</span> : null}
-          <span className="hidden text-[11px] text-quiet-mist sm:inline">{t("sendShortcut", { shortcut: sendChord })}</span>
+          <span className="hidden text-[11px] text-faint-ink sm:inline">{t("sendShortcut", { shortcut: sendChord })}</span>
           {onCancel ? (
             <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={sending}>{t("cancel")}</Button>
           ) : null}

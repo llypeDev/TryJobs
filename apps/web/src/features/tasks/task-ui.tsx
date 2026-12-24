@@ -124,9 +124,9 @@ export function RelativeDate({
   const locale = useLocale();
   // Reading the clock is impure, so it lives in useMemo (not the render body).
   const view = useMemo(() => {
-    if (!iso) return { label: t("noDate"), cls: "text-quiet-mist", dot: "bg-quiet-mist/60" };
+    if (!iso) return { label: t("noDate"), cls: "text-faint-ink", dot: "bg-quiet-mist/60" };
     const dateKey = taskDateKey(iso);
-    if (!dateKey) return { label: t("noDate"), cls: "text-quiet-mist", dot: "bg-quiet-mist/60" };
+    if (!dateKey) return { label: t("noDate"), cls: "text-faint-ink", dot: "bg-quiet-mist/60" };
     const d = new Date(`${dateKey}T12:00:00`);
     const label = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(d);
     if (closed) return { label, cls: "text-soft-ink", dot: "bg-quiet-mist" };

@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>;
 export const Padrao: Story = {
   name: "Padrão",
   render: () => (
-    <div className="grid w-72 gap-1.5">
+    <div className="grid w-[min(288px,calc(100vw-104px))] gap-1.5">
       <Label htmlFor="contrato">Tipo de contrato</Label>
       <Select defaultValue="clt">
         <SelectTrigger id="contrato" className="w-full"><SelectValue /></SelectTrigger>
@@ -37,7 +37,7 @@ export const Padrao: Story = {
 export const SemEscolha: Story = {
   name: "Sem escolha",
   render: () => (
-    <div className="grid w-72 gap-1.5">
+    <div className="grid w-[min(288px,calc(100vw-104px))] gap-1.5">
       <Label htmlFor="unidade">Unidade</Label>
       <Select>
         <SelectTrigger id="unidade" className="w-full"><SelectValue placeholder="Escolha a unidade" /></SelectTrigger>

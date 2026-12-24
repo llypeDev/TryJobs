@@ -1,11 +1,14 @@
 ---
 title: "Design System"
-description: "Browse the colors, type, components and screen patterns TryJobs uses, and export its design tokens to give another system the same look."
+description: "Browse the colors, type, components, animations and screen patterns TryJobs uses, and take its tokens and components to another system."
 ---
 
 The Design System documents how TryJobs looks: colors, type, spacing, icons,
 motion, accessibility, screen patterns, and every shared component with live
 examples in light and dark. The site itself is in Portuguese.
+
+Components marked **peça nova** follow the same rules but are not used on any
+TryJobs screen yet.
 
 Open it from the account menu, under **Documentation**, or go to
 `/design-system` on your TryJobs address. It opens without signing in and shows
@@ -21,10 +24,51 @@ Download the files from the first page of the site:
 | `tryjobs.css` | CSS variables for both themes, plus the page base |
 | `tryjobs.tailwind.css` | Tailwind 4 classes such as `bg-near-ink` and `rounded-btn` |
 | `tryjobs.scss` | SCSS variables |
+| `tryjobs.motion.css` | Ready-made animations and springs as CSS, for a project without React |
 | `tokens.json` | Name, value and purpose of each token, for scripts and other tools |
 
-The page **Usar em outro sistema** walks through the setup. TryJobs is licensed
-under MIT-0, so you can also copy its React components.
+The page also offers the two typefaces. **Usar em outro sistema** walks through
+the setup.
+
+## Install components in another project
+
+The site includes a component catalog for the
+[shadcn](https://ui.shadcn.com/docs/registry) command line. The other project
+needs React, Tailwind 4 and a `components.json` file, which
+`npx shadcn@latest init` creates.
+
+1. Add your TryJobs address to `components.json`:
+
+   ```json
+   {
+     "registries": {
+       "@tryjobs": "https://jobs.example.com/design-system/r/{name}.json"
+     }
+   }
+   ```
+
+2. Install the theme, once per project:
+
+   ```bash
+   npx shadcn@latest add @tryjobs/tema
+   ```
+
+3. Choose components on the page **Instalar componentes**, which shows the
+   command for each one.
+
+The command copies the source files, along with the libraries and other
+components they need. TryJobs is licensed under MIT-0, so you can change them
+freely. The computer that runs the command must be able to reach your TryJobs
+address.
+
+## Tools
+
+| Page | Use |
+| --- | --- |
+| **Laboratório de movimento** | Try a duration, curve or spring and copy the code |
+| **Verificador de contraste** | Test two colors or tokens against WCAG AA |
+| **Cor de marca** | Turn one brand color into values for both themes |
+| **Busca de ícones** | Find an icon by its name in Portuguese or English |
 
 ## Run it from source
 
@@ -45,3 +89,18 @@ The container image already includes the site. In a source checkout,
 1. Change the value in `apps/web/src/app/globals.css`, which the product reads.
 2. Make the same change in `apps/design-system/tokens`.
 3. Run `pnpm --filter @tryjobs/design-system test`. It fails when the two differ.
+
+## Check a change
+
+```bash
+pnpm --filter @tryjobs/design-system exec playwright install chromium   # once
+pnpm --filter @tryjobs/design-system test:browser
+pnpm design-system:build
+pnpm --filter @tryjobs/design-system check:site
+```
+
+`test:browser` opens every example in light and dark and fails when one breaks or
+has a new accessibility problem. It runs the animations once more with reduced
+motion and fails if something moves. `check:site` opens every page of the built
+site at laptop and phone sizes and fails on errors, missing files and content
+that does not fit. CI runs both.

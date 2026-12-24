@@ -6,7 +6,7 @@ const meta = {
   title: "Componentes/Dados/Progresso no processo",
   component: PipelineSpine,
   parameters: { docs: { description: { component: "Mostra em que etapa a pessoa está. As etapas vencidas ficam preenchidas, a contratação é verde e a reprovação é vermelha. O nome da etapa fica sempre escrito." } } },
-  args: { current: "Entrevista", currentKind: "interview", showLabel: true, className: "w-72" },
+  args: { current: "Entrevista", currentKind: "interview", showLabel: true, className: "w-[min(288px,calc(100vw-104px))]" },
 } satisfies Meta<typeof PipelineSpine>;
 
 export default meta;

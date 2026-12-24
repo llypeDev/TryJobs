@@ -73,7 +73,7 @@ export function JobsPanel({
           )}
         </div>
         {!caps.positionsTitle ? (
-          <p className="text-[12px] text-quiet-mist">{t("notUsedSectionTitle", { template: templateLabel(config.template, tTemplates) })}</p>
+          <p className="text-[12px] text-faint-ink">{t("notUsedSectionTitle", { template: templateLabel(config.template, tTemplates) })}</p>
         ) : null}
       </Group>
     </div>

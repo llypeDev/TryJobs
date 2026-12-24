@@ -149,6 +149,24 @@ jobs:
       - name: Production build
         run: pnpm build
 
+  design-system:
+    name: Design system
+    runs-on: ubuntu-latest
+    needs: install
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/ci-dependencies
+      - name: Install Chromium
+        run: pnpm --filter @tryjobs/design-system exec playwright install --with-deps chromium
+      - name: Test every example in a browser
+        run: pnpm --filter @tryjobs/design-system test:browser
+      - name: Build the site
+        run: pnpm design-system:build
+        env:
+          NODE_ENV: production
+      - name: Open every page of the built site
+        run: pnpm --filter @tryjobs/design-system check:site
+
   integration:
     name: Enterprise integration flows
     runs-on: ubuntu-latest

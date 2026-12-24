@@ -7974,6 +7974,7 @@
         "insertTemplate": "Insertar una plantilla",
         "templates": "Plantillas",
         "subject": "Asunto",
+        "message": "Mensaje",
         "unknownDeliveryTitle": "No pudimos confirmar que se enviara.",
         "unknownDeliveryWarning": "Volver a enviarlo puede entregar una segunda copia si la primera llegó.",
         "checkSentFolder": "Revisar carpeta de enviados o marcar como enviado",

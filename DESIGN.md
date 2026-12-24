@@ -22,7 +22,8 @@ air, white cards floating on a warm gray canvas, one lime accent that marks
 | `--row-wash` | `#f0f0ee` | Hover / selected rows |
 | `--near-ink` | `#171717` | Text and primary buttons |
 | `--soft-ink` | `#6a6a67` | Secondary text, labels |
-| `--quiet-mist` | `#9a9a96` | Placeholder, empty values |
+| `--faint-ink` | `#70706c` | Placeholder, empty values, menu group titles |
+| `--quiet-mist` | `#9a9a96` | Dots, icons beside text, disabled controls; never text to read |
 | `--hairline` | `#ececea` | Borders that almost disappear |
 | `--chartreuse-signal` | `#b8f04a` | Lime accent: active nav, progress, live/AI signals |
 | `--lime-wash` | `#f1fbdd` | Header glow, selected tint, progress track |

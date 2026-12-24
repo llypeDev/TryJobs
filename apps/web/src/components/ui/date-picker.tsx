@@ -294,7 +294,7 @@ function DatePicker({
             className={cn(
               fieldControlClassName,
               "flex h-9 items-center justify-between gap-2 py-1 text-left data-[state=open]:border-near-ink",
-              !selected && "text-quiet-mist",
+              !selected && "text-faint-ink",
               className,
             )}
           >

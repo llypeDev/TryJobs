@@ -499,6 +499,7 @@ export function LegalSettings({
 
               <div className="p-6">
                 <RichTextEditor
+                  label={t(`pageLabels.${key}`)}
                   key={pagesVersion}
                   defaultValue={pages[key] ?? ""}
                   placeholder={t(`pagePlaceholders.${key}`)}

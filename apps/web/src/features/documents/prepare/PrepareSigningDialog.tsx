@@ -42,10 +42,10 @@ import {
 /** One colour per signer slot (max 10 signers). Index = signing order. */
 export const SIGNER_COLORS = [
   "#2563eb",
-  "#4d7c0f", // success-olive
-  "#b45309", // warning-clay
+  "#47730e", // success-olive
+  "#a54b08", // warning-clay
   "#7c3aed",
-  "#d6453a", // danger-rust
+  "#bd342b", // danger-rust
   "#0e7490",
   "#be185d",
   "#4338ca",

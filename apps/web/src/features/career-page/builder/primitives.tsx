@@ -91,7 +91,7 @@ export function Field({
           <span
             className={cn(
               "text-[11px] tabular-nums",
-              near ? "text-warning-clay" : "text-quiet-mist",
+              near ? "text-warning-clay" : "text-faint-ink",
             )}
           >
             {counter.value}/{counter.max}
@@ -373,7 +373,7 @@ export function ListEditor<T>({
         <span className="text-[13px] font-medium text-near-ink">
           {label}
           {max !== undefined ? (
-            <span className="ml-1.5 font-normal tabular-nums text-quiet-mist">
+            <span className="ml-1.5 font-normal tabular-nums text-faint-ink">
               {items.length}/{max}
             </span>
           ) : null}
@@ -493,7 +493,7 @@ export function ImageListEditor({
     <div className="space-y-2">
       <span className="text-[13px] font-medium text-near-ink">
         {t("photos")}
-        <span className="ml-1.5 font-normal tabular-nums text-quiet-mist">
+        <span className="ml-1.5 font-normal tabular-nums text-faint-ink">
           {images.length}/{max}
         </span>
       </span>
@@ -643,7 +643,7 @@ export function IconSelect({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("searchIcons")}
               aria-label={t("searchIcons")}
-              className="w-full bg-transparent text-base sm:text-sm text-near-ink outline-none placeholder:text-quiet-mist"
+              className="w-full bg-transparent text-base sm:text-sm text-near-ink outline-none placeholder:text-faint-ink"
             />
           </div>
           <div className="mt-2 grid max-h-48 grid-cols-6 gap-1 overflow-y-auto">

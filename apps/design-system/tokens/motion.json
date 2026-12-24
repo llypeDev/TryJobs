@@ -10,5 +10,23 @@
     "$type": "cubicBezier",
     "out": { "$value": "cubic-bezier(0.16, 1, 0.3, 1)", "$description": "Tudo que entra" },
     "in-out": { "$value": "cubic-bezier(0.65, 0, 0.35, 1)", "$description": "O que vai e volta no mesmo lugar" }
+  },
+  "spring": {
+    "$description": "Written as stiffness, damping and mass, the way the product's lib/motion.ts does. build-tokens.mjs turns each one into a CSS linear() curve and its duration.",
+    "gentle": {
+      "$value": "gentle",
+      "$description": "Peça grande que se acomoda: cartão que expande, item que muda de lugar",
+      "$extensions": { "tryjobs.spring": { "stiffness": 260, "damping": 30, "mass": 1 } }
+    },
+    "snappy": {
+      "$value": "snappy",
+      "$description": "Resposta a um gesto: soltar um item, marcar como concluído",
+      "$extensions": { "tryjobs.spring": { "stiffness": 420, "damping": 34, "mass": 1 } }
+    },
+    "pill": {
+      "$value": "pill",
+      "$description": "Indicador que desliza entre abas e itens de menu",
+      "$extensions": { "tryjobs.spring": { "stiffness": 520, "damping": 40, "mass": 0.8 } }
+    }
   }
 }

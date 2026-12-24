@@ -15,7 +15,7 @@ function sources(directory: string, extension: string): string[] {
 }
 
 const pages = sources("pages", ".mdx");
-const stories = sources("stories", ".stories.tsx");
+const stories = sources("stories", ".stories.tsx").filter((source) => !/title: "Testes\//.test(source));
 const tokens = await loadTokens();
 
 describe("page links", () => {
@@ -35,10 +35,10 @@ describe("token names in the pages", () => {
   it("exist", () => {
     const names = new Set(tokens.map((token) => token.name));
     const used = [...pages, ...stories].flatMap((source) =>
-      [...source.matchAll(/`((?:warm|pure|card|row|soft|hairline|mist|near|faint|quiet|chartreuse|lime|sage|success|warning|danger|status|radius|shadow|text|motion)-[a-z-]+)`/g)].map(([, name]) => name),
+      [...source.matchAll(/`((?:warm|pure|card|row|soft|hairline|mist|near|faint|quiet|chartreuse|lime|sage|success|warning|danger|status|radius|shadow|text|motion|spring)-[a-z-]+)`/g)].map(([, name]) => name),
     );
     // Tailwind classes named in the text, not tokens.
-    const classes = new Set(["text-soft-ink"]);
+    const classes = new Set(["text-soft-ink", "motion-shake", "motion-pop", "motion-highlight"]);
     expect([...new Set(used)].filter((name) => !names.has(name) && !classes.has(name))).toEqual([]);
   });
 });
@@ -56,7 +56,7 @@ describe("Markdown guide", () => {
       expect(text).toContain(`\`--${token.name}\``);
     }
     for (const source of stories) {
-      expect(text).toContain(`**${source.match(/title: "Componentes\/[^/]+\/([^"]+)"/)![1]}.**`);
+      expect(text).toContain(`**${source.match(/title: "[^"]*\/([^"/]+)"/)![1]}.**`);
     }
   });
 

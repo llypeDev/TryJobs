@@ -15,11 +15,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Padrao: Story = { name: "Padrão", render: (args) => <Callout {...args} className="w-[480px]" /> };
+export const Padrao: Story = { name: "Padrão", render: (args) => <Callout {...args} className="w-[min(480px,calc(100vw-104px))]" /> };
 
 export const Tons: Story = {
   render: () => (
-    <div className="grid w-[480px] gap-3">
+    <div className="grid w-[min(480px,calc(100vw-104px))] gap-3">
       <Callout tone="info" title="Vaga sem responsável">Escolha uma pessoa para receber os avisos.</Callout>
       <Callout tone="success" title="E-mail conectado">As mensagens já saem do seu endereço.</Callout>
       <Callout tone="warning" title="A vaga vence hoje">Mude a data de término para continuar recebendo candidaturas.</Callout>

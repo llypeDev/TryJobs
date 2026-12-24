@@ -40,6 +40,7 @@ export function FilterPill({
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger
         size="sm"
+        aria-label={label}
         className={cn(
           // Soft kraft fill, no visible border at rest (DESIGN.md , Filter Chip
           // Row). Active gets a sage wash rather than a coloured outline.

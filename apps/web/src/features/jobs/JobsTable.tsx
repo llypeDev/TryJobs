@@ -243,7 +243,7 @@ export function JobsTable({
                       {t("active", { count: job.activeApplicants })}
                     </Link>
                   ) : (
-                    <span className="text-[13.5px] text-quiet-mist">{t("nonePending")}</span>
+                    <span className="text-[13.5px] text-faint-ink">{t("nonePending")}</span>
                   )}
                   {job.newApplicants > 0 ? (
                     <span className="ml-2 text-[11.5px] font-medium text-success-olive">

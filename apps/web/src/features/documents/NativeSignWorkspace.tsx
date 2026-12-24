@@ -237,13 +237,13 @@ export function NativeSignWorkspace({
                     className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${activeIndex === index ? "border-primary bg-accent/60 text-foreground" : "border-border/70 text-muted-foreground hover:border-ring hover:text-foreground"}`}
                   >
                     {t("signatureChip", { index: index + 1 })}
-                    <span className="ml-1 text-muted-foreground/60">
+                    <span className="ml-1 text-faint-ink">
                       {t("pageChip", { page: placement.page })}
                     </span>
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] leading-4 text-muted-foreground/70">
+              <p className="text-[11px] leading-4 text-faint-ink">
                 {t("selectHint")}
               </p>
             </div>

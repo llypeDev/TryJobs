@@ -76,7 +76,7 @@ export function Group({
       <div className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-dashed border-hairline px-4 py-3">
         <div className="min-w-0">
           <p className="text-[13px] font-medium text-soft-ink">{title}</p>
-          <p className="text-[12px] text-quiet-mist">{t("notUsedBy", { template: unsupported })}</p>
+          <p className="text-[12px] text-faint-ink">{t("notUsedBy", { template: unsupported })}</p>
         </div>
       </div>
     );
@@ -115,7 +115,7 @@ export function Group({
             {t("errorsToFix", { count: errorCount })}
           </span>
         ) : null}
-        {badge ? <span className="shrink-0 text-[12px] tabular-nums text-quiet-mist">{badge}</span> : null}
+        {badge ? <span className="shrink-0 text-[12px] tabular-nums text-faint-ink">{badge}</span> : null}
         {hasToggle ? (
           <>
             <label htmlFor={switchId} className="sr-only">
@@ -144,7 +144,7 @@ export function HiddenNote({ template, items }: { template: string; items: strin
   const t = useTranslations("features.careerPage.PanelKit");
   if (items.length === 0) return null;
   return (
-    <p className="text-[12px] leading-snug text-quiet-mist">
+    <p className="text-[12px] leading-snug text-faint-ink">
       {t("notUsedByItems", { template, items: items.join(", ") })}
     </p>
   );

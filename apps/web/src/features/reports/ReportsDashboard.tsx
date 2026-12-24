@@ -189,7 +189,7 @@ function CardHead({
           <button
             type="button"
             aria-label={t("aboutLabel", { title })}
-            className="grid size-6 place-items-center rounded-full text-quiet-mist transition-colors hover:text-near-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
+            className="grid size-6 place-items-center rounded-full text-faint-ink transition-colors hover:text-near-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
           >
             <Info className="size-3.5" strokeWidth={1.8} />
           </button>

@@ -38,7 +38,7 @@
   /* ── Ink ── */
   --near-ink: #171717;     /* primary text + primary solid actions */
   --page-max: 1600px;
-  --faint-ink: #767672;
+  --faint-ink: #70706c;    /* placeholders, empty values, group titles , ≥4.5:1 on white, paper and inset */
   --near-ink-hover: #2e2e2e;
   --neutral-wash: #efefed;
   --neutral-ink: #5f5f5b;
@@ -47,7 +47,7 @@
   --warning-ink: #9a4a08;
   --danger-ink: #b4322a;
   --soft-ink: #6a6a67;     /* secondary body, column headers , ≥4.5:1 on paper */
-  --quiet-mist: #9a9a96;   /* placeholders, disabled labels, tertiary meta */
+  --quiet-mist: #9a9a96;   /* dots, icons beside text, disabled controls , never for text to read */
 
   /* ── Lines ── */
   --hairline-c: #ececea;   /* borders that almost disappear */
@@ -81,9 +81,9 @@
   --scroll-thumb-hover: #17171766;
 
   /* ── Semantic ── */
-  --warning-clay: #b45309;
-  --danger-rust: #d6453a;
-  --success-olive: #4d7c0f;
+  --warning-clay: #a54b08;
+  --danger-rust: #bd342b;
+  --success-olive: #47730e;
 
   /* ── Legacy aliases , do not use in new code ── */
   --paper: var(--warm-paper);
@@ -842,8 +842,7 @@
 .tiptap p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
-  color: var(--ink-soft);
-  opacity: 0.6;
+  color: var(--faint-ink);
   pointer-events: none;
   height: 0;
 }
@@ -925,7 +924,7 @@
   --scroll-thumb-hover: #f2f2f057;
 
   --warning-clay: #e8964b;
-  --danger-rust: #e0715a;
+  --danger-rust: #e4775f;
   --success-olive: #84cc16;
 
   /* Legacy aliases , same retirement as light. */

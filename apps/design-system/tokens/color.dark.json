@@ -30,7 +30,7 @@
       "success-olive": { "$value": "#84cc16" },
       "warning-clay": { "$value": "#e8964b" },
       "warning-ink": { "$value": "#f0a866" },
-      "danger-rust": { "$value": "#e0715a" },
+      "danger-rust": { "$value": "#e4775f" },
       "danger-ink": { "$value": "#f08a75" },
       "status-quiet": { "$value": "#24303a" },
       "status-quiet-ink": { "$value": "#a9bcc9" }

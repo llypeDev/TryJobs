@@ -92,7 +92,7 @@ export function PortalActivityTimeline({
           <div key={activity.id} className="flex items-center gap-2 text-xs">
             <div className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
             <span className="min-w-0 break-words text-muted-foreground">{activity.label}</span>
-            <span className="ml-auto shrink-0 text-muted-foreground/60">
+            <span className="ml-auto shrink-0 text-faint-ink">
               <When date={activity.timestamp} />
             </span>
           </div>

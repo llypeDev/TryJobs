@@ -185,6 +185,7 @@ export function FilterChip({
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger
         size="sm"
+        aria-label={label}
         data-active={active || undefined}
         className={cn(chipBase, "w-auto", active && "border-near-ink", className)}
       >

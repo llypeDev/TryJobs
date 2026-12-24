@@ -5,6 +5,8 @@ export type Token = {
   description: string;
   light: string;
   dark: string;
+  /** What a spring token was made from. */
+  spring?: { stiffness: number; damping: number; mass?: number };
 };
 
 export declare const outputDir: string;
@@ -13,3 +15,4 @@ export declare function buildTokens(): Promise<Token[]>;
 export declare function toCss(tokens: Token[]): string;
 export declare function toScss(tokens: Token[]): string;
 export declare function toTailwind(tokens: Token[]): string;
+export declare function toMotion(): string;

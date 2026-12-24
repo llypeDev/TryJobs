@@ -44,7 +44,7 @@ export function StatTile({
       <div
         className={cn(
           "font-display text-[28px] leading-none tabular-nums",
-          muted ? "text-quiet-mist" : "text-near-ink",
+          muted ? "text-faint-ink" : "text-near-ink",
         )}
       >
         <ValueSwap value={value} />

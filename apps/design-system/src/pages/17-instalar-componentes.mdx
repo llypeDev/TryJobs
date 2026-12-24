@@ -1,0 +1,25 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { InstallList, InstallSetup } from "../tools/install";
+
+<Meta title="Ferramentas/Instalar componentes" />
+
+# Instalar componentes
+
+Um comando copia o componente para dentro do outro projeto, com o que ele precisa: tema, textos, bibliotecas e outros componentes. O código passa a ser seu, para mudar à vontade.
+
+## Uma vez por projeto
+
+O projeto precisa de React, Tailwind 4 e do arquivo `components.json`, que `npx shadcn@latest init` cria. Acrescente este catálogo e instale o tema:
+
+<Unstyled><InstallSetup /></Unstyled>
+
+## Escolha o que instalar
+
+<Unstyled><InstallList /></Unstyled>
+
+## Bom saber
+
+- Componentes com texto próprio, como **Fechar**, leem o arquivo `textos.pt-BR.json`. O instalador mostra como ligar esse arquivo no projeto.
+- Links usam `a`. Se o projeto tem roteador, troque pela peça de link dele no começo do arquivo.
+- Instalar de novo substitui o arquivo. Se você já mudou o componente, veja a diferença antes com `--diff`.
+- Ficam de fora as peças que dependem do servidor do TryJobs: envio de imagem, situação da vaga e progresso no processo.

@@ -7974,6 +7974,7 @@
         "insertTemplate": "Inserir um modelo",
         "templates": "Modelos",
         "subject": "Assunto",
+        "message": "Mensagem",
         "unknownDeliveryTitle": "Não conseguimos confirmar que foi enviada.",
         "unknownDeliveryWarning": "Se a primeira foi enviada, enviar de novo pode entregar uma segunda cópia.",
         "checkSentFolder": "Verificar a pasta Enviados / marcar como enviada",

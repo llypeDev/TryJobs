@@ -12,7 +12,7 @@ export type CalloutTone = "info" | "warning" | "success" | "danger"
 
 const tones: Record<
   CalloutTone,
-  { box: string; icon: string; Icon: React.ComponentType<{ className?: string }> }
+  { box: string; icon: string; body?: string; Icon: React.ComponentType<{ className?: string }> }
 > = {
   info: {
     box: "border-status-quiet-ink/20 bg-status-quiet/60",
@@ -22,6 +22,7 @@ const tones: Record<
   warning: {
     box: "border-warning-clay/25 bg-warning-clay/10",
     icon: "text-warning-clay",
+    body: "text-near-ink",
     Icon: AlertTriangleIcon,
   },
   success: {
@@ -32,6 +33,7 @@ const tones: Record<
   danger: {
     box: "border-danger-rust/25 bg-danger-rust/10",
     icon: "text-danger-rust",
+    body: "text-near-ink",
     Icon: OctagonAlertIcon,
   },
 }
@@ -69,7 +71,7 @@ function Callout({
       <div className="min-w-0 flex-1 space-y-0.5">
         {title ? <p className="font-medium text-near-ink">{title}</p> : null}
         {children ? (
-          <div className="leading-5 text-soft-ink">{children}</div>
+          <div className={cn("leading-5", t.body ?? "text-soft-ink")}>{children}</div>
         ) : null}
       </div>
     </div>

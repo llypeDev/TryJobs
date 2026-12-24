@@ -90,7 +90,7 @@ export function DirectoryTabs({
           {item.icon}
           {item.label}
           {item.count !== undefined ? (
-            <span className="tabular-nums text-quiet-mist">{item.count}</span>
+            <span className="tabular-nums text-faint-ink">{item.count}</span>
           ) : null}
         </Link>
       ))}

@@ -13,6 +13,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import StyleDictionary from "style-dictionary";
 
+import { readBase, readMotion, readTheme, toText } from "./product-css.mjs";
+import { springToCss } from "./spring-css.mjs";
+
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const outputDir = path.join(appDir, "generated", "tokens");
 
@@ -21,7 +24,17 @@ function tokenName(tokenPath) {
   return tokenPath[0] === "color" ? tokenPath.at(-1) : tokenPath.join("-");
 }
 
-async function readTheme(theme) {
+/** Two tokens per spring: the curve and the time it takes to settle. */
+function springTokens({ name, description, group }, physics) {
+  const { duration, curve } = springToCss(physics);
+  const row = { category: "spring", group, spring: physics };
+  return [
+    { ...row, name, description, value: curve },
+    { ...row, name: `${name}-duration`, description: `Tempo da mola ${name.replace("spring-", "")}`, value: duration },
+  ];
+}
+
+async function readTokens(theme) {
   const shared = ["shape", "typography", "motion"].map((name) => path.join(appDir, `tokens/${name}.json`));
   const dark = theme === "dark" ? [path.join(appDir, "tokens/color.dark.json")] : [];
   const dictionary = new StyleDictionary({
@@ -37,13 +50,16 @@ async function readTheme(theme) {
     platforms: { flat: { transforms: ["name/tryjobs"] } },
   });
   const { allTokens } = await dictionary.getPlatformTokens("flat");
-  return allTokens.map((token) => ({
-    name: token.name,
-    category: token.path[0],
-    group: token.path[0] === "color" ? token.path[1] : token.path[0],
-    description: token.$description ?? "",
-    value: String(token.$value ?? token.value),
-  }));
+  return allTokens.flatMap((token) => {
+    const row = {
+      name: token.name,
+      category: token.path[0],
+      group: token.path[0] === "color" ? token.path[1] : token.path[0],
+      description: token.$description ?? "",
+    };
+    const physics = token.$extensions?.["tryjobs.spring"];
+    return physics ? springTokens(row, physics) : [{ ...row, value: String(token.$value ?? token.value) }];
+  });
 }
 
 const banner = [
@@ -51,11 +67,19 @@ const banner = [
   "Não edite este arquivo: mude os tokens e gere de novo.",
 ];
 
-const fontFace = `@font-face {
+const fontFace = `/* Baixe as fontes em /design-system/fonts/ e ajuste os caminhos. */
+@font-face {
   font-family: "Instrument Sans";
-  /* Baixe a fonte em /design-system/fonts/ e ajuste o caminho. */
   src: url("/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");
   font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Só para código, chave e nome de token. */
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }`;
 
@@ -107,23 +131,35 @@ export function toScss(tokens) {
   return `${head}\n\n${vars}\n\n// Tema escuro\n${dark}\n`;
 }
 
-/** Tailwind 4: `bg-near-ink`, `text-soft-ink`, `rounded-btn`, `text-page`. */
+const block = (selector, values) => `${selector} {\n${Object.entries(values).map(([name, value]) => `  --${name}: ${value};`).join("\n")}\n}`;
+
+/**
+ * Tailwind 4: `bg-near-ink`, `rounded-btn`, `text-page`, and the names the
+ * components use, such as `bg-primary`. The names come from the product.
+ */
 export function toTailwind(tokens) {
-  const rows = tokens.flatMap((token) => {
-    if (token.category === "color") return [`  --color-${token.name}: var(--${token.name});`];
-    if (token.category === "text") {
-      const leading = tokens.find((other) => other.name === token.name.replace("text-", "leading-"));
-      return [`  --${token.name}: ${token.light};`, `  --${token.name}--line-height: ${leading.light};`];
-    }
-    if (token.category === "radius") return [`  --${token.name}: ${token.light};`];
-    return [];
-  });
-  return `/*\n${banner.map((text) => ` * ${text}`).join("\n")}\n * Importe depois de "tailwindcss" e de "tryjobs.css".\n */\n@theme inline {\n${rows.join("\n")}\n}\n`;
+  const names = readTheme(tokens.map((token) => token.name));
+  const colors = tokens.filter((token) => token.category === "color").map((token) => [`color-${token.name}`, `var(--${token.name})`]);
+  return [
+    `/*\n${banner.map((text) => ` * ${text}`).join("\n")}\n * Importe depois de "tailwindcss", "tw-animate-css" e "tryjobs.css".\n */`,
+    "@custom-variant dark (&:is(.dark *):not(:is(.light *)));",
+    block(":root,\n.light", { "font-instrument": '"Instrument Sans"', "font-geist-mono": '"Geist Mono"', ...names.light }),
+    block(".dark", names.dark),
+    block("@theme inline", { ...Object.fromEntries(colors), ...names.theme }),
+    `@layer base {\n${toText(readBase()).replace(/^/gm, "  ").replace(/^ +$/gm, "")}\n}`,
+    "",
+  ].join("\n\n");
+}
+
+/** Every animation as plain CSS classes, for any technology. */
+export function toMotion() {
+  const head = [...banner, 'Importe depois de "tryjobs.css". Tudo aqui para com prefers-reduced-motion.'];
+  return `/*\n${head.map((text) => ` * ${text}`).join("\n")}\n */\n\n${toText(readMotion())}\n`;
 }
 
 export async function loadTokens() {
-  const light = await readTheme("light");
-  const dark = new Map((await readTheme("dark")).map((token) => [token.name, token.value]));
+  const light = await readTokens("light");
+  const dark = new Map((await readTokens("dark")).map((token) => [token.name, token.value]));
   return light.map(({ value, ...token }) => ({
     ...token,
     light: value,
@@ -139,7 +175,11 @@ export async function buildTokens() {
   write("tryjobs.css", toCss(tokens));
   write("tryjobs.scss", toScss(tokens));
   write("tryjobs.tailwind.css", toTailwind(tokens));
+  write("tryjobs.motion.css", toMotion());
   write("tokens.json", `${JSON.stringify(tokens, null, 2)}\n`);
+  // The site loads the product stylesheet, which has no springs.
+  const springs = tokens.filter((token) => token.category === "spring").map((token) => [token.name, token.light]);
+  writeFileSync(path.join(outputDir, "../springs.css"), `${block(":root", Object.fromEntries(springs))}\n`);
   return tokens;
 }
 

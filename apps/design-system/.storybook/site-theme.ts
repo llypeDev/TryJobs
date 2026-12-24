@@ -2,6 +2,8 @@ import { useSyncExternalStore } from "react";
 import { UPDATE_GLOBALS } from "storybook/internal/core-events";
 import { addons } from "storybook/preview-api";
 
+import { preferredTheme } from "./theme-preference";
+
 export type SiteTheme = "light" | "dark";
 
 /**
@@ -9,7 +11,8 @@ export type SiteTheme = "light" | "dark";
  *
  * Examples such as dialogs run in a frame of their own inside a page, and
  * Storybook does not pass the toolbar choice down to them. Those frames follow
- * the page around them; every other frame follows the toolbar.
+ * the page around them; every other frame follows the toolbar, which starts in
+ * the theme the reader uses in TryJobs.
  */
 const root = document.documentElement;
 const listeners = new Set<() => void>();
@@ -41,13 +44,19 @@ if (page) {
   new MutationObserver(follow).observe(page, { attributes: true, attributeFilter: ["class"] });
 } else {
   const globals = new URLSearchParams(window.location.search).get("globals") ?? "";
-  apply(/(^|;)theme:dark(;|$)/.test(globals) ? "dark" : "light");
+  const [, chosen] = globals.match(/(?:^|;)theme:(light|dark)(?:;|$)/) ?? [];
+  apply(chosen ? (chosen as SiteTheme) : preferredTheme());
   void addons.ready().then((channel) => {
     // Not GLOBALS_UPDATED: the frames inside a page send that one up to it.
     channel.on(UPDATE_GLOBALS, ({ globals: changed }: { globals: Record<string, unknown> }) => {
       if (changed.theme) apply(changed.theme === "dark" ? "dark" : "light");
     });
   });
+}
+
+/** Fixes the theme where there is no toolbar to choose it, as in the tests. */
+export function pinTheme(theme: SiteTheme) {
+  if (theme !== current || !root.classList.contains(theme)) apply(theme);
 }
 
 function subscribe(listener: () => void) {

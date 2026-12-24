@@ -66,6 +66,14 @@ describe("findSolidPineWithWhiteText", () => {
   });
 });
 
+describe("example text in fields", () => {
+  it("never uses quiet-mist, which is too pale to read", () => {
+    const srcRoot = fileURLToPath(new URL("../../", import.meta.url));
+    const offenders = listSourceFiles(srcRoot).filter((file) => /placeholder\]?:text-(quiet-mist|zinc-400(?<!dark:placeholder:text-zinc-400))/.test(readFileSync(file, "utf8")));
+    expect(offenders.map((file) => relative(srcRoot, file))).toEqual([]);
+  });
+});
+
 describe("solid pine surfaces in the app", () => {
   it("never pair bg-pine with text-white outside the light-scoped brand panels", () => {
     const srcRoot = fileURLToPath(new URL("../../", import.meta.url));

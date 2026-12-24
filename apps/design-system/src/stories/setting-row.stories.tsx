@@ -20,7 +20,7 @@ type Story = StoryObj<typeof meta>;
 export const Padrao: Story = {
   name: "Padrão",
   render: () => (
-    <Card className="w-[600px] gap-0 py-0">
+    <Card className="w-[min(600px,calc(100vw-104px))] gap-0 py-0">
       <SettingRows>
         <SettingRow
           icon={<Bell />}

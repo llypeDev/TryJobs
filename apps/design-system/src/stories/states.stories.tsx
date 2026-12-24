@@ -21,13 +21,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Vazio: Story = {
-  render: (args) => <div className="w-[560px]"><EmptyState {...args} icon={Briefcase} action={<Button>Criar vaga</Button>} /></div>,
+  render: (args) => <div className="w-[min(560px,calc(100vw-104px))]"><EmptyState {...args} icon={Briefcase} action={<Button>Criar vaga</Button>} /></div>,
 };
 
 export const SemResultado: Story = {
   name: "Sem resultado",
   render: () => (
-    <div className="w-[560px]">
+    <div className="w-[min(560px,calc(100vw-104px))]">
       <EmptyState variant="filtered" title="Nenhuma vaga com esses filtros" description="Limpe os filtros para ver todas." action={<Button variant="outline">Limpar filtros</Button>} />
     </div>
   ),
@@ -35,7 +35,7 @@ export const SemResultado: Story = {
 
 export const Carregando: Story = {
   render: () => (
-    <Card className="w-[440px]" aria-busy="true">
+    <Card className="w-[min(440px,calc(100vw-104px))]" aria-busy="true">
       <CardContent className="grid gap-3">
         {[0, 1, 2].map((line) => (
           <div key={line} className="flex items-center gap-3">

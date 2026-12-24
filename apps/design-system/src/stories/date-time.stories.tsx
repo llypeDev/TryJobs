@@ -28,7 +28,7 @@ export const Data: Story = {
 export const DataEHora: Story = {
   name: "Data e hora",
   render: () => (
-    <div className="flex gap-3">
+    <div className="flex flex-wrap gap-3">
       <div className="grid w-56 gap-1.5">
         <Label htmlFor="dia">Dia da entrevista</Label>
         <DatePicker id="dia" />

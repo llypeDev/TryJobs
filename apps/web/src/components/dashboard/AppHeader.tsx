@@ -474,8 +474,8 @@ function SearchButton({ onClick }: { onClick: () => void }) {
       </TooltipTrigger>
       <TooltipContent className="flex items-center gap-2 xl:hidden">
         {t("search")}
-        <kbd className="font-chrome text-[11px] text-quiet-mist">{chord}</kbd>
-        <kbd className="font-chrome text-[11px] text-quiet-mist">/</kbd>
+        <kbd className="font-chrome text-[11px] text-faint-ink">{chord}</kbd>
+        <kbd className="font-chrome text-[11px] text-faint-ink">/</kbd>
       </TooltipContent>
     </Tooltip>
   );

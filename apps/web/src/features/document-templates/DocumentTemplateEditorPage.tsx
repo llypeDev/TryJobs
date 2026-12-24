@@ -156,6 +156,7 @@ export function DocumentTemplateEditorPage({ template }: { template: WorkflowDoc
           </div>
           {mode === "edit" ? (
             <RichTextEditor
+              label={t("content")}
               defaultValue={body}
               onChange={setBody}
               editorRef={editorRef}

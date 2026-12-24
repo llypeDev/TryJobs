@@ -1,12 +1,15 @@
 /* The product stylesheet, untouched: what a story shows is what ships. */
 @import "../../web/src/app/globals.css";
+@import "../generated/springs.css";
+@import "../src/motion/effects.css";
 @source "../../web/src/components";
 @source "../../web/src/lib";
 @source "../src";
 
 :root {
-  /* next/font sets this in the product (apps/web/src/app/layout.tsx). */
+  /* next/font sets these in the product (apps/web/src/app/layout.tsx). */
   --font-instrument: "Instrument Sans";
+  --font-geist-mono: "Geist Mono";
 }
 
 /* Stories sit on the app canvas; documentation pages sit on a white sheet. */
@@ -75,4 +78,31 @@
   border-color: var(--hairline-c);
   background: var(--card-inset);
   color: var(--near-ink);
+}
+
+/* A page without sections has no list, and its title alone says nothing. */
+nav:has(> .toc-wrapper:empty) {
+  display: none;
+}
+
+/* The product never scrolls sideways, so on a phone whatever does not fit here
+   would be cut with no way to reach it. */
+@media (max-width: 640px) {
+  .sbdocs.sbdocs-wrapper {
+    padding: 32px 16px;
+  }
+
+  /* The link icon beside a title sits outside the text, where there is no room. */
+  .sbdocs-content :is(h1, h2, h3) a:has(> svg) {
+    display: none;
+  }
+
+  .sbdocs-content :has(> .docblock-argstable) {
+    overflow-x: auto;
+  }
+
+  .sbdocs-content > table {
+    display: block;
+    overflow-x: auto;
+  }
 }
