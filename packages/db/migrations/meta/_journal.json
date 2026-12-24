@@ -1310,6 +1310,13 @@
       "when": 1797947098038,
       "tag": "0186_org_chart_levels",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1798127976354,
+      "tag": "0187_erased_candidate_leftovers",
+      "breakpoints": true
     }
   ]
 }

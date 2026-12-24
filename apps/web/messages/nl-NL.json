@@ -10562,7 +10562,7 @@
         "dataRetention": "Bewaartermijn gegevens",
         "dataRetentionDescription": "Hoelang kandidaatgegevens worden bewaard nadat het wervingsproces is afgerond.",
         "enforceTitle": "Automatisch toepassen",
-        "enforceDescription": "Als dit aan staat, anonimiseert een nachtelijke taak kandidaten die hun bewaartermijn hebben overschreden. Naam, contactgegevens en cv-gegevens worden verwijderd en hun documenten worden gewist. Aangenomen kandidaten en alles onder juridische bewaarplicht worden altijd overgeslagen. Pipelinegeschiedenis blijft bewaard voor statistieken. Dit staat standaard uit, dus de onderstaande maanden zijn adviserend tot je dit aanzet.",
+        "enforceDescription": "Als dit aan staat, worden kandidaten na hun bewaartermijn automatisch geanonimiseerd. Dit kan niet ongedaan worden gemaakt. Naam, contactgegevens, cv, documenten, berichten, notities en taken worden gewist. Sollicitaties, fasen, beoordelingen en bedragen van aanbiedingen blijven zonder de naam bewaard voor je rapporten. Kandidaten die zijn aangenomen of een document onder juridische blokkade hebben, worden altijd overgeslagen. Dit staat standaard uit, dus de onderstaande maanden zijn adviserend tot je dit aanzet.",
         "applicantsMonths": "Sollicitanten (maanden)",
         "applicantsHelpEnforced": "Afgewezen kandidaten worden na deze periode geanonimiseerd.",
         "applicantsHelpPending": "Afgewezen kandidaten worden na deze periode geanonimiseerd zodra handhaving aan staat.",

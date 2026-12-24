@@ -10562,7 +10562,7 @@
         "dataRetention": "Conservation des données",
         "dataRetentionDescription": "Durée de conservation des données des candidats après la fin du processus de recrutement.",
         "enforceTitle": "Appliquer automatiquement",
-        "enforceDescription": "Lorsque cette option est activée, une tâche nocturne anonymise les candidats dont la durée de conservation est dépassée. Elle masque leur nom, leurs coordonnées et les données de leur CV, et supprime leurs documents. Les candidats embauchés et les données soumises à une conservation légale sont toujours exclus. L’historique du processus est conservé pour les statistiques. Cette option est désactivée par défaut : les durées ci-dessous restent donc indicatives tant que vous ne l’activez pas.",
+        "enforceDescription": "Lorsque cette option est activée, les candidats dont la durée de conservation est dépassée sont anonymisés automatiquement, de façon irréversible. Leur nom, leurs coordonnées, leur CV, leurs documents, leurs messages, leurs notes et leurs tâches sont supprimés. Les candidatures, les étapes, les évaluations et les montants des offres sont conservés, sans le nom, pour vos rapports. Les candidats embauchés ou dont un document est en conservation légale sont toujours exclus. Cette option est désactivée par défaut : les durées ci-dessous restent donc indicatives tant que vous ne l’activez pas.",
         "applicantsMonths": "Candidats (mois)",
         "applicantsHelpEnforced": "Les candidats non retenus sont anonymisés à l’issue de cette période.",
         "applicantsHelpPending": "Une fois l’application automatique activée, les candidats non retenus seront anonymisés à l’issue de cette période.",

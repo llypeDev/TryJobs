@@ -6,14 +6,12 @@ import { db, documentAssociations, offers, signatureEnvelopes } from "@tryjobs/d
 
 import { voidOfferSigningCycle } from "@/features/offers/signing-cycle";
 import { archiveSubmissionIdempotent, freshEsignContext } from "@/lib/esign/client";
+import { OFFER_LETTER_TARGET_TYPE, SUPERSEDED_LETTER_TARGET_TYPE } from "@/lib/esign/offer-letter-targets";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("esign-offer-cycle");
 
-/** `documentAssociations.targetType` of the offer letter itself. */
-export const OFFER_LETTER_TARGET_TYPE = "offer_letter";
-/** A letter that was replaced by a newer one; kept so history is not lost. */
-const SUPERSEDED_LETTER_TARGET_TYPE = "offer_letter_superseded";
+export { OFFER_LETTER_TARGET_TYPE };
 
 /**
  * Archive a DocuSeal submission at the provider; true when it is archived (or

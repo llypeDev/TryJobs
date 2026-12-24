@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 
-import { customRoles, db, interviews, member, tasks } from "@tryjobs/db";
+import { customRoles, db, interviews, member, notifications, tasks } from "@tryjobs/db";
 
 import {
   createAuthorizationFixture,
@@ -199,5 +199,25 @@ describe.skipIf(!runPipelineIntegration)("task writes respect task and link scop
     expect((await titleOf(own!.id))?.title).toBe("Renamed by full");
     const deleted = await deleteTask(own!.id);
     expect(deleted.success).toBe(true);
+  });
+
+  it("names the task in the notice of an assignment and of a reassignment", async () => {
+    actAs("full");
+    const assigned = await createTask({ title: `Assigned ${tag}`, ownerId: fx.users.scoped, jobId: fx.jobA });
+    const reassigned = await createTask({ title: `Reassigned ${tag}`, ownerId: fx.users.full, jobId: fx.jobA });
+    expect(await updateTask({ taskId: reassigned.taskId!, ownerId: fx.users.scoped })).toMatchObject({ success: true });
+
+    const notices = await db
+      .select({ metadata: notifications.metadata })
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.workspaceId, fx.workspaceId),
+          eq(notifications.userId, fx.users.scoped),
+          eq(notifications.type, "task.assigned"),
+        ),
+      );
+    const named = notices.map((notice) => (notice.metadata as { taskId?: string } | null)?.taskId);
+    expect(named).toEqual(expect.arrayContaining([assigned.taskId, reassigned.taskId]));
   });
 });

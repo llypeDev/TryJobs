@@ -83,9 +83,12 @@ export const baseJobs: Job[] = [
     intervalMs: 15 * 60_000,
   },
   {
+    // Starts new people for up to 30 s; the last one can take a while on a
+    // large database.
     name: "retention-enforcement",
     path: "/api/cron/retention-enforcement",
     intervalMs: 60_000,
+    timeoutMs: 120_000,
   },
   {
     // In-app reminder when a task becomes due; idempotent per task and due date.
@@ -103,9 +106,11 @@ export const baseJobs: Job[] = [
     timeoutMs: 120_000,
   },
   {
+    // Starts new people for up to 60 s.
     name: "candidate-deletions",
     path: "/api/cron/candidate-deletions",
     intervalMs: 60_000,
+    timeoutMs: 120_000,
   },
   {
     // Continues confirmed candidate imports nobody is driving, expires

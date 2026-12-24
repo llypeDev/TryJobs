@@ -60,6 +60,7 @@ async function enqueueAndSend(
         ownerEmail: recipient.email,
         candidateName: email.candidateName,
         candidateEmail: email.candidateEmail,
+        applicationId: email.applicationId,
         jobTitle: email.jobTitle,
         recipientLocale: resolveEmailLocale(recipient.preferredEmailLocale),
       }, applicationReceivedEmailDedupeKey({

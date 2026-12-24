@@ -212,7 +212,7 @@ export async function createTask(input: CreateTaskInput): Promise<{
           title: `New task: ${data.title}`,
           body: `${user.name} assigned you a task.`,
           href: "/dashboard/tasks",
-          metadata: withNotificationCopy(undefined, {
+          metadata: withNotificationCopy({ taskId: created.id }, {
             key: "taskAssigned",
             values: { title: data.title, actor: user.name },
           }),
@@ -414,7 +414,7 @@ export async function updateTask(
           title: "Task reassigned to you",
           body: `${user.name} assigned you a task.`,
           href: "/dashboard/tasks",
-          metadata: withNotificationCopy(undefined, {
+          metadata: withNotificationCopy({ taskId: task.id }, {
             key: "taskReassigned",
             values: { actor: user.name },
           }),

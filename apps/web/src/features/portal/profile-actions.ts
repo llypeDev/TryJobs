@@ -197,7 +197,7 @@ async function announceErasureRequest(
     const outboxId = await enqueueEmailOutbox(
       session.workspaceId,
       "privacy.request.received",
-      { candidateEmail: candidate.email, candidateName: name },
+      { candidateId: session.candidateId, candidateEmail: candidate.email, candidateName: name },
       `privacy-request:${requestId}`,
     );
     await withDeliveryBudget(processEmailOutbox({ ids: [outboxId], workspaceId: session.workspaceId }));
