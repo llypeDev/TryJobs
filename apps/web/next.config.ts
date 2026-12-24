@@ -92,6 +92,9 @@ const nextConfig: NextConfig = {
           // persistent cache can otherwise grow to several GB under .next/dev.
           turbopackFileSystemCacheForDev: false,
         },
+  // TryJobs does not use Next.js image optimization: every <Image> is an SVG
+  // or an uploaded file shown as is. With it off, /_next/image answers 404.
+  images: { unoptimized: true },
   // Dev only: lets another device on the LAN load dev assets and HMR
   // (hosts from `TRYJOBS_DEV_ORIGINS`, the same list the auth origin check uses).
   allowedDevOrigins: (process.env.TRYJOBS_DEV_ORIGINS ?? "")

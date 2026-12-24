@@ -41,6 +41,7 @@ import { decryptSecret } from "@/lib/crypto";
 import { createLogger } from "@/lib/logger";
 import { createNotification } from "@/server/notify/inbox";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
+import { internalPath } from "@/lib/safe-redirect";
 import { safeFetchWebhook } from "@/lib/ssrf";
 import {
   sendWorkflowChatMessage,
@@ -2034,7 +2035,7 @@ const sendInAppAlertHandler: ActionHandler<z.infer<typeof sendInAppAlertSchema>>
     }
 
     const href = input.href ? interpolateTemplate(input.href, values) : undefined;
-    if (href && !href.startsWith("/")) {
+    if (href && !internalPath(href)) {
       return { success: false, error: "Alert links must resolve to an internal TryJobs path.", errorCode: "ALERT_INVALID_HREF" };
     }
 
