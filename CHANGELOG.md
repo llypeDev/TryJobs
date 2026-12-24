@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-24
+
+This release makes text easier to read and names more controls for screen readers, fixes the REST API for tasks, webhooks, the jobs widget and the removal of candidate data, and gives the Design System animations, tools and components you can install in another project. There is no database migration and no permission change. **Before updating**, decide how long to keep webhook delivery history: anything older than 90 days is deleted unless you set the new variable (under Changed). **After updating**, check the tasks an integration changed through the API, and copy the example application form again if your site uses it (both under Fixed).
+
 ### Added
 
 - **The Design System now covers animation, has tools, and can install its components in another project.** It is still at `/design-system` on your address. New there:
@@ -1393,7 +1397,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.14.0
 [0.13.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.1
 [0.13.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.0
 [0.12.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.12.0
