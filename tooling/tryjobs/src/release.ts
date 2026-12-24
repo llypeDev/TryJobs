@@ -7,9 +7,9 @@ export type TryJobsRelease = {
 };
 
 export const embeddedRelease: TryJobsRelease = {
-  version: "0.13.0",
+  version: "0.13.1",
   image: "ghcr.io/llypedev/tryjobs",
-  digest: "sha256:d2729f1531a4dcccc2b27fcb9b56ed47bb03740148960b46da4745006b5f99a1",
+  digest: "sha256:1ffa017bbb95c1758ca75e8bcc3765d73619956f049bbe99e46b75c862945760",
 };
 
 export const releaseTagImage = (release: TryJobsRelease) => `${release.image}:${release.version}`;
