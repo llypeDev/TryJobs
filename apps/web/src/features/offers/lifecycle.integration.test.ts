@@ -49,6 +49,8 @@ vi.mock("@/lib/email/outbox-processor", () => ({
   processEmailOutbox: vi.fn(async () => ({ processed: 0, sent: 0, failed: 0 })),
 }));
 
+import { enqueueEmailOutbox } from "@/lib/email/outbox-processor";
+
 import { updateOffer } from "./actions";
 import { decideOfferApproval, OfferApprovalError, requestOfferApproval } from "./approval";
 import {
@@ -527,6 +529,21 @@ describe.skipIf(!runPipelineIntegration)("offer lifecycle (database)", () => {
       expect(doc?.signatureStatus).toBe("unsigned");
       const [closed] = await db.select().from(signatureEnvelopes).where(eq(signatureEnvelopes.id, envelope!.id));
       expect(closed?.status).toBe("voided");
+    });
+
+    it("names the offer in the email to the candidate, so erasing the person finds it", async () => {
+      const offer = await addOffer();
+      vi.mocked(enqueueEmailOutbox).mockClear();
+
+      await withdrawOfferNow({ workspaceId: fx.workspaceId, actorUserId: fx.userId, offerId: offer.id });
+
+      expect(enqueueEmailOutbox).toHaveBeenCalledWith(
+        fx.workspaceId,
+        "offer.withdrawn",
+        expect.objectContaining({ offerId: offer.id }),
+        expect.any(String),
+        fx.userId,
+      );
     });
   });
 

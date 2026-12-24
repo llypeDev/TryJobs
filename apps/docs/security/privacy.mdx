@@ -9,33 +9,66 @@ steps, not legal advice.
 
 ## Retention settings
 
-Set retention periods before you start collecting candidate data. Once a
-retention period expires, the scheduler's `retention-enforcement` job marks the
-affected records for deletion.
+Decide how long to keep the data of people you did not hire before you start
+collecting applications. TryJobs can then anonymize them on its own. This is **off
+by default**: until you turn it on, the periods are only a record of your policy.
 
 <Steps>
   <Step title="Open retention settings">
-    Go to **Settings → Legal → Retention**.
+    Go to **Settings → Legal & Compliance → Data Retention**.
   </Step>
-  <Step title="Set periods for each purpose">
-    Configure a retention period for each data category:
+  <Step title="Set the periods">
+    | Setting | What it covers | Default |
+    | --- | --- | --- |
+    | **Applicants (months)** | People you did not hire | 6 |
+    | **Talent pool (months)** | People who are in the talent pool | 24 |
+    | **Audit log retention (months)** | The [audit log](#audit-log) itself | 24 |
 
-    | Category | Recommended starting point |
-    | --- | --- |
-    | Active candidates (hired) | Duration of employment + local legal minimum |
-    | Active candidates (rejected) | 6–12 months (check local law) |
-    | Talent pool entries | 12–24 months with renewal consent |
-    | Application files (CVs, cover letters) | Match the application period |
-
-    These are starting points. Your legal or HR team must confirm the correct
-    periods for your jurisdiction and sector.
+    A person's period starts at the last change to their profile or to one of
+    their applications. Your legal or HR team must confirm the right periods for
+    your jurisdiction and sector.
   </Step>
-  <Step title="Test with a sample record">
-    After setting periods, find an old test candidate, manually set their record
-    to expired, and confirm the retention job removes it in the next scheduler
-    cycle (runs every minute).
+  <Step title="Turn on Enforce automatically">
+    Take a [backup](/operations/backups) first: anonymization cannot be undone.
+    The scheduler's `retention-enforcement` job runs every minute and anonymizes
+    up to 25 people each time, so a long backlog takes several runs.
   </Step>
 </Steps>
+
+Nobody is anonymized while they have an active application, after they were
+hired, or while one of their documents is under a
+[legal hold](/product/documents#retention-and-expiry).
+
+## What is erased and what stays
+
+**Permanent deletion** erases a person completely. It is what **Delete
+permanently** in the trash and an approved deletion request do.
+**Anonymization**, at the end of the retention period, erases what says who the
+person was and keeps the numbers your reports need.
+
+| Data | Permanent deletion | Anonymization |
+| --- | --- | --- |
+| Name, contact details, photo, résumé and the rest of the profile | Deleted | Deleted |
+| Applications, stage history, ratings, interview dates, offer amounts and consent records | Deleted | Kept, without what identifies the person |
+| Cover letters, answers, notes, tags, comments, evaluations and voluntary self-identification | Deleted | Deleted |
+| Messages, documents, document requests, tasks and portal access | Deleted | Deleted |
+| Notifications and emails about the person, and what automations and TryJobs AI stored | Deleted | Deleted |
+| Conversations with the person's email address that nobody linked to a candidate | Deleted | Kept, because a recent one can be a new contact |
+| Interviews in connected calendars and requests in DocuSeal | Removed there too | Not changed there |
+
+An automation that is still running for the person stops. Emails with the
+[daily brief](/product/ai-features#proactive-briefs) that were
+already sent leave the delivery list, because they can name anyone.
+
+Some records stay after both, on purpose:
+
+- **Evidence of a signature made in TryJobs:** who signed, when and from where.
+  It stays for `SIGNATURE_EVIDENCE_RETENTION_DAYS` (3,650 days by default) and no
+  longer points to the candidate. The documents themselves are deleted.
+- **The audit log**, for its own retention period.
+- **Addresses that must not receive email**, because a message bounced or the
+  person complained or unsubscribed.
+- **The address that made a privacy request**, as proof that you answered it.
 
 ## Data-subject requests (DSARs)
 
@@ -59,9 +92,11 @@ When a request comes in:
     **Export:** From the candidate record, use **Export data**. Send the export
     to the requester through a secure channel, not unencrypted email.
 
-    **Delete:** From the candidate record, use **Delete candidate**. This
-    removes the record, applications, files, and personal data. It cannot be
-    undone. Confirm the candidate has no active legal hold before proceeding.
+    **Delete:** Approve the request on the candidate's page, then choose **Erase
+    candidate data**. Without a request, move the candidate to the trash and
+    choose **Delete permanently** in **Candidates → Trash**. Neither can be
+    undone, and an active legal hold on one of the candidate's documents blocks
+    both until it is released.
   </Step>
   <Step title="Record the outcome">
     Log the request, the action taken, the date, and the member who processed
@@ -73,7 +108,8 @@ When a request comes in:
 <Warning>
   Deletion is permanent. It removes the candidate record, all applications,
   documents, and interview records linked to that candidate. Export a copy
-  first if you need a record for legal or audit purposes.
+  first if you need a record for legal or audit purposes. See
+  [what is erased and what stays](#what-is-erased-and-what-stays).
 </Warning>
 
 ## Consent records
@@ -201,9 +237,11 @@ Permanently deleting a candidate, or anonymizing one at the end of the retention
 period, deletes their copies right away.
 
 <Warning>
-  TryJobs cannot delete what it already sent. A system that received a webhook, a
-  Slack channel and any export keep their own copy: include them in your deletion
-  process.
+  TryJobs cannot delete what already left it. A system that received a webhook, a
+  Slack channel, an email that was delivered, an export and a
+  [backup](/operations/backups) keep their own copy: include them in your
+  deletion process. After you restore a backup, erase again the people erased
+  since it was made.
 </Warning>
 
 ## Candidate imports

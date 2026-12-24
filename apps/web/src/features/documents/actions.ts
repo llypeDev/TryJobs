@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
-import { and, desc, eq, exists, ilike, inArray, isNull, or } from "drizzle-orm";
+import { and, desc, eq, exists, ilike, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import { getTranslations } from "@/i18n/server";
 import { z } from "zod";
 
@@ -345,6 +345,51 @@ async function requireOwnerOrAdminResult(message: string): Promise<DocumentActio
   }
 }
 
+/**
+ * The records each document was attached to, for the history of its deletion.
+ * That history names the file and its signers, and nothing else says whose
+ * document it was when the candidate is erased later.
+ */
+async function documentTargets(workspaceId: string, documentIds: string[]) {
+  const rows = await db
+    .select({
+      documentId: documentAssociations.documentId,
+      type: documentAssociations.targetType,
+      id: documentAssociations.targetId,
+    })
+    .from(documentAssociations)
+    .where(
+      and(
+        eq(documentAssociations.workspaceId, workspaceId),
+        inArray(documentAssociations.documentId, documentIds),
+        isNotNull(documentAssociations.targetId),
+      ),
+    );
+  return (documentId: string) =>
+    rows.filter((row) => row.documentId === documentId).map(({ type, id }) => ({ type, id }));
+}
+
+/**
+ * The record of a hold already released, which would keep its document from
+ * being deleted. What happened stays in the document's history. An active hold
+ * still keeps the document.
+ */
+async function deleteReleasedHolds(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  workspaceId: string,
+  documentIds: string[],
+) {
+  await tx
+    .delete(documentLegalHolds)
+    .where(
+      and(
+        eq(documentLegalHolds.workspaceId, workspaceId),
+        inArray(documentLegalHolds.documentId, documentIds),
+        isNotNull(documentLegalHolds.releasedAt),
+      ),
+    );
+}
+
 /** Permanently remove a document and every stored derivative. Owner/admin only. */
 export async function deleteDocument(input: { documentId: string }): Promise<DocumentActionResult> {
   const t = await getTranslations("server.documents.actions");
@@ -392,6 +437,7 @@ export async function deleteDocument(input: { documentId: string }): Promise<Doc
       ),
     );
   const storageKeys = [...new Set([access.document.storageKey, ...versions.map((row) => row.storageKey), ...artifacts.map((row) => row.storageKey)])];
+  const targetsOf = await documentTargets(context.organization.id, [input.documentId]);
 
   await db.transaction(async (tx) => {
     await tx.delete(signatureArtifacts).where(
@@ -405,8 +451,9 @@ export async function deleteDocument(input: { documentId: string }): Promise<Doc
       actorId: context.user.id,
       documentId: input.documentId,
       type: "document.deleted",
-      metadata: { name: access.document.name, versionCount: versions.length },
+      metadata: { name: access.document.name, versionCount: versions.length, targets: targetsOf(input.documentId) },
     });
+    await deleteReleasedHolds(tx, context.organization.id, [input.documentId]);
     await tx.delete(documents).where(
       and(eq(documents.id, input.documentId), eq(documents.workspaceId, context.organization.id)),
     );
@@ -1047,15 +1094,17 @@ export async function bulkDeleteDocuments(input: { documentIds: string[] }): Pro
   }
 
   const ids = deletable.map((doc) => doc.id);
-  const [versions, artifacts] = await Promise.all([
+  const [versions, artifacts, targetsOf] = await Promise.all([
     db.select({ storageKey: documentVersions.storageKey }).from(documentVersions).where(inArray(documentVersions.documentId, ids)),
     db.select({ storageKey: signatureArtifacts.storageKey }).from(signatureArtifacts).where(and(eq(signatureArtifacts.workspaceId, context.organization.id), inArray(signatureArtifacts.documentId, ids))),
+    documentTargets(context.organization.id, ids),
   ]);
   const storageKeys = [...new Set([...deletable.map((doc) => doc.storageKey), ...versions.map((row) => row.storageKey), ...artifacts.map((row) => row.storageKey)])];
 
   await db.transaction(async (tx) => {
     await tx.delete(signatureArtifacts).where(and(eq(signatureArtifacts.workspaceId, context.organization.id), inArray(signatureArtifacts.documentId, ids)));
-    await tx.insert(activityEvents).values(ids.map((documentId) => ({ workspaceId: context.organization.id, actorId: context.user.id, entityType: "document" as const, entityId: documentId, type: "document.deleted", metadata: { bulk: true } })));
+    await tx.insert(activityEvents).values(ids.map((documentId) => ({ workspaceId: context.organization.id, actorId: context.user.id, entityType: "document" as const, entityId: documentId, type: "document.deleted", metadata: { bulk: true, targets: targetsOf(documentId) } })));
+    await deleteReleasedHolds(tx, context.organization.id, ids);
     await tx.delete(documents).where(and(eq(documents.workspaceId, context.organization.id), inArray(documents.id, ids)));
   });
 

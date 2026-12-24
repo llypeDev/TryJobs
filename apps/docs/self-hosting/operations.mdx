@@ -51,10 +51,10 @@ work:
 | `offer-deadlines` | 5 minutes (marks offers past their respond-by date as expired, warns the team 48 hours before, and reminds candidates) |
 | `document-expiry` | 1 minute |
 | `job-expiry` | 15 minutes (closes open jobs whose apply-until date has passed and notifies the hiring team) |
-| `retention-enforcement` | 1 minute (also deletes API responses stored for `Idempotency-Key` after 24 hours) |
+| `retention-enforcement` | 1 minute ([anonymizes candidates](/security/privacy#retention-settings) past their retention period, up to 25 per run, and deletes documents and signature requests of people who no longer exist; also deletes API responses stored for `Idempotency-Key` after 24 hours) |
 | `task-reminders` | 15 minutes (one in-app reminder per task and due date) |
 | `brief-digests` | 15 minutes (the daily brief email, for people who turned it on: once per local day between 08:00 and 11:00 in their time zone, only when their brief has something in it; also forgets brief dismissals older than 60 days) |
-| `candidate-deletions` | 1 minute |
+| `candidate-deletions` | 1 minute (up to 25 candidates per run) |
 | `candidate-imports` | 1 minute (continues confirmed candidate imports nobody is driving, expires unstarted imports after 7 days and deletes the staged rows of ended imports) |
 | `candidate-reconciliation` | daily |
 | `mail-reconciliation` | 1 minute |
@@ -125,6 +125,10 @@ pending -> processing -> completed
 
 - A stale `processing` lock is reclaimable after ten minutes. Failed jobs back
   off exponentially and are dead-lettered after eight attempts.
+- Erasing one candidate reads whole tables, which can take a few seconds on a
+  large database. A run starts no new candidate after 60 seconds, and
+  `retention-enforcement` after 30. The scheduler waits up to 120 seconds for
+  each of them, and the next run goes on from there.
 - The purge fails closed: if a storage object, interview provider event, or
   e-signature submission cannot be removed, the candidate stays in the trash and
   the job is retried. Already-removed remote resources count as success.

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, or, sql, type AnyColumn } from "drizzle-orm";
+import { and, eq, inArray, or, sql, type AnyColumn, type SQL, type Table } from "drizzle-orm";
 
 import {
   apiIdempotencyKeys,
@@ -14,6 +14,19 @@ import {
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /**
+ * True when the stored value contains one of the texts, at any depth of the
+ * JSON. It is read as text once, however many texts there are. A table reads
+ * the whole row.
+ */
+export const mentions = (value: AnyColumn | Table, texts: string[]): SQL =>
+  texts.length === 0
+    ? sql`false`
+    : sql`${value}::text like any (array[${sql.join(
+        texts.map((text) => sql`${`%${text.replace(/[\\%_]/g, "\\$&")}%`}`),
+        sql`, `,
+      )}])`;
+
+/**
  * Integrations keep their own copy of candidate data: sent and queued webhook
  * and Slack deliveries, the domain event log the webhook recovery rebuilds
  * deliveries from, and the API responses stored to answer a repeated
@@ -24,16 +37,10 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
  */
 export async function deleteIntegrationCopies(
   tx: Transaction,
-  input: { workspaceId: string; candidateId: string; applicationIds: string[] },
+  input: { workspaceId: string; candidateIds: string[]; applicationIds: string[] },
 ): Promise<void> {
   const { workspaceId } = input;
-  const relatedIds = [input.candidateId, ...input.applicationIds];
-  // Reads the payload as text once, however many ids there are.
-  const mentions = (column: AnyColumn, ids: string[]) =>
-    sql`${column}::text like any (array[${sql.join(
-      ids.map((id) => sql`${`%${id}%`}`),
-      sql`, `,
-    )}])`;
+  const relatedIds = [...input.candidateIds, ...input.applicationIds];
 
   await tx
     .delete(webhookDeliveries)
@@ -69,7 +76,7 @@ export async function deleteIntegrationCopies(
     .where(
       and(
         eq(candidateNotes.workspaceId, workspaceId),
-        eq(candidateNotes.candidateId, input.candidateId),
+        inArray(candidateNotes.candidateId, input.candidateIds),
       ),
     );
   await tx

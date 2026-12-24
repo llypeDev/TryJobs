@@ -290,6 +290,21 @@ export async function reapStaleProcessingAgentReceipts(
   });
 }
 
+/**
+ * Forget receipts nobody can replay or undo any more. Their result names the
+ * people the action was about.
+ */
+export async function purgeExpiredAgentReceipts(limit = 500): Promise<number> {
+  const expired = await db
+    .select({ id: aiActionReceipts.id })
+    .from(aiActionReceipts)
+    .where(lt(aiActionReceipts.expiresAt, new Date()))
+    .limit(Math.max(1, Math.min(2_000, Math.floor(limit))));
+  if (expired.length === 0) return 0;
+  await db.delete(aiActionReceipts).where(inArray(aiActionReceipts.id, expired.map((row) => row.id)));
+  return expired.length;
+}
+
 type ReceiptTargetKey =
   | "applicationId"
   | "candidateId"

@@ -20,6 +20,11 @@ export const dynamic = "force-dynamic";
 
 const CRON_KEY = "candidate-deletions";
 const BATCH_SIZE = 25;
+/**
+ * Stop starting new people after this long: erasing one takes a few seconds on
+ * a large database. Well inside the scheduler's 120 s fetch timeout.
+ */
+const TIME_BUDGET_MS = 60_000;
 
 /** Retries candidate erasures that outlived the original request/process. */
 export async function POST(request: NextRequest) {
@@ -27,17 +32,19 @@ export async function POST(request: NextRequest) {
   if (!auth.ok) return auth.response;
   const run = startCronRun(CRON_KEY);
   const workerId = `${CRON_KEY}:${randomUUID()}`;
+  const deadline = Date.now() + TIME_BUDGET_MS;
 
   try {
-    const claimed = await claimDueCandidateDeletionJobs({
-      workerId,
-      limit: BATCH_SIZE,
-    });
+    let claimed = 0;
     let succeeded = 0;
     let failed = 0;
     let blocked = 0;
 
-    for (const job of claimed) {
+    while (claimed < BATCH_SIZE && Date.now() < deadline) {
+      // One at a time: what this run has no time for stays free for the next.
+      const [job] = await claimDueCandidateDeletionJobs({ workerId, limit: 1 });
+      if (!job) break;
+      claimed += 1;
       if (!job.candidateId) {
         await markCandidateDeletionCompleted(job.id, undefined, workerId);
         succeeded += 1;
@@ -80,7 +87,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const counters = { claimed: claimed.length, succeeded, failed, blocked };
+    const counters = { claimed, succeeded, failed, blocked };
     await run.finish(failed > 0 ? "failed" : "succeeded", counters);
     return NextResponse.json({ ok: true, ...counters });
   } catch (error) {
