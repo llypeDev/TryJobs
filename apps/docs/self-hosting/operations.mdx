@@ -42,7 +42,7 @@ work:
 | `domain-events` | 15 seconds (replays committed realtime events after a failed fast publish) |
 | `automations` | 10 seconds (drains workflow runs, retries, waits, and lease recovery) |
 | `email-outbox` | 1 minute |
-| `webhooks-dispatch` | 1 minute |
+| `webhooks-dispatch` | 1 minute (also deletes webhook and Slack delivery history past its retention, 90 days by default) |
 | `esign-reconciliation` | 1 minute |
 | `esign-reminders` | 1 hour (at most one reminder per recipient per day) |
 | `interview-sync` | 1 minute (gives up on a sync after 10 failed attempts, and on interviews that are canceled or already past) |
@@ -51,7 +51,7 @@ work:
 | `offer-deadlines` | 5 minutes (marks offers past their respond-by date as expired, warns the team 48 hours before, and reminds candidates) |
 | `document-expiry` | 1 minute |
 | `job-expiry` | 15 minutes (closes open jobs whose apply-until date has passed and notifies the hiring team) |
-| `retention-enforcement` | 1 minute |
+| `retention-enforcement` | 1 minute (also deletes API responses stored for `Idempotency-Key` after 24 hours) |
 | `task-reminders` | 15 minutes (one in-app reminder per task and due date) |
 | `brief-digests` | 15 minutes (the daily brief email, for people who turned it on: once per local day between 08:00 and 11:00 in their time zone, only when their brief has something in it; also forgets brief dismissals older than 60 days) |
 | `candidate-deletions` | 1 minute |

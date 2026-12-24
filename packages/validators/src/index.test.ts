@@ -17,6 +17,8 @@ import {
   optionalNonNegativeIntSchema,
   optionalTrimmedString,
   resumeUploadRequestSchema,
+  taskCreateSchema,
+  taskUpdateSchema,
 } from "./index";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -574,5 +576,22 @@ describe("job includeInJobFeeds", () => {
     expect(jobCreateSchema.parse({ title: "Engineer", includeInJobFeeds: false }).includeInJobFeeds).toBe(false);
     expect(jobCreateSchema.parse({ title: "Engineer" }).includeInJobFeeds).toBeUndefined();
     expect(jobCreateSchema.safeParse({ title: "Engineer", includeInJobFeeds: "no" }).success).toBe(false);
+  });
+});
+
+describe("task schemas", () => {
+  const task = { title: "Call the candidate", ownerId: "user-1" };
+
+  it("starts a new task as pending with medium priority", () => {
+    expect(taskCreateSchema.parse(task)).toMatchObject({ status: "pending", priority: "medium" });
+    expect(taskCreateSchema.parse({ ...task, status: "completed", priority: "urgent" })).toMatchObject({
+      status: "completed",
+      priority: "urgent",
+    });
+  });
+
+  it("keeps an update to the fields it was sent", () => {
+    expect(taskUpdateSchema.parse({ title: "Call again" })).toEqual({ title: "Call again" });
+    expect(taskUpdateSchema.parse({ status: "completed" })).toEqual({ status: "completed" });
   });
 });

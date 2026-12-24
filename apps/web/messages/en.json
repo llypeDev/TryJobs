@@ -6788,6 +6788,10 @@
         "emptyTitle": "No API keys yet",
         "emptyDescription": "Create one to authenticate server-to-server requests or power the embed widget.",
         "revoked": "Revoked",
+        "expired": "Expired",
+        "expiredHelp": "Expired on {date}. The sites and integrations that use this key stopped working. Create another key and replace it there.",
+        "inactive": "Inactive",
+        "inactiveHelp": "Whoever created this key no longer has access to the workspace, so it stopped working. Create another key and replace it in the sites and integrations that use this one.",
         "live": "Live",
         "test": "Test",
         "secretKeyType": "Secret key",
@@ -6857,7 +6861,16 @@
         "cspHelp": "If your site sets a CSP, allow TryJobs for scripts and API calls. Add your storage host to <code>connect-src</code> if candidates upload résumés.",
         "advanced": "Advanced: theme with CSS, or build your own apply form",
         "cssHelp": "Override any token from your own stylesheet. Your CSS wins over the accent color above.",
-        "customFormHelp": "Prefer your own markup? Load a job's questions and submit applications with the public API.",
+        "customFormHelp": "Prefer your own markup? The HTML example draws the fields and questions the job asks for, uploads the résumé and shows errors on each field. The TypeScript example has only the submission, for a form you already have.",
+        "customFormSlugHelp": "In the code, replace {slug} with your job's slug.",
+        "exampleComments": {
+          "slug": "The job's slug: the last part of its public address",
+          "calls": "Every call goes through here, so a refusal never goes unnoticed.",
+          "resume": "The résumé goes straight to storage; the application only points to it.",
+          "fullForm": "A CAPTCHA, or a required photo, education or experience, needs the full form.",
+          "errors": "The API explains each refusal by field name or question id.",
+          "consent": "true once the person accepts applicationConfig.consentText"
+        },
         "slugPlaceholder": "senior-engineer"
       },
       "developersUi": {
@@ -13435,7 +13448,11 @@
         "unsupportedResume": "Upload a PDF, DOC, DOCX, TXT, or JSON Resume.",
         "networkError": "Network error. Try the hosted form.",
         "openRole": "Open role",
-        "viewJobDetails": "View job details"
+        "viewJobDetails": "View job details",
+        "loadingRoles": "Loading open roles…",
+        "loadingRole": "Loading…",
+        "rolesUnavailable": "We could not load the open roles. Please try again later.",
+        "roleUnavailable": "This role is not available right now."
       }
     },
     "interviews": {

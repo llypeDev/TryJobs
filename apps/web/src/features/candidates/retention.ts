@@ -22,6 +22,7 @@ import {
 import { storage } from "@/lib/storage";
 import { createLogger } from "@/lib/logger";
 import { workspaceStorageKeyFromUrl } from "./data";
+import { deleteIntegrationCopies } from "./integration-copies";
 
 const log = createLogger("candidate-retention");
 
@@ -86,10 +87,10 @@ export async function findDueCandidatesForRetention(
 
 /**
  * Anonymize one candidate for data-retention compliance: redact PII, delete
- * their documents' stored bytes, keep the candidate + pipeline rows for
- * historical metrics. Idempotent (guarded by `anonymizedAt is null`) and safe
- * to retry — storage deletion happens before any DB write, and the whole
- * write set is one transaction.
+ * their documents' stored bytes and the copies integrations hold, and keep the
+ * candidate + pipeline rows for historical metrics. Idempotent (guarded by
+ * `anonymizedAt is null`) and safe to retry — storage deletion happens before
+ * any DB write, and the whole write set is one transaction.
  */
 export async function anonymizeCandidateForRetention(
   candidateId: string,
@@ -177,6 +178,7 @@ export async function anonymizeCandidateForRetention(
       // Self-identification is special-category data: once the retention
       // period ends it goes, even though anonymized pipeline metrics stay.
       await deleteSelfIdentification({ workspaceId, candidateId }, tx);
+      await deleteIntegrationCopies(tx, { workspaceId, candidateId, applicationIds });
 
       const now = new Date();
       const [updated] = await tx

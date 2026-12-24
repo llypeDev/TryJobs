@@ -1,3 +1,4 @@
+import { embedWidgetBootText } from "@/features/career-page/widget-strings";
 import { clientIp, enforceRateLimit } from "@/server/api/ratelimit";
 import { withApi } from "@/server/api/respond";
 
@@ -35,6 +36,9 @@ export const runtime = "nodejs";
  *   --oh-accent  --oh-accent-ink  --oh-fg  --oh-muted  --oh-border  --oh-radius
  *   --oh-surface --oh-surface-2
  * The API's board accent seeds --oh-accent as a fallback; host CSS always wins.
+ *
+ * When the API refuses or cannot be reached, visitors see a short notice and
+ * the browser console gets the reason; an error never looks like "no open roles".
  */
 const WIDGET = String.raw`(function () {
   "use strict";
@@ -61,10 +65,18 @@ const WIDGET = String.raw`(function () {
   }
 
   // Interface text in the career site's language. The public API sends it
-  // with every response (the ui and language fields); the English fallbacks
-  // below cover only what shows before the first response arrives.
-  var UI = {};
-  var UI_LANG = "";
+  // with every response (the ui and language fields). What shows before the
+  // first response, or when there is none, follows the language of the page.
+  var BOOT = __TRYJOBS_BOOT_TEXT__;
+  function pageLanguage() {
+    var page = (document.documentElement.lang || "").toLowerCase();
+    var codes = Object.keys(BOOT.text);
+    var exact = codes.filter(function (code) { return code.toLowerCase() === page; })[0];
+    var near = codes.filter(function (code) { return code.split("-")[0] === page.split("-")[0]; })[0];
+    return exact || near || BOOT.language;
+  }
+  var UI_LANG = pageLanguage();
+  var UI = BOOT.text[UI_LANG];
   function learnLanguage(data) {
     if (data && data.ui && typeof data.ui === "object") UI = data.ui;
     if (data && typeof data.language === "string") UI_LANG = data.language;
@@ -79,6 +91,32 @@ const WIDGET = String.raw`(function () {
     if (cls) node.className = cls;
     if (text != null) node.textContent = text;
     return node;
+  }
+
+  // The data of a successful answer. Any other answer rejects with the reason
+  // the API gave, so it is never read as an empty list.
+  function getData(path) {
+    return fetch(api(path)).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (body) {
+        if (r.ok && body && body.data) return body.data;
+        var reason = (body && body.error && body.error.message) || "Unexpected answer.";
+        throw new Error("HTTP " + r.status + ": " + reason);
+      });
+    });
+  }
+
+  // For whoever runs the site: visitors only see a short notice.
+  function report(problem, error) {
+    console.error("[TryJobs] " + problem + " " + ((error && error.message) || error));
+  }
+
+  // The only thing in the container: loading, or why there is nothing to show.
+  function notice(container, cls, text) {
+    container.innerHTML = "";
+    var node = el("div", cls, text);
+    node.lang = UI_LANG;
+    if (cls === "oh-error") node.setAttribute("role", "alert");
+    container.appendChild(node);
   }
 
   function injectStyles() {
@@ -436,10 +474,11 @@ const WIDGET = String.raw`(function () {
 
     // The widget collects the basics. A role that REQUIRES something it cannot
     // collect (education history, work experience, a photo) is applied to on the
-    // hosted form, so the candidate is never stuck on a form that cannot pass.
-    function fallBackToHostedForm() {
+    // hosted form, and so is one whose fields could not be loaded: the candidate
+    // is never stuck on a form that cannot pass.
+    function fallBackToHostedForm(reason) {
       form.innerHTML = "";
-      form.appendChild(el("p", "oh-note", T("needsHostedForm", "This role asks for more details than this form can collect. Apply on the hosted form instead.")));
+      form.appendChild(el("p", "oh-note", reason));
       var link = el("a", "oh-btn", T("openHostedForm", "Open hosted form"));
       link.href = job.hostedApplyUrl;
       link.target = "_blank";
@@ -495,10 +534,8 @@ const WIDGET = String.raw`(function () {
       form.insertBefore(register(qn.id, field(qn.label, input, qn.required)), captchaBox);
     }
 
-    fetch(api("/api/public/v1/jobs/" + encodeURIComponent(job.slug)))
-      .then(function (r) { return r.json(); })
-      .then(function (body) {
-        var data = (body && body.data) || {};
+    getData("/api/public/v1/jobs/" + encodeURIComponent(job.slug))
+      .then(function (data) {
         learnLanguage(data);
         var cfg = data.applicationConfig;
         if (cfg && cfg.sections) {
@@ -507,7 +544,7 @@ const WIDGET = String.raw`(function () {
           var d = cfg.sections.details || {};
           var needs = function (c) { return c && c.visibility === "required"; };
           if (needs(pr.education) || needs(pr.experience) || needs(p.photo)) {
-            fallBackToHostedForm();
+            fallBackToHostedForm(T("needsHostedForm", "This role asks for more details than this form can collect. Apply on the hosted form instead."));
             return;
           }
           addField("phone", T("phone", "Phone"), p.phone, "text");
@@ -562,8 +599,9 @@ const WIDGET = String.raw`(function () {
           });
         }
       })
-      .catch(function () {
-        status.textContent = T("formLoadFailed", "Could not load the form. Use the hosted form instead.");
+      .catch(function (error) {
+        report("The application form could not be loaded.", error);
+        fallBackToHostedForm(T("formLoadFailed", "Could not load the form. Use the hosted form instead."));
       });
 
     // A challenge token works once, so every refused submission starts a new one.
@@ -640,7 +678,8 @@ const WIDGET = String.raw`(function () {
         var d = b && b.data;
         if (!d || !d.uploadUrl) throw new Error("presign failed");
         return fetch(d.uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: file })
-          .then(function () {
+          .then(function (r) {
+            if (!r.ok) throw new Error("upload failed");
             return {
               resumeUrl: d.fileUrl, resumeKey: d.key, resumeFileName: file.name,
               resumeFileType: contentType, resumeFileSize: file.size
@@ -663,13 +702,11 @@ const WIDGET = String.raw`(function () {
     // Single-job mode: deep-link to hosted job details (overview), never the
     // apply form directly — candidates should land on the real job page.
     if (singleJobSlug) {
-      container.appendChild(el("div", "oh-empty", "Loading…"));
-      fetch(api("/api/public/v1/jobs/" + encodeURIComponent(singleJobSlug)))
-        .then(function (r) { return r.json(); })
-        .then(function (body) {
-          var job = body && body.data && body.data.job;
-          if (!job) throw new Error("not found");
-          learnLanguage(body.data);
+      notice(container, "oh-empty", T("loadingRole", "Loading…"));
+      getData("/api/public/v1/jobs/" + encodeURIComponent(singleJobSlug))
+        .then(function (data) {
+          var job = data.job;
+          learnLanguage(data);
           var href = job.hostedJobUrl || job.hostedApplyUrl;
           container.innerHTML = "";
           if (inlineApply) {
@@ -688,25 +725,22 @@ const WIDGET = String.raw`(function () {
             openApply(container, job, null, null);
           }
         })
-        .catch(function () {
-          container.innerHTML = "";
-          container.appendChild(el("div", "oh-error", "Could not load this job."));
+        .catch(function (error) {
+          report("The job \"" + singleJobSlug + "\" could not be loaded.", error);
+          notice(container, "oh-error", T("roleUnavailable", "This role is not available right now."));
         });
       return;
     }
 
-    container.appendChild(el("div", "oh-empty", "Loading open roles…"));
-    fetch(api("/api/public/v1/jobs"))
-      .then(function (r) { return r.json(); })
-      .then(function (body) {
-        var jobs = (body && body.data && body.data.jobs) || [];
-        var board = (body && body.data && body.data.board) || null;
-        learnLanguage(body && body.data);
-        render(container, jobs, board);
+    notice(container, "oh-empty", T("loadingRoles", "Loading open roles…"));
+    getData("/api/public/v1/jobs")
+      .then(function (data) {
+        learnLanguage(data);
+        render(container, data.jobs || [], data.board || null);
       })
-      .catch(function () {
-        container.innerHTML = "";
-        container.appendChild(el("div", "oh-error", "Could not load jobs."));
+      .catch(function (error) {
+        report("The open roles could not be loaded.", error);
+        notice(container, "oh-error", T("rolesUnavailable", "We could not load the open roles. Please try again later."));
       });
   }
 
@@ -716,7 +750,7 @@ const WIDGET = String.raw`(function () {
     boot();
   }
 })();
-`;
+`.replace("__TRYJOBS_BOOT_TEXT__", () => JSON.stringify(embedWidgetBootText()));
 
 export const GET = withApi(async (request) => {
   await enforceRateLimit(`public:embed-widget:${clientIp(request)}`, {

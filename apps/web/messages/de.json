@@ -6653,6 +6653,10 @@
         "emptyTitle": "Noch keine API-Schlüssel",
         "emptyDescription": "Erstelle einen, um Server-Anfragen zu authentifizieren oder das Embed-Widget zu betreiben.",
         "revoked": "Widerrufen",
+        "expired": "Abgelaufen",
+        "expiredHelp": "Abgelaufen am {date}. Websites und Integrationen mit diesem Schlüssel funktionieren nicht mehr. Erstelle einen neuen Schlüssel und ersetze ihn dort.",
+        "inactive": "Inaktiv",
+        "inactiveHelp": "Wer diesen Schlüssel erstellt hat, hat keinen Zugriff mehr auf den Arbeitsbereich. Deshalb funktioniert er nicht mehr. Erstelle einen neuen Schlüssel und ersetze ihn auf den Websites und in den Integrationen, die diesen verwenden.",
         "live": "Live",
         "test": "Test",
         "secretKeyType": "Geheimer Schlüssel",
@@ -6722,7 +6726,16 @@
         "cspHelp": "Wenn deine Website eine CSP setzt, erlaube TryJobs für Skripte und API-Aufrufe. Trage deinen Speicher-Host in <code>connect-src</code> ein, wenn Kandidaten Lebensläufe hochladen.",
         "advanced": "Erweitert: Design mit CSS anpassen oder eigenes Bewerbungsformular bauen",
         "cssHelp": "Überschreibe beliebige Tokens in deinem eigenen Stylesheet. Dein CSS hat Vorrang vor der oben gewählten Akzentfarbe.",
-        "customFormHelp": "Lieber eigenes Markup? Lade die Fragen einer Stelle und sende Bewerbungen über die öffentliche API.",
+        "customFormHelp": "Lieber eigenes Markup? Das HTML-Beispiel zeigt die Felder und Fragen, die die Stelle verlangt, lädt den Lebenslauf hoch und zeigt Fehler am jeweiligen Feld. Das TypeScript-Beispiel enthält nur das Absenden, für ein Formular, das du schon hast.",
+        "customFormSlugHelp": "Ersetze {slug} im Code durch den Slug deiner Stelle.",
+        "exampleComments": {
+          "slug": "Slug der Stelle: der letzte Teil ihrer öffentlichen Adresse",
+          "calls": "Alle Aufrufe laufen hier durch, damit keine Ablehnung unbemerkt bleibt.",
+          "resume": "Der Lebenslauf geht direkt in den Speicher; die Bewerbung verweist nur darauf.",
+          "fullForm": "Captcha oder Pflichtangaben zu Foto, Ausbildung oder Erfahrung brauchen das vollständige Formular.",
+          "errors": "Die API erklärt jede Ablehnung nach Feldname oder Frage-ID.",
+          "consent": "true, sobald die Person applicationConfig.consentText akzeptiert"
+        },
         "slugPlaceholder": "senior-entwickler"
       },
       "developersUi": {
@@ -13435,7 +13448,11 @@
         "unsupportedResume": "Lade deinen Lebenslauf als PDF, DOC oder DOCX hoch.",
         "networkError": "Netzwerkfehler. Nutze das vollständige Formular.",
         "openRole": "Offene Stelle",
-        "viewJobDetails": "Stellendetails ansehen"
+        "viewJobDetails": "Stellendetails ansehen",
+        "loadingRoles": "Offene Stellen werden geladen…",
+        "loadingRole": "Wird geladen…",
+        "rolesUnavailable": "Die offenen Stellen konnten nicht geladen werden. Versuche es später erneut.",
+        "roleUnavailable": "Diese Stelle ist derzeit nicht verfügbar."
       }
     },
     "interviews": {

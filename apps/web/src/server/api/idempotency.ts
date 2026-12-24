@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq, inArray, lt } from "drizzle-orm";
 
 import { ApiError } from "@tryjobs/api";
 import { apiIdempotencyKeys, db } from "@tryjobs/db";
@@ -246,11 +246,28 @@ export async function reserveIdempotencyKey(
   return result;
 }
 
-/** Delete expired keys. Safe for a scheduled cleanup job; not required per request. */
-export async function deleteExpiredIdempotencyKeys(now = new Date()): Promise<number> {
+/**
+ * Delete stored responses past their replay window. They hold whatever the API
+ * returned, candidate data included, so the retention job runs this every time
+ * instead of waiting for the same key to be used again. In batches, so the
+ * first run on an old install stays short.
+ */
+export async function deleteExpiredIdempotencyKeys(
+  now = new Date(),
+  batchSize = 5_000,
+): Promise<number> {
   const deleted = await db
     .delete(apiIdempotencyKeys)
-    .where(lt(apiIdempotencyKeys.expiresAt, now))
+    .where(
+      inArray(
+        apiIdempotencyKeys.id,
+        db
+          .select({ id: apiIdempotencyKeys.id })
+          .from(apiIdempotencyKeys)
+          .where(lt(apiIdempotencyKeys.expiresAt, now))
+          .limit(batchSize),
+      ),
+    )
     .returning({ id: apiIdempotencyKeys.id });
   return deleted.length;
 }

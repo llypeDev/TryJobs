@@ -23551,7 +23551,6 @@
                     ]
                   },
                   "priority": {
-                    "default": "medium",
                     "type": "string",
                     "enum": [
                       "low",
@@ -23561,7 +23560,6 @@
                     ]
                   },
                   "status": {
-                    "default": "pending",
                     "type": "string",
                     "enum": [
                       "pending",

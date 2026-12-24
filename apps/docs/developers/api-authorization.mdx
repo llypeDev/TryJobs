@@ -11,8 +11,10 @@ This page describes how the v1 REST API decides whether a request may run.
   reads that member's current role: the key can do only what its scopes **and**
   the creator's permissions allow, and only on records the creator's role scope
   lets them open in the app (assigned jobs, departments, regions).
-- Removing or suspending the creator stops the key (`401`). Demoting them, or
-  narrowing their role, applies to the key on the next request.
+- Removing or suspending the creator stops the key (`401`), publishable keys
+  included. **Settings → Developers** shows it as **Inactive**, and a key past its
+  expiry date as **Expired**. Demoting the creator, or narrowing their role,
+  applies to the key on the next request.
 - A record outside the creator's scope answers `404`, like a missing one, so
   the API never confirms that it exists. Lists leave such records out.
 - Owners, admins and roles without limits see and change everything the key's

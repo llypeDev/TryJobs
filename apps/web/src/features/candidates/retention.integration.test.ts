@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { activityEvents, applications, candidateFiles, candidates, db, workspaceSettings } from "@tryjobs/db";
 
 import { createResumeStorageKey } from "@/lib/storage-validation";
+import { ALL_COPIES, createIntegrationCopies, NO_COPIES } from "@/test-support/integration-copies-fixture";
 import { createPipelineFixture, runPipelineIntegration, type PipelineFixture } from "@/test-support/pipeline-fixture";
 
 const storageDelete = vi.hoisted(() => vi.fn());
@@ -150,6 +151,22 @@ describe.skipIf(!runPipelineIntegration)("candidate retention (database)", () =>
 
     // Idempotent: a second run on an anonymized candidate must not claim success.
     expect(await anonymizeCandidateForRetention(id, fx.workspaceId, 12)).toBe("failed");
+  });
+
+  it("removes the copies integrations keep, and only those about this candidate", async () => {
+    const copies = await createIntegrationCopies(fx);
+    const subject = await fx.addApplication({ stageId: fx.stages.applied!.id, status: "rejected" });
+    const other = await fx.addApplication({ stageId: fx.stages.applied!.id, status: "rejected" });
+    const subjectEmail = `subject-${randomUUID()}@example.test`;
+    const otherEmail = `other-${randomUUID()}@example.test`;
+    await copies.add({ ...subject, email: subjectEmail });
+    await copies.add({ ...other, email: otherEmail });
+    expect(await copies.mentions(subjectEmail)).toEqual(ALL_COPIES);
+
+    expect(await anonymizeCandidateForRetention(subject.candidateId, fx.workspaceId, 12)).toBe("anonymized");
+
+    expect(await copies.mentions(subjectEmail)).toEqual(NO_COPIES);
+    expect(await copies.mentions(otherEmail)).toEqual(ALL_COPIES);
   });
 
   it("keeps the candidate untouched when a stored object cannot be erased", async () => {

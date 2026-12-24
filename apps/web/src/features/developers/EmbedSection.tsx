@@ -13,6 +13,7 @@ import {
   buildReactSnippet,
   frameColors,
   isHexColor,
+  type ApplyExampleOptions,
   type EmbedOptions,
   type EmbedTheme,
 } from "@/features/developers/embed-snippets";
@@ -44,9 +45,14 @@ function useDebounced<T>(value: T, delay = 450): T {
 
 export function EmbedSection({
   appUrl,
+  workspaceSlug,
+  siteText,
   publishableKey,
 }: {
   appUrl: string;
+  workspaceSlug: string;
+  /** Texts for applicants, in the career site's language. */
+  siteText: ApplyExampleOptions["siteText"];
   publishableKey?: { prefix: string; last4: string };
 }) {
   const [mode, setMode] = useState<Mode>("board");
@@ -87,6 +93,21 @@ export function EmbedSection({
   const html = buildHtmlSnippet(options);
   const iframe = buildIframeSnippet(options);
   const react = buildReactSnippet(options);
+  const applyExample: ApplyExampleOptions = {
+    appUrl,
+    workspaceSlug,
+    publishableKey: pk,
+    jobSlug: jobSlug || t("slugPlaceholder"),
+    siteText,
+    comments: {
+      slug: t("exampleComments.slug"),
+      calls: t("exampleComments.calls"),
+      resume: t("exampleComments.resume"),
+      fullForm: t("exampleComments.fullForm"),
+      errors: t("exampleComments.errors"),
+      consent: t("exampleComments.consent"),
+    },
+  };
 
   const previewOptions = useDebounced(options);
   const previewDoc = useMemo(
@@ -345,9 +366,10 @@ export function EmbedSection({
           <div className="space-y-2">
             <p className="text-[12.5px] text-soft-ink">
               {t("customFormHelp")}
+              {jobSlug ? null : ` ${t("customFormSlugHelp", { slug: applyExample.jobSlug })}`}
             </p>
-            <CodePanel code={buildCustomFormSnippet(appUrl)} language="HTML" />
-            <CodePanel code={buildApiSubmitSnippet(appUrl)} language="TypeScript" maxHeightClass="max-h-56" />
+            <CodePanel code={buildCustomFormSnippet(applyExample)} language="HTML" />
+            <CodePanel code={buildApiSubmitSnippet(applyExample)} language="TypeScript" maxHeightClass="max-h-56" />
           </div>
         </div>
       </details>

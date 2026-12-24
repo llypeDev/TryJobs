@@ -13,6 +13,18 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Changed
+
+- **Webhook delivery history is now kept for 90 days.** It used to be kept forever, with the candidate data each delivery carries. After you update, deliveries older than that are deleted. To keep them longer, set `WEBHOOK_DELIVERY_RETENTION_DAYS` (30 to 730) **before updating**. Slack deliveries already worked this way.
+
+### Fixed
+
+- **Updating a task through the REST API no longer erases what you did not send.** `PATCH /api/v1/tasks/{id}` with only a new title also set the status back to pending and the priority back to medium, which reopened completed tasks. If an integration updates tasks, check the ones it changed.
+- **Permanently deleting a candidate, or anonymizing one at the end of the retention period, now also removes the copies integrations kept.** Names, emails and phone numbers stayed in the API responses stored for requests with an `Idempotency-Key` and, after anonymization, in webhook and Slack deliveries. Stored API responses are now deleted after 24 hours too, as intended; they never were. Copies left by candidates deleted before this version go away within those limits, 24 hours and 90 days. See [Privacy and data retention](https://docs.tryjobs.dev/security/privacy).
+- **Webhook deliveries TryJobs gave up on now show as failed.** **Settings → Developers** left them out of the count of failures and showed the endpoint as active, and the API's `dead_letter` filter did not find them. Those from earlier versions show up as well. TryJobs also makes the last retry it promised, 24 hours after the previous one; it used to stop after about 8 and a half hours.
+- **The jobs widget no longer says “No open roles right now.” when it cannot load the jobs**, for example because its key expired, was revoked or belongs to someone who left the company. Visitors read that the jobs could not be loaded, in the language of your page, and the browser console shows the reason. **Settings → Developers** now marks those keys as expired or inactive, and no longer suggests one of them for the widget.
+- **The example application form in Settings → Developers works with a job's default settings.** Applications sent through it were refused when the job required a résumé or the workspace had legal pages, and the applicant saw no error. The new example uploads the résumé, asks for the consent and shows each error on its field. **If you use the earlier example on your site, copy it again.**
+
 ## [0.13.1] - 2026-12-24
 
 This release updates Next.js, the framework TryJobs runs on, to fix security problems its maintainers published. TryJobs 0.13.0 and earlier run on an affected version. **Update as soon as you can.** There is no database migration, and no setting or permission changes.

@@ -6653,6 +6653,10 @@
         "emptyTitle": "Nog geen API-sleutels",
         "emptyDescription": "Maak er een aan om serververzoeken te authenticeren of de embedwidget te laten werken.",
         "revoked": "Ingetrokken",
+        "expired": "Verlopen",
+        "expiredHelp": "Verlopen op {date}. De sites en integraties die deze sleutel gebruiken, werken niet meer. Maak een nieuwe sleutel en vervang hem daar.",
+        "inactive": "Inactief",
+        "inactiveHelp": "Wie deze sleutel heeft gemaakt, heeft geen toegang meer tot de werkruimte. Daarom werkt de sleutel niet meer. Maak een nieuwe sleutel en vervang hem op de sites en in de integraties die deze gebruiken.",
         "live": "Live",
         "test": "Test",
         "secretKeyType": "Geheime sleutel",
@@ -6722,7 +6726,16 @@
         "cspHelp": "Als je site een CSP instelt, sta TryJobs dan toe voor scripts en API-aanroepen. Voeg je opslaghost toe aan <code>connect-src</code> als kandidaten cv’s uploaden.",
         "advanced": "Geavanceerd: thema met CSS, of je eigen sollicitatieformulier bouwen",
         "cssHelp": "Overschrijf elk token vanuit je eigen stylesheet. Je CSS heeft voorrang op de accentkleur hierboven.",
-        "customFormHelp": "Liever je eigen markup? Laad de vragen van een vacature en verstuur sollicitaties via de openbare API.",
+        "customFormHelp": "Liever je eigen opmaak? Het HTML-voorbeeld toont de velden en vragen die de vacature vraagt, uploadt het cv en toont fouten bij elk veld. Het TypeScript-voorbeeld bevat alleen het versturen, voor een formulier dat je al hebt.",
+        "customFormSlugHelp": "Vervang {slug} in de code door de slug van je vacature.",
+        "exampleComments": {
+          "slug": "Slug van de vacature: het laatste deel van het openbare adres",
+          "calls": "Alle aanroepen lopen hierlangs, zodat geen weigering onopgemerkt blijft.",
+          "resume": "Het cv gaat rechtstreeks naar de opslag; de sollicitatie verwijst er alleen naar.",
+          "fullForm": "Een captcha of een verplichte foto, opleiding of ervaring vraagt om het volledige formulier.",
+          "errors": "De API licht elke weigering toe per veldnaam of vraag-id.",
+          "consent": "true zodra de persoon applicationConfig.consentText accepteert"
+        },
         "slugPlaceholder": "senior-engineer"
       },
       "developersUi": {
@@ -13435,7 +13448,11 @@
         "unsupportedResume": "Upload je cv als pdf, doc of docx.",
         "networkError": "Netwerkfout. Probeer het volledige formulier.",
         "openRole": "Open vacature",
-        "viewJobDetails": "Vacaturedetails bekijken"
+        "viewJobDetails": "Vacaturedetails bekijken",
+        "loadingRoles": "Vacatures laden…",
+        "loadingRole": "Laden…",
+        "rolesUnavailable": "De vacatures konden niet worden geladen. Probeer het later opnieuw.",
+        "roleUnavailable": "Deze vacature is op dit moment niet beschikbaar."
       }
     },
     "interviews": {

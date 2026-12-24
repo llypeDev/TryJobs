@@ -256,10 +256,10 @@ administrator connects an account.
 | `ZOOM_CLIENT_ID` / `ZOOM_CLIENT_SECRET` | Zoom video interviews. Optionally set `ZOOM_WEBHOOK_URL` to receive a JSON POST for each TryJobs event in workspaces with a Zoom account. |
 | `SLACK_CLIENT_ID` / `SLACK_CLIENT_SECRET` | Slack notifications |
 
-Slack delivery history is retained for 90 days by default. Operators may set
-`SLACK_DELIVERY_RETENTION_DAYS` between 30 and 730 days; the protected
-webhooks-dispatch cron purges completed and dead-lettered records outside that
-window.
+Slack and webhook delivery history is retained for 90 days by default.
+Operators may set `SLACK_DELIVERY_RETENTION_DAYS` and
+`WEBHOOK_DELIVERY_RETENTION_DAYS` between 30 and 730 days; the protected
+webhooks-dispatch cron purges older records.
 
 ID and secret must always be set together — configuring only one causes a
 startup validation error.

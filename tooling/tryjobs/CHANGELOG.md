@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `tryjobs init` writes `WEBHOOK_DELIVERY_RETENTION_DAYS=90` to the generated `.env`, and the generated `compose.yaml` forwards it. It is how many days TryJobs keeps webhook delivery history, from 30 to 730.
+
 ## 0.9.0 — 2026-12-16
 
 ### Fixed

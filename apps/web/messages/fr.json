@@ -6653,6 +6653,10 @@
         "emptyTitle": "Aucune clé API pour le moment",
         "emptyDescription": "Créez une clé pour authentifier les requêtes serveur à serveur ou alimenter le widget d’intégration.",
         "revoked": "Révoquée",
+        "expired": "Expirée",
+        "expiredHelp": "Expirée le {date}. Les sites et les intégrations qui utilisent cette clé ne fonctionnent plus. Créez une autre clé et remplacez-la à ces endroits.",
+        "inactive": "Inactive",
+        "inactiveHelp": "La personne qui a créé cette clé n’a plus accès à l’espace de travail, c’est pourquoi elle ne fonctionne plus. Créez une autre clé et remplacez-la sur les sites et dans les intégrations qui utilisent celle-ci.",
         "live": "Production",
         "test": "Test",
         "secretKeyType": "Clé secrète",
@@ -6722,7 +6726,16 @@
         "cspHelp": "Si votre site définit une CSP, autorisez TryJobs pour les scripts et les appels API. Ajoutez l’hôte de stockage à <code>connect-src</code> si les candidats déposent leur CV.",
         "advanced": "Avancé : thème en CSS ou formulaire de candidature personnalisé",
         "cssHelp": "Remplacez n’importe quel jeton depuis votre feuille de style. Votre CSS prime sur la couleur d’accent ci-dessus.",
-        "customFormHelp": "Vous préférez votre propre balisage ? Chargez les questions d’une offre et envoyez les candidatures via l’API publique.",
+        "customFormHelp": "Vous préférez votre propre balisage ? L’exemple HTML affiche les champs et les questions que l’offre demande, envoie le CV et montre les erreurs sur chaque champ. L’exemple TypeScript ne contient que l’envoi, pour un formulaire que vous avez déjà.",
+        "customFormSlugHelp": "Dans le code, remplacez {slug} par le slug de votre offre.",
+        "exampleComments": {
+          "slug": "Slug de l’offre : la dernière partie de son adresse publique",
+          "calls": "Tous les appels passent par ici, pour qu’aucun refus ne passe inaperçu.",
+          "resume": "Le CV part directement vers le stockage ; la candidature ne fait qu’y renvoyer.",
+          "fullForm": "Un captcha, ou une photo, une formation ou une expérience obligatoires, exigent le formulaire complet.",
+          "errors": "L’API explique chaque refus par nom de champ ou id de question.",
+          "consent": "true une fois que la personne accepte applicationConfig.consentText"
+        },
         "slugPlaceholder": "ingenieur-senior"
       },
       "developersUi": {
@@ -13435,7 +13448,11 @@
         "unsupportedResume": "Importez un CV au format PDF, DOC ou DOCX.",
         "networkError": "Erreur réseau. Essayez le formulaire complet.",
         "openRole": "Poste ouvert",
-        "viewJobDetails": "Voir le détail du poste"
+        "viewJobDetails": "Voir le détail du poste",
+        "loadingRoles": "Chargement des postes…",
+        "loadingRole": "Chargement…",
+        "rolesUnavailable": "Impossible de charger les postes ouverts. Réessayez plus tard.",
+        "roleUnavailable": "Ce poste n’est pas disponible pour le moment."
       }
     },
     "interviews": {

@@ -20,6 +20,8 @@ import {
   type WebhookDelivery,
   type WebhookEndpoint,
 } from "@tryjobs/db";
+import { apiKeyStatus, type ApiKeyStatus } from "@/features/developers/api-key-status";
+import { resolveActorAccess } from "@/features/workspaces/actor-access";
 import { requirePermission } from "@/features/workspaces/permissions-server";
 import { hasApiScope, type ApiKeyContext } from "@/server/api/auth";
 import { encryptSecret } from "@/lib/crypto";
@@ -100,6 +102,30 @@ export async function listApiKeys(workspaceId: string): Promise<ApiKey[]> {
     .from(apiKeys)
     .where(eq(apiKeys.workspaceId, workspaceId))
     .orderBy(desc(apiKeys.createdAt));
+}
+
+/**
+ * The workspace's keys for the settings screen, each with whether it still
+ * works. Kept out of `serializeApiKey`, which is the REST contract.
+ */
+export async function listApiKeysWithStatus(
+  workspaceId: string,
+): Promise<Array<ReturnType<typeof serializeApiKey> & { status: ApiKeyStatus }>> {
+  const keys = await listApiKeys(workspaceId);
+  const creatorIds = new Set(keys.flatMap((key) => key.createdById ?? []));
+  const activeCreatorIds = new Set<string>();
+  await Promise.all(
+    [...creatorIds].map(async (userId) => {
+      if (await resolveActorAccess(workspaceId, userId)) activeCreatorIds.add(userId);
+    }),
+  );
+  return keys.map((key) => ({
+    ...serializeApiKey(key),
+    status: apiKeyStatus(
+      key,
+      key.createdById !== null && activeCreatorIds.has(key.createdById),
+    ),
+  }));
 }
 
 export async function createApiKey(input: {

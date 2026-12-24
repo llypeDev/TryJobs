@@ -125,3 +125,147 @@ describe("GET /embed/widget.js", () => {
     });
   });
 });
+
+/** Just enough of a page for the widget to load, list jobs and show notices. */
+class FakeNode {
+  children: FakeNode[] = [];
+  attributes: Record<string, string> = {};
+  style = { setProperty: () => undefined };
+  className = "";
+  lang = "";
+  value = "";
+  private own = "";
+  constructor(readonly tag = "div") {}
+  get textContent(): string {
+    return [this.own, ...this.children.map((child) => child.textContent)].filter(Boolean).join(" ");
+  }
+  set textContent(text: string) {
+    this.own = text;
+    this.children = [];
+  }
+  set innerHTML(_html: string) {
+    this.textContent = "";
+  }
+  appendChild(child: FakeNode) {
+    this.children.push(child);
+    return child;
+  }
+  setAttribute(name: string, value: string) {
+    this.attributes[name] = value;
+  }
+  getAttribute(name: string) {
+    return this.attributes[name] ?? null;
+  }
+}
+
+/** Runs the widget on a page and returns what a visitor and the console see. */
+async function visit(input: {
+  answer: () => Promise<Response>;
+  pageLang?: string;
+  attributes?: Record<string, string>;
+}) {
+  const source = await (await GET(new Request("https://ats.example.com/embed/widget.js"))).text();
+  const script = Object.assign(new FakeNode("script"), { src: "https://ats.example.com/embed/widget.js" });
+  Object.assign(script.attributes, input.attributes);
+  const container = new FakeNode();
+  const texts: string[] = [];
+  const append = container.appendChild.bind(container);
+  container.appendChild = (child) => {
+    texts.push(child.textContent);
+    return append(child);
+  };
+  const fetched: string[] = [];
+  const consoleError = vi.fn();
+  const page = {
+    currentScript: script,
+    readyState: "complete",
+    documentElement: { lang: input.pageLang ?? "" },
+    head: new FakeNode("head"),
+    getElementById: (id: string) => (id === "tryjobs-jobs-container" ? container : null),
+    createElement: (tag: string) => new FakeNode(tag),
+    createTextNode: (text: string) => Object.assign(new FakeNode("#text"), { textContent: text }),
+  };
+  const fetchMock = (url: string) => {
+    fetched.push(url);
+    return input.answer();
+  };
+  const FakeOption = function (text: string) {
+    return Object.assign(new FakeNode("option"), { textContent: text });
+  };
+  new Function("document", "window", "fetch", "console", "Option", "navigator", source)(
+    page,
+    {},
+    fetchMock,
+    { error: consoleError },
+    FakeOption,
+    { language: "en-US" },
+  );
+  await vi.waitFor(() => expect(container.textContent).not.toBe(texts[0]));
+  return { container, loading: texts[0], text: container.textContent, fetched, consoleError };
+}
+
+const refused = (status: number, message: string) => async () =>
+  Response.json({ error: { code: "unauthorized", message } }, { status });
+
+describe("widget on a page", () => {
+  const strings = embedWidgetStrings("pt-BR");
+
+  it("says the jobs could not be loaded when the key is refused, never that there are none", async () => {
+    const page = await visit({
+      answer: refused(401, "This API key has expired."),
+      attributes: { "data-pk": "tryjobs_pk_live_expired" },
+    });
+
+    expect(page.fetched).toEqual([
+      "https://ats.example.com/api/public/v1/jobs?pk=tryjobs_pk_live_expired",
+    ]);
+    expect(page.text).toBe(strings.rolesUnavailable);
+    expect(page.text).not.toContain(strings.noOpenRoles);
+    // The reason is for whoever runs the site, not for candidates.
+    expect(page.consoleError).toHaveBeenCalledOnce();
+    expect(page.consoleError.mock.calls[0]![0]).toContain("HTTP 401");
+    expect(page.consoleError.mock.calls[0]![0]).toContain("This API key has expired.");
+  });
+
+  it.each([
+    ["the server fails", async () => Response.json({ error: {} }, { status: 500 })],
+    ["the answer is not from the API", async () => new Response("<html>proxy</html>")],
+    ["the network fails", async () => Promise.reject(new TypeError("Failed to fetch"))],
+  ])("says so when %s", async (_case, answer) => {
+    const page = await visit({ answer });
+    expect(page.text).toBe(strings.rolesUnavailable);
+    expect(page.consoleError).toHaveBeenCalledOnce();
+  });
+
+  it("still says there are no open roles when there are none", async () => {
+    const page = await visit({
+      answer: async () =>
+        Response.json({ data: { language: "pt-BR", ui: strings, board: null, jobs: [] } }),
+    });
+    expect(page.text).toContain(strings.noOpenRoles);
+    expect(page.consoleError).not.toHaveBeenCalled();
+  });
+
+  it("explains a single job that cannot be shown", async () => {
+    const page = await visit({
+      answer: refused(404, "Job not found or not open."),
+      attributes: { "data-job": "closed-role" },
+    });
+    expect(page.fetched[0]).toContain("/api/public/v1/jobs/closed-role");
+    expect(page.text).toBe(strings.roleUnavailable);
+  });
+
+  it.each([
+    ["", "pt-BR"],
+    ["pt", "pt-BR"],
+    ["en-GB", "en"],
+    ["ES", "es"],
+    ["nl", "nl-NL"],
+    ["ja", "pt-BR"],
+  ] as const)("speaks before the API answers: page in %j, text in %s", async (pageLang, locale) => {
+    const page = await visit({ answer: refused(500, "Something went wrong."), pageLang });
+    expect(page.loading).toBe(embedWidgetStrings(locale).loadingRoles);
+    expect(page.text).toBe(embedWidgetStrings(locale).rolesUnavailable);
+    expect(page.container.children[0]!.lang).toBe(locale);
+  });
+});

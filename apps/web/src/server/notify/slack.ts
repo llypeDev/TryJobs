@@ -21,6 +21,7 @@ import { recordIntegrationFailure, recordIntegrationSuccess } from "@/features/i
 import { getWorkspaceSlackConfig } from "@/lib/slack/config";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { createLogger } from "@/lib/logger";
+import { deliveryRetentionDays } from "@/server/delivery-retention";
 import { recordSlackDelivery } from "@/server/observability/metrics";
 import { chatText, eventTitle } from "@/server/notify/chat-text";
 import type { WebhookEvent } from "@/server/webhooks/events";
@@ -388,10 +389,9 @@ export async function dispatchDueSlack(limit = 50, ids?: string[], database: typ
 
 /** Keep delivery metadata bounded while retaining recent audit evidence. */
 export async function purgeOldSlackDeliveries(): Promise<number> {
-  const configuredDays = Number(process.env.SLACK_DELIVERY_RETENTION_DAYS ?? 90);
-  const retentionDays = Number.isFinite(configuredDays)
-    ? Math.max(30, Math.min(730, Math.floor(configuredDays)))
-    : 90;
+  const retentionDays = deliveryRetentionDays(
+    process.env.SLACK_DELIVERY_RETENTION_DAYS,
+  );
   const result = await db.execute(sql`
     delete from "slack_deliveries"
     where "created_at" < now() - make_interval(days => ${retentionDays})

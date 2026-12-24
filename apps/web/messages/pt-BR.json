@@ -6653,6 +6653,10 @@
         "emptyTitle": "Nenhuma chave de API ainda",
         "emptyDescription": "Crie uma para autenticar requisições entre servidores ou alimentar o widget de incorporação.",
         "revoked": "Revogada",
+        "expired": "Vencida",
+        "expiredHelp": "Venceu em {date}. Os sites e as integrações que usam esta chave pararam de funcionar. Crie outra chave e troque nesses lugares.",
+        "inactive": "Inativa",
+        "inactiveHelp": "Quem criou esta chave não tem mais acesso ao espaço de trabalho, por isso ela parou de funcionar. Crie outra chave e troque nos sites e nas integrações que usam esta.",
         "live": "Produção",
         "test": "Teste",
         "secretKeyType": "Chave secreta",
@@ -6722,7 +6726,16 @@
         "cspHelp": "Se seu site define uma CSP, permita a TryJobs para scripts e chamadas de API. Adicione o host de armazenamento a <code>connect-src</code> se candidatos enviarem currículos.",
         "advanced": "Avançado: tema com CSS ou um formulário de candidatura próprio",
         "cssHelp": "Sobrescreva qualquer token pela sua própria folha de estilo. Seu CSS tem prioridade sobre a cor de destaque acima.",
-        "customFormHelp": "Prefere sua própria marcação? Carregue as perguntas de uma vaga e envie candidaturas pela API pública.",
+        "customFormHelp": "Prefere sua própria marcação? O exemplo em HTML monta os campos e as perguntas que a vaga pede, envia o currículo e mostra os erros em cada campo. O exemplo em TypeScript traz só o envio, para um formulário que você já tem.",
+        "customFormSlugHelp": "No código, troque {slug} pelo slug da sua vaga.",
+        "exampleComments": {
+          "slug": "Slug da vaga: a última parte do endereço público dela",
+          "calls": "Toda chamada passa por aqui, assim nenhuma recusa fica escondida.",
+          "resume": "O currículo vai direto para o armazenamento; a candidatura só aponta para ele.",
+          "fullForm": "Captcha ou foto, formação e experiência obrigatórias pedem o formulário completo.",
+          "errors": "A API explica cada recusa pelo nome do campo ou pelo id da pergunta.",
+          "consent": "true depois que a pessoa aceitar applicationConfig.consentText"
+        },
         "slugPlaceholder": "analista-de-sistemas"
       },
       "developersUi": {
@@ -13435,7 +13448,11 @@
         "unsupportedResume": "Envie o currículo em PDF, DOC ou DOCX.",
         "networkError": "Erro de rede. Tente o formulário completo.",
         "openRole": "Vaga aberta",
-        "viewJobDetails": "Ver detalhes da vaga"
+        "viewJobDetails": "Ver detalhes da vaga",
+        "loadingRoles": "Carregando vagas…",
+        "loadingRole": "Carregando…",
+        "rolesUnavailable": "Não foi possível carregar as vagas. Tente de novo mais tarde.",
+        "roleUnavailable": "Esta vaga não está disponível no momento."
       }
     },
     "interviews": {
