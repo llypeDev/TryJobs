@@ -8109,6 +8109,7 @@
         "insertTemplate": "Insert a template",
         "templates": "Templates",
         "subject": "Subject",
+        "message": "Message",
         "unknownDeliveryTitle": "We couldn't confirm this was sent.",
         "unknownDeliveryWarning": "Sending again may deliver a second copy if the first one went through.",
         "checkSentFolder": "Check sent folder / mark as sent",

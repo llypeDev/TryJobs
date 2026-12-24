@@ -33,7 +33,7 @@ export function InfoRow({
       <span
         className={cn(
           "min-w-0 text-right font-medium [overflow-wrap:anywhere]",
-          isEmpty ? "font-normal text-quiet-mist" : "text-near-ink",
+          isEmpty ? "font-normal text-faint-ink" : "text-near-ink",
         )}
       >
         {isEmpty ? (empty ?? t("notSpecified")) : value}

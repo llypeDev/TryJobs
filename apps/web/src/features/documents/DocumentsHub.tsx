@@ -143,7 +143,7 @@ function ExpiresCell({ document }: { document: DocumentListItem }) {
   const tLabels = useTranslations("labels.documents");
   const locale = useLocale();
   const hint = describeExpiry(document.expiresAt, tLabels);
-  if (!document.expiresAt || !hint) return <span className="text-quiet-mist">{t("noDate")}</span>;
+  if (!document.expiresAt || !hint) return <span className="text-faint-ink">{t("noDate")}</span>;
   return (
     <span
       className={cn(

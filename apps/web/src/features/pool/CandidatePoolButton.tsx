@@ -65,7 +65,7 @@ export function CandidatePoolButton({
       onClick={toggle}
       disabled={isPending}
       className={cn(
-        inPool && "border-warning-clay/40 bg-warning-clay/10 text-warning-clay hover:bg-warning-clay/20 hover:text-warning-clay",
+        inPool && "border-warning-clay/40 bg-warning-clay/10 text-warning-clay hover:bg-warning-clay/15 hover:text-warning-clay",
         className,
       )}
       title={inPool ? t("titleRemove") : t("titleAdd")}

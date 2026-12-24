@@ -49,6 +49,9 @@ function DropZone({
         id={id}
         type="file"
         className="sr-only"
+        // The button below opens the picker; this keeps one tab stop.
+        tabIndex={-1}
+        aria-hidden
         accept={accept}
         multiple={multiple}
         disabled={disabled}

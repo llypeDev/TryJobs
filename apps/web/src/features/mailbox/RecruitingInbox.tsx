@@ -149,7 +149,7 @@ function FilterTabs({
           >
             {inboxFilterLabel(value, tRoot)}
             {count > 0 ? (
-              <span className={cn("tabular-nums", active ? "text-pure-snow/70" : value === "unread" ? "font-semibold text-near-ink" : "text-quiet-mist")}>
+              <span className={cn("tabular-nums", active ? "text-pure-snow/70" : value === "unread" ? "font-semibold text-near-ink" : "text-faint-ink")}>
                 {count}
                 {active && hasMore && value === filter ? "+" : ""}
               </span>
@@ -597,7 +597,7 @@ export function RecruitingInbox({
                       }}
                       placeholder={t("searchConversations")}
                       aria-keyshortcuts="/"
-                      className="h-9 w-full rounded-full border border-transparent bg-card-inset pl-9 pr-9 text-base outline-none md:text-sm transition-[border-color,background-color] placeholder:text-quiet-mist hover:bg-row-wash focus:border-near-ink focus:bg-pure-snow [&::-webkit-search-cancel-button]:hidden dark:focus:bg-card"
+                      className="h-9 w-full rounded-full border border-transparent bg-card-inset pl-9 pr-9 text-base outline-none md:text-sm transition-[border-color,background-color] placeholder:text-faint-ink hover:bg-row-wash focus:border-near-ink focus:bg-pure-snow [&::-webkit-search-cancel-button]:hidden dark:focus:bg-card"
                     />
                     {query ? null : <Kbd className="pointer-events-none absolute right-2.5 hidden h-5 min-w-5 text-[11px] lg:inline-flex">/</Kbd>}
                     {query ? (

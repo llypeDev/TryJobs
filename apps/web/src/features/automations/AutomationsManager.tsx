@@ -279,7 +279,7 @@ function WorkflowCard({
             </span>
           </span>
           <span className="mt-0.5 line-clamp-1 block text-[13px] text-soft-ink">{nl}</span>
-          <span className="mt-1 block text-xs text-quiet-mist">
+          <span className="mt-1 block text-xs text-faint-ink">
             {t.rich("workflowMeta", {
               trigger: meta.label,
               count: actionCount,
@@ -400,7 +400,7 @@ function TemplateGallery({
               <LightningIcon className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-medium uppercase tracking-wider text-quiet-mist">
+              <span className="block text-[11px] font-medium uppercase tracking-wider text-faint-ink">
                 {copy.category}
               </span>
               <span className="block text-sm font-semibold text-near-ink">{copy.name}</span>

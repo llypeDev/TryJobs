@@ -517,7 +517,7 @@ export function CalendarBoard({
                   }
                   className={cn(
                     "flex min-h-28 flex-col items-stretch gap-1 border-b border-r border-hairline p-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-near-ink [&:nth-child(7n)]:border-r-0",
-                    !isCurrentMonth && "bg-card-inset/60 text-quiet-mist",
+                    !isCurrentMonth && "bg-card-inset/60 text-faint-ink",
                     isToday && "bg-lime-wash",
                     "hover:bg-row-wash",
                     selectedDay === key && "bg-row-wash",

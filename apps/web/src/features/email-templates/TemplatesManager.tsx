@@ -408,7 +408,7 @@ export function TemplatesManager({
                 </span>
                 <span className="mt-1 block truncate text-[13px] font-medium text-near-ink/80">{template.subject}</span>
                 <span className="mt-0.5 line-clamp-1 text-[13px] text-soft-ink">{stripHtml(template.body)}</span>
-                <span className="mt-1 block text-xs text-quiet-mist">
+                <span className="mt-1 block text-xs text-faint-ink">
                   {t.rich("updatedAgo", { time: () => <RelativeTime value={template.updatedAt} /> })}
                 </span>
               </button>
@@ -574,6 +574,7 @@ export function TemplatesManager({
               {tab === "edit" ? (
                 <>
                   <RichTextEditor
+                    label={t("bodyLabel")}
                 key={editorKey}
                     defaultValue={body}
                     onChange={setBody}

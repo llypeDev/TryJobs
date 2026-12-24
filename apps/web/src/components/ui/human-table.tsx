@@ -236,7 +236,7 @@ export function AvatarStack({
   max?: number;
 }) {
   if (people.length === 0) {
-    return <span className="text-[13px] text-quiet-mist">—</span>;
+    return <span className="text-[13px] text-faint-ink">—</span>;
   }
 
   const shown = people.slice(0, max);

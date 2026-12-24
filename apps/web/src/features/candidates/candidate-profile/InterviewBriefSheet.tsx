@@ -99,7 +99,7 @@ export function InterviewBriefSheet({
                 <ol className="space-y-2 text-muted-foreground">
                   {brief.suggestedQuestions.map((q, i) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span className="w-4 shrink-0 tabular-nums text-muted-foreground/50">
+                      <span className="w-4 shrink-0 tabular-nums text-faint-ink">
                         {i + 1}.
                       </span>
                       {q}

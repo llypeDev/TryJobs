@@ -631,7 +631,7 @@ export function WorkflowBuilder({
                     })
                   }
                   placeholder={t("untitledAutomation")}
-                  className="font-display w-[min(34vw,280px)] truncate rounded-full border border-transparent bg-transparent px-3 py-1 text-sm font-semibold text-foreground outline-none transition-colors duration-150 ease-out placeholder:font-medium placeholder:text-quiet-mist hover:border-border focus:border-foreground/30 focus:bg-soft-kraft/40"
+                  className="font-display w-[min(34vw,280px)] truncate rounded-full border border-transparent bg-transparent px-3 py-1 text-sm font-semibold text-foreground outline-none transition-colors duration-150 ease-out placeholder:font-medium placeholder:text-faint-ink hover:border-border focus:border-foreground/30 focus:bg-soft-kraft/40"
                   aria-label={t("automationName")}
                 />
               </div>

@@ -149,7 +149,7 @@ export function WorkspaceAutomationControls({
           rows={2}
           autoFocus
           placeholder={enabled ? t("reasonPlaceholderPause") : t("reasonPlaceholderResume")}
-          className="mt-1.5 w-full rounded-[var(--radius-btn)] border border-mist-border bg-pure-snow px-3 py-2 text-sm text-near-ink placeholder:text-quiet-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink/30"
+          className="mt-1.5 w-full rounded-[var(--radius-btn)] border border-mist-border bg-pure-snow px-3 py-2 text-sm text-near-ink placeholder:text-faint-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink/30"
         />
       </ConfirmDialog>
     </>

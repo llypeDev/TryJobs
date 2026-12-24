@@ -33,8 +33,8 @@ const colors = {
   "brand-strong": "#365314", // pressed/hover (--pine-strong)
   sage: "#eaf6c8", // lime wash (--sage)
   "sage-ink": "#44520f", // text on lime wash (--sage-ink)
-  rust: "#d6453a", // destructive / withdrawal (--rust)
-  clay: "#b45309", // warning (--clay)
+  rust: "#bd342b", // destructive / withdrawal (--rust)
+  clay: "#a54b08", // warning (--clay)
 } as const;
 
 export const tryjobsTailwindConfig: TailwindConfig = {

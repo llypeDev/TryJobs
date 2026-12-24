@@ -17,8 +17,8 @@
       "near-ink-hover": { "$value": "#2e2e2e", "$description": "Botão principal com o mouse em cima" },
       "primary-foreground": { "$value": "#ffffff", "$description": "Texto sobre o botão principal" },
       "soft-ink": { "$value": "#6a6a67", "$description": "Texto secundário, rótulo e ícone de apoio" },
-      "faint-ink": { "$value": "#767672", "$description": "Título de grupo em menu, só sobre branco" },
-      "quiet-mist": { "$value": "#9a9a96", "$description": "Texto de exemplo em campo e valor vazio" }
+      "faint-ink": { "$value": "#70706c", "$description": "Texto de exemplo em campo, valor vazio e título de grupo em menu" },
+      "quiet-mist": { "$value": "#9a9a96", "$description": "Ponto de situação, ícone ao lado de um texto e controle desativado; nunca texto para ler" }
     },
     "signal": {
       "$description": "Sinal verde-limão",
@@ -31,10 +31,10 @@
     },
     "status": {
       "$description": "Status",
-      "success-olive": { "$value": "#4d7c0f", "$description": "Sucesso: aberta, contratado, conectado" },
-      "warning-clay": { "$value": "#b45309", "$description": "Atenção: exige ação, parcial" },
+      "success-olive": { "$value": "#47730e", "$description": "Sucesso: aberta, contratado, conectado" },
+      "warning-clay": { "$value": "#a54b08", "$description": "Atenção: exige ação, parcial" },
       "warning-ink": { "$value": "#9a4a08", "$description": "Texto de atenção sobre fundo tingido" },
-      "danger-rust": { "$value": "#d6453a", "$description": "Erro e botão destrutivo" },
+      "danger-rust": { "$value": "#bd342b", "$description": "Erro e botão destrutivo" },
       "danger-ink": { "$value": "#b4322a", "$description": "Texto de erro sobre fundo tingido" },
       "status-quiet": { "$value": "#e8eef2", "$description": "Fundo da etiqueta neutra" },
       "status-quiet-ink": { "$value": "#5b6b76", "$description": "Neutro e informação: rascunho, pendente" }

@@ -922,7 +922,7 @@ export function CandidatesTable({
                       </td>
 
                       <td className={cn(dirTd, "hidden text-near-ink md:table-cell")}>
-                        {row.department ?? <span className="text-quiet-mist">{t("none")}</span>}
+                        {row.department ?? <span className="text-faint-ink">{t("none")}</span>}
                       </td>
 
                       <td className={cn(dirTd, "hidden md:table-cell")}>
@@ -938,7 +938,7 @@ export function CandidatesTable({
                             />
                           </>
                         ) : (
-                          <span className="text-[13px] text-quiet-mist">
+                          <span className="text-[13px] text-faint-ink">
                             {t("noApplication")}
                           </span>
                         )}
@@ -953,23 +953,23 @@ export function CandidatesTable({
                         {row.source ? (
                           <ApplicationSource source={row.source} />
                         ) : (
-                          <span className="text-quiet-mist">{t("none")}</span>
+                          <span className="text-faint-ink">{t("none")}</span>
                         )}
                       </td>
 
                       <td className={cn(dirTd, "hidden text-[13px] text-near-ink xl:table-cell")}>
-                        {row.ownerName ?? <span className="text-quiet-mist">{tOwner("noOwner")}</span>}
+                        {row.ownerName ?? <span className="text-faint-ink">{tOwner("noOwner")}</span>}
                       </td>
 
                       <td className={cn(dirTd, "hidden whitespace-nowrap text-[13px] text-soft-ink lg:table-cell")}>
-                        {row.appliedLabel ?? <span className="text-quiet-mist">{t("none")}</span>}
+                        {row.appliedLabel ?? <span className="text-faint-ink">{t("none")}</span>}
                       </td>
 
                       <td className={dirTd}>
                         {row.status ? (
                           <ApplicationStatusBadge status={row.status} />
                         ) : (
-                          <span className="text-quiet-mist">{t("none")}</span>
+                          <span className="text-faint-ink">{t("none")}</span>
                         )}
                       </td>
 

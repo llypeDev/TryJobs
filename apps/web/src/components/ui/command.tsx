@@ -144,6 +144,8 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
+      // A list of commands may only hold groups and options.
+      aria-hidden
       className={cn(floatingSeparator, "my-0", className)}
       {...props}
     />

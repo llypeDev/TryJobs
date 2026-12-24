@@ -7974,6 +7974,7 @@
         "insertTemplate": "Vorlage einfügen",
         "templates": "Vorlagen",
         "subject": "Betreff",
+        "message": "Nachricht",
         "unknownDeliveryTitle": "Wir konnten nicht bestätigen, dass die Nachricht gesendet wurde.",
         "unknownDeliveryWarning": "Wenn die erste Nachricht angekommen ist, erhält der Empfänger beim erneuten Senden eine zweite Kopie.",
         "checkSentFolder": "Ordner Gesendet prüfen / als gesendet markieren",

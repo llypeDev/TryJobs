@@ -7974,6 +7974,7 @@
         "insertTemplate": "Sjabloon invoegen",
         "templates": "Sjablonen",
         "subject": "Onderwerp",
+        "message": "Bericht",
         "unknownDeliveryTitle": "We konden niet bevestigen dat dit is verzonden.",
         "unknownDeliveryWarning": "Opnieuw versturen kan een tweede exemplaar bezorgen als de eerste wel is aangekomen.",
         "checkSentFolder": "Controleer map Verzonden of markeer als verzonden",

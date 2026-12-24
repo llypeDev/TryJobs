@@ -108,6 +108,7 @@ function detectCountry(value: string): Country | null {
 export function PhoneInput({
   value,
   onChange,
+  id,
   name,
   autoComplete,
   disabled,
@@ -117,6 +118,8 @@ export function PhoneInput({
 }: {
   value: string;
   onChange: (value: string) => void;
+  /** Id of the number field, for the `htmlFor` of its label. */
+  id?: string;
   name?: string;
   autoComplete?: string;
   disabled?: boolean;
@@ -208,7 +211,8 @@ export function PhoneInput({
           disabled={disabled}
           onClick={() => setOpen((o) => !o)}
           className="flex shrink-0 items-center gap-1.5 border-r border-inherit pl-3 pr-2 transition-colors hover:bg-muted disabled:cursor-not-allowed"
-          aria-label={t("selectCountry")}
+          aria-expanded={open}
+          aria-label={`${t("selectCountry")}: ${t(`countries.${activeCountry.code}`)}, +${activeCountry.dial}`}
         >
           <span className="text-base leading-none">{flagOf(activeCountry.code)}</span>
           <span className="tabular-nums text-muted-foreground">+{activeCountry.dial}</span>
@@ -220,6 +224,7 @@ export function PhoneInput({
           />
         </button>
         <input
+          id={id}
           type="tel"
           inputMode="tel"
           autoComplete={autoComplete}
@@ -241,6 +246,7 @@ export function PhoneInput({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("searchPlaceholder")}
+              aria-label={t("searchPlaceholder")}
               className="w-full bg-transparent text-sm outline-none"
             />
           </div>

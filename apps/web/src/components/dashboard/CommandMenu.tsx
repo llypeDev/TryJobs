@@ -502,7 +502,7 @@ export function CommandMenu({
                   <span className="min-w-0 flex-1 truncate">
                     {t("askQuery", { name: tryjobs.assistant.name, query: state.query })}
                   </span>
-                  <kbd className="font-chrome text-[11px] text-quiet-mist">{t("aiBadge")}</kbd>
+                  <kbd className="font-chrome text-[11px] text-faint-ink">{t("aiBadge")}</kbd>
                 </CommandItem>
               </CommandGroup>
             ) : null}
@@ -554,7 +554,7 @@ export function CommandMenu({
                           <item.icon className="size-4" strokeWidth={1.8} />
                           <span className="flex-1">{entry.label}</span>
                           {item.shortcut ? (
-                            <kbd className="font-chrome text-[11px] text-quiet-mist">
+                            <kbd className="font-chrome text-[11px] text-faint-ink">
                               {displayKey(SHORTCUTS[item.shortcut].keys)}
                             </kbd>
                           ) : null}
@@ -602,7 +602,7 @@ export function CommandMenu({
                     >
                       <ScanSearch className="size-4" strokeWidth={1.8} />
                       <span className="flex-1">{t("reviewQueue")}</span>
-                      <kbd className="font-chrome text-[11px] text-quiet-mist">G R</kbd>
+                      <kbd className="font-chrome text-[11px] text-faint-ink">G R</kbd>
                     </CommandItem>
                   ) : null}
                   <CommandItem
@@ -612,7 +612,7 @@ export function CommandMenu({
                   >
                     <Keyboard className="size-4" strokeWidth={1.8} />
                     <span className="flex-1">{t("shortcuts")}</span>
-                    <kbd className="font-chrome text-[11px] text-quiet-mist">?</kbd>
+                    <kbd className="font-chrome text-[11px] text-faint-ink">?</kbd>
                   </CommandItem>
                   {tryjobs.enabled ? (
                   <CommandItem
@@ -622,7 +622,7 @@ export function CommandMenu({
                   >
                     <AssistantAvatar avatarUrl={tryjobs.assistant.avatarUrl} size={16} className="size-4 shrink-0 rounded-full" />
                     <span className="flex-1">{t("ask", { name: tryjobs.assistant.name })}</span>
-                    <kbd className="font-chrome text-[11px] text-quiet-mist">{askChord}</kbd>
+                    <kbd className="font-chrome text-[11px] text-faint-ink">{askChord}</kbd>
                   </CommandItem>
                   ) : null}
                   <CommandItem

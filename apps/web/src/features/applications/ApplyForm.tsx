@@ -188,7 +188,7 @@ function FieldError({ errors }: { errors: string[] | undefined }) {
     return null;
   }
 
-  return <p className="mt-1.5 text-xs font-medium text-red-600">{errors[0]}</p>;
+  return <p className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{errors[0]}</p>;
 }
 
 function fieldErrorsFor(
@@ -246,21 +246,21 @@ function isYesNoQuestion(question: JobApplicationQuestion): boolean {
 }
 
 const inputClass =
-  "h-10 w-full rounded-md border border-zinc-200 bg-white px-3 text-base sm:text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-100 dark:focus:ring-zinc-100/15";
+  "h-10 w-full rounded-md border border-zinc-200 bg-white px-3 text-base sm:text-sm text-zinc-900 outline-none transition placeholder:text-zinc-500 focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-zinc-100 dark:focus:ring-zinc-100/15";
 
 const textareaClass =
-  "w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-base sm:text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-100 dark:focus:ring-zinc-100/15";
+  "w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-base sm:text-sm text-zinc-900 outline-none transition placeholder:text-zinc-500 focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-zinc-100 dark:focus:ring-zinc-100/15";
 
 // Ashby variant fields: taller, softer radius, accent-tinted focus ring so the
 // form picks up each workspace's --board-primary instead of a fixed blue.
 const inputClassAshby =
-  "h-11 w-full rounded-lg border border-zinc-200 bg-white px-3.5 text-base sm:text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-[color:var(--board-primary)] focus:ring-2 focus:ring-[color:var(--board-primary)]/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500";
+  "h-11 w-full rounded-lg border border-zinc-200 bg-white px-3.5 text-base sm:text-sm text-zinc-900 outline-none transition placeholder:text-zinc-500 focus:border-[color:var(--board-primary)] focus:ring-2 focus:ring-[color:var(--board-primary)]/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400";
 
 const textareaClassAshby =
-  "w-full rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-base sm:text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-[color:var(--board-primary)] focus:ring-2 focus:ring-[color:var(--board-primary)]/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500";
+  "w-full rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-base sm:text-sm text-zinc-900 outline-none transition placeholder:text-zinc-500 focus:border-[color:var(--board-primary)] focus:ring-2 focus:ring-[color:var(--board-primary)]/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400";
 
 const labelClass = "text-sm font-medium text-zinc-800 dark:text-zinc-200";
-const requiredMarkClass = "text-red-500";
+const requiredMarkClass = "text-red-600 dark:text-red-400";
 const hintClass =
   "mt-1.5 text-xs text-zinc-500 leading-relaxed dark:text-zinc-400";
 const inputIconClass = "pl-9";
@@ -446,7 +446,7 @@ function ConsentCheckbox({
           className="mt-1 size-4 rounded border-zinc-300 text-[var(--board-primary)] focus:ring-[var(--board-primary)]"
         />
         <span className="text-sm text-zinc-600 dark:text-zinc-400">
-          <span className="text-red-500">*</span>{" "}
+          <span className="text-red-600 dark:text-red-400">*</span>{" "}
           {privacyPolicyUrl ? (
             <a
               href={privacyPolicyUrl}
@@ -461,7 +461,7 @@ function ConsentCheckbox({
           )}
         </span>
       </label>
-      {error ? <p className="text-sm text-red-500">{error}</p> : null}
+      {error ? <p className="text-sm text-red-600 dark:text-red-400">{error}</p> : null}
     </div>
   );
 }
@@ -1474,7 +1474,7 @@ export function ApplyForm({
         </div>
       ) : null}
       {resumeError ? (
-        <p className="mt-2 text-xs font-medium text-red-600">{resumeError}</p>
+        <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">{resumeError}</p>
       ) : null}
       <FieldError errors={fieldErrorsFor(state, "resumeUrl")} />
     </>
@@ -1492,7 +1492,7 @@ export function ApplyForm({
         </p>
       ) : null}
       {photoError ? (
-        <p className="mt-2 text-xs font-medium text-red-600">{photoError}</p>
+        <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">{photoError}</p>
       ) : null}
       <FieldError errors={fieldErrorsFor(state, "photoUrl")} />
     </>
@@ -2193,9 +2193,10 @@ export function ApplyForm({
             ) : null}
 
             {showPhone ? (
-              <label className="block">
-                <FieldLabel ashby>{t("common.phone")}</FieldLabel>
+              <div className="block">
+                <label htmlFor="applicant-phone"><FieldLabel ashby>{t("common.phone")}</FieldLabel></label>
                 <PhoneInput
+                  id="applicant-phone"
                   name="phone"
                   autoComplete="tel"
                   value={fields.phone}
@@ -2207,7 +2208,7 @@ export function ApplyForm({
                   {t("common.phoneHint")}
                 </p>
                 <FieldError errors={fieldErrorsFor(state, "phone")} />
-              </label>
+              </div>
             ) : null}
 
             {showAddress ? (
@@ -2927,9 +2928,10 @@ export function ApplyForm({
             ) : null}
 
             {showPhone ? (
-              <label className="mt-4 block">
-                <FieldLabel>{t("common.phone")}</FieldLabel>
+              <div className="mt-4 block">
+                <label htmlFor="applicant-phone"><FieldLabel>{t("common.phone")}</FieldLabel></label>
                 <PhoneInput
+                  id="applicant-phone"
                   name="phone"
                   autoComplete="tel"
                   value={fields.phone}
@@ -2941,7 +2943,7 @@ export function ApplyForm({
                   {t("common.phoneHint")}
                 </p>
                 <FieldError errors={fieldErrorsFor(state, "phone")} />
-              </label>
+              </div>
             ) : null}
 
             {showAddress ? (

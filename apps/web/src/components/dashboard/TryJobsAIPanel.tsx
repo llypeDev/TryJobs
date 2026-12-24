@@ -2124,7 +2124,7 @@ function PoweredByFootnote() {
   const { assistant } = useTryJobsAI();
   if (!assistant.showPoweredBy || assistant.name === DEFAULT_ASSISTANT_NAME) return null;
   return (
-    <p className="pt-1.5 text-center text-[11px] leading-none text-quiet-mist">
+    <p className="pt-1.5 text-center text-[11px] leading-none text-faint-ink">
       {t("poweredBy")}
     </p>
   );
@@ -2802,7 +2802,7 @@ function TryJobsChat({
                   <div className="flex items-center gap-2" aria-live="polite">
                     <ThinkingShimmer label={runningExecution.label} />
                     {doneCount > 0 ? (
-                      <span className="text-[12px] text-quiet-mist">· {t("doneCount", { count: doneCount })}</span>
+                      <span className="text-[12px] text-faint-ink">· {t("doneCount", { count: doneCount })}</span>
                     ) : null}
                   </div>
                 );
@@ -3045,7 +3045,7 @@ function TryJobsChat({
                 className="min-h-[36px] bg-transparent py-1 text-base md:text-[13.5px] dark:bg-transparent"
               />
               <PromptInputActions className="items-center justify-between pt-1">
-                <span className="text-[11.5px] text-quiet-mist">
+                <span className="text-[11.5px] text-faint-ink">
                   {t("composerHint")}
                 </span>
                 <PromptInputAction tooltip={isBusy ? t("stop") : t("sendEnter")}>

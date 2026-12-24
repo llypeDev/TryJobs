@@ -190,7 +190,7 @@ export function SettingsNav({ deniedHrefs }: { deniedHrefs: string[] }) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("searchPlaceholder")}
-          className="h-10 w-full rounded-full border border-transparent bg-card-inset pl-9 pr-3 text-small text-near-ink placeholder:text-quiet-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
+          className="h-10 w-full rounded-full border border-transparent bg-card-inset pl-9 pr-3 text-small text-near-ink placeholder:text-faint-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
         />
       </label>
 
