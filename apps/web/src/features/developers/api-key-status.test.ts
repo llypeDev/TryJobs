@@ -9,7 +9,7 @@ const after = new Date("2026-06-02T12:00:00.000Z");
 describe("apiKeyStatus", () => {
   it("follows the checks the API runs, in the same order", () => {
     const status = (revokedAt: Date | null, expiresAt: Date | null, creatorIsActive = true) =>
-      apiKeyStatus({ revokedAt, expiresAt }, creatorIsActive, now);
+      apiKeyStatus({ type: "secret", revokedAt, expiresAt }, creatorIsActive, now);
 
     expect(status(null, null)).toBe("active");
     expect(status(null, after)).toBe("active");
@@ -19,6 +19,15 @@ describe("apiKeyStatus", () => {
     expect(status(null, null, false)).toBe("creator_left");
     expect(status(before, before, false)).toBe("revoked");
     expect(status(null, before, false)).toBe("expired");
+  });
+
+  it("does not depend on whoever created a public key", () => {
+    const status = (revokedAt: Date | null, expiresAt: Date | null) =>
+      apiKeyStatus({ type: "publishable", revokedAt, expiresAt }, false, now);
+
+    expect(status(null, null)).toBe("active");
+    expect(status(null, before)).toBe("expired");
+    expect(status(before, null)).toBe("revoked");
   });
 });
 
@@ -37,7 +46,6 @@ describe("findWidgetKey", () => {
         key("secret", "active", ["jobs:read"], "secret"),
         key("expired", "expired"),
         key("revoked", "revoked"),
-        key("orphan", "creator_left"),
         key("apply-only", "active", ["applications:write"]),
         working,
       ]),

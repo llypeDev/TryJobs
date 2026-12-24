@@ -7,17 +7,17 @@ export type ApiKeyStatus =
   | "active"
   | "revoked"
   | "expired"
-  /** Its creator was removed or suspended; a key acts for whoever created it. */
+  /** Its creator was removed or suspended; a secret key acts for them. */
   | "creator_left";
 
 export function apiKeyStatus(
-  key: { revokedAt: Date | null; expiresAt: Date | null },
+  key: { type: string; revokedAt: Date | null; expiresAt: Date | null },
   creatorIsActive: boolean,
   now = new Date(),
 ): ApiKeyStatus {
   if (key.revokedAt) return "revoked";
   if (key.expiresAt && key.expiresAt.getTime() <= now.getTime()) return "expired";
-  return creatorIsActive ? "active" : "creator_left";
+  return key.type === "publishable" || creatorIsActive ? "active" : "creator_left";
 }
 
 /** The first key the embed widget can use: public, working and able to list jobs. */

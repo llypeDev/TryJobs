@@ -4,15 +4,15 @@ import { eq } from "drizzle-orm";
 
 import { isDemoMode } from "@tryjobs/config";
 import {
+  allowedScopesForType,
   ApiError,
   hashApiKey,
-  isApiScope,
   LEGACY_SCOPE_ALIASES,
   parseApiKey,
   type ApiKeyType,
   type ApiScope,
 } from "@tryjobs/api";
-import { db, apiKeys } from "@tryjobs/db";
+import { db, apiKeys, type ApiKey } from "@tryjobs/db";
 import { API_SCOPE_PERMISSION } from "@/features/developers/api-key-permissions";
 import {
   resolveActorAccess,
@@ -40,7 +40,8 @@ export type ApiKeyContext = {
    * The member the key acts as: its creator, with the permissions and role
    * scope they hold right now. A secret key can do only what both its scopes
    * and this member allow; a publishable key is public, so its scope is
-   * unrestricted (it only ever reaches public jobs and applying).
+   * unrestricted (it only ever reaches public jobs and applying) and it acts
+   * for nobody once its creator leaves.
    */
   access: ActorAccess;
   rateLimit: RateLimitResult;
@@ -104,6 +105,35 @@ function extractKey(
 }
 
 /**
+ * Whom a key acts for. Their role is read on every request, so a demotion or a
+ * narrower role scope applies to existing keys immediately.
+ *
+ * A secret key stops working once the member who created it is removed or
+ * deactivated, like a SCIM-deprovisioned account, or their account no longer
+ * exists (created_by_id set to null). A publishable key goes on: it is public,
+ * and a company's site must not lose its jobs because someone left.
+ */
+async function resolveKeyAccess(
+  key: Pick<ApiKey, "workspaceId" | "createdById" | "type">,
+): Promise<ActorAccess> {
+  const creator = key.createdById
+    ? await resolveActorAccess(key.workspaceId, key.createdById)
+    : null;
+  if (key.type === "publishable") {
+    // Nobody rather than whoever left: they stay on the hiring teams, which
+    // open confidential jobs.
+    const nobody = { workspaceId: key.workspaceId, userId: "", permissions: [] };
+    return { ...(creator ?? nobody), scope: unrestrictedRoleScope() };
+  }
+  if (!creator) {
+    throw ApiError.unauthorized(
+      "This API key's creator is no longer an active member of the workspace.",
+    );
+  }
+  return creator;
+}
+
+/**
  * Authenticate an API key and (optionally) assert a required scope.
  *
  * Secret keys (sk_) must be sent in a header , never accepted from the query
@@ -146,28 +176,13 @@ export async function authenticateApiKey(
     throw ApiError.unauthorized("This API key has expired.");
   }
 
-  // A key acts for the member who created it. Once that person is removed or
-  // deactivated the key stops working, like a SCIM-deprovisioned account. A key
-  // whose creator account no longer exists (created_by_id set to null) is
-  // treated the same way. Their role is read on every request, so a demotion or
-  // a narrower role scope applies to existing keys immediately.
-  const creatorAccess = row.createdById
-    ? await resolveActorAccess(row.workspaceId, row.createdById)
-    : null;
-  if (!creatorAccess) {
-    throw ApiError.unauthorized(
-      "This API key's creator is no longer an active member of the workspace.",
-    );
-  }
+  const access = await resolveKeyAccess(row);
   const keyType = row.type as ApiKeyType;
-  const access: ActorAccess =
-    keyType === "publishable"
-      ? { ...creatorAccess, scope: unrestrictedRoleScope() }
-      : creatorAccess;
-
-  const scopes = (Array.isArray(row.scopes) ? row.scopes : []).filter(
-    (value): value is ApiScope =>
-      typeof value === "string" && isApiScope(value),
+  // No member's role limits a publishable key, so it never gets more than the
+  // public scopes, whatever is stored.
+  const scopes = allowedScopesForType(
+    keyType,
+    Array.isArray(row.scopes) ? row.scopes : [],
   );
 
   if (requiredScope) {
