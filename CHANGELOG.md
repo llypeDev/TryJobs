@@ -23,6 +23,7 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ### Changed
 
+- **Publishable API keys keep working when the person who created them leaves the company.** Until now the jobs widget and the application form on your site stopped with them. Secret keys still stop, because they act for that person. After you update, publishable keys that had stopped for this reason **work again**: revoke the ones you no longer want in **Settings → Developers**.
 - **Webhook delivery history is now kept for 90 days.** It used to be kept forever, with the candidate data each delivery carries. After you update, deliveries older than that are deleted. To keep them longer, set `WEBHOOK_DELIVERY_RETENTION_DAYS` (30 to 730) **before updating**. Slack deliveries already worked this way.
 
 ### Fixed
