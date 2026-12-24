@@ -10,7 +10,7 @@ applications from Indeed and Talent.com in 0.10.0, the org chart with job
 access by unit in 0.11.0, confidential jobs with people tags in 0.12.0, and
 the job site behind each application in 0.13.0.
 
-_Last reviewed: 2026-12-23. Current release: 0.13.0._
+_Last reviewed: 2026-12-24. Current release: 0.13.1._
 
 Plans change as we learn. Work in progress is tracked in
 [issues](https://github.com/llypeDev/TryJobs/issues) and
