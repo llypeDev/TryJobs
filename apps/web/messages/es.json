@@ -6653,6 +6653,10 @@
         "emptyTitle": "Aún no hay claves API",
         "emptyDescription": "Crea una para autenticar peticiones de servidor a servidor o para el widget de inserción.",
         "revoked": "Revocada",
+        "expired": "Caducada",
+        "expiredHelp": "Caducó el {date}. Los sitios y las integraciones que usan esta clave dejaron de funcionar. Crea otra clave y cámbiala en esos lugares.",
+        "inactive": "Inactiva",
+        "inactiveHelp": "Quien creó esta clave ya no tiene acceso al espacio de trabajo, por eso dejó de funcionar. Crea otra clave y cámbiala en los sitios y las integraciones que usan esta.",
         "live": "Producción",
         "test": "Prueba",
         "secretKeyType": "Clave secreta",
@@ -6722,7 +6726,16 @@
         "cspHelp": "Si tu sitio define una CSP, permite TryJobs para scripts y llamadas a la API. Añade tu host de almacenamiento a <code>connect-src</code> si los candidatos suben currículums.",
         "advanced": "Avanzado: tema con CSS o tu propio formulario de postulación",
         "cssHelp": "Sobrescribe cualquier token desde tu hoja de estilos. Tu CSS tiene prioridad sobre el color de acento de arriba.",
-        "customFormHelp": "¿Prefieres tu propio código? Carga las preguntas de un puesto y envía las postulaciones con la API pública.",
+        "customFormHelp": "¿Prefieres tu propio marcado? El ejemplo en HTML muestra los campos y las preguntas que pide la vacante, sube el currículum e indica los errores en cada campo. El ejemplo en TypeScript trae solo el envío, para un formulario que ya tienes.",
+        "customFormSlugHelp": "En el código, reemplaza {slug} por el slug de tu vacante.",
+        "exampleComments": {
+          "slug": "Slug de la vacante: la última parte de su dirección pública",
+          "calls": "Todas las llamadas pasan por aquí, así ningún rechazo queda oculto.",
+          "resume": "El currículum va directo al almacenamiento; la candidatura solo apunta a él.",
+          "fullForm": "Un captcha, o foto, formación o experiencia obligatorias, piden el formulario completo.",
+          "errors": "La API explica cada rechazo por el nombre del campo o el id de la pregunta.",
+          "consent": "true cuando la persona acepte applicationConfig.consentText"
+        },
         "slugPlaceholder": "analista-de-sistemas"
       },
       "developersUi": {
@@ -13435,7 +13448,11 @@
         "unsupportedResume": "Sube tu currículum en PDF, DOC o DOCX.",
         "networkError": "Error de red. Prueba con el formulario completo.",
         "openRole": "Puesto abierto",
-        "viewJobDetails": "Ver detalles del puesto"
+        "viewJobDetails": "Ver detalles del puesto",
+        "loadingRoles": "Cargando puestos…",
+        "loadingRole": "Cargando…",
+        "rolesUnavailable": "No se pudieron cargar los puestos. Inténtalo de nuevo más tarde.",
+        "roleUnavailable": "Este puesto no está disponible en este momento."
       }
     },
     "interviews": {

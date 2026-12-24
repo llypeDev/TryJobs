@@ -185,6 +185,27 @@ resume as their avatar. This is on by default.
   Use the photo in the resume**. Photos already taken from resumes stay until
   they are removed or replaced.
 
+## Copies kept by integrations
+
+To deliver an event or to answer a repeated API request, TryJobs keeps copies of
+hiring data outside the candidate's record:
+
+| Copy | Kept for |
+| --- | --- |
+| Webhook deliveries, with the data sent | 90 days, or `WEBHOOK_DELIVERY_RETENTION_DAYS` |
+| Slack deliveries, with the message sent | 90 days, or `SLACK_DELIVERY_RETENTION_DAYS` |
+| The internal event log that webhooks and automations start from | 7 days |
+| REST API responses to requests with an `Idempotency-Key` | 24 hours |
+
+Permanently deleting a candidate, or anonymizing one at the end of the retention
+period, deletes their copies right away.
+
+<Warning>
+  TryJobs cannot delete what it already sent. A system that received a webhook, a
+  Slack channel and any export keep their own copy: include them in your deletion
+  process.
+</Warning>
+
 ## Candidate imports
 
 When you [import candidates](/product/candidates-and-pipeline#import-candidates),

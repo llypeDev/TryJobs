@@ -11,6 +11,7 @@ import {
   createApiKeyAction,
   revokeApiKeyAction,
 } from "@/features/developers/actions";
+import { findWidgetKey, type ApiKeyStatus } from "@/features/developers/api-key-status";
 import { SectionHeader } from "@/features/workspaces/settings-ui";
 import { StatusPill } from "@/components/ui/status-pill";
 import {
@@ -37,6 +38,7 @@ import {
   type WebhookView,
 } from "@/features/developers/WebhooksSection";
 import { EmbedSection } from "@/features/developers/EmbedSection";
+import type { ApplyExampleOptions } from "@/features/developers/embed-snippets";
 import type { EventOption } from "@/features/developers/webhook-ui";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -73,13 +75,17 @@ type ApiKeyView = {
   last4: string;
   scopes: string[];
   lastUsedAt: string | null;
+  expiresAt: string | null;
   revokedAt: string | null;
   createdAt: string;
+  status: ApiKeyStatus;
 };
 
 export function DevelopersSettings(props: {
   canManage: boolean;
   appUrl: string;
+  workspaceSlug: string;
+  siteText: ApplyExampleOptions["siteText"];
   apiKeys: ApiKeyView[];
   webhooks: WebhookView[];
   scopes: string[];
@@ -101,9 +107,9 @@ export function DevelopersSettings(props: {
       />
       <EmbedSection
         appUrl={props.appUrl}
-        publishableKey={props.apiKeys.find(
-          (k) => k.type === "publishable" && !k.revokedAt,
-        )}
+        workspaceSlug={props.workspaceSlug}
+        siteText={props.siteText}
+        publishableKey={findWidgetKey(props.apiKeys)}
       />
     </div>
   );
@@ -135,6 +141,9 @@ function ApiKeysSection({
     () => (type === "publishable" ? publishableScopes : scopes),
     [type, scopes, publishableScopes],
   );
+
+  const formatDate = (iso: string) =>
+    format(new Date(iso), "PP", { locale: dateFnsLocale(locale) });
 
   function toggleScope(scope: string) {
     setSelectedScopes((prev) =>
@@ -293,14 +302,28 @@ function ApiKeysSection({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate font-medium">{key.name}</span>
-                    {key.revokedAt ? (
-                      <StatusPill tone="danger">{t("revoked")}</StatusPill>
-                    ) : (
+                    {key.status === "active" ? (
                       <StatusPill tone={key.environment === "live" ? "success" : "neutral"} dot={false}>
                         {key.environment === "live" ? t("live") : t("test")}
                       </StatusPill>
+                    ) : (
+                      <StatusPill tone="danger">
+                        {key.status === "revoked"
+                          ? t("revoked")
+                          : key.status === "expired"
+                            ? t("expired")
+                            : t("inactive")}
+                      </StatusPill>
                     )}
                   </div>
+
+                  {key.status === "expired" && key.expiresAt ? (
+                    <p className="mt-1.5 text-[13px] text-danger-rust">
+                      {t("expiredHelp", { date: formatDate(key.expiresAt) })}
+                    </p>
+                  ) : key.status === "creator_left" ? (
+                    <p className="mt-1.5 text-[13px] text-danger-rust">{t("inactiveHelp")}</p>
+                  ) : null}
 
                   <p className="mt-2.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                     {key.type === "secret" ? t("secretKeyType") : t("publishableKeyType")}
@@ -330,7 +353,7 @@ function ApiKeysSection({
                   )}
 
                   <p className="mt-2.5 text-xs text-muted-foreground">
-                    {t("created", { date: format(new Date(key.createdAt), "PP", { locale: dateFnsLocale(locale) }) })}
+                    {t("created", { date: formatDate(key.createdAt) })}
                   </p>
                 </div>
 

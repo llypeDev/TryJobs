@@ -4,6 +4,7 @@ import type { CustomFieldValues } from "@tryjobs/db";
 
 import { applicationOriginSql } from "@/features/applications/origin-sql";
 import { deleteSelfIdentification } from "@/features/compliance/self-id-store";
+import { deleteIntegrationCopies } from "@/features/candidates/integration-copies";
 import { hasNoHiredApplication } from "@/features/candidates/lifecycle-sql";
 
 import {
@@ -42,7 +43,6 @@ import {
   documentRequests,
   documentVersions,
   documents,
-  domainEventOutbox,
   dsarRequests,
   emailOutbox,
   interviews,
@@ -59,10 +59,8 @@ import {
   savedSignatures,
   signatureEnvelopes,
   signatureArtifacts,
-  slackDeliveries,
   notifications,
   tasks,
-  webhookDeliveries,
   user as authUsers,
 } from "@tryjobs/db";
 import type {
@@ -2731,8 +2729,7 @@ export async function permanentlyDeleteCandidate(
           ),
         ),
       );
-    const relatedEntityIds = [candidateId, ...applicationIds];
-    const relatedIdsPattern = relatedEntityIds.join("|");
+    const relatedIdsPattern = [candidateId, ...applicationIds].join("|");
     await tx
       .delete(tasks)
       .where(
@@ -2762,33 +2759,11 @@ export async function permanentlyDeleteCandidate(
           sql`${emailOutbox.payload}::text ~ ${relatedIdsPattern}`,
         ),
       );
-    await tx
-      .delete(webhookDeliveries)
-      .where(
-        and(
-          eq(webhookDeliveries.workspaceId, workspace.id),
-          sql`${webhookDeliveries.payload}::text ~ ${relatedIdsPattern}`,
-        ),
-      );
-    await tx
-      .delete(slackDeliveries)
-      .where(
-        and(
-          eq(slackDeliveries.workspaceId, workspace.id),
-          sql`${slackDeliveries.payload}::text ~ ${relatedIdsPattern}`,
-        ),
-      );
-    await tx
-      .delete(domainEventOutbox)
-      .where(
-        and(
-          eq(domainEventOutbox.workspaceId, workspace.id),
-          or(
-            inArray(domainEventOutbox.aggregateId, relatedEntityIds),
-            sql`${domainEventOutbox.payload}::text ~ ${relatedIdsPattern}`,
-          ),
-        ),
-      );
+    await deleteIntegrationCopies(tx, {
+      workspaceId: workspace.id,
+      candidateId,
+      applicationIds,
+    });
     if (legacyMessageIds.length > 0 || canonicalMessageIds.length > 0) {
       await tx
         .delete(mailUnificationMigrations)

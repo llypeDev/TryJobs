@@ -1,12 +1,13 @@
 import { API_SCOPES, PUBLISHABLE_SCOPES } from "@tryjobs/api";
 
+import { getCareerSiteLocale } from "@/features/career-page/site-locale";
+import { embedWidgetStrings } from "@/features/career-page/widget-strings";
 import { DevelopersSettings } from "@/features/developers/DevelopersSettings";
 import {
   getLastWebhookDelivery,
-  listApiKeys,
+  listApiKeysWithStatus,
   listWebhookDeliveries,
   listWebhookEndpoints,
-  serializeApiKey,
   serializeWebhookEndpoint,
 } from "@/features/developers/data";
 import { getWorkspaceContext } from "@/features/workspaces/context";
@@ -19,6 +20,7 @@ import {
   webhookEventLabelKey,
 } from "@/server/webhooks/events";
 import { summarizeDeliveries } from "@/features/developers/webhook-ui";
+import { defaultLocale } from "@/i18n/config";
 import { getTryJobsPublicOrigin } from "@/lib/public-origin";
 import { getTranslations } from "next-intl/server";
 
@@ -31,9 +33,10 @@ export default async function DevelopersSettingsPage() {
   const permissions = await getRolePermissions(organization.id, roleKey);
   const canManage = permissions.includes("integrations:manage");
 
-  const [keys, endpoints] = await Promise.all([
-    listApiKeys(organization.id),
+  const [keys, endpoints, siteLocale] = await Promise.all([
+    listApiKeysWithStatus(organization.id),
     listWebhookEndpoints(organization.id),
+    getCareerSiteLocale(organization.slug),
   ]);
 
   const webhooks = await Promise.all(
@@ -55,12 +58,18 @@ export default async function DevelopersSettingsPage() {
   );
 
   const appUrl = getTryJobsPublicOrigin();
+  const siteText = embedWidgetStrings(siteLocale ?? defaultLocale);
 
   return (
     <DevelopersSettings
       canManage={canManage}
       appUrl={appUrl}
-      apiKeys={keys.map(serializeApiKey)}
+      workspaceSlug={organization.slug}
+      siteText={{
+        roleUnavailable: siteText.roleUnavailable,
+        unsupportedResume: siteText.unsupportedResume,
+      }}
+      apiKeys={keys}
       webhooks={webhooks}
       scopes={[...API_SCOPES]}
       publishableScopes={[...PUBLISHABLE_SCOPES]}

@@ -1,13 +1,17 @@
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import {
+  buildApiSubmitSnippet,
   buildCspSnippet,
+  buildCustomFormSnippet,
   buildHtmlSnippet,
   buildIframeSnippet,
   buildReactSnippet,
   isHexColor,
   normalizeLimit,
   widgetAttributes,
+  type ApplyExampleOptions,
   type EmbedOptions,
 } from "./embed-snippets";
 
@@ -91,5 +95,56 @@ describe("snippets", () => {
     expect(buildCspSnippet("https://ats.example.com")).toBe(
       "script-src https://ats.example.com;\nconnect-src https://ats.example.com;",
     );
+  });
+});
+
+// That the HTML example takes an application is proven in a browser, by
+// e2e/apply-example.spec.ts.
+describe("build-your-own form examples", () => {
+  const example: ApplyExampleOptions = {
+    appUrl: "https://ats.example.com",
+    workspaceSlug: "acme",
+    jobSlug: "analista-de-sistemas",
+    siteText: {
+      roleUnavailable: "Esta vaga não está disponível no momento.",
+      unsupportedResume: "Envie o currículo em PDF, DOC ou DOCX.",
+    },
+    comments: { slug: "1", calls: "2", resume: "3", fullForm: "4", errors: "5", consent: "6" },
+  };
+
+  /** The code inside the page's one script, which must be all the script there is. */
+  function scriptOf(html: string): string {
+    const parts = /^<form [^>]*><\/form>\n<script type="module">\n([^]*)\n<\/script>$/.exec(html);
+    expect(parts).not.toBeNull();
+    expect(parts![1]).not.toMatch(/<\/script/i);
+    return parts![1]!;
+  }
+
+  function syntaxErrors(code: string): string[] {
+    const { diagnostics } = ts.transpileModule(code, {
+      reportDiagnostics: true,
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext },
+    });
+    return (diagnostics ?? []).map((item) => ts.flattenDiagnosticMessageText(item.messageText, " "));
+  }
+
+  it("names the workspace in every call, or the key when there is one", () => {
+    for (const build of [buildCustomFormSnippet, buildApiSubmitSnippet]) {
+      expect(build(example)).toContain('const access = "?workspace=acme";');
+      const withKey = build({ ...example, publishableKey: " tryjobs_pk_live_x " });
+      expect(withKey).toContain('const access = "?pk=tryjobs_pk_live_x";');
+      expect(withKey).not.toContain("?workspace=");
+    }
+  });
+
+  it("is valid code whatever is typed as the job slug", () => {
+    for (const jobSlug of [example.jobSlug, `"; alert(1); //`, "</script><script>alert(1)</script>"]) {
+      const options = { ...example, jobSlug };
+      const script = scriptOf(buildCustomFormSnippet(options));
+      expect(syntaxErrors(script)).toEqual([]);
+      expect(syntaxErrors(buildApiSubmitSnippet(options))).toEqual([]);
+      const slug = /const slug = (".*"); \/\/ 1$/m.exec(script)?.[1] ?? "null";
+      expect(JSON.parse(slug)).toBe(jobSlug);
+    }
   });
 });

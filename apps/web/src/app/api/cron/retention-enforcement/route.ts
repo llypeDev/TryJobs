@@ -4,6 +4,7 @@ import {
   anonymizeCandidateForRetention,
   findDueCandidatesForRetention,
 } from "@/features/candidates/retention";
+import { deleteExpiredIdempotencyKeys } from "@/server/api/idempotency";
 import { authorizeCron } from "@/server/cron-auth";
 import { pruneDomainEventOutbox } from "@/server/events/outbox";
 import { db } from "@tryjobs/db";
@@ -23,6 +24,7 @@ export async function POST(request: NextRequest) {
   const run = startCronRun(CRON_KEY);
   try {
     const domainEventsPruned = await pruneDomainEventOutbox();
+    const idempotencyKeysPruned = await deleteExpiredIdempotencyKeys();
     const auditLogsPruned = await pruneExpiredAuditLogs();
     const signatureDataPruned = await purgeExpiredSignatureDataGlobally();
     const due = await findDueCandidatesForRetention(BATCH_SIZE);
@@ -45,6 +47,7 @@ export async function POST(request: NextRequest) {
       skipped,
       failed,
       domainEventsPruned,
+      idempotencyKeysPruned,
       auditLogsPruned,
       signatureDataPruned,
     };

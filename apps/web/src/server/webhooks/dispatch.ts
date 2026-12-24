@@ -47,7 +47,7 @@ export async function deliverWebhook(
   delivery: WebhookDelivery,
   endpoint: WebhookEndpoint,
   options?: { workerId?: string },
-): Promise<"success" | "failed" | "exhausted"> {
+): Promise<"success" | "failed" | "dead_letter"> {
   // Public demo: never make real outbound webhook requests to arbitrary URLs.
   // Treat the delivery as terminally done so the queue drains instead of
   // retrying forever.
@@ -105,10 +105,10 @@ export async function deliverWebhook(
     );
   }
 
-  const status: "success" | "failed" | "exhausted" = ok
+  const status: "success" | "failed" | "dead_letter" = ok
     ? "success"
     : attemptNumber >= MAX_WEBHOOK_ATTEMPTS
-      ? "exhausted"
+      ? "dead_letter"
       : "failed";
 
   const error = !ok && responseStatus === null ? responseBody : null;
@@ -121,7 +121,7 @@ export async function deliverWebhook(
       workspaceId: delivery.workspaceId,
       deliveryId: delivery.id,
       attempt: attemptNumber,
-      status: ok ? "success" : status === "exhausted" ? "dead_letter" : "failed",
+      status,
       responseStatus,
       responseBody: responseStatus === null ? null : responseBody,
       error,
@@ -141,7 +141,7 @@ export async function deliverWebhook(
       lastError: error,
       deliveredAt: ok ? new Date() : null,
       nextRetryAt: status === "failed" ? nextRetryAt(attemptNumber) : null,
-      deadLetteredAt: status === "exhausted" ? new Date() : null,
+      deadLetteredAt: status === "dead_letter" ? new Date() : null,
       lockedAt: null,
       lockedBy: null,
       updatedAt: new Date(),

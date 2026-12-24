@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { dispatchDueWebhooks } from "@/server/webhooks/dispatch";
+import {
+  purgeOldWebhookDeliveries,
+  repairExhaustedDeliveries,
+} from "@/server/webhooks/maintenance";
 import { dispatchDueSlack, purgeOldSlackDeliveries } from "@/server/notify/slack";
 import { authorizeCron } from "@/server/cron-auth";
 import { startCronRun } from "@/server/cron-runs";
@@ -25,10 +29,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     const summary = await dispatchDueWebhooks();
     const slack = await dispatchDueSlack();
+    await repairExhaustedDeliveries();
+    const webhookDeliveriesPurged = await purgeOldWebhookDeliveries();
     const slackDeliveriesPurged = await purgeOldSlackDeliveries();
     const counters = {
       ...summary,
       slack,
+      webhookDeliveriesPurged,
       slackDeliveriesPurged,
     };
     await run.finish("succeeded", counters);

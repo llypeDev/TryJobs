@@ -109,7 +109,7 @@ export function isWebhookEvent(value: string): value is WebhookEvent {
   return (WEBHOOK_EVENTS as readonly string[]).includes(value);
 }
 
-/** Backoff schedule (ms) indexed by attempt number. Length = max attempts. */
+/** How long to wait before each retry, counted from the attempt that failed. */
 export const RETRY_BACKOFF_MS = [
   60_000, // 1 min
   5 * 60_000, // 5 min
@@ -119,7 +119,8 @@ export const RETRY_BACKOFF_MS = [
   24 * 60 * 60_000, // 24 h
 ] as const;
 
-export const MAX_WEBHOOK_ATTEMPTS = RETRY_BACKOFF_MS.length;
+/** The first send, plus one retry per delay above. */
+export const MAX_WEBHOOK_ATTEMPTS = RETRY_BACKOFF_MS.length + 1;
 
 export type WebhookEnvelopeInput = {
   event: WebhookEvent;

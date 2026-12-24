@@ -314,20 +314,43 @@ experience, or a photo) sends the candidate to the hosted form instead. Other
 attributes: `data-container`, `data-job`, `data-theme`, `data-accent`,
 `data-department`, `data-limit`.
 
+If the jobs cannot be loaded, for example because the key expired or was revoked,
+visitors read that the jobs could not be loaded instead of an empty list, in the
+language of your page (the `lang` attribute of its `html` element). The browser
+console shows the reason. **Settings → Developers** marks the keys that stopped
+working.
+
+To use your own markup instead, copy the example form from **Settings →
+Developers → Embed widget → Advanced**. It draws the fields and questions the job
+asks for, uploads the resume and shows validation errors on each field.
+
 The widget's hosted form and the key-less public routes accept `?workspace=<slug>`
 (including the resume and image upload endpoints), so an installation with
 several workspaces uploads into the right one.
 
 ### Uploads
 
-For a resume or profile image, request a presigned upload URL first, upload the
-file directly to that URL, and send the returned `key` and file metadata in the
-application payload:
+For a resume or profile image, request a presigned upload URL first, and upload
+the file directly to that URL:
 
 ```text
 POST /api/public/v1/resume/presign
 POST /api/public/v1/image/presign
 ```
+
+For a resume, send `filename`, `contentType` and `contentLength` (PDF, DOC, DOCX,
+TXT or JSON, up to 10 MB). `PUT` the file to the returned `uploadUrl` with the
+same `Content-Type`, then add these fields to the application:
+
+| Field | Value |
+| --- | --- |
+| `resumeUrl` | The returned `fileUrl` |
+| `resumeKey` | The returned `key` |
+| `resumeFileName` | The name of the file |
+| `resumeFileType` | The `contentType` you sent |
+| `resumeFileSize` | The size of the file in bytes |
+
+All five are needed when the job requires a resume, which is the default.
 
 Both endpoints accept `{ filename, contentType, contentLength }` and are scoped
 to the same `workspace` or publishable key. The resume fields are

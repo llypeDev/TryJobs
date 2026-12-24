@@ -160,9 +160,10 @@ already existed when the event happened).
 
 ## Delivery and retries
 
-Failed deliveries are retried by the scheduler with exponential backoff:
+TryJobs sends each event once. If that fails, the scheduler retries it up to 6
+times, waiting longer each time:
 
-| Attempt | Delay |
+| Retry | Wait after the previous attempt |
 | ---: | --- |
 | 1 | 1 minute |
 | 2 | 5 minutes |
@@ -171,9 +172,15 @@ Failed deliveries are retried by the scheduler with exponential backoff:
 | 5 | 6 hours |
 | 6 | 24 hours |
 
-After 6 failed attempts, the delivery is marked permanently failed. Owners can
-inspect delivery attempts and use **Replay** from the delivery history after
-correcting the receiver.
+If the last retry also fails, about 33 hours after the first attempt, TryJobs
+gives up: the delivery shows as **Gave up** in the delivery history and as
+`dead_letter` in the API. Owners can inspect delivery attempts and use **Retry**
+from the delivery history after correcting the receiver.
+
+Delivery history is kept for 90 days. An operator can change that with
+[`WEBHOOK_DELIVERY_RETENTION_DAYS`](/deployment/configuration#optional-integration-credentials).
+Deleting or anonymizing a candidate deletes the deliveries that carry their data
+right away.
 
 ## Secret format
 

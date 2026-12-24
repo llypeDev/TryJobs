@@ -100,6 +100,7 @@ import {
 } from "@tryjobs/db";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { permanentlyDeleteCandidate } from "./data";
+import { ALL_COPIES, createIntegrationCopies, NO_COPIES } from "@/test-support/integration-copies-fixture";
 import { recordSelfIdentification } from "@/features/compliance/self-id-store";
 import {
   listOpenJobsForWorkspaceSlug,
@@ -428,6 +429,25 @@ integration("permanent candidate deletion", () => {
     expect(
       await db.select().from(candidateDemographics).where(eq(candidateDemographics.candidateId, candidateId)),
     ).toHaveLength(0);
+  });
+
+  it("erases the copies integrations keep of the candidate", async () => {
+    const copies = await createIntegrationCopies(context);
+    const email = `copies-${randomUUID()}@example.test`;
+    const otherEmail = `other-${randomUUID()}@example.test`;
+    await copies.add({ candidateId, applicationId, email });
+    const [other] = await db
+      .insert(candidates)
+      .values({ workspaceId: context.workspaceId, firstName: "Other", lastName: "Person", email: otherEmail })
+      .returning({ id: candidates.id });
+    await copies.add({ candidateId: other!.id, applicationId: randomUUID(), email: otherEmail });
+    expect(await copies.mentions(email)).toEqual(ALL_COPIES);
+
+    const result = await permanentlyDeleteCandidate(candidateId, "integration");
+    expect(result.ok).toBe(true);
+
+    expect(await copies.mentions(email)).toEqual(NO_COPIES);
+    expect(await copies.mentions(otherEmail)).toEqual(ALL_COPIES);
   });
 
   it("fails closed on storage and can retry idempotently", async () => {

@@ -416,19 +416,26 @@ export const scorecardCreateSchema = z.object({
 });
 export const scorecardUpdateSchema = scorecardCreateSchema.partial().omit({ candidateId: true });
 
-export const taskCreateSchema = z.object({
+const taskShape = {
   title: z.string().trim().min(1).max(200),
   description: z.string().trim().max(2_000).nullish(),
-  priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
-  status: z.enum(["pending", "in_progress", "completed", "canceled"]).default("pending"),
+  priority: z.enum(["low", "medium", "high", "urgent"]),
+  status: z.enum(["pending", "in_progress", "completed", "canceled"]),
   dueDate: nullableIsoDateTime,
   ownerId: z.string().trim().min(1).max(120),
   candidateId: nullableUuid,
   applicationId: nullableUuid,
   jobId: nullableUuid,
   interviewId: nullableUuid,
+};
+export const taskCreateSchema = z.object({
+  ...taskShape,
+  priority: taskShape.priority.default("medium"),
+  status: taskShape.status.default("pending"),
 });
-export const taskUpdateSchema = taskCreateSchema.partial();
+// No defaults: `.partial()` keeps them, so an update that only renames a task
+// would also reopen it and reset its priority.
+export const taskUpdateSchema = z.object(taskShape).partial();
 
 /**
  * Mirrors `STAGE_KINDS` in `@tryjobs/db` (packages/db/src/stage-kind.ts). The
