@@ -1527,6 +1527,11 @@ export const jobRequisitions = pgTable(
     hiringManagerId: text("hiring_manager_id").references(() => user.id, {
       onDelete: "set null",
     }),
+    // Where on the org chart the opening is. The job created from the
+    // requisition starts in the same unit.
+    orgUnitId: uuid("org_unit_id").references((): AnyPgColumn => orgUnits.id, {
+      onDelete: "set null",
+    }),
     requestedById: text("requested_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -1545,6 +1550,7 @@ export const jobRequisitions = pgTable(
       table.status,
     ),
     index("job_requisitions_requested_by_idx").on(table.requestedById),
+    index("job_requisitions_org_unit_idx").on(table.orgUnitId),
   ],
 );
 
@@ -4900,6 +4906,55 @@ export const orgPeople = pgTable(
 
 export type OrgPerson = typeof orgPeople.$inferSelect;
 export type NewOrgPerson = typeof orgPeople.$inferInsert;
+
+/**
+ * The part of the org chart a member serves besides their own: an HR partner
+ * who looks after some regional managers, a recruiter who looks after some
+ * distribution centers. A row names either a person (the member reaches what
+ * that person answers for, and follows it when the chart changes) or a unit
+ * (the member reaches it and everything below it). Read by role scope `unit`
+ * and by the org chart: see apps/web/src/features/org-chart/scope.ts.
+ */
+export const orgCoverage = pgTable(
+  "org_coverage",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+    personId: uuid("person_id").references(() => orgPeople.id, {
+      onDelete: "cascade",
+    }),
+    unitId: uuid("unit_id").references(() => orgUnits.id, {
+      onDelete: "cascade",
+    }),
+    createdById: text("created_by_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("org_coverage_member_person_idx").on(
+      table.memberId,
+      table.personId,
+    ),
+    uniqueIndex("org_coverage_member_unit_idx").on(table.memberId, table.unitId),
+    index("org_coverage_workspace_idx").on(table.workspaceId),
+    index("org_coverage_person_idx").on(table.personId),
+    index("org_coverage_unit_idx").on(table.unitId),
+    check(
+      "org_coverage_target_check",
+      sql`num_nonnulls(${table.personId}, ${table.unitId}) = 1`,
+    ),
+  ],
+);
+
+export type OrgCoverage = typeof orgCoverage.$inferSelect;
 
 /** One load of the org chart: who ran it and what it changed. */
 export const orgImports = pgTable(

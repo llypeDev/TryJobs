@@ -5,12 +5,14 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { listWorkspaceDepartments } from "@/features/jobs/data";
+import { orgUnitLabel } from "@/features/org-chart/unit-label";
 import { RequisitionActions } from "@/features/requisitions/RequisitionActions";
 import { RequisitionStatusBadge } from "@/features/requisitions/RequisitionStatusBadge";
 import {
   getRequisition,
   listEligibleRequisitionApprovers,
   listRequisitionHiringManagers,
+  requisitionUnitField,
   sessionRequisitionActor,
 } from "@/features/requisitions/service";
 import {
@@ -55,12 +57,13 @@ export default async function RequisitionPage({ params }: RequisitionPageProps) 
     canCancel: manage && canCancelRequisition(requisition.status) && !detail.job,
     canCreateJob: has("jobs:create") && canCreateJobFromRequisition(requisition.status) && !detail.job,
   };
-  const [approvers, managers, departments] = await Promise.all([
+  const [approvers, managers, departments, unitField] = await Promise.all([
     flags.canSubmit || flags.canReassign
       ? listEligibleRequisitionApprovers(actor.workspaceId, requisition)
       : [],
     flags.canEdit ? listRequisitionHiringManagers(actor.workspaceId) : [],
     flags.canEdit ? listWorkspaceDepartments() : [],
+    flags.canEdit ? requisitionUnitField(actor) : null,
   ]);
 
   const salary =
@@ -78,6 +81,7 @@ export default async function RequisitionPage({ params }: RequisitionPageProps) 
       : null;
 
   const facts: Array<[string, string | null]> = [
+    ...(detail.unit ? [[t("unit"), orgUnitLabel(detail.unit)] as [string, string]] : []),
     [t("department"), requisition.department],
     [t("location"), requisition.location],
     [t("region"), requisition.region],
@@ -115,6 +119,7 @@ export default async function RequisitionPage({ params }: RequisitionPageProps) 
             approvers={approvers.map((person) => ({ userId: person.userId, name: person.name, email: person.email }))}
             hiringManagers={managers}
             departments={departments}
+            unitField={unitField}
             formValues={{
               title: requisition.title,
               department: requisition.department ?? "",
@@ -131,6 +136,7 @@ export default async function RequisitionPage({ params }: RequisitionPageProps) 
               reason: requisition.reason,
               justification: requisition.justification ?? "",
               hiringManagerId: requisition.hiringManagerId ?? "",
+              orgUnit: detail.unit,
             }}
           />
         </div>
@@ -157,7 +163,7 @@ export default async function RequisitionPage({ params }: RequisitionPageProps) 
               {facts.map(([label, value]) => (
                 <div key={label} className="space-y-0.5">
                   <dt className="text-xs text-soft-ink">{label}</dt>
-                  <dd className="text-sm text-near-ink">{value ?? "—"}</dd>
+                  <dd className="text-sm text-near-ink [overflow-wrap:anywhere]">{value ?? "—"}</dd>
                 </div>
               ))}
             </dl>

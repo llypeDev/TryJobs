@@ -15,6 +15,8 @@ Requisitions are under **Hiring → Requisitions**.
 Select **New requisition** and fill in what you know:
 
 - the role title (required), department, location and region;
+- the **unit**, the branch or area of the [org chart](/product/org-chart) the
+  opening is for, when your workspace has one;
 - employment type, workplace and the number of openings;
 - the salary range, currency and pay period;
 - the target start date, the reason (new role, replacement, team growth or
@@ -24,6 +26,11 @@ Select **New requisition** and fill in what you know:
 A new requisition is a **draft**. Its reference (for example `REQ-0007`)
 numbers requisitions in order for your workspace. A role limited to some
 departments or regions must set one of them, as with jobs.
+
+A role limited to the member's own unit must set the unit, and can only pick one
+inside [their part of the chart](/product/org-chart#limit-job-access-by-unit).
+Someone who answers for a single store finds it filled in; someone with a few
+picks from them.
 
 ## Send it for approval
 
@@ -44,9 +51,11 @@ the requisition. Owners and admins hold it by default.
 
 An approved requisition shows **Create job** to anyone who can create jobs. It
 opens a draft job with the title, department, location, region, employment and
-workplace type, openings and pay filled in. Finish the description and publish
-it as usual. The job overview links back to its requisition, and the requisition
-links to its job. A requisition has at most one job.
+workplace type, openings and pay filled in, placed in the requisition's unit of
+the org chart. That is what lets the manager of a store see the job of their
+store. Finish the description and publish it as usual. The job overview links
+back to its requisition, and the requisition links to its job. A requisition has
+at most one job.
 
 When that job closes as **filled** (by hand, or by itself when its hires reach
 its openings), the requisition becomes **Filled**.
@@ -87,6 +96,17 @@ Interviewers don't see requisitions. A role limited to some departments or
 regions sees the requisitions in them, plus the ones it asked for, manages as
 hiring manager or was asked to approve.
 
+A role limited to the member's own unit sees, besides those it takes part in:
+
+- the requisitions asked for by someone the member can
+  [act on](/product/org-chart#who-sees-what), such as the people who report to
+  them;
+- the ones for the [area they serve](/product/org-chart#the-area-a-member-serves),
+  except those for the unit they sit in.
+
+Leading a unit is not enough. So a store manager does not come across the
+request to replace them.
+
 ## The record
 
 The **Approval history** on each requisition lists every round: who asked and
@@ -103,7 +123,9 @@ audit log records `requisition.created`, `requisition.updated`,
   `POST /api/v1/requisitions/{id}/approval/decision` and `POST
   /api/v1/requisitions/{id}/cancel`, with the `requisitions:read`,
   `requisitions:write` and `requisitions:approve` scopes. See the
-  [API reference](/developers/api-reference).
+  [API reference](/developers/api-reference). The API and MCP do not set the
+  unit: a requisition created through them goes to the unit of its creator, when
+  their role is limited to a single one, and to none otherwise.
 - Webhooks: `requisition.created`, `requisition.submitted`,
   `requisition.approved`, `requisition.rejected` and `requisition.cancelled`.
   See [webhooks](/developers/webhooks).

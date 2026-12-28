@@ -14,6 +14,20 @@ import {
   type JobRequisitionApproval,
 } from "@tryjobs/db";
 
+import {
+  getOrgUnitOption,
+  getOrgUnitOptions,
+  hasOrgUnits,
+  type OrgUnitOption,
+} from "@/features/org-chart/job-unit";
+import {
+  canPlaceInUnit,
+  homeUnitId,
+  homeUnitIds,
+  placesInOwnUnits,
+} from "@/features/org-chart/placement";
+import { orgReachFor, requisitionInReachSql } from "@/features/org-chart/reach";
+import { unitPlaces } from "@/features/org-chart/unit-places";
 import { namesHiddenJobSql } from "@/features/search/scope";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import { getMemberPolicy, getRolePolicy } from "@/features/workspaces/member-permissions";
@@ -115,7 +129,10 @@ function lowerIn(column: AnyColumn, values: readonly string[]): SQL {
   )})`;
 }
 
-/** SQL twin of requisitionVisibleUnderScope; undefined when unrestricted. */
+/**
+ * SQL twin of requisitionVisibleUnderScope, plus what the org chart opens to a
+ * role limited to its own unit; undefined when unrestricted.
+ */
 function requisitionScopeSql(actor: RequisitionActor): SQL | undefined {
   const { scope } = actor;
   if (scope.jobAccess === "all" && scope.departments.length === 0 && scope.regions.length === 0) {
@@ -126,6 +143,9 @@ function requisitionScopeSql(actor: RequisitionActor): SQL | undefined {
     eq(jobRequisitions.hiringManagerId, actor.userId),
     sql`exists (select 1 from ${jobRequisitionApprovals} where ${jobRequisitionApprovals.requisitionId} = ${jobRequisitions.id} and ${jobRequisitionApprovals.approverId} = ${actor.userId})`,
   )!;
+  if (scope.jobAccess === "unit") {
+    return or(involved, requisitionInReachSql(orgReachFor(scope, actor.workspaceId, actor.userId)))!;
+  }
   if (scope.jobAccess !== "all") return involved;
   const clauses: SQL[] = [];
   if (scope.departments.length > 0) clauses.push(lowerIn(jobRequisitions.department, scope.departments));
@@ -198,6 +218,8 @@ export type RequisitionListItem = {
   requestedBy: { id: string; name: string };
   hiringManager: { id: string; name: string } | null;
   approver: { id: string; name: string } | null;
+  /** The branch it is for, or the unit when no branch is above it. Null when it was not placed on the org chart. */
+  place: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -246,9 +268,15 @@ export async function listRequisitions(
         )
     : [];
   const approverByRequisition = new Map(rounds.map((round) => [round.requisitionId, round.approverId]));
-  const names = await userNames([
-    ...rows.flatMap((row) => [row.requestedById, row.hiringManagerId]),
-    ...rounds.map((round) => round.approverId),
+  const [names, places] = await Promise.all([
+    userNames([
+      ...rows.flatMap((row) => [row.requestedById, row.hiringManagerId]),
+      ...rounds.map((round) => round.approverId),
+    ]),
+    unitPlaces(
+      actor.workspaceId,
+      rows.map((row) => row.orgUnitId),
+    ),
   ]);
   const counts = {
     draft: 0,
@@ -279,6 +307,7 @@ export async function listRequisitions(
           ? { id: row.hiringManagerId, name: names.get(row.hiringManagerId) ?? "" }
           : null,
         approver: approverId ? { id: approverId, name: names.get(approverId) ?? "" } : null,
+        place: row.orgUnitId ? (places.get(row.orgUnitId) ?? null) : null,
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
       };
@@ -302,6 +331,8 @@ export type RequisitionDetail = {
   reference: string;
   requestedBy: { id: string; name: string };
   hiringManager: { id: string; name: string } | null;
+  /** Where on the org chart the opening is. */
+  unit: OrgUnitOption | null;
   rounds: RequisitionApprovalRound[];
   pending: RequisitionApprovalRound | null;
   job: { id: string; title: string; status: "draft" | "open" | "closed" } | null;
@@ -318,13 +349,14 @@ export async function getRequisition(
 }
 
 async function buildDetail(actor: RequisitionActor, requisition: JobRequisition): Promise<RequisitionDetail> {
-  const [roundRows, job] = await Promise.all([
+  const [roundRows, job, unit] = await Promise.all([
     db
       .select()
       .from(jobRequisitionApprovals)
       .where(eq(jobRequisitionApprovals.requisitionId, requisition.id))
       .orderBy(asc(jobRequisitionApprovals.createdAt)),
     liveJobFor(requisition.workspaceId, requisition.id, actor),
+    getOrgUnitOption(requisition.workspaceId, requisition.orgUnitId),
   ]);
   const names = await userNames([
     requisition.requestedById,
@@ -347,6 +379,7 @@ async function buildDetail(actor: RequisitionActor, requisition: JobRequisition)
     reference: requisitionReference(requisition.number),
     requestedBy: person(requisition.requestedById),
     hiringManager: requisition.hiringManagerId ? person(requisition.hiringManagerId) : null,
+    unit,
     rounds,
     pending: rounds.find((round) => round.status === "pending") ?? null,
     job,
@@ -566,9 +599,53 @@ function createScopeFailure(
   return null;
 }
 
+/**
+ * Where on the org chart the opening is. The job created from the requisition
+ * lands there, which is what lets the people limited to that unit see it. The
+ * dashboard sends it; the REST API and MCP do not know about the chart, so what
+ * comes from them goes where the requester's own things go.
+ */
+export type RequisitionPlacement = { orgUnitId?: string | null };
+
+/** What the requisition form needs to ask where the opening is. */
+export type RequisitionUnitField = {
+  /** A member limited to their own unit has to say: without a unit they lose sight of the job. */
+  required: boolean;
+  /** The member's own units, to pick from without searching. A single one comes filled in. */
+  homes: OrgUnitOption[];
+};
+
+/** A longer list is quicker to search than to read. */
+const HOMES_TO_PICK_FROM = 8;
+
+/** Null when the workspace has no org chart: the form does not ask. */
+export async function requisitionUnitField(
+  actor: RequisitionActor,
+): Promise<RequisitionUnitField | null> {
+  if (!(await hasOrgUnits(actor.workspaceId))) return null;
+  const homes = await homeUnitIds(actor);
+  return {
+    required: placesInOwnUnits(actor),
+    homes: await getOrgUnitOptions(
+      actor.workspaceId,
+      homes.length > HOMES_TO_PICK_FROM ? [] : homes,
+    ),
+  };
+}
+
+/** The unit to store, or false when the actor may not use the one they named. */
+async function resolveOrgUnit(
+  actor: RequisitionActor,
+  orgUnitId: string | null | undefined,
+): Promise<string | null | false> {
+  if (!orgUnitId) return homeUnitId(actor);
+  return (await canPlaceInUnit(actor, orgUnitId)) ? orgUnitId : false;
+}
+
 export async function createRequisition(
   actor: RequisitionActor,
   input: RequisitionCreateInput,
+  placement: RequisitionPlacement = {},
 ): Promise<RequisitionResult<{ requisition: JobRequisition }>> {
   if (!has(actor, "requisitions:request")) return fail("notPermitted");
   const scopeFailure = createScopeFailure(actor, input);
@@ -576,6 +653,8 @@ export async function createRequisition(
   if (input.hiringManagerId && !(await isActiveMember(actor.workspaceId, input.hiringManagerId))) {
     return fail("hiringManagerNotEligible");
   }
+  const orgUnitId = await resolveOrgUnit(actor, placement.orgUnitId);
+  if (orgUnitId === false) return fail("orgUnitNotFound");
 
   let created: JobRequisition | undefined;
   for (let attempt = 0; attempt < 5 && !created; attempt += 1) {
@@ -605,6 +684,7 @@ export async function createRequisition(
             reason: input.reason,
             justification: input.justification,
             hiringManagerId: input.hiringManagerId,
+            orgUnitId,
             requestedById: actor.userId,
           })
           .returning();
@@ -626,6 +706,7 @@ export async function updateRequisition(
   actor: RequisitionActor,
   id: string,
   patch: RequisitionUpdateInput,
+  placement: RequisitionPlacement = {},
 ): Promise<RequisitionResult<{ requisition: JobRequisition }>> {
   if (!has(actor, "requisitions:request")) return fail("notPermitted");
   const requisition = await loadRequisition(actor, id);
@@ -653,6 +734,13 @@ export async function updateRequisition(
     !(await isActiveMember(actor.workspaceId, changes.hiringManagerId))
   ) {
     return fail("hiringManagerNotEligible");
+  }
+  // Left out, or the same as before, the unit stays: it may have left the chart
+  // since, or be one the person editing now could not pick.
+  if (placement.orgUnitId !== undefined && placement.orgUnitId !== requisition.orgUnitId) {
+    const orgUnitId = await resolveOrgUnit(actor, placement.orgUnitId);
+    if (orgUnitId === false) return fail("orgUnitNotFound");
+    changes.orgUnitId = orgUnitId;
   }
   if (Object.keys(changes).length === 0) return { ok: true, requisition };
 

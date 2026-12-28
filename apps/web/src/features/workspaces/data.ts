@@ -4,6 +4,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@tryjobs/db";
 import {
+  customRoles,
   invitation,
   member as authMembers,
   memberSenderIdentity,
@@ -23,6 +24,7 @@ import {
   type WorkspaceRole,
   type WorkspaceRoleKey,
 } from "@/features/workspaces/roles";
+import { isBuiltinRole } from "@/features/workspaces/permissions";
 import {
   normalizeBoardStyle,
   normalizeLogoStyle,
@@ -297,6 +299,17 @@ export async function getWorkspaceSettingsData() {
   };
 }
 
+/** What a workspace calls one of its own roles. Null for a built-in: those are named in the reader's language. */
+async function customRoleName(organizationId: string, key: string): Promise<string | null> {
+  if (isBuiltinRole(key)) return null;
+  const [role] = await db
+    .select({ name: customRoles.name })
+    .from(customRoles)
+    .where(and(eq(customRoles.workspaceId, organizationId), eq(customRoles.key, key)))
+    .limit(1);
+  return role?.name ?? null;
+}
+
 export async function getInvitationById(invitationId: string) {
   const [row] = await db
     .select({
@@ -341,9 +354,11 @@ export async function getInvitationById(invitationId: string) {
     .where(eq(authUsers.id, row.inviterId))
     .limit(1);
 
+  const role = row.role ?? "recruiter";
   return {
     ...row,
-    role: row.role ?? "recruiter",
+    role,
+    roleName: await customRoleName(row.organizationId, role),
     inviter: inviter ?? null,
   };
 }
@@ -408,10 +423,12 @@ export async function getWorkspaceByInviteToken(token: string) {
 
   if (!row || !row.enabled) return null;
 
+  const role = row.role ?? "recruiter";
   return {
     organizationId: row.organizationId,
     organizationName: row.name,
     organizationLogo: row.logo,
-    role: row.role ?? "recruiter",
+    role,
+    roleName: await customRoleName(row.organizationId, role),
   };
 }

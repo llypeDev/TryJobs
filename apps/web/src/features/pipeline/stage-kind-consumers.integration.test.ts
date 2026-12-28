@@ -29,6 +29,7 @@ vi.mock("@/features/workspaces/context", () => ({
   getWorkspaceContext: vi.fn(async () => ({
     organization: { id: session.workspaceId, name: "Fixture" },
     user: { id: session.userId, name: "Fixture", email: "fixture@example.test" },
+    roleKey: "owner",
   })),
 }));
 vi.mock("@/features/workspaces/permissions-server", () => ({

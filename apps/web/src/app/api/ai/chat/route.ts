@@ -574,7 +574,7 @@ export async function POST(req: Request) {
     assistantName,
     workspaceName: context.organization.name,
     userName: context.user.name,
-    role: context.role,
+    role: context.roleKey,
     activeCandidateId: candidateId,
     mentionedCandidateIds,
     activeSurface: surfaceForPrompt(surfaceContext, redaction.anonymize),

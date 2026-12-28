@@ -13,6 +13,27 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Added
+
+- **Say which area each HR partner or recruiter looks after.** In **Settings → Members & roles**, the menu of a member now has **Area served**: pick managers, branches or units of the org chart. A manager brings every branch they lead and follows the chart when it changes, so serving a regional manager is enough to follow all of their stores. It counts for roles with the access **Assigned jobs and own unit**, who then see the jobs, candidates, requisitions and people of that area. The members list shows who serves what, who has no area yet, and whose area needs a review because a manager or unit left the chart. See [The area a member serves](https://docs.tryjobs.dev/product/org-chart#the-area-a-member-serves). One additive database migration (`0188`) runs automatically on start.
+- **New permission: Set the areas members serve** (`org_coverage:manage`). Owner and Admin hold it by default, and other roles get it only when you grant it. An Admin role you tuned does not receive it: an Owner grants it.
+- **Five templates to start a role from:** store manager, head office or warehouse manager, HR partner, HR partner lead, and site recruiter. Pick one under **Start from** in a new role, check the permissions and save. Your existing roles do not change.
+- **Requisitions say which unit of the org chart they are for**, and the job created from one goes to that unit, so the manager of a store sees the job of their store. Someone whose role is limited to their own unit has to set it, and finds it filled in when they answer for a single one. Requisitions you already have come without a unit, and a draft can still be given one. The form asks only when the workspace has an org chart, and the REST API and MCP do not set it.
+
+### Changed
+
+- **Invitations, the invite link and direct member creation no longer come with Recruiter chosen.** Whoever invites picks the role, so nobody gets access to every job by oversight. An invite link that is already on keeps its role. In a CSV file of invitations, the `role` column now also takes the name of a role, such as `Store manager`, and a role the workspace does not have waits for you to choose one instead of becoming Recruiter.
+- **A custom role can only be deleted when no member has it.** Deleting one used to move its members to Recruiter, which could give them access to every job. Give them another role first.
+- **A role limited to its own unit places jobs only inside its part of the org chart**, and cannot take a job out of it. Until now it could pick any unit, which took the job out of the member's sight and into that of people who had not asked for it. A job the member creates, also with TryJobs AI or the API, goes to their unit by itself when they answer for a single one.
+- **A role limited to its own unit sees more requisitions:** those asked for by the people who report to the member and those for the area they serve. It used to see only the ones the member took part in.
+- **Access profile, in the menu of a member, now says that department, region, team and manager are for reference.** The screen said they controlled access, and they never did. What a member sees comes from the role and the org chart.
+
+### Fixed
+
+- **The top bar and the account menu show your own role.** Anyone with a custom role, or with Coordinator, Sourcer, Interviewer or Viewer, read that they were a Recruiter, and TryJobs AI was told the same. Only the name was wrong: permissions were always the ones of the right role. Invitation pages now show a custom role by its name too, instead of its internal key.
+- **Changing the roles of members is now written to the audit log**, one entry for each member (`member.role_changed`). Changes made from the members list left no record.
+- Long titles in side panels no longer run under the close button.
+
 ## [0.14.0] - 2026-12-28
 
 This release erases the personal data that stayed behind when a candidate was permanently deleted or anonymized, keeps the jobs on your site when the person who created its API key leaves the company, and fixes the REST API for tasks and webhooks. Text is easier to read, screen readers name more controls, and the Design System has animations, tools and components you can install in another project. One database migration (`0187`) runs automatically on start. It changes no table: it finishes erasing people who were deleted or anonymized before. Permissions do not change. **Before updating**, take a backup (`tryjobs backup`) and decide how long to keep webhook delivery history: anything older than 90 days is deleted unless you set the new variable (under Changed). **After updating**, revoke the publishable API keys you no longer want, because those of people who left the company work again (under Changed). Also check the tasks an integration changed through the API, and copy the example application form again if your site uses it (both under Fixed).

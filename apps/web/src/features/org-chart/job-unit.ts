@@ -1,10 +1,12 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { db, jobs, orgPeople, orgUnits } from "@tryjobs/db";
 
-import { requireJobPermission } from "@/features/workspaces/permissions-server";
+import { getRolePolicy, requireJobPermission } from "@/features/workspaces/permissions-server";
+
+import { placesInOwnUnits } from "./placement";
 
 export type OrgUnitOption = {
   id: string;
@@ -44,43 +46,74 @@ export async function trailsFor(
   );
 }
 
+/** Whether the workspace has an org chart to place anything on. */
+export async function hasOrgUnits(workspaceId: string): Promise<boolean> {
+  const [unit] = await db
+    .select({ id: orgUnits.id })
+    .from(orgUnits)
+    .where(and(eq(orgUnits.workspaceId, workspaceId), eq(orgUnits.active, true)))
+    .limit(1);
+  return Boolean(unit);
+}
+
+/** Units with the names above them, by name, on the chart today or not. Callers have checked access to what sits in them. */
+export async function getOrgUnitOptions(
+  workspaceId: string,
+  unitIds: readonly string[],
+): Promise<OrgUnitOption[]> {
+  if (unitIds.length === 0) return [];
+  const rows = await db
+    .select({
+      id: orgUnits.id,
+      name: orgUnits.name,
+      externalId: orgUnits.externalId,
+      path: orgUnits.path,
+    })
+    .from(orgUnits)
+    .where(and(eq(orgUnits.workspaceId, workspaceId), inArray(orgUnits.id, [...unitIds])))
+    .orderBy(asc(orgUnits.name), asc(orgUnits.externalId));
+  const trails = await trailsFor(workspaceId, rows);
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    externalId: row.externalId,
+    trail: trails.get(row.id) ?? [],
+  }));
+}
+
+export async function getOrgUnitOption(
+  workspaceId: string,
+  unitId: string | null,
+): Promise<OrgUnitOption | null> {
+  const [option] = await getOrgUnitOptions(workspaceId, unitId ? [unitId] : []);
+  return option ?? null;
+}
+
 export type JobOrgUnit = {
   /** False when the workspace has no org chart: the control is not shown at all. */
   hasChart: boolean;
   unit: OrgUnitOption | null;
+  /** Whether the caller may take the job out of the chart, when they may edit it. */
+  canClear: boolean;
 };
 
 /** Where a job sits on the org chart. Follows the caller's access to the job. */
 export async function getJobOrgUnit(jobId: string): Promise<JobOrgUnit> {
-  const { organization } = await requireJobPermission("jobs:view", jobId);
-  const [[anyUnit], [row]] = await Promise.all([
+  const { organization, roleKey } = await requireJobPermission("jobs:view", jobId);
+  const [policy, hasChart, [job]] = await Promise.all([
+    getRolePolicy(organization.id, roleKey),
+    hasOrgUnits(organization.id),
     db
-      .select({ id: orgUnits.id })
-      .from(orgUnits)
-      .where(and(eq(orgUnits.workspaceId, organization.id), eq(orgUnits.active, true)))
-      .limit(1),
-    db
-      .select({
-        id: orgUnits.id,
-        name: orgUnits.name,
-        externalId: orgUnits.externalId,
-        path: orgUnits.path,
-      })
+      .select({ orgUnitId: jobs.orgUnitId })
       .from(jobs)
-      .innerJoin(orgUnits, eq(orgUnits.id, jobs.orgUnitId))
       .where(and(eq(jobs.workspaceId, organization.id), eq(jobs.id, jobId)))
       .limit(1),
   ]);
-  if (!row) return { hasChart: Boolean(anyUnit), unit: null };
-  const trails = await trailsFor(organization.id, [row]);
+  const unit = await getOrgUnitOption(organization.id, job?.orgUnitId ?? null);
   return {
-    hasChart: true,
-    unit: {
-      id: row.id,
-      name: row.name,
-      externalId: row.externalId,
-      trail: trails.get(row.id) ?? [],
-    },
+    hasChart: hasChart || unit !== null,
+    unit,
+    canClear: !placesInOwnUnits(policy),
   };
 }
 

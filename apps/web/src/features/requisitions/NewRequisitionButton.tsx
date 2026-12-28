@@ -7,13 +7,16 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 import { RequisitionFormDialog } from "./RequisitionFormDialog";
+import type { RequisitionUnitField } from "./service";
 
 export function NewRequisitionButton({
   hiringManagers,
   departments,
+  unitField,
 }: {
   hiringManagers: Array<{ userId: string; name: string }>;
   departments: string[];
+  unitField: RequisitionUnitField | null;
 }) {
   const t = useTranslations("features.requisitions.list");
   const [open, setOpen] = useState(false);
@@ -29,6 +32,7 @@ export function NewRequisitionButton({
           onOpenChange={setOpen}
           hiringManagers={hiringManagers}
           departments={departments}
+          unitField={unitField}
         />
       ) : null}
     </>

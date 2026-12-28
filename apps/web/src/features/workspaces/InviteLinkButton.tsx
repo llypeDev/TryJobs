@@ -15,6 +15,7 @@ import type {
   AssignableRole,
   InviteLinkState,
 } from "@/features/workspaces/InviteTeammatesSheet";
+import { roleLabel } from "@/features/workspaces/permissions";
 import {
   CheckIcon,
   CopyIcon,
@@ -74,13 +75,14 @@ export function InviteLinkButton({
   // Sacred rule: a shareable link never grants Owner. Promotion is a
   // deliberate act from the members list.
   const invitableRoles = assignableRoles.filter((r) => r.key !== "owner");
-  const defaultInvitableRole =
-    invitableRoles.find((r) => r.key === "recruiter")?.key ??
-    invitableRoles[0]?.key ??
-    "recruiter";
+  // The role chosen the last time the link was on. A link that never existed
+  // has a stored default nobody chose, so it starts empty.
   const [role, setRole] = useState(
-    inviteLink.role === "owner" ? defaultInvitableRole : inviteLink.role,
+    inviteLink.token && invitableRoles.some((r) => r.key === inviteLink.role)
+      ? inviteLink.role
+      : "",
   );
+  const [roleMissing, setRoleMissing] = useState(false);
 
   const url =
     inviteLink.token && typeof window !== "undefined"
@@ -88,6 +90,10 @@ export function InviteLinkButton({
       : null;
 
   function enable() {
+    if (!role) {
+      setRoleMissing(true);
+      return;
+    }
     start(async () => {
       const fd = new FormData();
       fd.set("role", role);
@@ -141,7 +147,7 @@ export function InviteLinkButton({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold">{t("title")}</p>
             <p className="text-xs text-muted-foreground">
@@ -149,6 +155,7 @@ export function InviteLinkButton({
             </p>
           </div>
           <Switch
+            aria-label={t("title")}
             checked={inviteLink.enabled}
             disabled={pending}
             onCheckedChange={(checked) => (checked ? enable() : disable())}
@@ -181,11 +188,11 @@ export function InviteLinkButton({
             <div className="flex items-center justify-between gap-2">
               <p className="text-[11px] text-muted-foreground">
                 {t.rich("joinsAs", {
-                  role: inviteLink.role.replace("_", " "),
+                  role:
+                    assignableRoles.find((r) => r.key === inviteLink.role)?.name ??
+                    roleLabel(inviteLink.role),
                   strong: (chunks) => (
-                    <span className="font-medium capitalize text-foreground">
-                      {chunks}
-                    </span>
+                    <span className="font-medium text-foreground">{chunks}</span>
                   ),
                 })}
               </p>
@@ -203,12 +210,22 @@ export function InviteLinkButton({
           </>
         ) : (
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">
+            <Label htmlFor="invite-link-role" className="text-xs text-muted-foreground">
               {t("roleLabel")}
             </Label>
-            <Select value={role} onValueChange={setRole}>
-              <SelectTrigger className="h-9 w-full">
-                <SelectValue />
+            <Select
+              value={role}
+              onValueChange={(value) => {
+                setRole(value);
+                setRoleMissing(false);
+              }}
+            >
+              <SelectTrigger
+                id="invite-link-role"
+                className="h-9 w-full"
+                aria-invalid={roleMissing || undefined}
+              >
+                <SelectValue placeholder={t("chooseRole")} />
               </SelectTrigger>
               <SelectContent>
                 {invitableRoles.map((r) => (
@@ -218,9 +235,13 @@ export function InviteLinkButton({
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-[11px] text-muted-foreground">
-              {t("enableToggleHint")}
-            </p>
+            {roleMissing ? (
+              <p role="alert" className="text-[11px] text-destructive">
+                {t("roleMissing")}
+              </p>
+            ) : (
+              <p className="text-[11px] text-muted-foreground">{t("enableToggleHint")}</p>
+            )}
           </div>
         )}
       </PopoverContent>

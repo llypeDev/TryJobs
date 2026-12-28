@@ -8,6 +8,7 @@ import { db, jobs, member, orgPeople, orgUnits } from "@tryjobs/db";
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
 import { isUnrestrictedScope } from "@/features/search/scope";
 import {
+  can,
   getRolePolicy,
   manageMemberRolePrivilegeError,
   requireJobPermission,
@@ -17,6 +18,7 @@ import { logAuditEvent } from "@/lib/audit-log";
 
 import { ORG_CHART_PATH, orgChartId } from "./href";
 import { trailsFor, type OrgUnitOption } from "./job-unit";
+import { canPlaceInUnit, placesInOwnUnits, unitPlaceableSql } from "./placement";
 import { unitSearchSql } from "./unit-search";
 
 export type OrgChartActionResult =
@@ -40,11 +42,18 @@ const refuse = (
   message?: string,
 ): OrgChartActionResult => ({ ok: false, code, ...(message ? { message } : {}) });
 
-/** Units to place a job in, by name or code. For people who can edit jobs. */
+/**
+ * Units to place a job or a requisition in, by name or code. For people who can
+ * edit jobs or ask for one. A member limited to their own unit finds the units
+ * of their part of the chart.
+ */
 export async function searchOrgUnitsAction(query: string): Promise<OrgUnitOption[]> {
-  const { organization } = await requirePermission("jobs:edit");
+  const { organization, user, roleKey } = await requirePermission(
+    (await can("jobs:edit")) ? "jobs:edit" : "requisitions:request",
+  );
   const term = String(query ?? "").trim().slice(0, 100);
   if (term.length < 2) return [];
+  const { scope } = await getRolePolicy(organization.id, roleKey);
   const match = unitSearchSql(term);
   const rows = await db
     .select({
@@ -59,6 +68,7 @@ export async function searchOrgUnitsAction(query: string): Promise<OrgUnitOption
         eq(orgUnits.workspaceId, organization.id),
         eq(orgUnits.active, true),
         match.where,
+        unitPlaceableSql({ workspaceId: organization.id, userId: user.id, scope }),
       ),
     )
     .orderBy(...match.orderBy)
@@ -72,7 +82,11 @@ export async function searchOrgUnitsAction(query: string): Promise<OrgUnitOption
   }));
 }
 
-/** Place a job in a unit of the org chart, or take it out of the chart. */
+/**
+ * Place a job in a unit of the org chart, or take it out of the chart. A member
+ * limited to their own unit moves it within their part of the chart: taking it
+ * out would hide it from whoever serves that part.
+ */
 export async function setJobOrgUnitAction(input: {
   jobId: string;
   unitId: string | null;
@@ -90,21 +104,11 @@ export async function setJobOrgUnitAction(input: {
     return refuse("notPermitted");
   }
   const workspaceId = context.organization.id;
+  const { scope } = await getRolePolicy(workspaceId, context.roleKey);
+  const placer = { workspaceId, userId: context.user.id, scope };
 
-  if (unitId) {
-    const [unit] = await db
-      .select({ id: orgUnits.id })
-      .from(orgUnits)
-      .where(
-        and(
-          eq(orgUnits.workspaceId, workspaceId),
-          eq(orgUnits.id, unitId),
-          eq(orgUnits.active, true),
-        ),
-      )
-      .limit(1);
-    if (!unit) return refuse("unitNotFound");
-  }
+  if (!unitId && placesInOwnUnits(placer)) return refuse("notPermitted");
+  if (unitId && !(await canPlaceInUnit(placer, unitId))) return refuse("unitNotFound");
 
   await db
     .update(jobs)

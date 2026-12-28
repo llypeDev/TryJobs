@@ -52,7 +52,8 @@ export function DrawerLayout({
   return (
     <SheetContent side="right" className={cn("flex w-full flex-col gap-0 p-0 sm:max-w-md", className)}>
       <SheetHeader className="border-b px-5 py-4">
-        <SheetTitle>{title}</SheetTitle>
+        {/* Room for the close button, which floats over the header. */}
+        <SheetTitle className="pr-9">{title}</SheetTitle>
         {description ? <SheetDescription>{description}</SheetDescription> : null}
       </SheetHeader>
       <div className="relative flex-1 overflow-y-auto px-5 py-5">{children}</div>

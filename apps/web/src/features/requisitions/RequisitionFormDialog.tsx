@@ -24,9 +24,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { OrgUnitOption } from "@/features/org-chart/job-unit";
 import { toast } from "@/lib/notification-island/toast";
 
 import { createRequisitionAction, updateRequisitionAction } from "./actions";
+import { RequisitionUnitPicker } from "./RequisitionUnitPicker";
+import type { RequisitionUnitField } from "./service";
 import {
   REQUISITION_EMPLOYMENT_TYPES,
   REQUISITION_REASONS,
@@ -50,6 +53,8 @@ export type RequisitionFormValues = {
   reason: (typeof REQUISITION_REASONS)[number];
   justification: string;
   hiringManagerId: string;
+  /** Where the opening is on the org chart. */
+  orgUnit: OrgUnitOption | null;
 };
 
 export const EMPTY_REQUISITION_FORM: RequisitionFormValues = {
@@ -68,6 +73,7 @@ export const EMPTY_REQUISITION_FORM: RequisitionFormValues = {
   reason: "new_role",
   justification: "",
   hiringManagerId: "",
+  orgUnit: null,
 };
 
 const NONE = "__none__";
@@ -80,6 +86,7 @@ export function RequisitionFormDialog({
   initial,
   hiringManagers,
   departments,
+  unitField,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -88,6 +95,8 @@ export function RequisitionFormDialog({
   initial?: RequisitionFormValues;
   hiringManagers: Array<{ userId: string; name: string }>;
   departments: string[];
+  /** Null when the workspace has no org chart. */
+  unitField: RequisitionUnitField | null;
 }) {
   const t = useTranslations("features.requisitions.form");
   const tReason = useTranslations("features.requisitions.reasons");
@@ -96,13 +105,25 @@ export function RequisitionFormDialog({
   const tPeriod = useTranslations("features.requisitions.salaryPeriods");
   const router = useRouter();
   const ids = useId();
-  const [values, setValues] = useState<RequisitionFormValues>(initial ?? EMPTY_REQUISITION_FORM);
+  const [values, setValues] = useState<RequisitionFormValues>(
+    initial ?? {
+      ...EMPTY_REQUISITION_FORM,
+      orgUnit: unitField?.homes.length === 1 ? unitField.homes[0]! : null,
+    },
+  );
+  const [unitMissing, setUnitMissing] = useState(false);
   const [busy, startTransition] = useTransition();
   const set = <K extends keyof RequisitionFormValues>(key: K, value: RequisitionFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
+  const field = (name: string) => `${ids}-${name}`;
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (unitField?.required && !values.orgUnit) {
+      setUnitMissing(true);
+      document.getElementById(field("unit"))?.focus();
+      return;
+    }
     const payload = {
       title: values.title,
       department: values.department,
@@ -119,6 +140,7 @@ export function RequisitionFormDialog({
       reason: values.reason,
       justification: values.justification,
       hiringManagerId: values.hiringManagerId,
+      orgUnitId: unitField ? (values.orgUnit?.id ?? null) : undefined,
     };
     startTransition(async () => {
       const result = requisitionId
@@ -134,8 +156,6 @@ export function RequisitionFormDialog({
       else router.refresh();
     });
   }
-
-  const field = (name: string) => `${ids}-${name}`;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -159,6 +179,21 @@ export function RequisitionFormDialog({
                 placeholder={t("titlePlaceholder")}
               />
             </div>
+            {unitField ? (
+              <div className="sm:col-span-2">
+                <RequisitionUnitPicker
+                  id={field("unit")}
+                  value={values.orgUnit}
+                  onChange={(unit) => {
+                    set("orgUnit", unit);
+                    setUnitMissing(false);
+                  }}
+                  homes={unitField.homes}
+                  required={unitField.required}
+                  missing={unitMissing}
+                />
+              </div>
+            ) : null}
             <div className="space-y-1.5">
               <Label htmlFor={field("department")}>{t("department")}</Label>
               <Input

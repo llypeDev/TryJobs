@@ -26,6 +26,9 @@ chart** permission. How much of it a member sees depends on their role: see
 - **Limit a role to the member's own branch.** A store manager then sees the
   jobs of their store, and their store on the chart, and nothing else. See
   [Limit job access by unit](#limit-job-access-by-unit).
+- **Say which area each HR partner or recruiter serves.** They then follow the
+  branches of the managers you pick, without being on the hiring team of each
+  job. See [The area a member serves](#the-area-a-member-serves).
 - **Tag people.** Mark someone as a potential leader, or as in development,
   with tags your own team defines. See [People tags](#people-tags).
 - **Open a confidential replacement.** Start hiring for someone's position
@@ -39,27 +42,31 @@ A role with access to every job sees the whole chart. A role limited in any way
 region list) sees the part the member answers for. That is their **team**, the
 people who report to them directly or through other managers, plus every branch
 they **lead**: one where more than half of the active people are in their team.
+The [area they serve](#the-area-a-member-serves), when someone has set one, adds
+to that.
 
 - A store manager leads their store, so they see all of it: its units and its
   people. Their own manager, who sits outside the store, is not shown.
 - A regional manager sees every store whose manager reports to them.
 - A manager at head office, or in a distribution center they do not run, sees
   their own team and the units it sits in, not everyone else in the building.
-- Someone with no team sees themself.
+- An HR partner who serves two regional managers sees the stores of both.
+- Someone with no team, who serves no area, sees themself.
 
 A member with a limited role who is not [linked to a person](#limit-job-access-by-unit)
-on the chart sees nothing, and is told why.
+on the chart and serves no area sees nothing, and is told why.
 
 Seeing a person is not the same as acting on them. Tagging someone and opening
 their replacement are for the people **above** them:
 
 | The member | Can act on |
 | --- | --- |
-| Has a limited role | The people who report to them, directly or through other managers |
+| Has a limited role | The people who report to them, directly or through other managers, and those in the area they serve |
 | Has a role with access to every job | Anyone on the chart except themself |
 
-Nobody acts on themself, on their own manager, or on a colleague who merely
-sits in the same unit.
+With a limited role, nobody acts on themself, on their own managers, or on a
+colleague who merely sits in the same unit. Someone who serves a manager acts on
+the people below that manager, not on the manager.
 
 ## Load the org chart
 
@@ -147,7 +154,9 @@ Three things make it work.
   </Step>
   <Step title="Place each job in a unit">
     On the job's overview, next to **Unit**, select **Choose** and pick the
-    branch or department the job belongs to. This needs **Edit jobs**.
+    branch or department the job belongs to. This needs **Edit jobs**. A job
+    created from a [requisition](/product/requisitions#create-the-job) already
+    comes with the unit of the requisition.
   </Step>
 </Steps>
 
@@ -156,21 +165,80 @@ A member with that role then sees:
 - the jobs they are on the hiring team of, as with **Assigned jobs only**;
 - the jobs placed in a branch they lead, one where more than half of the active
   people report to them, directly or through other managers;
-- the jobs placed in the units they and their team sit in.
+- the jobs placed in the units they and their team sit in;
+- the jobs placed in the [area they serve](#the-area-a-member-serves).
 
 So a store manager sees the jobs of their store, and a regional manager sees the
 jobs of every store whose manager reports to them. Candidates, applications,
 interviews, offers and tasks follow the job, as with every other job scope.
 
-A member who is not linked to a person, and a job that is not placed in a unit,
-get nothing from this rule. Department and region limits on the role still
-apply on top.
+A member who is not linked to a person and serves no area, and a job that is not
+placed in a unit, get nothing from this rule. Department and region limits on
+the role still apply on top.
+
+**Where they can place a job.** A member with that role places jobs only inside
+their own part of the chart, and cannot take a job out of the chart: anywhere
+else they would lose sight of it. A job they create goes to their unit by itself
+when they answer for a single one, also when it comes from TryJobs AI or the
+API. When they answer for more than one, it starts without a unit until they
+choose one.
 
 <Note>
   Linking a person to a member decides what that member can see, so it follows
   the same rule as changing their role: you can only link a member whose role
   is below yours, and only when your own role is not limited to some jobs. Each
   change is written to the audit log.
+</Note>
+
+## The area a member serves
+
+Some people look after branches that are not theirs. An HR partner answers for
+the stores of some regional managers; a recruiter, for a distribution center.
+They have no team there, so their place on the chart does not open it to them.
+Say which area they serve instead.
+
+It counts for roles with the access **Assigned jobs and own unit**. The member
+then follows the jobs, candidates, requisitions and people of that area, besides
+those of their own part of the chart. They do not need to be on the chart
+themselves.
+
+<Steps>
+  <Step title="Open the member's area">
+    In **Settings → Members & roles → Members**, open the member's menu and
+    select **Area served**. The list shows how many areas each member serves,
+    and marks a member with **No area set** when they are not on the chart
+    either.
+  </Step>
+  <Step title="Add a manager, a branch or a unit">
+    Search by name, job title, employee number or unit code. Each result says
+    how many branches and people it brings.
+  </Step>
+</Steps>
+
+- **A manager** brings every branch they lead and the people who report to them,
+  directly or through others. It follows the chart: a store that moves to
+  another regional manager moves to whoever serves that manager.
+- **A branch or unit** brings itself and everything below it.
+
+A member can serve up to 100 managers and units, and several members can serve
+the same one. A change takes effect at once and is written to the audit log
+(`org_coverage.added` and `org_coverage.removed`).
+
+**When a manager or a unit leaves the chart**, serving them opens nothing any
+more. The members list marks it as **Area to review**: add whoever took over, or
+the unit that replaced it.
+
+**Who can set it.** Whoever holds **Set the areas members serve**, by default
+Owner and Admin. As with roles, you can only change a member whose role is below
+yours. If your own role is limited, you can only give out managers and units
+inside your part of the chart. So a lead who serves a whole division can share
+its regions among the partners, and nothing beyond it.
+
+<Note>
+  Serving an area does not open what concerns the member. They cannot tag, or
+  open the replacement of, themself, their own managers or a colleague, and they
+  do not see the requisitions for the unit they sit in just because they serve
+  it.
 </Note>
 
 ## Levels

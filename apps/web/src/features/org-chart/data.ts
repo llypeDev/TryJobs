@@ -18,7 +18,6 @@ import { jobScopeSql } from "@/features/search/scope";
 import { resolveSearchActor } from "@/features/search/workspace-search";
 import { requirePermission } from "@/features/workspaces/permissions-server";
 
-import { shortBranchName } from "./branch-name";
 import { trailsFor } from "./job-unit";
 import { orgJobTitlesInReach, readOrgLevels } from "./levels";
 import { orgLevelMatcher, sortByOrgLevel, type OrgLevel } from "./levels-shared";
@@ -29,11 +28,13 @@ import {
   personInReachSql,
   requireOrgReach,
   unitPathInReachSql,
+  viewerServesChart,
   type OrgReach,
 } from "./reach";
 import type { OrgUnitKind } from "./snapshot";
 import { listAssignableOrgTags, listOrgTagUsage, tagsForPeople, type OrgTagUsage } from "./tags";
 import type { OrgTagOption } from "./tags-shared";
+import { branchesByPath } from "./unit-places";
 import { escapeLike, unitSearchSql } from "./unit-search";
 
 /**
@@ -121,39 +122,6 @@ const toCard = (
   tags,
 });
 
-/** The branch each unit path runs through, by path: the nearest one, named short. */
-async function branchesByPath(
-  workspaceId: string,
-  paths: readonly (string | null)[],
-): Promise<Map<string, { id: string; name: string }>> {
-  const idsOf = (path: string) => path.split("/").filter(Boolean);
-  const unique = [...new Set(paths.filter((path): path is string => path !== null))];
-  if (unique.length === 0) return new Map();
-  const rows = await db
-    .select({ id: orgUnits.id, name: orgUnits.name, kind: orgUnits.kind })
-    .from(orgUnits)
-    .where(
-      and(
-        eq(orgUnits.workspaceId, workspaceId),
-        inArray(orgUnits.id, [...new Set(unique.flatMap(idsOf))]),
-        inArray(orgUnits.kind, ["company", "branch"] satisfies OrgUnitKind[]),
-      ),
-    );
-  const byId = new Map(rows.map((row) => [row.id, row]));
-  const branches = new Map<string, { id: string; name: string }>();
-  for (const path of unique) {
-    const above = idsOf(path).flatMap((id) => byId.get(id) ?? []);
-    const branch = above.findLast((unit) => unit.kind === "branch");
-    if (!branch) continue;
-    const company = above.findLast((unit) => unit.kind === "company");
-    branches.set(path, {
-      id: branch.id,
-      name: shortBranchName(branch.name, company?.name ?? null),
-    });
-  }
-  return branches;
-}
-
 async function withReportCounts(
   reach: OrgReach,
   rows: readonly PersonRow[],
@@ -194,8 +162,13 @@ async function withReportCounts(
 export type OrgChartOverview = {
   /** Whether the member reads the whole chart or only their own part of it. */
   reach: OrgReach["kind"];
-  /** The person the member is on the chart. A member limited to their own part needs one to see anything. */
+  /**
+   * The person the member is on the chart. A member limited to their own part
+   * needs this, or a part of the chart to serve, to see anything.
+   */
   viewerPersonId: string | null;
+  /** The member serves a part of the chart besides their own. */
+  servesChart: boolean;
   people: number;
   units: number;
   lastImport: {
@@ -209,7 +182,7 @@ export type OrgChartOverview = {
 export async function getOrgChartOverview(): Promise<OrgChartOverview> {
   const reach = await requireOrgReach();
   const workspaceId = reach.workspaceId;
-  const [[people], [units], [lastImport], viewerPersonId] = await Promise.all([
+  const [[people], [units], [lastImport], viewerPersonId, servesChart] = await Promise.all([
     db
       .select({ total: count() })
       .from(orgPeople)
@@ -243,10 +216,12 @@ export async function getOrgChartOverview(): Promise<OrgChartOverview> {
       .orderBy(desc(orgImports.createdAt))
       .limit(1),
     getViewerPersonId(reach),
+    viewerServesChart(reach),
   ]);
   return {
     reach: reach.kind,
     viewerPersonId,
+    servesChart,
     people: people?.total ?? 0,
     units: units?.total ?? 0,
     lastImport: lastImport ?? null,

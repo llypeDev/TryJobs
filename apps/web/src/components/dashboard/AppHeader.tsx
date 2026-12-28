@@ -67,6 +67,8 @@ type AppHeaderProps = {
     username: string | null;
   };
   role: string;
+  /** The role as the viewer reads it: a workspace's own role goes by its name. */
+  roleName: string;
   workspace: { id: string; name: string; logoUrl: string | null };
   workspaceOptions: WorkspaceOption[];
   notifications: NotificationItem[];
@@ -82,10 +84,6 @@ type AppHeaderProps = {
   version?: string | null;
 };
 
-function formatRole(role: string) {
-  return role.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
 /**
  * The Deel-style header (DESIGN.md , Layout language): a lime-washed band with
  * the workspace switcher on the left, pill tabs in the middle and round icon
@@ -96,6 +94,7 @@ function formatRole(role: string) {
 export function AppHeader({
   user,
   role,
+  roleName,
   workspace,
   workspaceOptions,
   notifications,
@@ -109,7 +108,6 @@ export function AppHeader({
   version = null,
 }: AppHeaderProps) {
   const t = useTranslations("shell.nav");
-  const roleText = useTranslations("shell.userMenu");
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { stickyBarVisible } = useStickyBar();
@@ -175,7 +173,7 @@ export function AppHeader({
             <WorkspaceSwitcher
               workspace={workspace}
               workspaceOptions={workspaceOptions}
-              subtitle={roleText.has(`roles.${role}`) ? roleText(`roles.${role}`) : formatRole(role)}
+              subtitle={roleName}
               markUrl={markUrl}
               wordmark={wordmark}
             />
@@ -247,6 +245,7 @@ export function AppHeader({
             <UserMenu
               user={user}
               role={role}
+              roleName={roleName}
               workspace={workspace}
               workspaceOptions={demoMode ? [] : workspaceOptions}
               demoMode={demoMode}

@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 
-import { db, jobs, member, orgPeople, orgUnits } from "@tryjobs/db";
+import { db, jobs, member, orgCoverage, orgPeople, orgUnits } from "@tryjobs/db";
 
 /**
  * Role scope `unit`: a member sees the jobs placed in the part of the org chart
@@ -18,13 +18,74 @@ import { db, jobs, member, orgPeople, orgUnits } from "@tryjobs/db";
  *
  * So a store manager gets their store, a regional manager gets the stores of
  * the managers below them, and a manager at head office gets their own area and
- * not the hundreds of people who happen to share the building. A member with no
- * person on the chart gets nothing from this rule. A job counts when its unit is
- * one of those or sits below one. A job with no unit never counts.
+ * not the hundreds of people who happen to share the building.
+ *
+ * A member can also serve parts of the chart that are not theirs
+ * (`org_coverage`): an HR partner who looks after some regional managers gets
+ * what each of those managers answers for, worked out the same way and
+ * following the chart as it changes, and a recruiter who looks after a
+ * distribution center gets that unit.
+ *
+ * A member with no person on the chart who serves nothing gets nothing from
+ * this rule. A job counts when its unit is one of those or sits below one. A job
+ * with no unit never counts.
  */
 
+/** `served` leaves out what the member gets from their own place on the chart. */
+type ChartSource = "all" | "served";
+
+/**
+ * Where a member's part of the chart starts, as `(id, unit_id)` rows: the
+ * person they are on it, and the people they serve.
+ */
+export function memberRootsSql(
+  workspaceId: string,
+  userId: string,
+  from: ChartSource = "all",
+): SQL {
+  const served = sql`
+    select person.id, person.unit_id
+    from ${orgCoverage} as coverage
+    inner join ${member} as linked on linked.id = coverage.member_id
+    inner join ${orgPeople} as person on person.id = coverage.person_id
+    where linked.user_id = ${userId}
+      and linked.organization_id = ${workspaceId}
+      and linked.status = 'active'
+      and person.workspace_id = ${workspaceId}
+      and person.active`;
+  if (from === "served") return served;
+  return sql`
+    select person.id, person.unit_id
+    from ${orgPeople} as person
+    inner join ${member} as linked on linked.id = person.member_id
+    where linked.user_id = ${userId}
+      and linked.organization_id = ${workspaceId}
+      and linked.status = 'active'
+      and person.workspace_id = ${workspaceId}
+      and person.active
+    union
+    ${served}`;
+}
+
+/**
+ * The units a member serves, as rows of `like` patterns over a unit path. One
+ * that left the chart opens nothing, like a person who did.
+ */
+export function servedUnitPatternsSql(workspaceId: string, userId: string): SQL {
+  return sql`
+    select unit.path || '%'
+    from ${orgCoverage} as coverage
+    inner join ${member} as linked on linked.id = coverage.member_id
+    inner join ${orgUnits} as unit on unit.id = coverage.unit_id
+    where linked.user_id = ${userId}
+      and linked.organization_id = ${workspaceId}
+      and linked.status = 'active'
+      and unit.workspace_id = ${workspaceId}
+      and unit.active`;
+}
+
 /** Active people of the workspace with the branches their unit sits in or under. */
-function branchSeatsSql(workspaceId: string): SQL {
+export function branchSeatsSql(workspaceId: string): SQL {
   return sql`
     select seated.id as person_id, branch.id as branch_id, branch.path as branch_path
     from ${orgPeople} as seated
@@ -37,13 +98,14 @@ function branchSeatsSql(workspaceId: string): SQL {
 /**
  * The unit paths the member answers for, as `like` patterns in one array. It
  * does not refer to the outer query, so Postgres works it out once per
- * statement however many jobs are being filtered. `led` keeps the branches the
- * member leads and leaves out the single units.
+ * statement however many jobs are being filtered. `part: "led"` keeps the
+ * branches the member leads and the units they serve, and leaves out the single
+ * units their team sits in.
  */
 export function memberUnitPatternsSql(
   workspaceId: string,
   userId: string,
-  part: "all" | "led" = "all",
+  { part = "all", from = "all" }: { part?: "all" | "led"; from?: ChartSource } = {},
 ): SQL {
   const seats =
     part === "led"
@@ -59,15 +121,9 @@ export function memberUnitPatternsSql(
       where branch_seats.person_id = team.id
     )`;
   return sql`array(
-    with recursive team as (
-      select person.id, person.unit_id
-      from ${orgPeople} as person
-      inner join ${member} as linked on linked.id = person.member_id
-      where linked.user_id = ${userId}
-        and linked.organization_id = ${workspaceId}
-        and linked.status = 'active'
-        and person.workspace_id = ${workspaceId}
-        and person.active
+    with recursive roots as (${memberRootsSql(workspaceId, userId, from)}),
+    team as (
+      select roots.id, roots.unit_id from roots
       union
       select report.id, report.unit_id
       from ${orgPeople} as report
@@ -83,12 +139,18 @@ export function memberUnitPatternsSql(
       having count(team.id) * 2 > count(*)
     )
     select led.branch_path || '%' from led${seats}
+    union
+    ${servedUnitPatternsSql(workspaceId, userId)}
   )`;
 }
 
-/** Predicate over a `jobs` row: its unit is one the member answers for. */
+/**
+ * Predicate over a `jobs` row: its unit is one the member answers for. The
+ * units are listed once per statement and looked up by id. Asked job by job,
+ * the listings of a member who answers for hundreds of branches take seconds.
+ */
 export function jobInMemberUnitsSql(workspaceId: string, userId: string): SQL {
-  return sql`exists (select 1 from ${orgUnits} as job_unit where job_unit.id = ${jobs.orgUnitId} and job_unit.workspace_id = ${workspaceId} and job_unit.path like any (${memberUnitPatternsSql(workspaceId, userId)}))`;
+  return sql`(${jobs.orgUnitId} is not null and ${jobs.orgUnitId} in (select job_unit.id from ${orgUnits} as job_unit where job_unit.workspace_id = ${workspaceId} and job_unit.path like any (${memberUnitPatternsSql(workspaceId, userId)})))`;
 }
 
 /** The jobs among `jobIds` whose unit the member answers for. */
@@ -118,7 +180,8 @@ export async function jobsInMemberUnits(
  * {@link jobInMemberUnitsSql}, for the places that ask "who can see this job"
  * about every member at once. Walks up from the people who sit in the job's
  * branch, or in the job's unit or one above it, to the linked members above
- * them, then keeps the ones the rule holds for.
+ * them and the members who serve one of those people, then keeps the ones the
+ * rule holds for. Whoever serves the unit itself, or one above it, is in too.
  */
 export async function usersAnsweringForJobUnit(
   workspaceId: string,
@@ -126,7 +189,7 @@ export async function usersAnsweringForJobUnit(
 ): Promise<Set<string>> {
   const rows = await db.execute<{ user_id: string }>(sql`
     with recursive above as (
-      select root.id, root.kind
+      select root.id, root.kind, root.active
       from ${jobs}
       inner join ${orgUnits} as job_unit on job_unit.id = ${jobs.orgUnitId}
       inner join ${orgUnits} as root
@@ -156,9 +219,15 @@ export async function usersAnsweringForJobUnit(
       where manager.workspace_id = ${workspaceId} and manager.active
     ),
     lead_member as (
-      select distinct line.id, linked.user_id
+      select line.id, linked.user_id
       from line
       inner join ${member} as linked on linked.id = line.member_id
+      where linked.organization_id = ${workspaceId} and linked.status = 'active'
+      union
+      select line.id, linked.user_id
+      from line
+      inner join ${orgCoverage} as coverage on coverage.person_id = line.id
+      inner join ${member} as linked on linked.id = coverage.member_id
       where linked.organization_id = ${workspaceId} and linked.status = 'active'
     ),
     team as (
@@ -184,6 +253,13 @@ export async function usersAnsweringForJobUnit(
     inner join branch_size on branch_size.branch_id = branch_seats.branch_id
     group by team.user_id, branch_seats.branch_id, branch_size.people
     having count(*) * 2 > branch_size.people
+    union
+    select linked.user_id
+    from ${orgCoverage} as coverage
+    inner join ${member} as linked on linked.id = coverage.member_id
+    where coverage.unit_id in (select id from above where active)
+      and linked.organization_id = ${workspaceId}
+      and linked.status = 'active'
   `);
   return new Set(Array.from(rows, (row) => row.user_id));
 }

@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { JoinWorkspaceButton } from "@/features/workspaces/JoinWorkspaceButton";
 import { getWorkspaceByInviteToken } from "@/features/workspaces/data";
+import { roleLabel } from "@/features/workspaces/permissions";
 import { NOINDEX_METADATA } from "@/lib/seo/noindex";
 
 type JoinPageProps = {
@@ -69,7 +70,7 @@ export default async function JoinPage({ params }: JoinPageProps) {
             {t("joinName", {name: workspace.organizationName})}
           </h1>
           <p className="mt-2 text-center text-sm leading-6 text-muted-foreground">
-            {t.rich("joinRole", {role: roles[workspace.role] ?? workspace.role.replace("_", " "), strong: (chunks) => <span className="font-semibold capitalize text-foreground">{chunks}</span>})}
+            {t.rich("joinRole", {role: workspace.roleName ?? roles[workspace.role] ?? roleLabel(workspace.role), strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>})}
           </p>
 
           <div className="mt-10">

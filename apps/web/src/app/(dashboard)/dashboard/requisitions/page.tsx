@@ -10,6 +10,7 @@ import { RequisitionStatusBadge } from "@/features/requisitions/RequisitionStatu
 import {
   listRequisitionHiringManagers,
   listRequisitions,
+  requisitionUnitField,
   sessionRequisitionActor,
 } from "@/features/requisitions/service";
 import { REQUISITION_STATUSES, type RequisitionStatus } from "@/features/requisitions/shared";
@@ -37,11 +38,12 @@ export default async function RequisitionsPage({ searchParams }: RequisitionsPag
   const actor = await sessionRequisitionActor();
   const canRequest = actor.permissions.includes("requisitions:request");
   const canApprove = actor.permissions.includes("requisitions:approve");
-  const [result, awaiting, managers, departments] = await Promise.all([
+  const [result, awaiting, managers, departments, unitField] = await Promise.all([
     listRequisitions(actor, { status, awaitingMe, limit: 200 }),
     canApprove ? listRequisitions(actor, { awaitingMe: true, limit: 1 }) : null,
     canRequest ? listRequisitionHiringManagers(actor.workspaceId) : [],
     canRequest ? listWorkspaceDepartments() : [],
+    canRequest ? requisitionUnitField(actor) : null,
   ]);
   const list = result.ok ? result : { items: [], total: 0, counts: null };
   const counts = list.counts;
@@ -72,6 +74,7 @@ export default async function RequisitionsPage({ searchParams }: RequisitionsPag
           <NewRequisitionButton
             hiringManagers={managers}
             departments={departments}
+            unitField={unitField}
           />
         ) : null}
       </div>
@@ -114,7 +117,9 @@ export default async function RequisitionsPage({ searchParams }: RequisitionsPag
                     <Link href={`/dashboard/requisitions/${item.id}` as Route} className="font-medium text-near-ink hover:underline">
                       {item.title}
                     </Link>
-                    <p className="text-xs text-soft-ink tabular-nums">{item.reference}</p>
+                    <p className="text-xs text-soft-ink tabular-nums">
+                      {[item.reference, item.place].filter(Boolean).join(" · ")}
+                    </p>
                   </td>
                   <td className="px-4 py-3 text-soft-ink">{item.department ?? "—"}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{item.openings}</td>

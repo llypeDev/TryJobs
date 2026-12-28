@@ -43,6 +43,8 @@ import {
   type WorkspaceBoardBranding,
 } from "@/features/workspaces/board";
 import { getWorkspaceContext } from "@/features/workspaces/context";
+import { getRolePolicy } from "@/features/workspaces/member-permissions";
+import { homeUnitId } from "@/features/org-chart/placement";
 import { jobScopeSql } from "@/features/search/scope";
 import { resolveSearchActor } from "@/features/search/workspace-search";
 import { normalizeCareerPageConfig } from "@/features/career-page/config";
@@ -477,7 +479,9 @@ export type CreateJobOptions = {
   requisitionId?: string;
   /**
    * Where the job sits on the org chart, whether it is confidential and whom
-   * it replaces. The caller has checked that the actor may place it there.
+   * it replaces. The caller has checked that the actor may place it there. A
+   * job whose place is left out goes to its creator's own unit when their role
+   * is limited to it, and nowhere otherwise.
    */
   placement?: {
     orgUnitId?: string | null;
@@ -490,10 +494,15 @@ export async function createJob(
   values: JobFormValues,
   options: CreateJobOptions = {},
 ) {
-  const { organization: workspace, user } = await getWorkspaceContext();
-  const [timeZone, departments] = await Promise.all([
+  const { organization: workspace, user, roleKey } = await getWorkspaceContext();
+  const [timeZone, departments, orgUnitId] = await Promise.all([
     getWorkspaceTimeZoneForJobs(workspace.id),
     listLiveDepartments(workspace.id),
+    options.placement?.orgUnitId === undefined
+      ? getRolePolicy(workspace.id, roleKey).then(({ scope }) =>
+          homeUnitId({ workspaceId: workspace.id, userId: user.id, scope }),
+        )
+      : options.placement.orgUnitId,
   ]);
   const slug = await generateUniqueJobSlug(
     workspace.id,
@@ -537,7 +546,7 @@ export async function createJob(
         officePhotos: values.officePhotos,
         customFields: options.customFields ?? {},
         requisitionId: options.requisitionId ?? null,
-        orgUnitId: options.placement?.orgUnitId ?? null,
+        orgUnitId,
         confidential: options.placement?.confidential ?? false,
         replacesPersonId: options.placement?.replacesPersonId ?? null,
         applicationConfig: values.applicationConfig,
