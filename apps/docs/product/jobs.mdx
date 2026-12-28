@@ -30,9 +30,10 @@ outside your role's scope is not found.
 
 <Steps>
   <Step title="Start the job">
-    Open **Jobs** and select **New job**. Enter the title, department,
-    location, and employment type. Save early — a job starts as a draft and is
-    not public until you publish it.
+    Open **Jobs** and select **New job**. Start from a
+    [template](#job-templates), or enter the title, department, location, and
+    employment type yourself. Save early — a job starts as a draft and is not
+    public until you publish it.
   </Step>
   <Step title="Write the description">
     Add the role summary, responsibilities, and requirements. This is the text
@@ -73,6 +74,53 @@ You can also **Duplicate** a job from the jobs list or its menu. The copy is a
 new draft with the content, salary, location, keywords, and application form of
 the original. Candidates, custom stages, the hiring team, and the apply-until
 date are not copied.
+
+## Job templates
+
+A template keeps what a role always needs, so nobody writes the same job twice.
+Whoever opens a job picks the template of the role and the form comes filled in:
+the title, department, location, description, requirements, pay, application
+form, screening questions, custom fields and stages.
+
+The library is under **Hiring → Jobs → Templates**. Search it by name, job title
+or role code, and filter it by department.
+
+### Open a job from a template
+
+On **New job**, choose the template in the first field, or select **Open job** on
+the template itself. When you type a title that has a template, TryJobs offers
+it. Change anything before you publish: the job is independent from then on, and
+later changes to the template do not reach it.
+
+What belongs to one opening and not to the role is never part of a template: the
+number of openings, the apply-until date, the hiring team and the public address.
+
+You can also choose a template when you create a job from an approved
+[requisition](/product/requisitions#create-the-job) and when you open a
+[confidential replacement](/product/org-chart#open-a-confidential-replacement).
+Jobs created through the REST API or MCP do not use templates.
+
+### Build the library
+
+- **New template** opens the job form, with a name for the template, an optional
+  **role code** (the code of the role in your HR system) and its stages.
+- **Save as template**, in the menu of any job, keeps that job as a template. You
+  choose whether it keeps the job's stages. A
+  [confidential job](#confidential-jobs) cannot become a template, because more
+  people read the library than the job.
+- **Duplicate** a template to keep a variation of the same role.
+- **Import from Pandapé** brings the vacancy models you already have there. See
+  [Import job templates](/integrations/pandape#import-job-templates).
+
+A template follows the default stages unless you turn on **Use its own stages**.
+
+### Who can use and change them
+
+Everyone who can create jobs (`jobs:create`) can use the templates. Changing the
+library needs **Manage templates** (`templates:manage`), which Owners, Admins and
+Recruiters hold by default. A role limited to some departments uses the templates
+of its departments and those without a department, and changes only the ones of
+its departments.
 
 ## Voluntary self-identification and notices
 

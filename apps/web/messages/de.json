@@ -1507,7 +1507,8 @@
         "application": "Bewerbungsformular",
         "advanced": "Erweitert",
         "review": "Team und Veröffentlichung",
-        "customFields": "Eigene Felder"
+        "customFields": "Eigene Felder",
+        "stages": "Pipeline-Phasen"
       },
       "sectionBlurb": {
         "essentials": "Verwende einen gängigen, gut auffindbaren Stellentitel. Lege für jede Art von Einstellung eine eigene Stelle an.",
@@ -1516,14 +1517,17 @@
         "application": "Frage nur, was du für die Entscheidung brauchst. Weniger Pflichtfelder erleichtern die Bewerbung.",
         "advanced": "Schlagwörter helfen TryJobs, Bewerbungen zuzuordnen und zu bewerten; sie werden auf der Stellenseite nicht angezeigt. Ein eigener Slug hält URLs übersichtlich.",
         "review": "Weise ein Recruitingteam zu und prüfe die Anzeige aus Sicht der Bewerbenden.",
-        "customFields": "Die eigenen Stellenfelder deines Workspaces. Nur öffentliche Felder erscheinen auf der Stellenseite."
+        "customFields": "Die eigenen Stellenfelder deines Workspaces. Nur öffentliche Felder erscheinen auf der Stellenseite.",
+        "stages": "Die Phasen, mit denen eine Stelle aus dieser Vorlage beginnt."
       },
       "viewJob": "Job ansehen",
       "sectionRequirements": "Anforderungen",
       "sectionBenefits": "Leistungen",
       "saveError": "Die Stelle konnte nicht gespeichert werden. Versuche es erneut.",
       "savedAsDraftNoPermission": "Als Entwurf gespeichert. Du darfst nicht veröffentlichen, bitte daher jemanden mit dieser Berechtigung.",
-      "backToJob": "Stelle"
+      "backToJob": "Stelle",
+      "backToTemplates": "Vorlagen",
+      "newTemplate": "Neue Vorlage"
     },
     "table": {
       "search": "Jobs suchen…",
@@ -1591,7 +1595,8 @@
       "applications": "Bewerbungen",
       "all": "Alle Jobs",
       "views": "Job-Ansichten",
-      "allJobs": "Alle Stellen"
+      "allJobs": "Alle Stellen",
+      "templates": "Vorlagen"
     },
     "actions": {
       "publicLinkCopied": "Öffentlicher Link kopiert.",
@@ -1607,7 +1612,8 @@
       "duplicated": "Stelle als Entwurf dupliziert.",
       "duplicateError": "Die Stelle konnte nicht dupliziert werden.",
       "close": "Stelle schließen",
-      "restoredAsDraft": "Stelle als Entwurf wiederhergestellt. Veröffentliche sie erneut, wenn sie bereit ist."
+      "restoredAsDraft": "Stelle als Entwurf wiederhergestellt. Veröffentliche sie erneut, wenn sie bereit ist.",
+      "saveAsTemplate": "Als Vorlage speichern"
     },
     "status": {
       "moveToDraft": "In Entwurf verschieben",
@@ -1748,7 +1754,8 @@
       "mobile": "Mobil",
       "closePreview": "Vorschau schließen",
       "draftNotice": "Entwurf: Veröffentliche den Job, um die öffentliche Seite zu sehen. Die Vorschau wird beim Bearbeiten aktualisiert.",
-      "careerPageUnavailable": "Deine Karriereseite ist noch nicht eingerichtet. Daher ist keine Vorschau verfügbar."
+      "careerPageUnavailable": "Deine Karriereseite ist noch nicht eingerichtet. Daher ist keine Vorschau verfügbar.",
+      "templateNotice": "Eine Vorlage wird nicht veröffentlicht. Die Vorschau wird beim Bearbeiten aktualisiert."
     },
     "questions": {
       "typeShortText": "Kurze Antwort",
@@ -2280,6 +2287,112 @@
       "errors": {
         "notPermitted": "You do not have permission to change this job.",
         "jobNotFound": "Job not found."
+      }
+    },
+    "templates": {
+      "form": {
+        "eyebrow": "Stellenvorlage",
+        "save": "Vorlage speichern",
+        "saved": "Vorlage gespeichert.",
+        "name": "Name der Vorlage",
+        "nameHint": "Das sieht das Team bei der Auswahl. Leer gilt der Stellentitel.",
+        "namePlaceholder": "Wie der Stellentitel",
+        "roleCode": "Positionscode",
+        "roleCodeHint": "Der Code der Position in deinem HR-System. Optional."
+      },
+      "stages": {
+        "own": "Eigene Phasen verwenden",
+        "ownHint": "Ausgeschaltet beginnt die Stelle mit den Standardphasen: {stages}.",
+        "nameOf": "Name der Phase {position}",
+        "kindOf": "Bedeutung der Phase {position}",
+        "moveUp": "{name} nach oben",
+        "moveDown": "{name} nach unten",
+        "remove": "{name} entfernen",
+        "add": "Phase hinzufügen",
+        "issues": {
+          "emptyName": "Gib dieser Phase einen Namen.",
+          "duplicateName": "Eine andere Phase heißt bereits so.",
+          "noActiveStage": "Behalte mindestens eine Phase vor den Ergebnissen, damit neue Bewerbungen einen Platz haben.",
+          "tooMany": "Eine Vorlage kann bis zu {max} Phasen haben."
+        }
+      },
+      "picker": {
+        "label": "Stellenvorlage",
+        "placeholder": "Vorlage wählen (optional)",
+        "hint": "Füllt das ganze Formular aus. Vor dem Veröffentlichen kannst du alles ändern.",
+        "choiceHint": "Übernimmt Beschreibung, Fragen und Phasen. Vor dem Veröffentlichen prüfst du alles.",
+        "applied": "Das Formular basiert auf dieser Vorlage.",
+        "loading": "Vorlage wird geladen",
+        "suggestion": "Für diese Position gibt es eine Vorlage: {name}.",
+        "useSuggestion": "Verwenden",
+        "search": "Nach Name oder Positionscode suchen",
+        "noResults": "Keine Vorlage gefunden.",
+        "blank": "Ohne Vorlage, leer beginnen",
+        "replaceTitle": "Inhalt des Formulars ersetzen?",
+        "replaceDescription": "Der Inhalt der Vorlage ersetzt alles, was du ausgefüllt hast.",
+        "replaceConfirm": "Vorlage verwenden",
+        "clearDescription": "Das Formular wird geleert und deine Angaben gehen verloren.",
+        "clearConfirm": "Leer beginnen",
+        "cancel": "Abbrechen",
+        "missing": "Die Vorlage wurde inzwischen gelöscht, daher hat die Stelle die Standardphasen."
+      },
+      "saveAs": {
+        "title": "Diese Stelle als Vorlage speichern",
+        "description": "Übernimmt Beschreibung, Fragen, Anforderungen und Vergütung. Kandidaten, Team, Anzahl der Stellen und Enddatum bleiben außen vor.",
+        "name": "Name der Vorlage",
+        "roleCode": "Positionscode (optional)",
+        "includeStages": "Phasen dieser Stelle übernehmen",
+        "save": "Vorlage speichern",
+        "cancel": "Abbrechen",
+        "saved": "Vorlage gespeichert.",
+        "open": "Öffnen"
+      },
+      "list": {
+        "title": "Stellenvorlagen",
+        "create": "Neue Vorlage",
+        "importPandape": "Aus Pandapé importieren",
+        "emptyTitle": "Noch keine Vorlagen",
+        "emptyDescription": "Lege pro Position eine Vorlage an. Wer eine Stelle eröffnet, wählt sie aus und das Formular ist ausgefüllt.",
+        "search": "Nach Name oder Positionscode suchen",
+        "department": "Abteilung",
+        "clear": "Zurücksetzen",
+        "clearFilters": "Filter zurücksetzen",
+        "noMatches": "Keine Vorlage passt zu diesen Filtern.",
+        "count": "{count, plural, one {# Vorlage} other {# Vorlagen}}",
+        "template": "Vorlage",
+        "type": "Art",
+        "contents": "Formular und Phasen",
+        "updated": "Aktualisiert",
+        "actions": "Aktionen",
+        "actionsOf": "Aktionen für {name}",
+        "code": "Code {code}",
+        "questions": "{count, plural, =0 {keine Fragen} one {# Frage} other {# Fragen}}",
+        "defaultStages": "Standardphasen",
+        "ownStages": "{count, plural, one {# eigene Phase} other {# eigene Phasen}}",
+        "use": "Stelle eröffnen",
+        "edit": "Bearbeiten",
+        "duplicate": "Duplizieren",
+        "duplicated": "Vorlage dupliziert.",
+        "delete": "Löschen",
+        "deleted": "Vorlage gelöscht.",
+        "deleteTitle": "Vorlage „{name}“ löschen?",
+        "deleteDescription": "Bereits daraus eröffnete Stellen bleiben unverändert. Das lässt sich nicht rückgängig machen.",
+        "deleteConfirm": "Vorlage löschen",
+        "cancel": "Abbrechen"
+      },
+      "copySuffix": "(Kopie)",
+      "copySuffixNumbered": "(Kopie {number})",
+      "errors": {
+        "notPermitted": "Du darfst Stellenvorlagen nicht ändern.",
+        "templateNotFound": "Diese Vorlage gibt es nicht mehr.",
+        "jobNotFound": "Stelle nicht gefunden.",
+        "jobConfidential": "Eine vertrauliche Stelle kann keine Vorlage werden, weil mehr Personen die Vorlagen sehen.",
+        "nameRequired": "Gib der Vorlage einen Namen.",
+        "nameTaken": "Es gibt bereits eine Vorlage mit diesem Namen.",
+        "invalidTemplate": "Prüfe die Felder der Vorlage und versuche es erneut.",
+        "stagesInvalid": "Prüfe die Phasen der Vorlage.",
+        "scopeDepartment": "Wähle eine deiner Abteilungen: Deine Rolle ändert nur deren Vorlagen.",
+        "invalidInput": "Etwas an der Anfrage war ungültig. Versuche es erneut."
       }
     }
   },
@@ -11767,7 +11880,9 @@
         "rejected": "Stellenanforderung abgelehnt",
         "withdrawn": "Freigabeanfrage zurückgezogen",
         "cancelled": "Stellenanforderung storniert",
-        "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
+        "failed": "Etwas ist schiefgelaufen. Versuche es erneut.",
+        "createJobTitle": "Stelle erstellen",
+        "createJobDescription": "Die Stelle entsteht als Entwurf mit den genehmigten Angaben. Eine Vorlage ergänzt den Rest."
       },
       "detail": {
         "back": "Alle Stellenanforderungen",
@@ -11924,6 +12039,67 @@
         "assigned": "Zugewiesen",
         "expired": "Abgelaufen",
         "unknown": "Unbekannt"
+      },
+      "templates": {
+        "title": "Vorlagen aus Pandapé importieren",
+        "subtitle": "Übernimm deine Stellenmodelle aus Pandapé und die Rollen früherer Prozesse in die Vorlagenbibliothek. Es wird keine Stelle eröffnet oder veröffentlicht.",
+        "list": "Rollen auflisten",
+        "selectTitle": "Wähle die Rollen aus",
+        "selectHelp": "Varianten derselben Rolle (PCD, vertraulich, aktualisiert) werden zu einer Vorlage. Die Modelle, die dir noch fehlen, und die Rollen der letzten 12 Monate sind schon ausgewählt.",
+        "show": "Was angezeigt wird",
+        "models": "Stellenmodelle ({count})",
+        "processes": "Frühere Prozesse ({count})",
+        "period": "Zeitpunkt des Prozesses",
+        "periods": {
+          "months12": "Letzte 12 Monate",
+          "months24": "Letzte 24 Monate",
+          "any": "Beliebiger Zeitpunkt"
+        },
+        "search": "Rollen suchen",
+        "columns": {
+          "role": "Rolle",
+          "origin": "In Pandapé",
+          "lastUsed": "Zuletzt eröffnet",
+          "stage": "Name der Phase",
+          "uses": "Vorlagen"
+        },
+        "inLibrary": "Schon in der Bibliothek",
+        "hasModel": "Hat schon ein Stellenmodell",
+        "modelCount": "{count, plural, one {# Modell} other {# Modelle}}",
+        "processCount": "{count, plural, one {# Prozess} other {# Prozesse}}",
+        "noMatches": "Keine Rolle gefunden.",
+        "selected": "{count, plural, =0 {Keine Rolle ausgewählt} one {# Rolle ausgewählt} other {# Rollen ausgewählt}}",
+        "limit": "Höchstens {max} Rollen auf einmal.",
+        "read": "Aus Pandapé lesen",
+        "readingTitle": "Rollen werden aus Pandapé gelesen",
+        "creatingTitle": "Vorlagen werden erstellt",
+        "progress": "{done} von {total}",
+        "waiting": "Pandapé bittet um eine Pause. Es geht gleich von selbst weiter.",
+        "keepOpen": "Lass diese Seite offen, bis alles fertig ist.",
+        "cancel": "Abbrechen",
+        "nothingRead": "Dieser Schlüssel kann keine der ausgewählten Rollen lesen. Nimm Client-ID und Secret des Unternehmens, dem sie gehören.",
+        "unreadableTitle": "{count, plural, one {# Rolle ist mit diesem Schlüssel nicht lesbar} other {# Rollen sind mit diesem Schlüssel nicht lesbar}}",
+        "unreadableHelp": "Meist gehören sie zu einem anderen Unternehmen desselben Pandapé-Kontos. Importiere erneut mit dessen Client-ID und Secret; nichts wird doppelt angelegt.",
+        "showList": "Anzeigen, welche",
+        "stagesTitle": "Prüfe die Phasen",
+        "stagesHelp": "Jede Pandapé-Phase erscheint einmal, egal wie sie geschrieben war, und deine Wahl gilt für alle Vorlagen. Phasen mit demselben Namen werden zu einer.",
+        "noStages": "Diese Rollen haben in Pandapé keine Phasen; die Vorlagen folgen deinen Standardphasen.",
+        "stageName": "Name in TryJobs für {stage}",
+        "skip": "Weglassen",
+        "department": "Abteilung (optional)",
+        "departmentHelp": "Gilt für alle. Leer gelassen, wird sie beim Eröffnen jeder Stelle gewählt.",
+        "create": "{count, plural, one {# Vorlage erstellen} other {# Vorlagen erstellen}}",
+        "doneTitle": "Vorlagen importiert",
+        "doneSummary": "{created} erstellt, {skipped} bereits importiert, {failed} fehlgeschlagen.",
+        "outcomes": {
+          "created": "Erstellt",
+          "skipped": "Bereits importiert",
+          "failed": "Fehlgeschlagen"
+        },
+        "leftOutTitle": "Ein Formular fasst höchstens {max} Fragen. Diese fehlen:",
+        "notBrought": "Absichtlich nicht übernommen: in Pandapé verlangtes Geschlecht, Alter und Berufsjahre, Gehalt, Adresse und die Vorstellung des Unternehmens.",
+        "openLibrary": "Vorlagenbibliothek öffnen",
+        "importAgain": "Mit anderem Schlüssel importieren"
       }
     },
     "jobBoards": {
@@ -14556,7 +14732,8 @@
           "hint": "Mark an offer accepted, declined or withdrawn"
         },
         "templates:manage": {
-          "label": "Manage email templates"
+          "label": "Vorlagen verwalten",
+          "hint": "E-Mail-, Dokument- und Stellenvorlagen"
         },
         "documents:read": {
           "label": "View documents"
@@ -16462,7 +16639,8 @@
         "rateLimited": "Das Pandapé-Limit von 1.000 Anfragen alle 5 Minuten ist erreicht. Warte ein paar Minuten und versuche es erneut.",
         "unavailable": "Pandapé ist nicht erreichbar. Versuche es gleich noch einmal.",
         "unexpectedResponse": "Pandapé hat in einem unerwarteten Format geantwortet. Versuche es erneut oder wende dich an den Support, wenn es wieder passiert."
-      }
+      },
+      "noTemplatePermission": "Du hast keine Berechtigung, Vorlagen zu verwalten."
     },
     "jobBoards": {
       "actions": {

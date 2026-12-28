@@ -2,8 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MapPin, X } from "lucide-react";
 
-import type { Job } from "@tryjobs/db";
-
+import type { JobFormSeed } from "../form-values";
 import {
   FieldBox,
   fieldBoxControlClassName,
@@ -23,6 +22,7 @@ import {
 
 export function AdvancedSection({
   job,
+  forTemplate = false,
   workplace,
   keywords,
   setKeywords,
@@ -30,7 +30,9 @@ export function AdvancedSection({
   setPhotos,
   aiConfigured,
 }: {
-  job?: Job;
+  job?: JobFormSeed;
+  /** A template has no public address of its own. */
+  forTemplate?: boolean;
   workplace: string;
   keywords: string[];
   setKeywords: React.Dispatch<React.SetStateAction<string[]>>;
@@ -68,20 +70,22 @@ export function AdvancedSection({
   return (
     <div className="space-y-6">
       <div className="grid gap-5 sm:grid-cols-2">
-        <FieldBox
-          className="sm:col-span-2"
-          label={t("publicSlug")}
-          htmlFor="slug"
-          hint={t("slugHint")}
-        >
-          <Input
-            id="slug"
-            name="slug"
-            defaultValue={job?.slug ?? ""}
-            placeholder={t("slugPlaceholder")}
-            className={fieldBoxControlClassName}
-          />
-        </FieldBox>
+        {forTemplate ? null : (
+          <FieldBox
+            className="sm:col-span-2"
+            label={t("publicSlug")}
+            htmlFor="slug"
+            hint={t("slugHint")}
+          >
+            <Input
+              id="slug"
+              name="slug"
+              defaultValue={job?.slug ?? ""}
+              placeholder={t("slugPlaceholder")}
+              className={fieldBoxControlClassName}
+            />
+          </FieldBox>
+        )}
 
         <div className="flex items-start justify-between gap-4 rounded-lg border border-hairline px-4 py-3 sm:col-span-2">
           <div className="space-y-0.5">

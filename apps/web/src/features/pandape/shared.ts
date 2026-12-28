@@ -109,12 +109,17 @@ export function distinctFolderNames(folderLists: readonly (readonly PandapeFolde
   return [...names.entries()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([name]) => name);
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/** Whether a Pandapé text already is HTML, rather than plain text. */
+export function isHtmlText(text: string): boolean {
+  return /<\/?(p|br|ul|ol|li|strong|b|em|i|u|h[1-6]|div|span|a|table|tr|td)\b[^>]*>/i.test(text);
 }
 
 /**
@@ -124,7 +129,7 @@ function escapeHtml(value: string): string {
 export function pandapeDescriptionHtml(description: string | null | undefined): string {
   const text = (description ?? "").trim();
   if (!text) return "";
-  if (/<\/?(p|br|ul|ol|li|strong|b|em|i|u|h[1-6]|div|span|a|table|tr|td)\b[^>]*>/i.test(text)) return text;
+  if (isHtmlText(text)) return text;
   return text
     .split(/\n\s*\n/)
     .map((paragraph) => `<p>${escapeHtml(paragraph.trim()).replace(/\n/g, "<br>")}</p>`)

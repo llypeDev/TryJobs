@@ -13,6 +13,19 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Added
+
+- **Job templates.** Keep one template per role, and whoever opens a job picks it and gets the form filled in: title, department, location, description, requirements, pay, application form, screening questions, custom fields and stages. The library is under **Hiring → Jobs → Templates**. Start a template from scratch, or keep any job with **Save as template** in its menu. A confidential job cannot become one. Templates can also be chosen when creating a job from an approved requisition and when opening a confidential replacement from the org chart. Everyone who can create jobs can use them. See [Job templates](https://docs.tryjobs.dev/product/jobs#job-templates). One additive database migration (`0188`) runs automatically on start.
+- **Import vacancy models from Pandapé as job templates.** Under **Hiring → Jobs → Templates → Import from Pandapé**, with Pandapé's API client ID and secret, which are not stored. Versions of the same role become one template, roles you hired for without a model can come too, and running it again duplicates nothing. The sex, age and years of experience asked for in Pandapé are left out on purpose. See [Import job templates](https://docs.tryjobs.dev/integrations/pandape#import-job-templates).
+
+### Changed
+
+- **The permission “Manage email templates” is now called “Manage templates”, because it also covers job templates.** The key is still `templates:manage`, and Owners, Admins and Recruiters hold it by default. Custom roles that already have it can now change the job templates too: check them under **Settings → Members & roles → Roles** if that is not what you want.
+
+### Fixed
+
+- **The job editor marks the last step when you reach the end of the form.** On tall screens it could stay on the step before, and the bottom bar kept showing **Continue** instead of **Publish** or **Save**.
+
 ## [0.14.0] - 2026-12-28
 
 This release erases the personal data that stayed behind when a candidate was permanently deleted or anonymized, keeps the jobs on your site when the person who created its API key leaves the company, and fixes the REST API for tasks and webhooks. Text is easier to read, screen readers name more controls, and the Design System has animations, tools and components you can install in another project. One database migration (`0187`) runs automatically on start. It changes no table: it finishes erasing people who were deleted or anonymized before. Permissions do not change. **Before updating**, take a backup (`tryjobs backup`) and decide how long to keep webhook delivery history: anything older than 90 days is deleted unless you set the new variable (under Changed). **After updating**, revoke the publishable API keys you no longer want, because those of people who left the company work again (under Changed). Also check the tasks an integration changed through the API, and copy the example application form again if your site uses it (both under Fixed).

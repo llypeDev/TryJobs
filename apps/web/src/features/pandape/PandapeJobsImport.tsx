@@ -11,7 +11,6 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SecretInput } from "@/components/ui/secret-input";
 import {
   Select,
   SelectContent,
@@ -27,6 +26,7 @@ import {
   loadPandapeStagesAction,
   type PandapeVacancyView,
 } from "./actions";
+import { hasPandapeCredentials, PandapeCredentials } from "./PandapeCredentials";
 import type { PandapeJobImportOutcome } from "./service";
 import {
   MAX_PANDAPE_SELECTION,
@@ -52,8 +52,7 @@ export function PandapeJobsImport() {
   const tStatus = useTranslations("features.pandape.statuses");
   const format = useFormatter();
   const [step, setStep] = useState<Step>("connect");
-  const [clientId, setClientId] = useState("");
-  const [clientSecret, setClientSecret] = useState("");
+  const [credentials, setCredentials] = useState({ clientId: "", clientSecret: "" });
   const [statusFilter, setStatusFilter] = useState<string>(ALL);
   const [internalFilter, setInternalFilter] = useState<string>(ALL);
   const [vacancies, setVacancies] = useState<PandapeVacancyView[]>([]);
@@ -64,7 +63,6 @@ export function PandapeJobsImport() {
   const [outcomes, setOutcomes] = useState<PandapeJobImportOutcome[]>([]);
   const [pending, startTransition] = useTransition();
 
-  const credentials = { clientId, clientSecret };
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return needle
@@ -142,7 +140,7 @@ export function PandapeJobsImport() {
       }
       setOutcomes(result.outcomes);
       // The credentials are not needed any more; drop them from memory.
-      setClientSecret("");
+      setCredentials((current) => ({ ...current, clientSecret: "" }));
       setStep("done");
     });
   }
@@ -160,14 +158,7 @@ export function PandapeJobsImport() {
             <p className="text-sm text-soft-ink">{t("connectHelp")}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="pandape-client-id">{t("clientId")}</Label>
-              <Input id="pandape-client-id" value={clientId} autoComplete="off" onChange={(event) => setClientId(event.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="pandape-client-secret">{t("clientSecret")}</Label>
-              <SecretInput id="pandape-client-secret" value={clientSecret} onChange={(event) => setClientSecret(event.target.value)} />
-            </div>
+            <PandapeCredentials value={credentials} onChange={setCredentials} />
             <div className="space-y-1.5">
               <Label>{t("statusFilter")}</Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -199,7 +190,7 @@ export function PandapeJobsImport() {
             </div>
           </div>
           <p className="text-xs text-soft-ink">{t("credentialsNote")}</p>
-          <Button onClick={loadVacancies} disabled={pending || !clientId.trim() || !clientSecret.trim()}>
+          <Button onClick={loadVacancies} disabled={pending || !hasPandapeCredentials(credentials)}>
             {pending ? t("loading") : t("loadProcesses")}
           </Button>
         </Card>

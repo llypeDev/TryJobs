@@ -1,10 +1,10 @@
-import type { Job } from "@tryjobs/db";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Info, Plus, Trash2, FileText } from "lucide-react";
 import { toast } from "@/lib/notification-island/toast";
 
 import type { JobContentSection } from "../config";
+import type { JobFormSeed } from "../form-values";
 import { generateJobDraftAction } from "../actions";
 import { scrollWithinEditor } from "../scroll";
 import { AiButton } from "@/components/ui/AiButton";
@@ -64,7 +64,7 @@ export function DescriptionSection({
   aiConfigured,
   publishHint,
 }: {
-  job?: Job;
+  job?: JobFormSeed;
   description: string;
   setDescription: (html: string) => void;
   descriptionVersion: number;

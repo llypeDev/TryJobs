@@ -6,6 +6,7 @@ import { alias } from "drizzle-orm/pg-core";
 
 import { db, member, orgPeople } from "@tryjobs/db";
 
+import { loadTemplateForJob } from "@/features/job-templates/data";
 import { createJob } from "@/features/jobs/data";
 import { checkJobCreateScope } from "@/features/jobs/status";
 import { requirePermission } from "@/features/workspaces/permissions-server";
@@ -73,6 +74,8 @@ const refuse = (code: ReplacementFailureCode): ReplacementResult => ({ ok: false
  */
 export async function openConfidentialReplacementAction(input: {
   personId: string;
+  /** Fills in the description, questions and stages. The title stays the person's. */
+  templateId?: string | null;
 }): Promise<ReplacementResult> {
   const personId = orgChartId(input?.personId);
   if (!personId) return refuse("personNotFound");
@@ -103,18 +106,24 @@ export async function openConfidentialReplacementAction(input: {
     .limit(1);
   if (!person) return refuse("personNotFound");
 
-  // The draft has no department yet, so a role limited to some departments or
-  // regions is refused here, as it is on the new-job form.
-  const scope = await checkJobCreateScope(null);
+  // Without a template the draft has no department yet, so a role limited to
+  // some departments or regions is refused here, as it is on the new-job form.
+  const template = await loadTemplateForJob(input.templateId);
+  const scope = await checkJobCreateScope(template?.values.department);
   if (!scope.ok) return refuse(scope.code);
 
   const title =
     person.jobTitle?.trim() ||
+    template?.values.title ||
     (await getTranslations("server.orgChart.replacement"))("defaultTitle");
   const superior = await superiorUserId(workspaceId, context.user.id, person.id);
-  const job = await createJob(newJobBase(title.slice(0, 200)), {
+  const jobTitle = title.slice(0, 200);
+  const values = template ? { ...template.values, title: jobTitle } : newJobBase(jobTitle);
+  const job = await createJob(values, {
     source: "dashboard",
     team: superior ? [{ userId: superior, role: "hiring_manager" }] : [],
+    stages: template?.stages,
+    customFields: template?.customFields,
     placement: { orgUnitId: person.unitId, confidential: true, replacesPersonId: person.id },
   });
   await logAuditEvent({

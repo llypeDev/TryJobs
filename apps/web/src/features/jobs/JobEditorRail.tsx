@@ -39,17 +39,32 @@ export function JobEditorRail({
       .filter((el): el is HTMLElement => Boolean(el));
     if (els.length === 0) return;
 
+    // A callback only lists the sections that just entered or left the band. One
+    // that entered together with another has to be found when that one leaves.
+    const inBand = new Set<Element>();
+    const update = () => {
+      // A short last section never gets up to the band: the end of the form is it.
+      const atEnd =
+        root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
+      const current = atEnd ? els[els.length - 1] : els.find((el) => inBand.has(el));
+      if (current) onActiveChange(current.id);
+    };
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) onActiveChange(visible[0].target.id);
+        for (const entry of entries) {
+          if (entry.isIntersecting) inBand.add(entry.target);
+          else inBand.delete(entry.target);
+        }
+        update();
       },
       { root, rootMargin: "-10% 0px -70% 0px", threshold: 0 },
     );
     els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    root.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      root.removeEventListener("scroll", update);
+    };
   }, [sections, scrollRootRef, onActiveChange]);
 
   const activeIndex = Math.max(

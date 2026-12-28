@@ -5,6 +5,8 @@ import {
 } from "@/features/jobs/data";
 import { getCareerPageData } from "@/features/career-page/data";
 import { JobForm } from "@/features/jobs/JobForm";
+import { jobTemplateSeed } from "@/features/job-templates/content";
+import { getJobTemplate, listJobTemplateOptions } from "@/features/job-templates/data";
 import { getWorkspaceHiringCompliance } from "@/features/compliance/data";
 import { getPublicBoardBase } from "@/lib/public-urls";
 import { careerPreviewMessages } from "@/features/career-page/preview-messages";
@@ -18,11 +20,17 @@ import { getCustomFieldDefinitions } from "@/features/custom-fields/data";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewJobPage() {
+type NewJobPageProps = {
+  /** `template` is the job template the form starts from. */
+  searchParams: Promise<{ template?: string | string[] }>;
+};
+
+export default async function NewJobPage({ searchParams }: NewJobPageProps) {
   await requirePagePermission("jobs:create");
   const t = await getTranslations("jobs.form");
+  const { template: templateParam } = await searchParams;
   const { organization: workspace, user } = await getWorkspaceContext();
-  const [departments, careerPageData, aiStatus, canPublish, workspaceTimeZone, canManageTeam, hiringCompliance, customFieldDefinitions] =
+  const [departments, careerPageData, aiStatus, canPublish, workspaceTimeZone, canManageTeam, hiringCompliance, customFieldDefinitions, templateOptions, template] =
     await Promise.all([
       listWorkspaceDepartments(),
       getCareerPageData(workspace.slug),
@@ -32,12 +40,19 @@ export default async function NewJobPage() {
       can("hiring_team:manage"),
       getWorkspaceHiringCompliance(workspace.id),
       getCustomFieldDefinitions(workspace.id, "job"),
+      listJobTemplateOptions(),
+      // A template deleted since the link was made opens the blank form.
+      getJobTemplate(typeof templateParam === "string" ? templateParam : null),
     ]);
   const members = canManageTeam ? await listWorkspaceMembers() : [];
 
   return (
     <JobForm
+      // Another template is another form: remounting is what loads its content.
+      key={template?.id ?? "blank"}
       action={createJobAction}
+      seed={template ? jobTemplateSeed(template) : undefined}
+      templates={{ options: templateOptions, selectedId: template?.id ?? null }}
       submitLabel={canPublish ? t("publish") : t("saveAsDraft")}
       canPublish={canPublish}
       workspaceTimeZone={workspaceTimeZone}

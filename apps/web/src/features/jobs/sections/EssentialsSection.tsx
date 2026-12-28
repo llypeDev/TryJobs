@@ -1,8 +1,9 @@
-import type { Job } from "@tryjobs/db";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { EMPLOYMENT_TYPES, WORKPLACE_TYPES, useEnumLabels } from "@/lib/enum-labels";
 
 import { DepartmentCombobox } from "../DepartmentCombobox";
+import type { JobFormSeed } from "../form-values";
 import { MAX_JOB_OPENINGS } from "../lifecycle-constants";
 import { validThroughToDateInput } from "../valid-through";
 import { FieldBox, fieldBoxControlClassName, fieldBoxSelectTriggerClassName } from "@/components/ui/field-box";
@@ -17,6 +18,8 @@ import {
 
 export function EssentialsSection({
   job,
+  lead,
+  forTemplate = false,
   departments,
   title,
   setTitle,
@@ -26,7 +29,12 @@ export function EssentialsSection({
   setWorkplace,
   workspaceTimeZone,
 }: {
-  job?: Job;
+  /** What the fields start with: the job being edited, or the template a new one starts from. */
+  job?: JobFormSeed;
+  /** Fields shown before the job's own: the template picker, or a template's name. */
+  lead?: ReactNode;
+  /** A template has no closing date and no number of openings: each job sets its own. */
+  forTemplate?: boolean;
   departments: string[];
   title: string;
   setTitle: (value: string) => void;
@@ -42,6 +50,7 @@ export function EssentialsSection({
   const workplaceTypes = WORKPLACE_TYPES.map((value) => ({ value, label: labels.workplaceType(value) }));
   return (
     <section data-section="essentials" className="space-y-4">
+      {lead}
       <div className="grid gap-4 sm:grid-cols-2">
         <FieldBox
           className="sm:col-span-2"
@@ -151,29 +160,33 @@ export function EssentialsSection({
         </FieldBox>
       ) : null}
 
-      <FieldBox label={t("postingExpires")} htmlFor="validThrough" hint={t("postingExpiresHint")}>
-        <Input
-          id="validThrough"
-          name="validThrough"
-          type="date"
-          defaultValue={validThroughToDateInput(job?.validThrough, workspaceTimeZone)}
-          className={fieldBoxControlClassName}
-        />
-      </FieldBox>
+      {forTemplate ? null : (
+        <>
+          <FieldBox label={t("postingExpires")} htmlFor="validThrough" hint={t("postingExpiresHint")}>
+            <Input
+              id="validThrough"
+              name="validThrough"
+              type="date"
+              defaultValue={validThroughToDateInput(job?.validThrough, workspaceTimeZone)}
+              className={fieldBoxControlClassName}
+            />
+          </FieldBox>
 
-      <FieldBox label={t("openings")} htmlFor="openings" hint={t("openingsHint")}>
-        <Input
-          id="openings"
-          name="openings"
-          type="number"
-          min="1"
-          max={MAX_JOB_OPENINGS}
-          step="1"
-          inputMode="numeric"
-          defaultValue={job?.openings ?? 1}
-          className={fieldBoxControlClassName}
-        />
-      </FieldBox>
+          <FieldBox label={t("openings")} htmlFor="openings" hint={t("openingsHint")}>
+            <Input
+              id="openings"
+              name="openings"
+              type="number"
+              min="1"
+              max={MAX_JOB_OPENINGS}
+              step="1"
+              inputMode="numeric"
+              defaultValue={job?.openings ?? 1}
+              className={fieldBoxControlClassName}
+            />
+          </FieldBox>
+        </>
+      )}
     </section>
   );
 }

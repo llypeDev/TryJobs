@@ -103,9 +103,11 @@ export type JobContentSection = {
   body: string;
 };
 
+export const MAX_SECTION_TITLE = 120;
+
 const contentSectionSchema = z.object({
   id: z.string().trim().min(1).optional(),
-  title: z.string().trim().max(120).default(""),
+  title: z.string().trim().max(MAX_SECTION_TITLE).default(""),
   body: z.string().default(""),
 });
 

@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 
 import {
   candidates,
   customRoles,
   db,
   jobHiringTeam,
+  jobStages,
+  jobTemplates,
   jobs,
   member,
   orgImports,
@@ -1154,6 +1156,52 @@ describe.skipIf(!runPipelineIntegration)("org chart: load and unit job access (d
 
       await db.update(jobs).set({ deletedAt: new Date() }).where(eq(jobs.id, job.id));
       expect((await getOrgPersonFocus(people.sam!))?.replacements).toEqual([]);
+    });
+
+    it("fills a replacement in from a job template, under the person's own title", async () => {
+      const stages = [
+        { name: "New", kind: "applied", color: "#112233" },
+        { name: "Store visit", kind: "interview", color: "#445566" },
+        { name: "Signed", kind: "hired", color: "#778899" },
+      ];
+      const [template] = await db
+        .insert(jobTemplates)
+        .values({
+          workspaceId: fx.workspaceId,
+          name: "Seller (store)",
+          title: "Seller",
+          department: "Sales",
+          content: { description: "<p>Serve our customers.</p>", location: "Springfield", workplaceType: "onsite" },
+          stages,
+        })
+        .returning({ id: jobTemplates.id });
+
+      as(fx.users.plain, unitRole); // Mara
+      const opened = await openConfidentialReplacementAction({ personId: people.sam!, templateId: template!.id });
+      if (!opened.ok) throw new Error(opened.code);
+      const [job] = await db.select().from(jobs).where(eq(jobs.id, opened.jobId));
+      expect(job).toMatchObject({
+        title: "Sales Consultant",
+        department: "Sales",
+        description: "<p>Serve our customers.</p>",
+        location: "Springfield",
+        workplaceType: "onsite",
+        status: "draft",
+        confidential: true,
+        orgUnitId: units["1.s1.sales"],
+        replacesPersonId: people.sam,
+      });
+      expect(job!.slug).toMatch(/^sales-consultant-[0-9a-f]{12}$/);
+      expect(
+        await db
+          .select({ name: jobStages.name, kind: jobStages.kind, color: jobStages.color })
+          .from(jobStages)
+          .where(eq(jobStages.jobId, job!.id))
+          .orderBy(asc(jobStages.order)),
+      ).toEqual(stages);
+
+      await db.delete(jobs).where(eq(jobs.id, job!.id));
+      await db.delete(jobTemplates).where(eq(jobTemplates.id, template!.id));
     });
   });
 

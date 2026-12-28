@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "@/lib/notification-island/toast";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Job } from "@tryjobs/db";
@@ -21,7 +22,9 @@ import {
   parseOfficePhotos,
   type JobContentSection,
 } from "./config";
-import { getPublishBlockers, jobFormSchema } from "./validation";
+import { parseJobFormData } from "./form-data";
+import type { JobFormSeed } from "./form-values";
+import { getPublishBlockers } from "./validation";
 import { getJobActionErrorKey } from "./action-errors";
 import type { SaveJobResult } from "./actions";
 import {
@@ -53,6 +56,11 @@ import {
   activeDefinitions,
   type CustomFieldDefinitionView,
 } from "@/features/custom-fields/shared";
+import { JobTemplatePicker } from "@/features/job-templates/JobTemplatePicker";
+import { TemplateIdentityFields } from "@/features/job-templates/TemplateIdentityFields";
+import { TemplateStagesEditor } from "@/features/job-templates/TemplateStagesEditor";
+import type { JobTemplateOption, JobTemplateStage } from "@/features/job-templates/shared";
+import { parseTemplateStages } from "@/features/job-templates/stages";
 import { ReviewSection } from "./sections/ReviewSection";
 import { JobEditorTopBar } from "./JobEditorTopBar";
 import { JobEditorMobileNav, JobEditorRail, type EditorRailSection } from "./JobEditorRail";
@@ -76,10 +84,29 @@ import type { WorkspaceBoardBranding } from "@/features/workspaces/board";
 import { boardBasePath } from "@/lib/public-board-urls";
 import type { CareerPreviewMessages } from "@/features/career-page/preview-messages";
 
+/** What the form reads back from saving a job, or a job template. */
+type JobFormResult = { success: boolean; error?: string; code?: string } & Partial<
+  Pick<SaveJobResult, "jobId" | "published" | "draftReason" | "templateMissing">
+>;
+
+/** The library fields of the template being edited. `id` is null while it is new. */
+type EditedTemplate = {
+  id: string | null;
+  name: string;
+  roleCode: string | null;
+  stages: JobTemplateStage[] | null;
+};
+
 type JobFormProps = {
   /** Saves the job. Resolves with a result; the form navigates on success. */
-  action: (formData: FormData) => Promise<SaveJobResult>;
+  action: (formData: FormData) => Promise<JobFormResult>;
   job?: Job;
+  /** What the fields of a new job or of a template start with. */
+  seed?: JobFormSeed;
+  /** New jobs only: the templates to start from, and the one in use. */
+  templates?: { options: JobTemplateOption[]; selectedId: string | null };
+  /** Edits a template of the library instead of a job: nothing here is published. */
+  template?: EditedTemplate;
   submitLabel: string;
   /** IANA zone the "apply until" day is read in. */
   workspaceTimeZone: string;
@@ -111,7 +138,7 @@ type JobFormProps = {
 };
 
 function initialSectionsFor(
-  job: Job | undefined,
+  job: JobFormSeed | undefined,
   labels: { requirements: string; benefits: string },
 ): JobContentSection[] {
   const existing = parseJobContentSections(job?.contentSections);
@@ -159,6 +186,9 @@ const SECTIONS = [
     key: "customFields",
   },
   {
+    key: "stages",
+  },
+  {
     key: "review",
   },
 ] as const;
@@ -202,6 +232,7 @@ const FIELD_TO_SECTION: Record<string, SectionKey> = {
   officeAddress: "advanced",
   officePhotosJson: "advanced",
   customFieldsJson: "customFields",
+  templateStagesJson: "stages",
 };
 
 /** Preview anchor each editor section points at when it becomes active. */
@@ -233,6 +264,9 @@ const FIELD_PREVIEW_TARGET: Record<string, string> = {
 export function JobForm({
   action,
   job,
+  seed,
+  templates,
+  template,
   submitLabel,
   workspaceTimeZone,
   canPublish = true,
@@ -260,11 +294,18 @@ export function JobForm({
     previewBoardBase ?? (previewWorkspace ? boardBasePath(previewWorkspace.slug, null) : undefined);
   const tValidation = useTranslations("jobs.validation");
   const tErrors = useTranslations("jobs.errors");
+  const tTemplates = useTranslations("jobs.templates");
+  const forTemplate = template !== undefined;
   const jobCustomFields = activeDefinitions(customFieldDefinitions, "job");
-  // The custom fields step only appears when the workspace defined some.
-  const localizedSections = SECTIONS.filter(
-    (section) => section.key !== "customFields" || jobCustomFields.length > 0,
-  ).map((section) => ({
+  // The custom fields step only appears when the workspace defined some. A
+  // template ends with its stages; a job has its own editor for them and ends
+  // with the team and the publishing.
+  const localizedSections = SECTIONS.filter((section) => {
+    if (section.key === "customFields") return jobCustomFields.length > 0;
+    if (section.key === "stages") return template !== undefined;
+    if (section.key === "review") return template === undefined;
+    return true;
+  }).map((section) => ({
     key: section.key,
     label: t(`section.${section.key}`),
     blurb: t(`sectionBlurb.${section.key}`),
@@ -273,41 +314,46 @@ export function JobForm({
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const initial = job ?? seed;
   const applicationConfig = normalizeJobApplicationConfig(
-    job?.applicationConfig,
+    initial?.applicationConfig,
   );
 
-  const [title, setTitle] = useState(job?.title ?? "");
+  const [title, setTitle] = useState(initial?.title ?? "");
   const [titleError, setTitleError] = useState(false);
   const [workplace, setWorkplace] = useState<string>(
-    job?.workplaceType ?? "remote",
+    initial?.workplaceType ?? "remote",
   );
 
   // Empty for new jobs: the editor shows its own placeholder, and nothing fake
   // is ever submitted as the description.
-  const [description, setDescription] = useState(job?.description ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
   const [sections, setSections] = useState<JobContentSection[]>(() =>
-    initialSectionsFor(job, {
+    initialSectionsFor(initial, {
       requirements: t("sectionRequirements"),
       benefits: t("sectionBenefits"),
     }),
   );
   const [keywords, setKeywords] = useState<string[]>(() =>
-    parseKeywords(job?.keywords),
+    parseKeywords(initial?.keywords),
   );
   const [photos, setPhotos] = useState<string[]>(() =>
-    parseOfficePhotos(job?.officePhotos),
+    parseOfficePhotos(initial?.officePhotos),
   );
   const [descriptionVersion, setDescriptionVersion] = useState(0);
   const [aiPending, startAi] = useTransition();
   const [saving, startSaving] = useTransition();
 
   const [dirty, setDirty] = useState(false);
+  /** Nothing was changed but the title. */
+  const [onlyTitleTyped, setOnlyTitleTyped] = useState(true);
   const { confirmDiscard, discardDialogProps } = useUnsavedChangesGuard(dirty);
 
   const [flashSection, setFlashSection] = useState<SectionKey | null>(null);
   const [activeSection, setActiveSection] = useState<SectionKey>(SECTIONS[0].key);
   const activeSectionRef = useRef<string>(SECTIONS[0].key);
+  /** The step just picked by a click. It stays current until the person scrolls. */
+  const pickedSectionRef = useRef<SectionKey | null>(null);
   const [reviewInView, setReviewInView] = useState(job?.status === "open");
   const reviewSectionRef = useRef<HTMLDivElement>(null);
 
@@ -334,24 +380,24 @@ export function JobForm({
   // lifting every remaining field to controlled state - keeps every section
   // file's existing uncontrolled/FormData submission mechanics untouched.
   const [extraFields, setExtraFields] = useState<FormPreviewFields>({
-    department: job?.department ?? "",
-    location: job?.location ?? "",
-    employmentType: job?.employmentType ?? "full_time",
-    experienceLevel: job?.experienceLevel ?? "",
-    education: job?.education ?? "",
-    salaryMin: job?.salaryMin ?? undefined,
-    salaryMax: job?.salaryMax ?? undefined,
-    currency: job?.currency ?? defaultCurrency,
-    salaryPeriod: initialSalaryPeriod(job?.salaryPeriod, job?.salaryMin != null || job?.salaryMax != null),
-    officeAddress: job?.officeAddress ?? "",
-    jobLocationCountry: job?.jobLocationCountry ?? "",
-    jobLocationRegion: job?.jobLocationRegion ?? "",
+    department: initial?.department ?? "",
+    location: initial?.location ?? "",
+    employmentType: initial?.employmentType ?? "full_time",
+    experienceLevel: initial?.experienceLevel ?? "",
+    education: initial?.education ?? "",
+    salaryMin: initial?.salaryMin ?? undefined,
+    salaryMax: initial?.salaryMax ?? undefined,
+    currency: initial?.currency ?? defaultCurrency,
+    salaryPeriod: initialSalaryPeriod(initial?.salaryPeriod, initial?.salaryMin != null || initial?.salaryMax != null),
+    officeAddress: initial?.officeAddress ?? "",
+    jobLocationCountry: initial?.jobLocationCountry ?? "",
+    jobLocationRegion: initial?.jobLocationRegion ?? "",
     remoteEligibleCountries: (
-      (job?.remoteEligibleCountries as string[] | undefined) ?? []
+      (initial?.remoteEligibleCountries as string[] | undefined) ?? []
     ).join(", "),
-    validThrough: validThroughToDateInput(job?.validThrough, workspaceTimeZone),
-    slug: job?.slug ?? "",
-    evaluationMode: job?.evaluationMode ?? "balanced",
+    validThrough: validThroughToDateInput(initial?.validThrough, workspaceTimeZone),
+    slug: initial?.slug ?? "",
+    evaluationMode: initial?.evaluationMode ?? "balanced",
     visibility: visibilityFromConfig(applicationConfig),
     questions: applicationConfig.questions as FormPreviewFields["questions"],
   });
@@ -366,7 +412,7 @@ export function JobForm({
     if (!form) return;
     let raf = 0;
     let isInitialSync = true;
-    const sync = () => {
+    const sync = (event?: Event) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const next = readFormPreviewFields(new FormData(form), extraRef.current);
@@ -375,7 +421,10 @@ export function JobForm({
       });
       // Skip the sync triggered by mounting/hydration - only real user edits
       // should flip the "unsaved changes" guard on.
-      if (!isInitialSync) setDirty(true);
+      if (!isInitialSync) {
+        setDirty(true);
+        if ((event?.target as HTMLInputElement | null)?.name !== "title") setOnlyTitleTyped(false);
+      }
       isInitialSync = false;
     };
     form.addEventListener("input", sync);
@@ -485,7 +534,7 @@ export function JobForm({
     [description, sections, extraFields.validThrough, workspaceTimeZone],
   );
   const publishHint =
-    (!job || job.status === "open") && publishBlockers.length > 0
+    !template && (!job || job.status === "open") && publishBlockers.length > 0
       ? tValidation(publishBlockers[0]!)
       : null;
   const aiOn = Boolean(aiConfigured);
@@ -515,12 +564,37 @@ export function JobForm({
   async function handleExit() {
     if (!(await confirmDiscard())) return;
     // An existing job goes back to its overview; a new one has nowhere to go but the list.
-    router.push(job ? `/dashboard/jobs/${job.id}` : "/dashboard/jobs");
+    router.push(
+      template
+        ? ("/dashboard/jobs/templates" as Route)
+        : job
+          ? `/dashboard/jobs/${job.id}`
+          : "/dashboard/jobs",
+    );
   }
 
-  function jumpToSection(key: SectionKey) {
+  const handleActiveChange = useCallback(
+    (key: string) => {
+      if (pickedSectionRef.current && pickedSectionRef.current !== key) return;
+      setActiveSection((prev) => {
+        if (prev === key) return prev;
+        return key as SectionKey;
+      });
+      if (key !== activeSectionRef.current) {
+        activeSectionRef.current = key;
+        pointPreviewAt(SECTION_PREVIEW_TARGET[key as SectionKey] ?? null);
+      }
+    },
+    [pointPreviewAt, setActiveSection],
+  );
+
+  const jumpToSection = useCallback((key: SectionKey) => {
     const el = document.getElementById(key);
     if (!el) return;
+    // The scroll passes over other steps, and a short last one never gets to
+    // the top, so the click decides which step is current.
+    pickedSectionRef.current = key;
+    handleActiveChange(key);
     // Scroll only the editor column: native scrollIntoView also scrolls the
     // clipped shell ancestors and leaves the page blank.
     scrollWithinEditor(el, { align: "start", topInset: 16 });
@@ -530,56 +604,18 @@ export function JobForm({
       700,
     );
     if (key === "review") setReviewInView(true);
-  }
+  }, [handleActiveChange, setFlashSection, setReviewInView]);
 
   // Validation
   const validateBeforeSubmit = useCallback((event: React.MouseEvent) => {
     if (!formRef.current) return;
 
     const fd = new FormData(formRef.current);
-    const result = jobFormSchema.safeParse({
-      title: fd.get("title"),
-      slug: fd.get("slug"),
-      department: fd.get("department"),
-      location: fd.get("location"),
-      employmentType: fd.get("employmentType"),
-      workplaceType: fd.get("workplaceType"),
-      experienceLevel: fd.get("experienceLevel"),
-      education: fd.get("education"),
-      evaluationMode: fd.get("evaluationMode"),
-      keywordsJson: fd.get("keywordsJson"),
-      description: fd.get("description"),
-      contentSectionsJson: fd.get("contentSectionsJson"),
-      salaryMin: fd.get("salaryMin"),
-      salaryMax: fd.get("salaryMax"),
-      currency: fd.get("currency"),
-      salaryPeriod: fd.get("salaryPeriod"),
-      openings: fd.get("openings"),
-      includeInJobFeeds: fd.get("includeInJobFeeds"),
-      officeAddress: fd.get("officeAddress"),
-      officePhotosJson: fd.get("officePhotosJson"),
-      applicationPhoneVisibility: fd.get("applicationPhoneVisibility"),
-      applicationAddressVisibility: fd.get("applicationAddressVisibility"),
-      applicationPhotoVisibility: fd.get("applicationPhotoVisibility"),
-      applicationHeadlineVisibility: fd.get("applicationHeadlineVisibility"),
-      applicationResumeVisibility: fd.get("applicationResumeVisibility"),
-      applicationLinkedinVisibility: fd.get("applicationLinkedinVisibility"),
-      applicationGithubVisibility: fd.get("applicationGithubVisibility"),
-      applicationWebsiteVisibility: fd.get("applicationWebsiteVisibility"),
-      applicationEducationVisibility: fd.get("applicationEducationVisibility"),
-      applicationExperienceVisibility: fd.get(
-        "applicationExperienceVisibility",
-      ),
-      applicationCoverLetterVisibility: fd.get(
-        "applicationCoverLetterVisibility",
-      ),
-      applicationQuestionsJson: fd.get("applicationQuestionsJson"),
-      applicationComplianceJson: fd.get("applicationComplianceJson"),
-    });
+    const result = parseJobFormData(fd);
 
     const intent = (event.currentTarget as HTMLButtonElement).value;
     const publishing =
-      intent !== "draft" && ((!job && canPublish) || job?.status === "open");
+      !forTemplate && intent !== "draft" && ((!job && canPublish) || job?.status === "open");
     const blockers = publishing
       ? getPublishBlockers({
           description: String(fd.get("description") ?? ""),
@@ -591,7 +627,15 @@ export function JobForm({
         })
       : [];
 
-    if (result.success && blockers.length === 0) return;
+    if (result.success && blockers.length === 0) {
+      // The stage list says what is wrong next to the stage itself.
+      if (forTemplate && !parseTemplateStages(fd.get("templateStagesJson")).ok) {
+        event.preventDefault();
+        toast.error(tTemplates("errors.stagesInvalid"));
+        jumpToSection("stages");
+      }
+      return;
+    }
 
     event.preventDefault();
     const issue = result.success
@@ -626,21 +670,7 @@ export function JobForm({
     if (fieldName === "title") {
       setTitleError(true);
     }
-  }, [job, tValidation, canPublish, workspaceTimeZone]);
-
-  const handleActiveChange = useCallback(
-    (key: string) => {
-      setActiveSection((prev) => {
-        if (prev === key) return prev;
-        return key as SectionKey;
-      });
-      if (key !== activeSectionRef.current) {
-        activeSectionRef.current = key;
-        pointPreviewAt(SECTION_PREVIEW_TARGET[key as SectionKey] ?? null);
-      }
-    },
-    [pointPreviewAt, setActiveSection],
-  );
+  }, [job, forTemplate, tValidation, tTemplates, canPublish, workspaceTimeZone, jumpToSection, setTitleError]);
 
   const activeIndex = localizedSections.findIndex((s) => s.key === activeSection);
   const previousSection = activeIndex > 0 ? localizedSections[activeIndex - 1].key : null;
@@ -677,7 +707,7 @@ export function JobForm({
       {submitLabel}
     </Button>
   );
-  const primaryActions = job ? (
+  const primaryActions = job || template ? (
     mainButton
   ) : (
     <>
@@ -687,22 +717,34 @@ export function JobForm({
   );
 
   // A new job publishes from the last step only, after every step has been
-  // seen; the top bar keeps "Save as draft". An existing job saves from the top.
-  const topBarActions = job ? mainButton : draftButton(canPublish ? "outline" : "default");
+  // seen; the top bar keeps "Save as draft". An existing job saves from the
+  // top, and so does a template.
+  const topBarActions = job || template ? mainButton : draftButton(canPublish ? "outline" : "default");
+
+  function releasePickedSection() {
+    pickedSectionRef.current = null;
+  }
 
   /** Runs the server action and navigates on success; shows the reason on failure. */
   function handleAction(formData: FormData) {
     startSaving(async () => {
       const result = await action(formData);
       if (!result.success) {
-        const key = getJobActionErrorKey(result.code);
+        const key = template ? null : getJobActionErrorKey(result.code);
         toast.error(key ? tErrors(key) : (result.error ?? t("saveError")));
         return;
       }
       setDirty(false);
+      if (template) {
+        toast.success(tTemplates("form.saved"));
+        router.push("/dashboard/jobs/templates" as Route);
+        router.refresh();
+        return;
+      }
       if (result.draftReason === "noPublishPermission") {
         toast.info(t("savedAsDraftNoPermission"));
       }
+      if (result.templateMissing) toast.info(tTemplates("picker.missing"));
       router.push(
         result.published
           ? `/dashboard/jobs/${result.jobId}?published=1`
@@ -720,6 +762,7 @@ export function JobForm({
       onFocusCapture={handleFocusCapture}
     >
       {job ? <input type="hidden" name="jobId" value={job.id} /> : null}
+      <input type="hidden" name="templateId" value={template?.id ?? templates?.selectedId ?? ""} />
       <input
         type="hidden"
         name="contentSectionsJson"
@@ -740,7 +783,7 @@ export function JobForm({
           topBar={
           <JobEditorTopBar
             onExit={handleExit}
-            exitLabel={job ? "job" : "jobs"}
+            exitLabel={template ? "templates" : job ? "job" : "jobs"}
             title={title}
             eyebrow={eyebrow}
             statusBadge={statusBadge}
@@ -762,6 +805,10 @@ export function JobForm({
         <div
           ref={scrollRef}
           {...{ [EDITOR_SCROLL_ROOT_ATTR]: "" }}
+          onWheel={releasePickedSection}
+          onTouchMove={releasePickedSection}
+          onPointerDown={releasePickedSection}
+          onKeyDown={releasePickedSection}
           className="relative flex w-full min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain xl:w-[34rem] xl:flex-none 2xl:w-[40rem]"
         >
           {/*
@@ -803,7 +850,21 @@ export function JobForm({
                   {s.key === "essentials" ? (
                     <Card className="p-5">
                       <EssentialsSection
-                        job={job}
+                        job={initial}
+                        forTemplate={forTemplate}
+                        lead={
+                          template ? (
+                            <TemplateIdentityFields name={template.name} roleCode={template.roleCode} title={title} />
+                          ) : templates && templates.options.length > 0 ? (
+                            <JobTemplatePicker
+                              options={templates.options}
+                              selectedId={templates.selectedId}
+                              dirty={dirty}
+                              onlyTitleTyped={onlyTitleTyped}
+                              title={title}
+                            />
+                          ) : null
+                        }
                         departments={departments}
                         title={title}
                         setTitle={setTitle}
@@ -818,7 +879,7 @@ export function JobForm({
 
                   {s.key === "description" ? (
                     <DescriptionSection
-                      job={job}
+                      job={initial}
                       description={description}
                       setDescription={setDescription}
                       descriptionVersion={descriptionVersion}
@@ -836,7 +897,7 @@ export function JobForm({
 
                   {s.key === "compensation" ? (
                     <Card className="p-5">
-                      <CompensationSection job={job} />
+                      <CompensationSection job={initial} />
                     </Card>
                   ) : null}
 
@@ -856,7 +917,8 @@ export function JobForm({
                   {s.key === "advanced" ? (
                     <Card className="p-5">
                       <AdvancedSection
-                        job={job}
+                        job={initial}
+                        forTemplate={forTemplate}
                         workplace={workplace}
                         keywords={keywords}
                         setKeywords={setKeywords}
@@ -872,11 +934,17 @@ export function JobForm({
                       <CustomFieldInputs
                         entity="job"
                         definitions={jobCustomFields}
-                        initialValues={job?.customFields}
+                        initialValues={initial?.customFields}
                         name="customFieldsJson"
                         idPrefix="job-custom-field"
                         showTitle={false}
                       />
+                    </Card>
+                  ) : null}
+
+                  {s.key === "stages" && template ? (
+                    <Card className="p-5">
+                      <TemplateStagesEditor initial={template.stages} />
                     </Card>
                   ) : null}
 
@@ -950,10 +1018,10 @@ export function JobForm({
           docked={previewDocked}
           open={previewOpen}
           onClose={() => setPreviewOpen(false)}
-          // Custom fields are not part of the listing preview; keep the last step's.
-          step={activeSection === "customFields" ? "advanced" : activeSection}
+          // Custom fields and stages are not part of the listing preview; keep the last step's.
+          step={activeSection === "customFields" || activeSection === "stages" ? "advanced" : activeSection}
           draft={stepDraft}
-          status={job?.status ?? "draft"}
+          status={template ? "template" : (job?.status ?? "draft")}
           aiConfigured={aiOn}
         />
       </FocusModeShell>

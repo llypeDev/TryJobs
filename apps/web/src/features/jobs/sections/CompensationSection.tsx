@@ -1,7 +1,7 @@
-import type { Job } from "@tryjobs/db";
 import { useTranslations } from "next-intl";
 import { defaultCurrency } from "@tryjobs/config/regional-defaults";
 
+import type { JobFormSeed } from "../form-values";
 import { FieldBox, fieldBoxControlClassName, fieldBoxSelectTriggerClassName } from "@/components/ui/field-box";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,7 +15,7 @@ import { initialSalaryPeriod } from "@/lib/salary-period";
 
 const currencies = ["BRL", "USD", "EUR", "GBP", "CLP", "MXN", "ARS", "COP"];
 
-export function CompensationSection({ job }: { job?: Job }) {
+export function CompensationSection({ job }: { job?: JobFormSeed }) {
   const t = useTranslations("jobs.compensation");
   return (
     <div className="space-y-4">
