@@ -426,10 +426,13 @@ function AdvancedStep({
   d,
   focus,
   aiConfigured,
+  hasLink,
 }: {
   d: StepDraft;
   focus: string | null;
   aiConfigured: boolean;
+  /** False for a job template: only the jobs opened from it have an address. */
+  hasLink: boolean;
 }) {
   const t = useTranslations("jobs.stepPreview");
   const f = d.fields;
@@ -437,11 +440,13 @@ function AdvancedStep({
   const onsite = d.workplace === "onsite" || d.workplace === "hybrid";
   return (
     <div className="space-y-3">
-      <Block fields={["slug"]} focus={focus} label={t("link")}>
-        <Row label={t("publicLink")}>
-          <span className="break-all text-[13px] font-medium text-near-ink">/jobs/{slug}</span>
-        </Row>
-      </Block>
+      {hasLink ? (
+        <Block fields={["slug"]} focus={focus} label={t("link")}>
+          <Row label={t("publicLink")}>
+            <span className="break-all text-[13px] font-medium text-near-ink">/jobs/{slug}</span>
+          </Row>
+        </Block>
+      ) : null}
       <Block fields={["keywords"]} focus={focus} label={t("keywords")}>
         <Row label={t("keywords")}>
           <div className="flex flex-wrap gap-1.5">
@@ -585,7 +590,7 @@ export const JobStepPreview = memo(function JobStepPreview({
   step: StepKey;
   draft: StepDraft;
   focus: string | null;
-  status: "draft" | "open" | "closed";
+  status: "draft" | "open" | "closed" | "template";
   aiConfigured: boolean;
 }) {
   const t = useTranslations("jobs.stepPreview");
@@ -621,9 +626,9 @@ export const JobStepPreview = memo(function JobStepPreview({
             {step === "compensation" ? <CompensationStep d={draft} focus={focus} /> : null}
             {step === "application" ? <ApplicationStep d={draft} focus={focus} /> : null}
             {step === "advanced" ? (
-              <AdvancedStep d={draft} focus={focus} aiConfigured={aiConfigured} />
+              <AdvancedStep d={draft} focus={focus} aiConfigured={aiConfigured} hasLink={status !== "template"} />
             ) : null}
-            {step === "review" ? <ReviewStep d={draft} status={status} /> : null}
+            {step === "review" && status !== "template" ? <ReviewStep d={draft} status={status} /> : null}
           </motion.div>
         </AnimatePresence>
       </div>

@@ -1,4 +1,4 @@
-import type { CustomFieldValues } from "@tryjobs/db";
+import type { CustomFieldValues, StageKind } from "@tryjobs/db";
 import "server-only";
 
 import { readHiringComplianceSettings } from "@/features/compliance/config";
@@ -292,6 +292,19 @@ export async function listWorkspaceDepartments() {
   return canonicalDepartments(rows.map((row) => row.department));
 }
 
+/** How many live and trashed jobs the reader sees, for the tabs of the jobs area. */
+export async function countDashboardJobs(): Promise<{ live: number; trashed: number }> {
+  const actor = await resolveSearchActor();
+  const [row] = await db
+    .select({
+      live: sql<number>`count(*) filter (where ${jobs.deletedAt} is null)`.mapWith(Number),
+      trashed: sql<number>`count(*) filter (where ${jobs.deletedAt} is not null)`.mapWith(Number),
+    })
+    .from(jobs)
+    .where(and(eq(jobs.workspaceId, actor.workspaceId), jobScopeSql(actor)));
+  return row!;
+}
+
 export async function listTrashedJobs() {
   const actor = await resolveSearchActor();
 
@@ -473,6 +486,8 @@ export type CreateJobOptions = {
   team?: ReadonlyArray<{ userId: string; role: "recruiter" | "hiring_manager" | "interviewer" }>;
   /** Validated job custom field values (see validateEntityCustomFields). */
   customFields?: CustomFieldValues;
+  /** The pipeline the job starts with, in order. Left out, the default one. */
+  stages?: ReadonlyArray<{ name: string; kind: StageKind; color: string }> | null;
   /** The approved requisition this job is created from (checked by the caller). */
   requisitionId?: string;
   /**
@@ -547,9 +562,18 @@ export async function createJob(
       })
       .returning();
 
-    await tx
-      .insert(jobStages)
-      .values(defaultStageRows({ workspaceId: workspace.id, jobId: createdJob.id }));
+    await tx.insert(jobStages).values(
+      options.stages?.length
+        ? options.stages.map((stage, order) => ({
+            workspaceId: workspace.id,
+            jobId: createdJob.id,
+            name: stage.name,
+            kind: stage.kind,
+            color: stage.color,
+            order,
+          }))
+        : defaultStageRows({ workspaceId: workspace.id, jobId: createdJob.id }),
+    );
 
     // Every job starts with an accountable collaborator. This also means that
     // job-scoped candidate notifications have a useful recipient from day one.

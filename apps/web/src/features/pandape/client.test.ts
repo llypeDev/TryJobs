@@ -1,12 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createPandapeClient, PANDAPE_TOKEN_URL, PandapeApiError } from "./client";
+import { createPandapeClient, PANDAPE_TOKEN_URL, PandapeApiError, type PandapeClientOptions } from "./client";
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
 }
 
-function setup(responses: Array<(url: string, init?: RequestInit) => Response>) {
+function setup(
+  responses: Array<(url: string, init?: RequestInit) => Response>,
+  options: Partial<PandapeClientOptions> = {},
+) {
   const calls: Array<{ url: string; init?: RequestInit }> = [];
   const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -20,6 +23,7 @@ function setup(responses: Array<(url: string, init?: RequestInit) => Response>) 
     clientSecret: "synthetic-secret",
     fetchImpl: fetchImpl as unknown as typeof fetch,
     sleepImpl: async () => undefined,
+    ...options,
   });
   return { client, calls };
 }
@@ -64,5 +68,60 @@ describe("Pandapé client", () => {
     await expect(
       setup([token, () => new Response("", { status: 503 }), () => new Response("", { status: 503 }), () => new Response("", { status: 503 })]).client.listVacancies(),
     ).rejects.toMatchObject({ code: "unavailable" });
+  });
+
+  it("reads models, and none where the key does not reach", async () => {
+    const { client, calls } = setup([
+      token,
+      () => json([{ idVacancyTemplate: 7, name: "CAIXA - ACME 16" }]),
+      () => json({ job: "Caixa", description: "Texto", idContractWorkType: 2, skills: null, publish: true }),
+      () => new Response(null, { status: 204 }),
+      () => new Response("", { status: 400 }),
+    ]);
+    expect(await client.listModels()).toEqual([{ idVacancyTemplate: 7, name: "CAIXA - ACME 16" }]);
+    expect(await client.readModel(7)).toEqual({ job: "Caixa", description: "Texto", idContractWorkType: 2, skills: null });
+    expect(await client.readModel(8)).toBeNull();
+    expect(await client.readModel(9)).toBeNull();
+    expect(calls.at(-1)!.url).toBe("https://api.pandape.com.br/v2/vacancies/templates/9");
+  });
+
+  it("pages through processes and reads one by id", async () => {
+    const page = (id: number) => json({ totalPages: 2, items: [{ idVacancy: id, job: `Vaga ${id}` }] });
+    const { client, calls } = setup([
+      token,
+      () => page(1),
+      () => page(2),
+      () => json({ totalPages: 0, items: [{ idVacancy: 5, job: "Outra" }, { idVacancy: 6, job: "Esta" }] }),
+      () => new Response("", { status: 404 }),
+    ]);
+    expect((await client.listProcesses()).map((process) => process.idVacancy)).toEqual([1, 2]);
+    expect(await client.readProcess(6)).toMatchObject({ job: "Esta" });
+    expect(await client.readProcess(7)).toBeNull();
+    expect(calls[2]!.url).toBe("https://api.pandape.com.br/v2/vacancies?Page=2&PageSize=1000");
+    expect(calls[3]!.url).toBe("https://api.pandape.com.br/v2/vacancies?IdVacancy=6&Page=1&PageSize=10");
+  });
+
+  it("reads questions, and none when Pandapé has no content", async () => {
+    const question = { idQuestionnaireQuestion: 1, type: 2, question: "Pode viajar?", answers: [{ answer: "Sim" }] };
+    const { client } = setup([token, () => json([question]), () => new Response(null, { status: 204 })]);
+    expect(await client.listQuestions(7)).toEqual([question]);
+    expect(await client.listQuestions(8)).toEqual([]);
+  });
+
+  it("gives up instead of waiting past the caller's patience", async () => {
+    const busy = () => new Response("", { status: 429, headers: { "retry-after": "40" } });
+    const { client } = setup([token, busy], { patienceMs: 15_000 });
+    await expect(client.listModels()).rejects.toMatchObject({ code: "rateLimited" });
+  });
+
+  it("shares one request window between the clients of an account", async () => {
+    const clientId = "synthetic-busy-client";
+    const { client } = setup([token, ...Array.from({ length: 899 }, () => () => json([]))], { clientId });
+    for (let call = 0; call < 899; call += 1) await client.listQuestions(call + 1);
+    const second = setup([token], { clientId, patienceMs: 1_000 });
+    await expect(second.client.listModels()).rejects.toMatchObject({ code: "rateLimited" });
+    expect(second.calls).toHaveLength(0);
+    const other = setup([token, () => json([])], { clientId: "synthetic-other-client", patienceMs: 1_000 });
+    expect(await other.client.listModels()).toEqual([]);
   });
 });

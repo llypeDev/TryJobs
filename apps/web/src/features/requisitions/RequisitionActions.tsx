@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -22,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { TemplateChoice, useTemplateChoice } from "@/features/job-templates/TemplateChoice";
 import { toast } from "@/lib/notification-island/toast";
 
 import {
@@ -36,7 +38,16 @@ import {
 import { RequisitionFormDialog, type RequisitionFormValues } from "./RequisitionFormDialog";
 
 type Person = { userId: string; name: string };
-type ActionDialog = "edit" | "submit" | "reassign" | "approve" | "reject" | "withdraw" | "cancel" | null;
+type ActionDialog =
+  | "edit"
+  | "submit"
+  | "reassign"
+  | "approve"
+  | "reject"
+  | "withdraw"
+  | "cancel"
+  | "createJob"
+  | null;
 
 /** Everything a viewer may do with one requisition, decided on the server. */
 export type RequisitionActionFlags = {
@@ -71,6 +82,7 @@ export function RequisitionActions({
   const [approverId, setApproverId] = useState("");
   const [comment, setComment] = useState("");
   const [busy, startTransition] = useTransition();
+  const template = useTemplateChoice({ title: formValues.title, department: formValues.department });
 
   function close() {
     setDialog(null);
@@ -89,6 +101,12 @@ export function RequisitionActions({
       close();
       if (after) after(result);
       else router.refresh();
+    });
+  }
+
+  function createJob(templateId: string | null) {
+    run(() => createJobFromRequisitionAction(requisitionId, templateId), t("jobCreated"), (result) => {
+      if (result.jobId) router.push(`/dashboard/jobs/${result.jobId}/edit` as Route);
     });
   }
 
@@ -118,11 +136,10 @@ export function RequisitionActions({
     <div className="flex flex-wrap items-center gap-2">
       {flags.canCreateJob ? (
         <Button
-          disabled={busy}
+          disabled={busy || template.loading}
           onClick={() =>
-            run(() => createJobFromRequisitionAction(requisitionId), t("jobCreated"), (result) => {
-              if (result.jobId) router.push(`/dashboard/jobs/${result.jobId}/edit`);
-            })
+            // With no template to choose from, there is nothing to ask.
+            template.load((options) => (options.length > 0 ? setDialog("createJob") : createJob(null)))
           }
         >
           {t("createJob")}
@@ -174,6 +191,24 @@ export function RequisitionActions({
           departments={departments}
         />
       ) : null}
+
+      <Dialog open={dialog === "createJob"} onOpenChange={(open) => (open ? null : close())}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>{t("createJobTitle")}</DialogTitle>
+            <DialogDescription>{t("createJobDescription")}</DialogDescription>
+          </DialogHeader>
+          <TemplateChoice choice={template} disabled={busy} />
+          <DialogFooter>
+            <Button variant="outline" onClick={close} disabled={busy}>
+              {t("back")}
+            </Button>
+            <Button disabled={busy} onClick={() => createJob(template.selectedId)}>
+              {t("createJob")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={dialog === "submit" || dialog === "reassign"} onOpenChange={(open) => (open ? null : close())}>
         <DialogContent size="sm">

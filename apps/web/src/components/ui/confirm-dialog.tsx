@@ -50,6 +50,8 @@ export type ConfirmDialogProps = ConfirmOptions & {
    * parent closes the dialog itself, e.g. after the server answers.
    */
   closeOnConfirm?: boolean
+  /** Wider than "sm" when `children` hold more than a line or two, so the buttons stay in sight. */
+  size?: React.ComponentProps<typeof AlertDialogContent>["size"]
 }
 
 // Resolved at render time (not module load) so partially mocked icon modules
@@ -72,6 +74,7 @@ function ConfirmDialog({
   busy: busyProp,
   onConfirm,
   closeOnConfirm = true,
+  size,
   ...options
 }: ConfirmDialogProps) {
   return (
@@ -82,7 +85,7 @@ function ConfirmDialog({
         onOpenChange(next)
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent size={size}>
         <ConfirmBody
           {...options}
           busyProp={busyProp}

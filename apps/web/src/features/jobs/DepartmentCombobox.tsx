@@ -23,6 +23,8 @@ import { cn } from "@/lib/utils";
 import { departmentKey } from "./department";
 
 type DepartmentComboboxProps = {
+  /** Of the button, for a label outside. */
+  id?: string;
   name: string;
   departments: string[];
   defaultValue?: string | null;
@@ -34,6 +36,7 @@ type DepartmentComboboxProps = {
  * written to a hidden input so the existing server action stays unchanged.
  */
 export function DepartmentCombobox({
+  id,
   name,
   departments,
   defaultValue,
@@ -63,6 +66,7 @@ export function DepartmentCombobox({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
+            id={id}
             type="button"
             variant="outline"
             role="combobox"

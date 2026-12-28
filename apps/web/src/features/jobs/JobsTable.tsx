@@ -281,6 +281,7 @@ export function JobsTable({
                     status={job.status}
                     boardBase={boardBase}
                     activeApplications={job.activeApplicants}
+                    confidential={job.confidential}
                     permissions={permissions}
                   />
                 </Td>

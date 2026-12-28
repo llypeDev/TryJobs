@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { JobStatusBadge } from "@/components/ui/StatusBadge";
+import { TemplateChoice, useTemplateChoice } from "@/features/job-templates/TemplateChoice";
 import { toast } from "@/lib/notification-island/toast";
 
 import type { OrgPersonReplacement } from "./data";
@@ -37,11 +38,15 @@ export function OrgPersonReplacementControl({
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
+  const template = useTemplateChoice({ title: jobTitle });
 
   const open = () =>
     new Promise<void>((resolve) => {
       startTransition(async () => {
-        const result = await openConfidentialReplacementAction({ personId });
+        const result = await openConfidentialReplacementAction({
+          personId,
+          templateId: template.selectedId,
+        });
         if (!result.ok) {
           toast.error(t(`errors.${result.code}`));
           resolve();
@@ -62,7 +67,13 @@ export function OrgPersonReplacementControl({
           {t("title")}
         </h3>
         {canOpen ? (
-          <Button type="button" size="sm" variant="outline" onClick={() => setConfirming(true)}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={template.loading}
+            onClick={() => template.load(() => setConfirming(true))}
+          >
             <Lock />
             {t("open")}
           </Button>
@@ -100,6 +111,7 @@ export function OrgPersonReplacementControl({
           if (!pending) setConfirming(next);
         }}
         tone="warning"
+        size="lg"
         icon={<Lock />}
         title={t("confirmTitle", { name: personName })}
         description={
@@ -118,6 +130,11 @@ export function OrgPersonReplacementControl({
           <li>{t("pointPublic")}</li>
           <li>{t("pointQuiet")}</li>
         </ul>
+        {template.options.length > 0 ? (
+          <div className="mt-4 text-left">
+            <TemplateChoice choice={template} disabled={pending} />
+          </div>
+        ) : null}
       </ConfirmDialog>
     </div>
   );
