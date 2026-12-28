@@ -11,7 +11,7 @@ access by unit in 0.11.0, confidential jobs with people tags in 0.12.0, the job
 site behind each application in 0.13.0, and Design System components to install
 in other projects in 0.14.0.
 
-_Last reviewed: 2026-12-24. Current release: 0.14.0._
+_Last reviewed: 2026-12-28. Current release: 0.14.0._
 
 Plans change as we learn. Work in progress is tracked in
 [issues](https://github.com/llypeDev/TryJobs/issues) and
