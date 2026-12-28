@@ -72,23 +72,51 @@ TryJobs applies a privilege ceiling: you cannot grant a role a permission you do
 not hold, or give it a broader job scope than your own. This prevents a scoped
 administrator from creating an escalation path.
 
+### Start from a template
+
+**Start from**, at the top of a new role, fills in the name, the access and the
+permissions. The templates are for a company that hires across many branches:
+
+| Template | What it is for |
+| --- | --- |
+| **Store manager** | Requests jobs, screens and interviews candidates for their own store |
+| **Head office or warehouse manager** | Requests jobs for their area, follows the candidates without moving them and gives interview feedback |
+| **HR partner** | Follows the jobs and candidates of the [area they serve](/product/org-chart#the-area-a-member-serves), and advances or rejects candidates |
+| **HR partner lead** | Everything the HR partner does, and sets the area each one serves |
+| **Site recruiter** | Runs hiring for the units they serve, without the settings shared by the whole company |
+
+Check the permissions before saving. The role is then yours to change: it keeps
+no tie to the template.
+
+All of them use the scope **Assigned jobs and own unit**, which needs the
+[org chart](/product/org-chart#limit-job-access-by-unit). A role with that scope
+cannot read reports or approve requisitions: give those to a role with access to
+every job.
+
 ## Assign a role
 
 Open **Settings → Members & roles → Members**. Select a role in a member's
-**Role** dropdown, repeat any other changes, and choose **Save changes**. New
-invitations and direct member creation also include a **Role** selector; the
-Owner role is never available for invitations.
+**Role** dropdown, repeat any other changes, and choose **Save changes**.
 
-Deleting a custom role moves its members to **Recruiter** inside the same
-transaction. Built-in roles cannot be deleted. Editing a built-in role stores a
-workspace-specific override; its display name stays fixed, and the Owner role
-remains locked.
+Invitations, the invite link and direct member creation ask for the role too.
+None is chosen for you, and the Owner role is never available for invitations.
+In a CSV file of invitations, a `role` column takes the name of the role, such
+as `Store manager`, or its key. A row with no role, or with one the workspace
+does not have, waits for you to choose it before sending.
 
-<Warning>
-  Review role creation, updates, and deletion in the audit log after every
-  organizational change. Deleting a custom role reassigns its members to
-  Recruiter.
-</Warning>
+The department, region, team and manager under **Access profile** in a member's
+menu are for reference. They do not limit what the member sees: that comes from
+the role and, for a role limited to its own unit, from the org chart.
+
+A custom role can only be deleted when no member has it. Give those members
+another role first. Built-in roles cannot be deleted. Editing a built-in role
+stores a workspace-specific override; its display name stays fixed, and the
+Owner role remains locked.
+
+<Note>
+  Review role creation, updates and deletion, and changes to members' roles, in
+  the audit log after every organizational change.
+</Note>
 
 ## Permissions
 
@@ -117,6 +145,7 @@ Permissions follow the pattern `resource:action`. The available permissions are:
 | `org_chart:view` | Open the [org chart](/product/org-chart). A role limited to some jobs sees only the member's own part of it |
 | `org_tags:apply` | See and set [people tags](/product/org-chart#people-tags) on the people the member can act on |
 | `org_tags:manage` | Create, rename, archive and delete the tags people can be given, and set the [levels of the org chart](/product/org-chart#levels) |
+| `org_coverage:manage` | Set the [area each member serves](/product/org-chart#the-area-a-member-serves), for members with a lower role |
 | `invite_links:manage` | Invite-link lifecycle |
 | `settings:edit` | Workspace settings |
 | `integrations:manage` | Integration credentials and connections |
@@ -155,6 +184,10 @@ permissions by default: Recruiter can tag people and manage the tags, Hiring
 manager can tag people, and Owner and Admin can do both. Custom roles of your
 own get the tag permissions only when you grant them.
 
+**Set the areas members serve** (`org_coverage:manage`) belongs to Owner and
+Admin by default. An Admin role you tuned before it existed does not receive it:
+an Owner grants it.
+
 What changes for a role limited to some jobs: it used to see the whole chart
 and now sees the member's own part. See
 [Who sees what](/product/org-chart#who-sees-what).
@@ -181,8 +214,9 @@ Layer scopes on top of a role's permissions to restrict job-scoped resources:
 - **All matching jobs**: access every job that matches the department and region filters.
 - **Assigned jobs and own unit**: access jobs where the member is on the hiring
   team, plus the jobs placed in the branches of the
-  [org chart](/product/org-chart#limit-job-access-by-unit) they lead and in the
-  units their team sits in.
+  [org chart](/product/org-chart#limit-job-access-by-unit) they lead, in the
+  units their team sits in and in the
+  [area they serve](/product/org-chart#the-area-a-member-serves).
 - **Assigned jobs only**: access only jobs where the member is on the hiring team.
 - **Departments**: allow only matching job departments.
 - **Regions**: allow only matching job regions.
@@ -191,7 +225,8 @@ Use **Assigned jobs only** for recruiters who should work only on their
 requisitions. Add department or region constraints for geographic or functional
 divisions. A job with no department or region does not match a non-empty filter.
 Use **Assigned jobs and own unit** for branch or store managers who should see
-the jobs of their own branch without being added to each one.
+the jobs of their own branch without being added to each one, and for HR partners
+and recruiters who look after some branches.
 
 ### Confidential jobs
 

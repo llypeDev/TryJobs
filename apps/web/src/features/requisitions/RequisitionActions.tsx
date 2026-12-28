@@ -36,6 +36,7 @@ import {
   type RequisitionActionState,
 } from "./actions";
 import { RequisitionFormDialog, type RequisitionFormValues } from "./RequisitionFormDialog";
+import type { RequisitionUnitField } from "./service";
 
 type Person = { userId: string; name: string };
 type ActionDialog =
@@ -66,6 +67,7 @@ export function RequisitionActions({
   approvers,
   hiringManagers,
   departments,
+  unitField,
   formValues,
 }: {
   requisitionId: string;
@@ -73,6 +75,7 @@ export function RequisitionActions({
   approvers: Array<Person & { email: string }>;
   hiringManagers: Person[];
   departments: string[];
+  unitField: RequisitionUnitField | null;
   formValues: RequisitionFormValues;
 }) {
   const t = useTranslations("features.requisitions.actions");
@@ -189,6 +192,7 @@ export function RequisitionActions({
           initial={formValues}
           hiringManagers={hiringManagers}
           departments={departments}
+          unitField={unitField}
         />
       ) : null}
 

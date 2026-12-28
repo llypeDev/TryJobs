@@ -25,6 +25,7 @@ import { UserMenu } from "@/components/dashboard/UserMenu";
 const baseProps = {
   user: { name: "Ada Lovelace", email: "ada@example.com", image: null, username: "ada" },
   role: "owner",
+  roleName: "Owner",
   workspace: { id: "org_1", name: "Analytical Engines", logoUrl: null },
   workspaceOptions: [],
 };

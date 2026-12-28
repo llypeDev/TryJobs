@@ -47,6 +47,7 @@ const MESSAGES: Record<RequisitionFailureCode, string> = {
   commentRequired: "A comment is required to reject.",
   createScopeRegions: "The key's creator is limited to some regions; set one of them as the region.",
   createScopeDepartment: "The key's creator is limited to some departments; set one of them as the department.",
+  orgUnitNotFound: "The org chart unit was not found, or the key's creator may not use it.",
 };
 
 export function requisitionApiError(code: RequisitionFailureCode): ApiError {

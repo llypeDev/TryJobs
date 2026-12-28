@@ -10,6 +10,7 @@ import { loadTemplateForJob } from "@/features/job-templates/data";
 import { foldTitle } from "@/features/job-templates/title";
 import { createJob } from "@/features/jobs/data";
 import { checkJobCreateScope } from "@/features/jobs/status";
+import { orgChartId } from "@/features/org-chart/href";
 import { requirePermission } from "@/features/workspaces/permissions-server";
 import { getTranslations } from "@/i18n/server";
 import { logAuditEvent } from "@/lib/audit-log";
@@ -57,11 +58,20 @@ function refresh(id?: string) {
   revalidatePath("/dashboard");
 }
 
+/** The unit picked on the form: left out, cleared (null) or an id. False when it is none of those. */
+function readOrgUnitId(input: unknown): string | null | undefined | false {
+  const value = (input as { orgUnitId?: unknown } | null)?.orgUnitId;
+  if (value === undefined || value === null) return value;
+  return (typeof value === "string" ? orgChartId(value) : null) ?? false;
+}
+
 export async function createRequisitionAction(input: unknown): Promise<RequisitionActionState> {
   assertNotDemo();
   const parsed = requisitionCreateSchema.safeParse(input);
   if (!parsed.success) return failure("invalidInput");
-  const result = await createRequisition(await sessionRequisitionActor(), parsed.data);
+  const orgUnitId = readOrgUnitId(input);
+  if (orgUnitId === false) return failure("orgUnitNotFound");
+  const result = await createRequisition(await sessionRequisitionActor(), parsed.data, { orgUnitId });
   if (!result.ok) return failure(result.code);
   refresh(result.requisition.id);
   return { success: true, id: result.requisition.id };
@@ -71,7 +81,11 @@ export async function updateRequisitionAction(id: string, input: unknown): Promi
   assertNotDemo();
   const parsed = requisitionUpdateSchema.safeParse(input);
   if (!parsed.success) return failure("invalidInput");
-  const result = await updateRequisition(await sessionRequisitionActor(), String(id), parsed.data);
+  const orgUnitId = readOrgUnitId(input);
+  if (orgUnitId === false) return failure("orgUnitNotFound");
+  const result = await updateRequisition(await sessionRequisitionActor(), String(id), parsed.data, {
+    orgUnitId,
+  });
   if (!result.ok) return failure(result.code);
   refresh(result.requisition.id);
   return { success: true, id: result.requisition.id };
@@ -150,9 +164,9 @@ function isUniqueViolation(error: unknown): boolean {
 
 /**
  * Create a draft job from an approved requisition: title, department,
- * location, employment and workplace type, openings and pay come across, and
- * the job remembers the requisition it came from. With a job template, the
- * description, questions and stages come from it.
+ * location, employment and workplace type, openings, pay and the place on the
+ * org chart come across, and the job remembers the requisition it came from.
+ * With a job template, the description, questions and stages come from it.
  */
 export async function createJobFromRequisitionAction(
   id: string,
@@ -204,6 +218,8 @@ export async function createJobFromRequisitionAction(
   try {
     const job = await createJob(values, {
       requisitionId: requisition.id,
+      // Without one, the job goes where any other job of its creator would.
+      placement: { orgUnitId: requisition.orgUnitId ?? undefined },
       stages: template?.stages,
       customFields: template?.customFields,
     });

@@ -19,6 +19,7 @@ import {
   type Permission,
   type RoleScope,
 } from "./permissions";
+import { ROLE_TEMPLATES, ROLE_TEMPLATE_IDS, roleTemplateScope } from "./role-templates";
 
 /**
  * Explicit role x permission matrix. Any change to a default role must be made
@@ -125,6 +126,7 @@ const ADMIN_ONLY: Permission[] = [
   "members:invite",
   "members:edit",
   "members:remove",
+  "org_coverage:manage",
   "invite_links:manage",
   "settings:edit",
   "integrations:manage",
@@ -170,6 +172,8 @@ const REQUIRES: Partial<Record<Permission, Permission[]>> = {
   "members:remove": ["members:read"],
   "org_tags:apply": ["org_chart:view"],
   "org_tags:manage": ["org_chart:view"],
+  // Set from the members page, by picking people and units of the chart.
+  "org_coverage:manage": ["members:read", "org_chart:view"],
 };
 
 describe("built-in role x permission matrix", () => {
@@ -445,5 +449,71 @@ describe("custom role migration 0166", () => {
     expect(entry?.idx).toBe(166);
     const previous = journal.entries.find((item) => item.idx === 165);
     expect(previous?.tag).toBe("0165_fancy_maelstrom");
+  });
+});
+
+describe("role templates", () => {
+  /** What a template may hold although no built-in role below admin does. */
+  const GRANTED: Record<string, Permission[]> = {
+    hr_partner: ["confidential_jobs:view"],
+    hr_partner_lead: ["confidential_jobs:view", "org_coverage:manage"],
+  };
+  const policy = (id: (typeof ROLE_TEMPLATE_IDS)[number]) => ({
+    permissions: ROLE_TEMPLATES[id],
+    scope: roleTemplateScope(),
+  });
+  const catalogs = ["en", "pt-BR", "de", "es", "fr", "nl-NL"].map((locale) =>
+    JSON.parse(
+      readFileSync(
+        join(dirname(fileURLToPath(import.meta.url)), `../../../messages/${locale}.json`),
+        "utf8",
+      ),
+    ),
+  );
+
+  it.each(ROLE_TEMPLATE_IDS)("%s is coherent and stays inside the member's own unit", (id) => {
+    const permissions = ROLE_TEMPLATES[id];
+    expect(new Set(permissions).size).toBe(permissions.length);
+    expect(roleTemplateScope().jobAccess).toBe("unit");
+    for (const permission of permissions) {
+      for (const needed of REQUIRES[permission] ?? []) {
+        expect(permissions, `${permission} needs ${needed}`).toContain(needed);
+      }
+    }
+    expect(permissions.filter((permission) => ADMIN_ONLY.includes(permission)).sort()).toEqual(
+      [...(GRANTED[id] ?? [])].sort(),
+    );
+    // Both ask for access to every job, so here they would only open a refusal.
+    expect(permissions).not.toContain("reports:read");
+    expect(permissions).not.toContain("requisitions:approve");
+    expect(
+      rolePolicyIsStrictlyBelow(
+        { permissions: BUILTIN_ROLE_PERMISSIONS.admin, scope: unrestrictedRoleScope() },
+        policy(id),
+      ),
+    ).toBe(true);
+  });
+
+  it("lets the partner lead set the area of a partner, and not the other way round", () => {
+    expect(rolePolicyIsStrictlyBelow(policy("hr_partner_lead"), policy("hr_partner"))).toBe(true);
+    expect(rolePolicyIsStrictlyBelow(policy("hr_partner"), policy("hr_partner_lead"))).toBe(false);
+  });
+
+  it("gives the site recruiter nothing a recruiter does not have", () => {
+    for (const permission of ROLE_TEMPLATES.site_recruiter) {
+      expect(BUILTIN_ROLE_PERMISSIONS.recruiter, permission).toContain(permission);
+    }
+  });
+
+  it("names every template in every language, within the length a role name can have", () => {
+    for (const catalog of catalogs) {
+      const texts = catalog.features.workspaces.roleTemplates;
+      expect(Object.keys(texts).sort()).toEqual([...ROLE_TEMPLATE_IDS].sort());
+      for (const id of ROLE_TEMPLATE_IDS) {
+        expect(texts[id].name.length).toBeGreaterThanOrEqual(2);
+        expect(texts[id].name.length).toBeLessThanOrEqual(40);
+        expect(texts[id].description).toMatch(/\S/);
+      }
+    }
   });
 });

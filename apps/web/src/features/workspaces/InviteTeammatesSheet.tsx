@@ -24,6 +24,8 @@ import {
   type BulkInviteResult,
 } from "@/features/workspaces/actions";
 import type { WorkspaceInvitationItem } from "@/features/workspaces/data";
+import { INVITE_EMAIL_RE, invitesFromCsv } from "@/features/workspaces/invite-csv";
+import { roleLabel } from "@/features/workspaces/permissions";
 import { parseCsv } from "@/lib/csv";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,13 +57,12 @@ export type InviteLinkState = {
   enabled: boolean;
 };
 
+/** `role` stays empty until someone picks one: a guess here is access handed out by accident. */
 type InviteRow = { id: string; email: string; role: string };
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const bulkInitial: BulkInviteResult = { success: false };
 
-function newRow(role: string): InviteRow {
+function newRow(role = ""): InviteRow {
   return { id: randomId(), email: "", role };
 }
 
@@ -91,16 +92,16 @@ export function InviteTeammatesSheet({
   // Sacred rule: nobody is invited straight to Owner. Promotion happens
   // deliberately from the members list, never a fat-finger in a dropdown.
   const invitableRoles = assignableRoles.filter((r) => r.key !== "owner");
-  const defaultRole =
-    invitableRoles.find((r) => r.key === "recruiter")?.key ??
-    invitableRoles[0]?.key ??
-    "recruiter";
+  const roleName = (key: string) =>
+    assignableRoles.find((r) => r.key === key)?.name ?? roleLabel(key);
   const shouldRefresh = refreshOnSuccess ?? true;
   const t = useTranslations("features.workspaces.inviteTeammatesSheet");
   const router = useRouter();
 
-  const [rows, setRows] = useState<InviteRow[]>([newRow(defaultRole)]);
-  const [pasteRole, setPasteRole] = useState(defaultRole);
+  const [rows, setRows] = useState<InviteRow[]>([newRow()]);
+  const [pasteRole, setPasteRole] = useState("");
+  // Set by a send that left someone without a role, to point at the rows at fault.
+  const [roleMissing, setRoleMissing] = useState(false);
   const [state, formAction, isPending] = useActionState(
     inviteWorkspaceMembersAction,
     bulkInitial,
@@ -159,27 +160,32 @@ export function InviteTeammatesSheet({
           const kept = prev.filter((r) =>
             skippedEmails.has(r.email.trim().toLowerCase()),
           );
-          return kept.length ? kept : [newRow(defaultRole)];
+          return kept.length ? kept : [newRow()];
         });
         if (shouldRefresh) router.refresh();
       });
     } else if (state.error) {
       toast.error(state.error);
     }
-  }, [state, defaultRole, router, shouldRefresh, t]);
+  }, [state, router, shouldRefresh, t]);
 
   function updateRow(id: string, patch: Partial<InviteRow>) {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   }
 
+  // The next person usually gets the role just picked for the one above.
   function addRow() {
-    setRows((prev) => [...prev, newRow(defaultRole)]);
+    setRows((prev) => [...prev, newRow(prev.at(-1)?.role)]);
   }
 
   function removeRow(id: string) {
-    setRows((prev) =>
-      prev.length === 1 ? [newRow(defaultRole)] : prev.filter((r) => r.id !== id),
-    );
+    setRows((prev) => (prev.length === 1 ? [newRow()] : prev.filter((r) => r.id !== id)));
+  }
+
+  // The role of the pasted list, also for the people already pasted without one.
+  function choosePasteRole(role: string) {
+    setPasteRole(role);
+    setRows((prev) => prev.map((r) => (r.role || !r.email.trim() ? r : { ...r, role })));
   }
 
   // Append emails parsed from a blob of pasted text (commas, spaces, newlines).
@@ -203,7 +209,7 @@ export function InviteTeammatesSheet({
   }
 
   function handlePaste(text: string) {
-    const emails = text.split(/[\s,;]+/).filter((t) => EMAIL_RE.test(t));
+    const emails = text.split(/[\s,;]+/).filter((t) => INVITE_EMAIL_RE.test(t));
     if (!emails.length) {
       toast.error(t("noValidPasteEmails"));
       return;
@@ -219,27 +225,7 @@ export function InviteTeammatesSheet({
       toast.error(t("csvEmpty"));
       return;
     }
-    // Detect header: find email + optional role columns.
-    const header = grid[0].map((h) => h.trim().toLowerCase());
-    const emailCol = header.findIndex((h) => h.includes("email") || h.includes("mail"));
-    const roleCol = header.findIndex((h) => h === "role");
-    const hasHeader = emailCol !== -1;
-    const start = hasHeader ? 1 : 0;
-    const ecol = hasHeader ? emailCol : 0;
-
-    const roleKeys = new Set(invitableRoles.map((r) => r.key));
-    const fresh: { email: string; role: string }[] = [];
-    for (let i = start; i < grid.length; i++) {
-      const cells = grid[i];
-      const email = (cells[ecol] ?? "").trim().toLowerCase();
-      if (!EMAIL_RE.test(email)) continue;
-      let role = pasteRole;
-      if (roleCol !== -1) {
-        const raw = (cells[roleCol] ?? "").trim().toLowerCase();
-        if (roleKeys.has(raw)) role = raw;
-      }
-      fresh.push({ email, role });
-    }
+    const fresh = invitesFromCsv(grid, invitableRoles, pasteRole);
     if (!fresh.length) {
       toast.error(t("noValidCsvEmails"));
       return;
@@ -256,7 +242,7 @@ export function InviteTeammatesSheet({
   }
 
   // Only submit rows with a valid email.
-  const validRows = rows.filter((r) => EMAIL_RE.test(r.email.trim()));
+  const validRows = rows.filter((r) => INVITE_EMAIL_RE.test(r.email.trim()));
   const pending = pendingInvitations?.filter((i) => i.status === "pending") ?? [];
 
   function submit() {
@@ -264,6 +250,12 @@ export function InviteTeammatesSheet({
       toast.error(t("addValidEmail"));
       return;
     }
+    if (validRows.some((r) => !r.role)) {
+      setRoleMissing(true);
+      toast.error(t("roleMissing"));
+      return;
+    }
+    setRoleMissing(false);
     const fd = new FormData();
     fd.set(
       "invites",
@@ -279,7 +271,7 @@ export function InviteTeammatesSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange} mobilePresentation="bottom-on-mobile">
       {trigger ? <SheetTrigger asChild>{trigger}</SheetTrigger> : null}
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
+      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-xl">
         <SheetHeader className="border-b px-5 py-4 text-left">
           <SheetTitle className="font-display text-lg font-semibold tracking-tight">
             {t("title")}
@@ -291,11 +283,14 @@ export function InviteTeammatesSheet({
 
         <div className="relative flex-1 space-y-6 overflow-y-auto px-5 py-5">
           {/* Per-row email + role */}
-          <div className="space-y-2">
+          <div className="space-y-4 sm:space-y-2">
             {rows.map((row) => {
-              const invalid = row.email.trim() !== "" && !EMAIL_RE.test(row.email.trim());
+              const invalid =
+                row.email.trim() !== "" && !INVITE_EMAIL_RE.test(row.email.trim());
               return (
-                <div key={row.id} className="flex items-center gap-2">
+                // On a phone the address takes the whole line, and the role
+                // goes below it.
+                <div key={row.id} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                   <Input
                     type="email"
                     value={row.email}
@@ -309,15 +304,19 @@ export function InviteTeammatesSheet({
                     }}
                     placeholder={t("emailPlaceholder")}
                     aria-invalid={invalid}
-                    className={cn("flex-1", invalid && "border-destructive")}
+                    className={cn("basis-full sm:flex-1", invalid && "border-destructive")}
                     disabled={isPending}
                   />
                   <Select
                     value={row.role}
                     onValueChange={(v) => updateRow(row.id, { role: v })}
                   >
-                    <SelectTrigger className="w-36 shrink-0">
-                      <SelectValue />
+                    <SelectTrigger
+                      className="min-w-0 flex-1 sm:w-52 sm:flex-none"
+                      aria-label={row.email ? t("roleFor", { email: row.email }) : t("role")}
+                      aria-invalid={(roleMissing && !row.role && row.email.trim() !== "") || undefined}
+                    >
+                      <SelectValue placeholder={t("chooseRole")} />
                     </SelectTrigger>
                     <SelectContent>
                       {invitableRoles.map((r) => (
@@ -377,13 +376,13 @@ export function InviteTeammatesSheet({
 
           {/* Paste a list */}
           <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {t("pasteList")}
               </Label>
-              <Select value={pasteRole} onValueChange={setPasteRole}>
-                <SelectTrigger className="h-8 w-36">
-                  <SelectValue />
+              <Select value={pasteRole} onValueChange={choosePasteRole}>
+                <SelectTrigger className="h-8 w-52" aria-label={t("pasteRole")}>
+                  <SelectValue placeholder={t("chooseRole")} />
                 </SelectTrigger>
                 <SelectContent>
                   {invitableRoles.map((r) => (
@@ -431,9 +430,7 @@ export function InviteTeammatesSheet({
                   >
                     <div className="min-w-0">
                       <p className="font-medium break-words"><EmailText value={inv.email} /></p>
-                      <p className="text-xs capitalize text-muted-foreground">
-                        {inv.role.replace("_", " ")}
-                      </p>
+                      <p className="text-xs text-muted-foreground">{roleName(inv.role)}</p>
                     </div>
                     <CancelInvite invitationId={inv.id} />
                   </li>

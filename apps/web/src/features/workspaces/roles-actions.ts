@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { getTranslations } from "@/i18n/server";
 import { z } from "zod";
 
@@ -12,7 +12,6 @@ import { db } from "@tryjobs/db";
 import { customRoles, member as authMembers } from "@tryjobs/db";
 
 import {
-  assignRolePrivilegeError,
   grantRolePolicyPrivilegeError,
   manageMemberRolePrivilegeError,
   requirePermission,
@@ -186,6 +185,11 @@ export async function updateCustomRole(input: {
   return { ok: true };
 }
 
+/**
+ * Delete a custom role nobody holds. Members who hold it are never moved to
+ * another role on the way: whatever role we picked for them could open more
+ * than the one they had.
+ */
 export async function deleteCustomRole(input: {
   key: string;
 }): Promise<RoleActionResult> {
@@ -202,22 +206,18 @@ export async function deleteCustomRole(input: {
     input.key,
   );
   if (privilegeError) return { ok: false, error: privilegeError };
-  const reassignmentError = await assignRolePrivilegeError(context, "recruiter");
-  if (reassignmentError) {
-    return { ok: false, error: t("membersAbovePrivileges") };
-  }
 
-  await db.transaction(async (tx) => {
-    // Re-home anyone holding this role so no member is left with a dangling role.
-    await tx
-      .update(authMembers)
-      .set({ role: "recruiter" })
+  const holders = await db.transaction(async (tx) => {
+    const [held] = await tx
+      .select({ members: count() })
+      .from(authMembers)
       .where(
         and(
           eq(authMembers.organizationId, context.organization.id),
           eq(authMembers.role, input.key),
         ),
       );
+    if (held?.members) return held.members;
     await tx
       .delete(customRoles)
       .where(
@@ -226,7 +226,9 @@ export async function deleteCustomRole(input: {
           eq(customRoles.key, input.key),
         ),
       );
+    return 0;
   });
+  if (holders > 0) return { ok: false, error: t("roleInUse", { count: holders }) };
 
   await logAuditEvent({
     workspaceId: context.organization.id,

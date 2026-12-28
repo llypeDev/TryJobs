@@ -35,6 +35,8 @@ import {
   type InviteLinkState,
 } from "@/features/workspaces/InviteTeammatesSheet";
 import { InviteLinkButton } from "@/features/workspaces/InviteLinkButton";
+import type { MemberChartNote } from "@/features/org-chart/coverage-shared";
+import { MemberCoverageSheet } from "@/features/org-chart/MemberCoverageSheet";
 import { roleLabel } from "@/features/workspaces/permissions";
 import {
   RoleEditor,
@@ -47,6 +49,7 @@ import {
   GlobeIcon,
   KeyRoundIcon,
   MailIcon,
+  NetworkIcon,
   PencilIcon,
   PlusIcon,
   RefreshCwIcon,
@@ -126,6 +129,7 @@ export function MembersAndRoles({
   canManageMemberAccounts,
   canEditMemberAccess,
   emailIdentity,
+  chartNotes,
 }: {
   members: WorkspaceMemberItem[];
   invitations: WorkspaceInvitationItem[];
@@ -140,6 +144,11 @@ export function MembersAndRoles({
   canManageMemberAccounts: boolean;
   canEditMemberAccess: boolean;
   emailIdentity: WorkspaceEmailIdentityStatus;
+  /**
+   * What each member serves on the org chart, by member id. Null when there is
+   * no chart, or for a viewer who does not set areas.
+   */
+  chartNotes: Record<string, MemberChartNote> | null;
 }) {
   const t = useTranslations("features.workspaces.membersSection");
   const [creatingRole, setCreatingRole] = useState(false);
@@ -187,6 +196,7 @@ export function MembersAndRoles({
           canManageMemberAccounts={canManageMemberAccounts}
           canEditMemberAccess={canEditMemberAccess}
           emailIdentity={emailIdentity}
+          chartNotes={chartNotes}
         />
       </TabsContent>
 
@@ -250,6 +260,7 @@ function MembersPanel({
   canManageMemberAccounts,
   canEditMemberAccess,
   emailIdentity,
+  chartNotes,
 }: {
   members: WorkspaceMemberItem[];
   invitations: WorkspaceInvitationItem[];
@@ -262,6 +273,7 @@ function MembersPanel({
   canManageMemberAccounts: boolean;
   canEditMemberAccess: boolean;
   emailIdentity: WorkspaceEmailIdentityStatus;
+  chartNotes: Record<string, MemberChartNote> | null;
 }) {
   const t = useTranslations("features.workspaces.membersSection");
   const locale = useLocale();
@@ -273,6 +285,13 @@ function MembersPanel({
   const [editingIdentity, setEditingIdentity] = useState<WorkspaceMemberItem | null>(
     null,
   );
+  // Kept apart from `open` so the sheet keeps its title while it slides away.
+  const [coverageOf, setCoverageOf] = useState<{ id: string; name: string } | null>(null);
+  const [coverageOpen, setCoverageOpen] = useState(false);
+  const openCoverage = ({ id, name }: WorkspaceMemberItem) => {
+    setCoverageOf({ id, name });
+    setCoverageOpen(true);
+  };
 
   const roleName = (key: string) =>
     assignableRoles.find((r) => r.key === key)?.name ?? roleLabel(key);
@@ -388,6 +407,8 @@ function MembersPanel({
                 member.isCurrentUser && member.role === "owner";
               const draft = draftFor(member);
               const changed = draft !== member.role;
+              const chartNote = chartNotes?.[member.id];
+              const canSetArea = chartNotes !== null && !member.isCurrentUser;
               return (
                 <li
                   key={member.id}
@@ -410,6 +431,12 @@ function MembersPanel({
                       <StatusPill size="sm" tone={member.status === "suspended" ? "warning" : "neutral"} className="mt-1">
                         {member.status === "suspended" ? t("suspended") : t("inactive")}
                       </StatusPill>
+                    ) : null}
+                    {chartNote ? (
+                      <MemberAreaNote
+                        note={chartNote}
+                        onOpen={canSetArea ? () => openCoverage(member) : null}
+                      />
                     ) : null}
                     {emailIdentity.enabled ? (
                       member.senderLocalPart ? (
@@ -453,10 +480,10 @@ function MembersPanel({
                     ) : null}
                   </div>
 
-                  {!canEditMembers || isLockedOwner ? (
-                    <Badge variant="outline" className="ml-auto">{roleName(member.role)}</Badge>
-                  ) : (
-                    <div className="ml-auto flex items-center gap-2">
+                  <div className="ml-auto flex items-center gap-2">
+                    {!canEditMembers || isLockedOwner ? (
+                      <Badge variant="outline">{roleName(member.role)}</Badge>
+                    ) : (
                       <Select
                         value={draft}
                         onValueChange={(value) =>
@@ -469,8 +496,8 @@ function MembersPanel({
                         <SelectTrigger
                           className={
                             changed
-                              ? "w-40 border-near-ink/50 bg-sage-wash/40"
-                              : "w-40"
+                              ? "w-56 border-near-ink/50 bg-sage-wash/40"
+                              : "w-56"
                           }
                         >
                           <SelectValue />
@@ -490,18 +517,21 @@ function MembersPanel({
                           )}
                         </SelectContent>
                       </Select>
-                      {!member.isCurrentUser &&
-                      (canManageMemberAccounts || canEditMemberAccess || canRemoveMembers) ? (
+                    )}
+                    {!member.isCurrentUser &&
+                    (canSetArea ||
+                      (canEditMembers &&
+                        (canManageMemberAccounts || canEditMemberAccess || canRemoveMembers))) ? (
                       <MemberRowActions
-                          member={member}
-                          workspaceMembers={members}
-                          canManageMemberAccounts={canManageMemberAccounts}
-                          canEditMemberAccess={canEditMemberAccess}
-                          canRemoveMembers={canRemoveMembers}
-                        />
-                      ) : null}
-                    </div>
-                  )}
+                        member={member}
+                        workspaceMembers={members}
+                        canManageMemberAccounts={canEditMembers && canManageMemberAccounts}
+                        canEditMemberAccess={canEditMembers && canEditMemberAccess}
+                        canRemoveMembers={canEditMembers && canRemoveMembers}
+                        onOpenCoverage={canSetArea ? () => openCoverage(member) : null}
+                      />
+                    ) : null}
+                  </div>
                 </li>
               );
             })}
@@ -596,7 +626,45 @@ function MembersPanel({
           router.refresh();
         }}
       />
+      {coverageOf ? (
+        <MemberCoverageSheet
+          key={coverageOf.id}
+          member={coverageOf}
+          open={coverageOpen}
+          onOpenChange={setCoverageOpen}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/** What the member serves on the org chart, or what is missing for them to see any of it. */
+function MemberAreaNote({
+  note,
+  onOpen,
+}: {
+  note: MemberChartNote;
+  /** Null on the viewer's own row: nobody sets their own area. */
+  onOpen: (() => void) | null;
+}) {
+  const t = useTranslations("features.workspaces.membersSection");
+  const text =
+    note.gone > 0 ? (
+      <StatusPill size="sm" tone="warning">{t("areaToReview")}</StatusPill>
+    ) : note.nowhere ? (
+      <StatusPill size="sm" tone="warning">{t("noArea")}</StatusPill>
+    ) : (
+      t("servesCount", { count: note.served })
+    );
+  if (!onOpen) return <p className="mt-1 text-xs text-muted-foreground">{text}</p>;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="mt-1 block rounded-full text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
+    >
+      {text}
+    </button>
   );
 }
 
@@ -698,12 +766,15 @@ function MemberRowActions({
   canManageMemberAccounts,
   canEditMemberAccess,
   canRemoveMembers,
+  onOpenCoverage,
 }: {
   member: WorkspaceMemberItem;
   workspaceMembers: WorkspaceMemberItem[];
   canManageMemberAccounts: boolean;
   canEditMemberAccess: boolean;
   canRemoveMembers: boolean;
+  /** Null when the viewer does not set areas, or there is no org chart. */
+  onOpenCoverage: (() => void) | null;
 }) {
   const t = useTranslations("features.workspaces.membersSection");
   const [manageOpen, setManageOpen] = useState(false);
@@ -731,13 +802,19 @@ function MemberRowActions({
               {t("accessProfile")}
             </DropdownMenuItem>
           ) : null}
+          {onOpenCoverage ? (
+            <DropdownMenuItem onSelect={onOpenCoverage}>
+              <NetworkIcon className="size-4" />
+              {t("servedArea")}
+            </DropdownMenuItem>
+          ) : null}
           {canManageMemberAccounts ? (
             <DropdownMenuItem onSelect={() => setManageOpen(true)}>
               <SettingsIcon className="size-4" />
               {t("manageAccount")}
             </DropdownMenuItem>
           ) : null}
-          {canManageMemberAccounts && canRemoveMembers ? (
+          {(canManageMemberAccounts || onOpenCoverage) && canRemoveMembers ? (
             <DropdownMenuSeparator />
           ) : null}
           {canRemoveMembers ? (
@@ -1262,10 +1339,7 @@ function CreateMemberForm({
   const [form, setForm] = useState({
     name: "",
     email: "",
-    role:
-      assignable.find((r) => r.key === "recruiter")?.key ??
-      assignable[0]?.key ??
-      "recruiter",
+    role: "",
     jobTitle: "",
     image: "",
     password: generatePassword(),
@@ -1334,7 +1408,7 @@ function CreateMemberForm({
           <Label htmlFor="cm-role">{t("role")}</Label>
           <Select value={form.role} onValueChange={set("role")}>
             <SelectTrigger id="cm-role" className="w-full">
-              <SelectValue />
+              <SelectValue placeholder={t("chooseRole")} />
             </SelectTrigger>
             <SelectContent>
               {assignable.map((r) => (
@@ -1399,7 +1473,11 @@ function CreateMemberForm({
         <Button
           onClick={submit}
           disabled={
-            saving || !form.name || !form.email || form.password.length < 8
+            saving ||
+            !form.name ||
+            !form.email ||
+            !form.role ||
+            form.password.length < 8
           }
         >
           {saving ? t("creating") : t("createMember")}

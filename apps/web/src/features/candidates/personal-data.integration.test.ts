@@ -78,7 +78,7 @@ const NOT_ABOUT_CANDIDATES = `
   external_references instance_update_state integration_health invitation job_approval_requests job_board_settings
   job_embeddings job_hiring_team job_requisition_approvals job_requisitions job_stages job_templates jobs mailboxes
   mcp_authorization_codes mcp_grants mcp_oauth_clients mcp_tokens member member_sender_identity
-  oauth_providers oauth_state_nonces org_imports org_people org_person_tags org_tags org_units organization
+  oauth_providers oauth_state_nonces org_coverage org_imports org_people org_person_tags org_tags org_units organization
   passkey_challenge passkeys rate_limit_buckets rejection_reasons sample_data_items saved_views scheduled_report_runs
   scheduled_reports scim_tokens security_reauth_challenges session setup_checklist_states sso_provider two_factor
   update_requests user username_history verification webhook_endpoints workflow_approval_votes

@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { AcceptInvitationButton } from "@/features/workspaces/AcceptInvitationButton";
 import { InviteOnboard } from "@/features/workspaces/InviteOnboard";
 import { getInvitationById } from "@/features/workspaces/data";
+import { roleLabel } from "@/features/workspaces/permissions";
 import { getAvailableLoginMethods } from "@/features/auth/login-methods.server";
 import { NOINDEX_METADATA } from "@/lib/seo/noindex";
 
@@ -86,7 +87,7 @@ export default async function InvitePage({
             {t("joinName", {name: invitation.organizationName})}
           </h1>
           <p className="mt-2 text-center text-sm leading-6 text-muted-foreground">
-            {t.rich("invitedRole", {role: roles[invitation.role] ?? invitation.role.replace("_", " "), email: invitation.email, strong: (chunks) => <span className="font-semibold capitalize text-foreground">{chunks}</span>})}
+            {t.rich("invitedRole", {role: invitation.roleName ?? roles[invitation.role] ?? roleLabel(invitation.role), email: invitation.email, strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>})}
           </p>
 
           {invitation.inviter && (

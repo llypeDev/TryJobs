@@ -3535,7 +3535,7 @@
         "choose": "Escolher",
         "change": "Alterar",
         "title": "Colocar esta vaga no organograma",
-        "description": "Membros com o papel limitado à própria unidade veem as vagas colocadas nela ou abaixo dela.",
+        "description": "Membros com a função limitada à própria unidade veem as vagas colocadas nela ou abaixo dela, e as da área que atendem.",
         "searchLabel": "Buscar unidades",
         "searchPlaceholder": "Nome ou código da unidade",
         "searchHint": "Digite pelo menos dois caracteres.",
@@ -3556,7 +3556,7 @@
         }
       },
       "notLinkedTitle": "Você ainda não está no organograma",
-      "notLinkedDescription": "Seu papel mostra a parte do organograma pela qual você responde. Peça a um administrador para vincular sua conta ao seu nome no organograma.",
+      "notLinkedDescription": "Sua função mostra a parte do organograma pela qual você responde. Peça a um administrador para vincular sua conta ao seu nome no organograma ou definir a área que você atende.",
       "viewTags": "Tags",
       "tags": {
         "title": "Tags",
@@ -10542,7 +10542,9 @@
         "joinsAs": "Entra como <strong>{role}</strong>.",
         "rotate": "Renovar",
         "roleLabel": "Função dos novos membros",
-        "enableToggleHint": "Ative a opção acima para gerar o link."
+        "enableToggleHint": "Ative a opção acima para gerar o link.",
+        "chooseRole": "Escolha a função",
+        "roleMissing": "Escolha a função antes de ativar o link."
       },
       "inviteTeammatesSheet": {
         "title": "Convidar colegas",
@@ -10573,7 +10575,12 @@
         "noValidCsvEmails": "Nenhum e-mail válido encontrado no arquivo CSV.",
         "csvImported": "Importados do CSV: {count}",
         "addValidEmail": "Adicione pelo menos um e-mail válido.",
-        "emailNotSent": "{count, plural, one {Não foi possível enviar o e-mail para # pessoa. Reenvie-o pelos convites pendentes quando o e-mail estiver funcionando.} other {Não foi possível enviar os e-mails para # pessoas. Reenvie-os pelos convites pendentes quando o e-mail estiver funcionando.}}"
+        "emailNotSent": "{count, plural, one {Não foi possível enviar o e-mail para # pessoa. Reenvie-o pelos convites pendentes quando o e-mail estiver funcionando.} other {Não foi possível enviar os e-mails para # pessoas. Reenvie-os pelos convites pendentes quando o e-mail estiver funcionando.}}",
+        "role": "Função",
+        "roleFor": "Função de {email}",
+        "pasteRole": "Função da lista colada",
+        "chooseRole": "Escolha a função",
+        "roleMissing": "Escolha a função de cada pessoa antes de enviar."
       },
       "jitsiConnectPanel": {
         "addInstanceUrlFirst": "Adicione primeiro a URL da instância.",
@@ -10752,8 +10759,8 @@
         "tabPassword": "Senha",
         "tabAccess": "Acesso",
         "accessProfileTitle": "Perfil de acesso · {name}",
-        "accessProfileDescription": "Gerencie o escopo organizacional e a situação deste membro.",
-        "accessDescription": "Estes atributos controlam o acesso contextual e os relatórios dentro deste espaço de trabalho.",
+        "accessProfileDescription": "Defina a situação deste membro e registre departamento, região, equipe e gestor.",
+        "accessDescription": "Departamento, região, equipe e gestor são só informativos e não limitam nada. O que o membro vê e faz vem da função dele e, quando ela é limitada à própria unidade, do organograma e da área que ele atende.",
         "department": "Departamento",
         "departmentPlaceholder": "Engenharia",
         "region": "Região",
@@ -10810,7 +10817,12 @@
         "creating": "Criando…",
         "memberAdded": "Conta de {name} criada. Compartilhe a senha com segurança.",
         "createMemberFailed": "Não foi possível criar o membro.",
-        "memberColumn": "Membro"
+        "memberColumn": "Membro",
+        "servedArea": "Área atendida",
+        "servesCount": "Atende {count, plural, one {# área} other {# áreas}}",
+        "noArea": "Sem área definida",
+        "areaToReview": "Área a revisar",
+        "chooseRole": "Escolha a função"
       },
       "modelCombobox": {
         "searchPlaceholder": "Buscar modelos ou digitar um ID…",
@@ -11064,7 +11076,7 @@
         "roleCreated": "Função criada",
         "roleUpdated": "Função atualizada",
         "couldNotDelete": "Não foi possível excluir a função.",
-        "roleDeleted": "Função excluída. Os membros foram movidos para Recrutador",
+        "roleDeleted": "Função excluída",
         "roleName": "Nome da função",
         "roleNamePlaceholder": "ex.: Sourcer",
         "accessScope": "Escopo de acesso",
@@ -11077,7 +11089,10 @@
         "allMatchingJobs": "Todas as vagas correspondentes",
         "assignedJobsOnly": "Somente vagas atribuídas",
         "unitJobs": "Atribuídas e da própria unidade",
-        "unitJobsHelp": "Usa o organograma. O membro vê as vagas colocadas na sua filial e nas filiais de quem responde a ele, além das vagas a que foi atribuído. Cada membro precisa estar vinculado à sua pessoa no organograma, e cada vaga colocada em uma unidade."
+        "unitJobsHelp": "Usa o organograma. O membro vê as vagas da própria parte dele (a filial e as filiais de quem responde a ele), as da área que atende e as vagas a que foi atribuído. Vincule cada membro à sua pessoa no organograma ou defina a área atendida em Membros, e coloque cada vaga em uma unidade.",
+        "template": "Começar por",
+        "templateBlank": "Função em branco",
+        "templateHelp": "Um modelo preenche o nome, o acesso e as permissões. Confira antes de salvar."
       },
       "signatureSettingsCard": {
         "toggles": {
@@ -11306,6 +11321,62 @@
           "exchange_failed": "O OpenRouter não retornou uma chave. Tente novamente.",
           "save_failed": "Não foi possível salvar a chave do OpenRouter. Tente novamente.",
           "encryption": "O servidor não tem uma chave de criptografia utilizável."
+        }
+      },
+      "memberCoverage": {
+        "title": "Área atendida · {name}",
+        "description": "As filiais, vagas e pessoas que este membro acompanha, além da própria parte do organograma.",
+        "loading": "Carregando a área atendida…",
+        "loadFailed": "Não foi possível carregar a área atendida.",
+        "retry": "Tentar de novo",
+        "onChart": "No organograma: {name}",
+        "onChartWithTitle": "No organograma: {name}, {jobTitle}",
+        "offChart": "Sem vínculo com o organograma. Para vincular, abra o nome da pessoa no organograma.",
+        "leftChart": "{name} não está mais no organograma.",
+        "roleNotLimited": "A função deste membro não é limitada à própria unidade, então a área atendida não muda as vagas que ele vê. Para usá-la, escolha uma função com o acesso “Atribuídas e da própria unidade”.",
+        "serves": "Atende ({count})",
+        "empty": "Nada ainda.",
+        "goneUnknown": "Fora do organograma atual",
+        "gone": "Saiu do organograma e não abre mais nada. Adicione quem assumiu o lugar.",
+        "outside": "Fora da sua parte do organograma",
+        "remove": "Remover {name}",
+        "addLabel": "Adicionar gestor, filial ou unidade",
+        "searchPlaceholder": "Nome, cargo, matrícula ou código da unidade",
+        "addHelp": "Um gestor traz as filiais de todos que respondem a ele e acompanha as mudanças do organograma.",
+        "alreadyServed": "Já atende",
+        "searching": "Buscando…",
+        "noResults": "Nenhum gestor ou unidade corresponde.",
+        "branches": "{count, plural, one {# filial} other {# filiais}}",
+        "people": "{count, plural, one {# pessoa} other {# pessoas}}",
+        "errors": {
+          "notPermitted": "Você não tem permissão para alterar esta área.",
+          "memberNotFound": "Membro não encontrado.",
+          "targetNotFound": "Não está mais disponível. Busque de novo.",
+          "tooMany": "Um membro pode atender até {count} itens."
+        },
+        "emptyOnChart": "Nada ainda. Este membro vê as vagas atribuídas a ele e as da própria parte do organograma.",
+        "emptyOffChart": "Nada ainda. Fora do organograma e sem área atendida, este membro vê só as vagas a que foi atribuído."
+      },
+      "roleTemplates": {
+        "store_manager": {
+          "name": "Gerente de loja",
+          "description": "Pede vagas, faz a triagem e entrevista candidatos da própria loja."
+        },
+        "site_manager": {
+          "name": "Gerente de matriz ou CD",
+          "description": "Pede vagas para a sua área, acompanha os candidatos sem mover ninguém e dá o parecer das entrevistas."
+        },
+        "hr_partner": {
+          "name": "Business partner (BP)",
+          "description": "Acompanha as vagas e os candidatos da área que atende, e avança ou reprova candidatos."
+        },
+        "hr_partner_lead": {
+          "name": "Supervisor de BP",
+          "description": "Faz tudo o que o BP faz e define a área que cada um atende."
+        },
+        "site_recruiter": {
+          "name": "R&S de CD",
+          "description": "Conduz a contratação das unidades que atende, sem as configurações que valem para toda a empresa."
         }
       }
     },
@@ -11844,7 +11915,13 @@
         "save": "Salvar alterações",
         "created": "Requisição criada",
         "updated": "Requisição atualizada",
-        "saveFailed": "Não foi possível salvar a requisição."
+        "saveFailed": "Não foi possível salvar a requisição.",
+        "unit": "Unidade",
+        "unitHelp": "A filial ou área do organograma onde é a contratação. A vaga criada a partir desta requisição vai para lá.",
+        "unitRequired": "Escolha a unidade desta requisição.",
+        "unitChange": "Alterar",
+        "unitRemove": "Remover",
+        "unitKeep": "Manter {name}"
       },
       "actions": {
         "createJob": "Criar vaga",
@@ -11902,7 +11979,8 @@
         "justification": "Justificativa",
         "approvalHistory": "Histórico de aprovação",
         "noApprovals": "Ainda não foi enviada para aprovação.",
-        "jobCreated": "Vaga criada a partir desta requisição"
+        "jobCreated": "Vaga criada a partir desta requisição",
+        "unit": "Unidade"
       },
       "rounds": {
         "pending": "Aguardando {approver}",
@@ -11937,7 +12015,8 @@
         "approvalNotAllowed": "Só quem fez o pedido, ou um admin, pode fazer isso.",
         "commentRequired": "Informe um motivo ao reprovar.",
         "createScopeRegions": "Seu papel é limitado a algumas regiões. Informe uma delas na requisição.",
-        "createScopeDepartment": "Seu papel é limitado a alguns departamentos. Informe um deles na requisição."
+        "createScopeDepartment": "Seu papel é limitado a alguns departamentos. Informe um deles na requisição.",
+        "orgUnitNotFound": "Esta unidade não está disponível para você. Escolha outra."
       }
     },
     "jobFeeds": {
@@ -14792,11 +14871,11 @@
         },
         "org_chart:view": {
           "label": "Ver o organograma",
-          "hint": "Papéis limitados à própria unidade ou às vagas atribuídas veem só a sua parte"
+          "hint": "Funções limitadas à própria unidade ou às vagas atribuídas veem só a sua parte"
         },
         "org_tags:apply": {
           "label": "Marcar pessoas com tags",
-          "hint": "Ver e definir tags das pessoas que respondem a quem tem o papel; papéis com acesso a todas as vagas, de todos"
+          "hint": "Ver e definir as tags de quem responde ao membro ou está na área que ele atende; com acesso a todas as vagas, as de todas as pessoas"
         },
         "org_tags:manage": {
           "label": "Gerenciar tags e níveis do organograma",
@@ -14805,6 +14884,10 @@
         "confidential_jobs:view": {
           "label": "Ver vagas sigilosas",
           "hint": "Abrir vagas sigilosas sem estar na equipe da vaga, menos as que substituem a própria pessoa ou um colega dela"
+        },
+        "org_coverage:manage": {
+          "label": "Definir a área atendida pelos membros",
+          "hint": "Escolher os gestores, as filiais e as unidades que cada membro com função abaixo da sua atende"
         }
       },
       "roleDescriptions": {
@@ -15349,7 +15432,7 @@
         "roleNameTaken": "Já existe uma função com esse nome.",
         "ownerNotEditable": "A função Proprietário não pode ser editada.",
         "builtinNotDeletable": "Funções integradas não podem ser excluídas.",
-        "membersAbovePrivileges": "Membros não podem ser movidos para uma função acima das suas permissões."
+        "roleInUse": "{count, plural, one {# membro tem esta função. Troque a função dele antes de excluir.} other {# membros têm esta função. Troque a função deles antes de excluir.}}"
       },
       "senderIdentityActions": {
         "localPartRequired": "Digite a parte local do endereço.",

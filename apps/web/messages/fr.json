@@ -3535,7 +3535,7 @@
         "choose": "Choose",
         "change": "Change",
         "title": "Place this job on the org chart",
-        "description": "Members whose role is limited to their own unit see the jobs placed in it or below it.",
+        "description": "Members whose role is limited to their own unit see the jobs placed in it or below it, and those of the area they serve.",
         "searchLabel": "Search units",
         "searchPlaceholder": "Unit name or code",
         "searchHint": "Type at least two characters.",
@@ -3556,7 +3556,7 @@
         }
       },
       "notLinkedTitle": "You are not on the org chart yet",
-      "notLinkedDescription": "Your role shows you the part of the chart you answer for. Ask an administrator to link your account to your name on the chart.",
+      "notLinkedDescription": "Your role shows you the part of the chart you answer for. Ask an administrator to link your account to your name on the chart, or to set the area you serve.",
       "viewTags": "Tags",
       "tags": {
         "title": "Tags",
@@ -10542,7 +10542,9 @@
         "joinsAs": "Rejoint en tant que <strong>{role}</strong>.",
         "rotate": "Régénérer",
         "roleLabel": "Rôle attribué aux nouveaux membres",
-        "enableToggleHint": "Activez le bouton ci-dessus pour générer le lien."
+        "enableToggleHint": "Activez le bouton ci-dessus pour générer le lien.",
+        "chooseRole": "Choose a role",
+        "roleMissing": "Choose the role before turning the link on."
       },
       "inviteTeammatesSheet": {
         "title": "Inviter des collègues",
@@ -10573,7 +10575,12 @@
         "noValidCsvEmails": "Aucune adresse e-mail valide dans le fichier CSV.",
         "csvImported": "{count} importé(s) depuis le CSV",
         "addValidEmail": "Ajoutez au moins une adresse e-mail valide.",
-        "emailNotSent": "{count, plural, one {L’e-mail destiné à # personne n’a pas pu être envoyé. Renvoyez-le depuis les invitations en attente une fois l’envoi d’e-mails rétabli.} other {Les e-mails destinés à # personnes n’ont pas pu être envoyés. Renvoyez-les depuis les invitations en attente une fois l’envoi d’e-mails rétabli.}}"
+        "emailNotSent": "{count, plural, one {L’e-mail destiné à # personne n’a pas pu être envoyé. Renvoyez-le depuis les invitations en attente une fois l’envoi d’e-mails rétabli.} other {Les e-mails destinés à # personnes n’ont pas pu être envoyés. Renvoyez-les depuis les invitations en attente une fois l’envoi d’e-mails rétabli.}}",
+        "role": "Role",
+        "roleFor": "Role for {email}",
+        "pasteRole": "Role for the pasted list",
+        "chooseRole": "Choose a role",
+        "roleMissing": "Choose a role for every person before sending."
       },
       "jitsiConnectPanel": {
         "addInstanceUrlFirst": "Ajoutez d’abord l’URL de l’instance.",
@@ -10752,8 +10759,8 @@
         "tabPassword": "Mot de passe",
         "tabAccess": "Accès",
         "accessProfileTitle": "Profil d’accès · {name}",
-        "accessProfileDescription": "Gérez le périmètre organisationnel et le statut de ce membre.",
-        "accessDescription": "Ces attributs déterminent l’accès contextuel et les rapports au sein de cet espace de travail.",
+        "accessProfileDescription": "Définissez le statut de ce membre et renseignez son service, sa région, son équipe et son manager.",
+        "accessDescription": "Le service, la région, l’équipe et le manager sont indiqués à titre d’information et ne limitent rien. Ce qu’un membre peut voir et faire dépend de son rôle et, lorsque celui-ci est limité à sa propre unité, de l’organigramme et de la zone qu’il couvre.",
         "department": "Service",
         "departmentPlaceholder": "Ingénierie",
         "region": "Région",
@@ -10810,7 +10817,12 @@
         "creating": "Création…",
         "memberAdded": "{name} ajouté. Communiquez-lui son mot de passe de manière sécurisée.",
         "createMemberFailed": "Impossible de créer le membre.",
-        "memberColumn": "Membre"
+        "memberColumn": "Membre",
+        "servedArea": "Area served",
+        "servesCount": "Serves {count, plural, one {# area} other {# areas}}",
+        "noArea": "No area set",
+        "areaToReview": "Area to review",
+        "chooseRole": "Choose a role"
       },
       "modelCombobox": {
         "searchPlaceholder": "Rechercher un modèle ou saisir un identifiant…",
@@ -11064,7 +11076,7 @@
         "roleCreated": "Rôle créé",
         "roleUpdated": "Rôle mis à jour",
         "couldNotDelete": "Impossible de supprimer le rôle.",
-        "roleDeleted": "Rôle supprimé. Les membres ont été transférés vers Recruteur",
+        "roleDeleted": "Rôle supprimé",
         "roleName": "Nom du rôle",
         "roleNamePlaceholder": "ex. Sourceur",
         "accessScope": "Périmètre d’accès",
@@ -11077,7 +11089,10 @@
         "allMatchingJobs": "Tous les postes correspondants",
         "assignedJobsOnly": "Postes assignés uniquement",
         "unitJobs": "Assigned jobs and own unit",
-        "unitJobsHelp": "Uses the org chart. A member sees the jobs placed in their branch and in the branches of the people who report to them, plus any job they are assigned to. Each member must be linked to their person on the org chart, and each job placed in a unit."
+        "unitJobsHelp": "Uses the org chart. A member sees the jobs of their own part of it (their branch and those of the people who report to them), the jobs of the area they serve, and any job they are assigned to. Link each member to their person on the org chart or set the area they serve under Members, and place each job in a unit.",
+        "template": "Start from",
+        "templateBlank": "Blank role",
+        "templateHelp": "A template fills in the name, the access and the permissions. Check them before saving."
       },
       "signatureSettingsCard": {
         "toggles": {
@@ -11306,6 +11321,62 @@
           "exchange_failed": "OpenRouter n'a pas renvoyé de clé. Veuillez réessayer.",
           "save_failed": "Impossible d'enregistrer la clé OpenRouter. Veuillez réessayer.",
           "encryption": "Le serveur n'a pas de clé de chiffrement utilisable."
+        }
+      },
+      "memberCoverage": {
+        "title": "Area served · {name}",
+        "description": "The branches, jobs and people this member looks after, besides their own part of the org chart.",
+        "loading": "Loading the area served…",
+        "loadFailed": "Could not load the area served.",
+        "retry": "Try again",
+        "onChart": "On the org chart: {name}",
+        "onChartWithTitle": "On the org chart: {name}, {jobTitle}",
+        "offChart": "Not linked to anyone on the org chart. To link them, open their name on the chart.",
+        "leftChart": "{name} is no longer on the org chart.",
+        "roleNotLimited": "This member's role is not limited to their own unit, so the area they serve does not change which jobs they see. To use it, choose a role with the access “Assigned jobs and own unit”.",
+        "serves": "Serves ({count})",
+        "empty": "Nothing yet.",
+        "goneUnknown": "No longer on the chart",
+        "gone": "No longer on the org chart, so it opens nothing. Add whoever took over.",
+        "outside": "Outside your part of the org chart",
+        "remove": "Remove {name}",
+        "addLabel": "Add a manager, branch or unit",
+        "searchPlaceholder": "Name, job title, employee number or unit code",
+        "addHelp": "A manager brings the branches of everyone who reports to them, and follows the chart when it changes.",
+        "alreadyServed": "Already served",
+        "searching": "Searching…",
+        "noResults": "No manager or unit matches.",
+        "branches": "{count, plural, one {# branch} other {# branches}}",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "errors": {
+          "notPermitted": "You do not have permission to change this area.",
+          "memberNotFound": "Member not found.",
+          "targetNotFound": "No longer available. Search again.",
+          "tooMany": "A member can serve up to {count} items."
+        },
+        "emptyOnChart": "Nothing yet. This member sees the jobs they are assigned to and those of their own part of the org chart.",
+        "emptyOffChart": "Nothing yet. Off the org chart and with no area to serve, this member sees only the jobs they are assigned to."
+      },
+      "roleTemplates": {
+        "store_manager": {
+          "name": "Store manager",
+          "description": "Requests jobs, screens and interviews candidates for their own store."
+        },
+        "site_manager": {
+          "name": "Head office or warehouse manager",
+          "description": "Requests jobs for their area, follows the candidates without moving them and gives interview feedback."
+        },
+        "hr_partner": {
+          "name": "HR partner",
+          "description": "Follows the jobs and candidates of the area they serve, and advances or rejects candidates."
+        },
+        "hr_partner_lead": {
+          "name": "HR partner lead",
+          "description": "Everything the HR partner does, and sets the area each one serves."
+        },
+        "site_recruiter": {
+          "name": "Site recruiter",
+          "description": "Runs hiring for the units they serve, without the settings shared by the whole company."
         }
       }
     },
@@ -11844,7 +11915,13 @@
         "save": "Enregistrer",
         "created": "Demande de recrutement créée",
         "updated": "Demande de recrutement mise à jour",
-        "saveFailed": "Impossible d'enregistrer la demande."
+        "saveFailed": "Impossible d'enregistrer la demande.",
+        "unit": "Unit",
+        "unitHelp": "The branch or area on the org chart the opening is for. The job created from this requisition goes there.",
+        "unitRequired": "Choose the unit this requisition is for.",
+        "unitChange": "Change",
+        "unitRemove": "Remove",
+        "unitKeep": "Keep {name}"
       },
       "actions": {
         "createJob": "Créer l'offre",
@@ -11902,7 +11979,8 @@
         "justification": "Justification",
         "approvalHistory": "Historique d'approbation",
         "noApprovals": "Pas encore envoyée pour approbation.",
-        "jobCreated": "Offre créée à partir de cette demande"
+        "jobCreated": "Offre créée à partir de cette demande",
+        "unit": "Unit"
       },
       "rounds": {
         "pending": "En attente de {approver}",
@@ -11937,7 +12015,8 @@
         "approvalNotAllowed": "Seule la personne qui a fait la demande, ou un administrateur, peut le faire.",
         "commentRequired": "Indiquez un motif pour refuser.",
         "createScopeRegions": "Votre rôle est limité à certaines régions. Indiquez l'une d'elles dans la demande.",
-        "createScopeDepartment": "Votre rôle est limité à certains services. Indiquez l'un d'eux dans la demande."
+        "createScopeDepartment": "Votre rôle est limité à certains services. Indiquez l'un d'eux dans la demande.",
+        "orgUnitNotFound": "This unit is not available to you. Choose another one."
       }
     },
     "jobFeeds": {
@@ -14796,7 +14875,7 @@
         },
         "org_tags:apply": {
           "label": "Tag people",
-          "hint": "See and set tags on the people who report to them; roles with access to every job, on everyone"
+          "hint": "See and set tags on the people who report to them or sit in the area they serve; roles with access to every job, on everyone"
         },
         "org_tags:manage": {
           "label": "Manage org chart tags and levels",
@@ -14805,6 +14884,10 @@
         "confidential_jobs:view": {
           "label": "View confidential jobs",
           "hint": "Open confidential jobs without being on their hiring team, except the ones that replace them or a colleague"
+        },
+        "org_coverage:manage": {
+          "label": "Set the areas members serve",
+          "hint": "Choose which managers, branches and units each member with a lower role looks after"
         }
       },
       "roleDescriptions": {
@@ -15349,7 +15432,7 @@
         "roleNameTaken": "Un rôle portant ce nom existe déjà.",
         "ownerNotEditable": "Le rôle Propriétaire ne peut pas être modifié.",
         "builtinNotDeletable": "Les rôles intégrés ne peuvent pas être supprimés.",
-        "membersAbovePrivileges": "Les membres ne peuvent pas être affectés à un rôle supérieur à vos privilèges."
+        "roleInUse": "{count, plural, one {# member has this role. Give them another one before deleting it.} other {# members have this role. Give them another one before deleting it.}}"
       },
       "senderIdentityActions": {
         "localPartRequired": "Saisissez une partie locale.",

@@ -46,6 +46,7 @@ const DESIGN_SYSTEM_URL = "/design-system";
 type UserMenuProps = {
   user: { name: string; email: string; image: string | null; username: string | null };
   role: string;
+  roleName: string;
   workspace: { id: string; name: string; logoUrl: string | null };
   workspaceOptions: WorkspaceOption[];
   /** The public demo hides the beta chip and the checklist restore entry. */
@@ -82,13 +83,10 @@ function ThemeItem() {
   );
 }
 
-function formatRole(role: string) {
-  return role.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
 export function UserMenu({
   user,
   role,
+  roleName,
   workspace,
   workspaceOptions,
   demoMode = false,
@@ -170,13 +168,15 @@ export function UserMenu({
             <p className="text-xs break-words text-muted-foreground">
               <EmailText value={user.email} />
             </p>
+            {/* Below, not beside: a workspace names its own roles, and a long
+                one would squeeze the name and the address. */}
+            <Badge
+              variant="secondary"
+              className="mt-1 max-w-full text-[11px] font-normal"
+            >
+              <span className="truncate">{roleName}</span>
+            </Badge>
           </div>
-          <Badge
-            variant="secondary"
-            className="shrink-0 text-[11px] font-normal"
-          >
-            {t.has(`roles.${role}`) ? t(`roles.${role}`) : formatRole(role)}
-          </Badge>
         </div>
 
         <DropdownMenuSeparator className="m-0 shrink-0" />

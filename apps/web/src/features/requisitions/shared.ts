@@ -46,6 +46,7 @@ export const REQUISITION_FAILURE_CODES = [
   "commentRequired",
   "createScopeRegions",
   "createScopeDepartment",
+  "orgUnitNotFound",
 ] as const;
 export type RequisitionFailureCode = (typeof REQUISITION_FAILURE_CODES)[number];
 
@@ -221,6 +222,10 @@ function unrestricted(scope: RoleScope): boolean {
  * lists are case-insensitive allow-lists, and "assigned only" access sees
  * nothing it is not part of. People involved (the requester, the hiring
  * manager, an approver) always see it.
+ *
+ * A role limited to its own unit also sees what the org chart gives it, which
+ * only the database can tell: see `requisitionInReachSql`. It is left out here
+ * because this decides who may approve, and that asks for the wider access.
  */
 export function requisitionVisibleUnderScope(
   scope: RoleScope,

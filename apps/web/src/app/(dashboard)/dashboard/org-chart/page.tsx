@@ -75,8 +75,9 @@ export default async function OrgChartPage({ searchParams }: OrgChartPageProps) 
       : requestedView;
   const isEmpty = overview.people === 0 && overview.units === 0;
   // A member limited to their own part sees nothing until someone says which
-  // person on the chart they are.
-  const notLinked = overview.reach === "own" && !overview.viewerPersonId;
+  // person on the chart they are, or which part of it they serve.
+  const notLinked =
+    overview.reach === "own" && !overview.viewerPersonId && !overview.servesChart;
 
   const tabs: Array<{ key: OrgChartView; label: string; to: Route }> = [
     { key: "people", label: t("viewPeople"), to: ORG_CHART_PATH as Route },

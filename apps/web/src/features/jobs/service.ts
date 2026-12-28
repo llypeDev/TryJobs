@@ -31,8 +31,9 @@ import {
   type JobStatusFailureCode,
 } from "./lifecycle";
 import { getPublishBlockers, publishBlockerMessage, type JobStatus } from "./validation";
+import { homeUnitId } from "@/features/org-chart/placement";
 import { jobScopeSql } from "@/features/search/scope";
-import { type ActorAccess } from "@/features/workspaces/actor-access";
+import { resolveActorAccess, type ActorAccess } from "@/features/workspaces/actor-access";
 
 /**
  * Workspace-scoped job service consumed by the REST API. Session-free: every
@@ -185,6 +186,10 @@ export async function createJobForApi(input: {
     values: values.customFields,
     mode: "replace",
   });
+  // Nobody is asked here where the job sits on the org chart, so it goes where
+  // its creator's jobs go, as in the dashboard.
+  const actor = await resolveActorAccess(workspaceId, actorUserId);
+  const orgUnitId = actor ? await homeUnitId(actor) : null;
 
   const { job, effects } = await db.transaction(async (tx) => {
     const [created] = await tx
@@ -209,6 +214,7 @@ export async function createJobForApi(input: {
         openings: values.openings ?? 1,
         includeInJobFeeds: values.includeInJobFeeds ?? true,
         customFields,
+        orgUnitId,
         status: "draft",
         createdById: actorUserId,
       })

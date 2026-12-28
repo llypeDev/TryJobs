@@ -45,6 +45,7 @@ export const PERMISSIONS = [
   "org_chart:view", // see the org chart, cut to the member's own unit by role scope
   "org_tags:apply", // see and set tags on the people below you
   "org_tags:manage", // define the tags people can be given and the levels of the org chart
+  "org_coverage:manage", // say which part of the org chart each member serves
   "settings:edit",
   "integrations:manage",
   "roles:manage",
@@ -70,7 +71,7 @@ export const JOB_ACCESS_LEVELS = ["all", "unit", "assigned"] as const;
  * Which jobs a role reaches, widest first:
  * - `all`: every job (inside the department and region lists);
  * - `unit`: jobs the member is assigned to, plus jobs placed in the part of the
- *   org chart the member answers for (see `features/org-chart/scope.ts`);
+ *   org chart the member answers for or serves (see `features/org-chart/scope.ts`);
  * - `assigned`: only jobs the member is on the hiring team of.
  */
 export type JobAccess = (typeof JOB_ACCESS_LEVELS)[number];
@@ -339,12 +340,17 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       {
         key: "org_tags:apply",
         label: "Tag people",
-        hint: "See and set tags on the people who report to them; roles with access to every job, on everyone",
+        hint: "See and set tags on the people who report to them or sit in the area they serve; roles with access to every job, on everyone",
       },
       {
         key: "org_tags:manage",
         label: "Manage org chart tags and levels",
         hint: "Create, rename and retire the tags people can be given, and set the levels of the org chart",
+      },
+      {
+        key: "org_coverage:manage",
+        label: "Set the areas members serve",
+        hint: "Choose which managers, branches and units each member with a lower role looks after",
       },
     ],
   },

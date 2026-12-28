@@ -168,7 +168,12 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
               <p className="text-[13px] text-soft-ink">{t("notInJobFeeds")}</p>
             ) : null}
             {orgUnit.hasChart ? (
-              <JobOrgUnitControl jobId={job.id} unit={orgUnit.unit} canEdit={canEdit} />
+              <JobOrgUnitControl
+                jobId={job.id}
+                unit={orgUnit.unit}
+                canEdit={canEdit}
+                canClear={orgUnit.canClear}
+              />
             ) : null}
             <JobConfidentialControl
               jobId={job.id}

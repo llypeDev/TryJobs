@@ -1,3 +1,4 @@
+import { listMemberChartNotes } from "@/features/org-chart/coverage";
 import { MembersAndRoles } from "@/features/workspaces/MembersSection";
 import { getWorkspaceSettingsData } from "@/features/workspaces/data";
 import { effectiveRoleKey } from "@/features/workspaces/permissions";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function MembersSettingsPage() {
   await requirePagePermission("members:read");
-  const [{ members, invitations, inviteLink, context, emailIdentity }, roles, canInvite, canEditMembers, canRemoveMembers, canManageInviteLinks, canRoles] =
+  const [{ members, invitations, inviteLink, context, emailIdentity }, roles, canInvite, canEditMembers, canRemoveMembers, canManageInviteLinks, canRoles, canSetAreas] =
     await Promise.all([
       getWorkspaceSettingsData(),
       listWorkspaceRoles(),
@@ -20,6 +21,7 @@ export default async function MembersSettingsPage() {
       can("members:remove"),
       can("invite_links:manage"),
       can("roles:manage"),
+      can("org_coverage:manage"),
     ]);
 
   const assignableRoles = roles.map((role) => ({
@@ -33,6 +35,13 @@ export default async function MembersSettingsPage() {
     ...member,
     role: effectiveRoleKey(member.role, roleKeys),
   }));
+
+  const chartNotes = canSetAreas
+    ? await listMemberChartNotes(
+        new Set(roles.filter((role) => role.scope.jobAccess === "unit").map((role) => role.key)),
+        memberItems,
+      )
+    : null;
 
   // Managing another member's account (reset password / edit profile) is
   // owner-only; never a grantable permission.
@@ -53,6 +62,7 @@ export default async function MembersSettingsPage() {
       canManageMemberAccounts={canManageMemberAccounts}
       canEditMemberAccess={canEditMembers}
       emailIdentity={emailIdentity}
+      chartNotes={chartNotes}
     />
   );
 }

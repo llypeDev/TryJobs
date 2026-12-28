@@ -16,6 +16,12 @@ import {
   type RoleScope,
   type Permission,
 } from "@/features/workspaces/permissions";
+import {
+  ROLE_TEMPLATES,
+  ROLE_TEMPLATE_IDS,
+  roleTemplateScope,
+  type RoleTemplateId,
+} from "@/features/workspaces/role-templates";
 import { DrawerLayout } from "@/features/candidates/DrawerLayout";
 import {
   LoaderCircleIcon,
@@ -62,6 +68,8 @@ const TOTAL_PERMISSIONS = PERMISSION_GROUPS.reduce(
   (n, g) => n + g.permissions.length,
   0,
 );
+
+const BLANK_ROLE = "blank";
 
 export function RolesManager({ roles }: { roles: RoleSummary[] }) {
   const t = useTranslations("features.workspaces.rolesManager");
@@ -194,9 +202,11 @@ export function RoleEditor({
   onDone: () => void;
 }) {
   const t = useTranslations("features.workspaces.roleEditor");
+  const tTemplates = useTranslations("features.workspaces.roleTemplates");
   const tPermissions = useTranslations("labels.permissions");
   const router = useRouter();
   const readOnly = mode === "view";
+  const [template, setTemplate] = useState<RoleTemplateId | typeof BLANK_ROLE>(BLANK_ROLE);
   const [name, setName] = useState(role?.name ?? "");
   const [selected, setSelected] = useState<Set<Permission>>(
     new Set(role?.permissions ?? []),
@@ -210,6 +220,17 @@ export function RoleEditor({
   const [regions, setRegions] = useState(role?.scope.regions.join(", ") ?? "");
   const [saving, startSave] = useTransition();
   const [deleting, startDelete] = useTransition();
+
+  function startFrom(choice: RoleTemplateId | typeof BLANK_ROLE) {
+    const blank = choice === BLANK_ROLE;
+    const scope = blank ? null : roleTemplateScope();
+    setTemplate(choice);
+    setName(blank ? "" : tTemplates(`${choice}.name`));
+    setSelected(new Set(blank ? [] : ROLE_TEMPLATES[choice]));
+    setJobAccess(scope?.jobAccess ?? "all");
+    setDepartments("");
+    setRegions("");
+  }
 
   function toggle(key: Permission, on: boolean) {
     setSelected((prev) => {
@@ -310,6 +331,36 @@ export function RoleEditor({
       }
     >
       <div className="space-y-5">
+        {mode === "create" ? (
+          <div className="space-y-2">
+            <Label htmlFor="role-template">{t("template")}</Label>
+            <Select
+              value={template}
+              onValueChange={(value) => startFrom(value as RoleTemplateId | typeof BLANK_ROLE)}
+            >
+              <SelectTrigger
+                id="role-template"
+                className="w-full"
+                aria-describedby="role-template-help"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={BLANK_ROLE}>{t("templateBlank")}</SelectItem>
+                {ROLE_TEMPLATE_IDS.map((id) => (
+                  <SelectItem key={id} value={id}>
+                    {tTemplates(`${id}.name`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p id="role-template-help" className="text-xs text-muted-foreground">
+              {template === BLANK_ROLE
+                ? t("templateHelp")
+                : tTemplates(`${template}.description`)}
+            </p>
+          </div>
+        ) : null}
         <div className="space-y-2">
           <Label htmlFor="role-name">{t("roleName")}</Label>
           <Input

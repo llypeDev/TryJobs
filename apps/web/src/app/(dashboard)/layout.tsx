@@ -27,6 +27,7 @@ import {
   getSidebarBranding,
   listUserWorkspaceOptions,
 } from "@/features/workspaces/data";
+import { effectiveRoleKey, roleLabel } from "@/features/workspaces/permissions";
 import { listWorkspaceRoles } from "@/features/workspaces/permissions-server";
 import { getMyTasksDueCount } from "@/features/tasks/data";
 import { getOwnProfileAction } from "@/features/people/actions";
@@ -55,7 +56,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { organization, user, role } = await getWorkspaceContext();
+  const { organization, user, roleKey } = await getWorkspaceContext();
   const demo = isDemoMode();
   if (demo && !(await isLiveSandboxWorkspace(organization.id))) {
     // Demo visitors only ever work inside their own sandbox. A session pointing
@@ -89,6 +90,7 @@ export default async function DashboardLayout({
     getOwnProfileAction(),
   ]);
   const assignableRoles = roles.map((r) => ({ key: r.key, name: r.name }));
+  const role = effectiveRoleKey(roleKey, roles.map((r) => r.key));
 
   const workspace = {
     id: organization.id,
@@ -129,6 +131,7 @@ export default async function DashboardLayout({
                 username: ownProfile?.username ?? null,
               }}
               role={role}
+              roleName={roles.find((r) => r.key === role)?.name ?? roleLabel(role)}
               workspace={workspace}
               // Demo: one shared account is a member of the pool workspace(s);
               // hide the switcher so a visitor can't hop into another one.

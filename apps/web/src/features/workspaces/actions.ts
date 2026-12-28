@@ -898,16 +898,31 @@ export async function updateMemberRolesAction(input: {
       return { success: false, error: t("workspaceMustKeepOwner") };
     }
 
+    const changed = parsed.data.changes.filter(
+      (change) => byId.get(change.memberId)?.role !== change.role,
+    );
     await db.transaction(async (tx) => {
-      for (const change of parsed.data.changes) {
-        const target = byId.get(change.memberId);
-        if (!target || target.role === change.role) continue;
+      for (const change of changed) {
         await tx
           .update(authMembers)
           .set({ role: change.role })
           .where(eq(authMembers.id, change.memberId));
       }
     });
+    await Promise.all(
+      changed.map((change) =>
+        logAuditEvent({
+          workspaceId: context.organization.id,
+          actorId: context.user.id,
+          actorEmail: context.user.email,
+          action: "member.role_changed",
+          resourceType: "member",
+          resourceId: change.memberId,
+          severity: "warning",
+          metadata: { newRole: change.role },
+        }),
+      ),
+    );
 
     revalidatePath("/settings/members");
     return { success: true };
