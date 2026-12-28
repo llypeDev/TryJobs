@@ -1,6 +1,6 @@
 ---
 title: "Pandapé migration"
-description: "Move processes, stages and candidates from Pandapé to TryJobs: jobs and stages through Pandapé's API, candidates from Pandapé's export file, with a preview and no duplicates."
+description: "Move processes, stages, candidates and vacancy models from Pandapé to TryJobs: jobs, stages and models through Pandapé's API, candidates from Pandapé's export file, with a preview and no duplicates."
 ---
 
 TryJobs can migrate a workspace that recruits in [Pandapé](https://www.pandape.com.br).
@@ -12,13 +12,18 @@ It is a one-time migration in two steps, not a live synchronization:
    to list candidates, so they come from the file Pandapé exports. Each
    candidate applies to the job created from their Pandapé process.
 
+To keep only the descriptions, and not the old processes, bring your vacancy
+models as [job templates](#import-job-templates) instead. The two are
+independent: do either one, or both.
+
 ## Before you begin
 
 You need:
 
-- A TryJobs role that can create jobs (`jobs:create`) for step 1, and that can
-  edit candidates on every job (`candidates:edit` with access to all jobs) for
-  step 2. Owners and admins have both.
+- A TryJobs role that can create jobs (`jobs:create`) for step 1, that can edit
+  candidates on every job (`candidates:edit` with access to all jobs) for step 2,
+  and that can manage templates (`templates:manage`) for job templates. Owners
+  and admins have all three.
 - Pandapé's API client ID and secret. In Pandapé they are under
   **Settings → Webhooks and APIs**. TryJobs uses them only for the request that
   needs them and never stores or logs them.
@@ -100,6 +105,48 @@ candidates.
   the import.
 - Pandapé tests and questionnaires, video interviews, messages, notes,
   evaluations, admissions and attachments are not part of the export.
+
+## Import job templates
+
+Pandapé's vacancy models become [job templates](/product/jobs#job-templates): one
+per role, ready for whoever opens the next job. No job is opened or published.
+
+1. Go to **Hiring → Jobs → Templates** and select **Import from Pandapé**, or open
+   `/dashboard/jobs/templates/import/pandape`.
+2. Enter the client ID and secret and select **List roles**.
+3. Choose the roles. Versions of one role, such as *PCD*, *confidential* or
+   *updated* copies of the same model, are one line and become one template,
+   written from the plain and most recent version. **Past processes** lists the
+   roles you hired for without a model. TryJobs has already ticked the models you
+   do not have yet and the roles hired for in the last 12 months.
+4. Select **Read from Pandapé** and wait on the page. When Pandapé asks to slow
+   down, TryJobs waits and continues.
+5. **Check the stages.** Each Pandapé stage name appears once, with a suggested
+   meaning, and what you decide applies to every template. You can rename a stage
+   or leave it out. Choose a department if all of them belong to one.
+6. Select **Create templates**.
+
+Each template gets the job title, the description split at its own headings, the
+employment and workplace type, the education level, the tags and skills (as
+keywords), the first 10 screening questions, and the stages. A role code written
+in the model's name, such as `CASHIER - ACME 16`, becomes the role code when at
+least three models use the same word before the number.
+
+**What stays behind on purpose:** the sex, the age range and the years of
+experience asked for in Pandapé, which a job should not ask for; the salary, the
+address and the number of openings, which belong to one opening; and Pandapé's
+alternative description, which presents the company and belongs on the
+[career page](/product/career-page).
+
+**Running it again is safe.** TryJobs remembers every model and process behind a
+template and skips the ones it already brought. If you delete the template, the
+role can be imported again.
+
+<Note>
+  A Pandapé account can hold several companies, and an API key reads the models of
+  its own company only. Roles the key cannot read are listed at the end of the
+  reading. Import again with the client ID and secret of that company.
+</Note>
 
 ## Privacy
 

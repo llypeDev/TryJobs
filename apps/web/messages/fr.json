@@ -1507,7 +1507,8 @@
         "application": "Formulaire de candidature",
         "advanced": "Options avancées",
         "review": "Équipe et publication",
-        "customFields": "Champs personnalisés"
+        "customFields": "Champs personnalisés",
+        "stages": "Étapes du pipeline"
       },
       "sectionBlurb": {
         "essentials": "Utilisez un intitulé de poste courant et facile à trouver. Créez un poste pour chaque type de recrutement.",
@@ -1516,14 +1517,17 @@
         "application": "Demandez uniquement les informations utiles à votre décision. Moins de champs obligatoires facilitent l’envoi.",
         "advanced": "Les mots-clés aident TryJobs à associer et à noter les candidats ; ils ne sont pas affichés sur la page du poste. Un slug personnalisé garde des URL propres.",
         "review": "Attribuez une équipe de recrutement, puis vérifiez l’annonce telle que les candidats la verront.",
-        "customFields": "Les champs d’offre propres à votre espace de travail. Seuls les champs publics apparaissent sur la page de l’offre."
+        "customFields": "Les champs d’offre propres à votre espace de travail. Seuls les champs publics apparaissent sur la page de l’offre.",
+        "stages": "Les étapes de recrutement d’un poste ouvert à partir de ce modèle."
       },
       "viewJob": "Voir l’emploi",
       "sectionRequirements": "Exigences",
       "sectionBenefits": "Avantages",
       "saveError": "Impossible d’enregistrer le poste. Réessayez.",
       "savedAsDraftNoPermission": "Enregistré comme brouillon. Vous n’avez pas l’autorisation de publier ; demandez à une personne qui l’a.",
-      "backToJob": "Poste"
+      "backToJob": "Poste",
+      "backToTemplates": "Modèles",
+      "newTemplate": "Nouveau modèle"
     },
     "table": {
       "search": "Rechercher des emplois…",
@@ -1591,7 +1595,8 @@
       "applications": "Candidatures",
       "all": "Tous les postes",
       "views": "Vues des postes",
-      "allJobs": "Tous les postes"
+      "allJobs": "Tous les postes",
+      "templates": "Modèles"
     },
     "actions": {
       "publicLinkCopied": "Lien public copié.",
@@ -1607,7 +1612,8 @@
       "duplicated": "Poste dupliqué en brouillon.",
       "duplicateError": "Impossible de dupliquer le poste.",
       "close": "Clore le poste",
-      "restoredAsDraft": "Poste restauré en brouillon. Publiez-le à nouveau quand il est prêt."
+      "restoredAsDraft": "Poste restauré en brouillon. Publiez-le à nouveau quand il est prêt.",
+      "saveAsTemplate": "Enregistrer comme modèle"
     },
     "status": {
       "moveToDraft": "Repasser en brouillon",
@@ -1748,7 +1754,8 @@
       "mobile": "mobile",
       "closePreview": "Fermer l’aperçu",
       "draftNotice": "Brouillon : publiez l’emploi pour afficher sa page publique. L’aperçu suit vos modifications.",
-      "careerPageUnavailable": "Votre page carrière n’est pas encore configurée. L’aperçu est donc indisponible."
+      "careerPageUnavailable": "Votre page carrière n’est pas encore configurée. L’aperçu est donc indisponible.",
+      "templateNotice": "Un modèle n’est jamais publié. L’aperçu suit vos modifications."
     },
     "questions": {
       "typeShortText": "Réponse courte",
@@ -2280,6 +2287,112 @@
       "errors": {
         "notPermitted": "You do not have permission to change this job.",
         "jobNotFound": "Job not found."
+      }
+    },
+    "templates": {
+      "form": {
+        "eyebrow": "Modèle de poste",
+        "save": "Enregistrer le modèle",
+        "saved": "Modèle enregistré.",
+        "name": "Nom du modèle",
+        "nameHint": "Ce que l’équipe voit au moment de choisir. Laissé vide, c’est l’intitulé du poste.",
+        "namePlaceholder": "Identique à l’intitulé du poste",
+        "roleCode": "Code du poste",
+        "roleCodeHint": "Le code du poste dans votre outil RH. Facultatif."
+      },
+      "stages": {
+        "own": "Utiliser ses propres étapes",
+        "ownHint": "Désactivé, le poste commence avec les étapes par défaut : {stages}.",
+        "nameOf": "Nom de l’étape {position}",
+        "kindOf": "Signification de l’étape {position}",
+        "moveUp": "Monter {name}",
+        "moveDown": "Descendre {name}",
+        "remove": "Retirer {name}",
+        "add": "Ajouter une étape",
+        "issues": {
+          "emptyName": "Donnez un nom à cette étape.",
+          "duplicateName": "Une autre étape porte déjà ce nom.",
+          "noActiveStage": "Gardez au moins une étape avant les résultats, pour accueillir les nouvelles candidatures.",
+          "tooMany": "Un modèle peut avoir jusqu’à {max} étapes."
+        }
+      },
+      "picker": {
+        "label": "Modèle de poste",
+        "placeholder": "Choisir un modèle (facultatif)",
+        "hint": "Remplit tout le formulaire. Vous pouvez tout modifier avant de publier.",
+        "choiceHint": "Apporte la description, les questions et les étapes. Vous vérifiez tout avant de publier.",
+        "applied": "Le formulaire part de ce modèle.",
+        "loading": "Chargement du modèle",
+        "suggestion": "Il existe un modèle pour ce poste : {name}.",
+        "useSuggestion": "L’utiliser",
+        "search": "Rechercher par nom ou code du poste",
+        "noResults": "Aucun modèle trouvé.",
+        "blank": "Sans modèle, partir de zéro",
+        "replaceTitle": "Remplacer le contenu du formulaire ?",
+        "replaceDescription": "Le contenu du modèle remplace tout ce que vous avez saisi.",
+        "replaceConfirm": "Utiliser le modèle",
+        "clearDescription": "Le formulaire redevient vide et vous perdez ce que vous avez saisi.",
+        "clearConfirm": "Partir de zéro",
+        "cancel": "Annuler",
+        "missing": "Le modèle a été supprimé entre-temps : le poste a donc les étapes par défaut."
+      },
+      "saveAs": {
+        "title": "Enregistrer ce poste comme modèle",
+        "description": "Conserve la description, les questions, les exigences et la rémunération. Les candidats, l’équipe, le nombre de postes et la date de clôture n’en font pas partie.",
+        "name": "Nom du modèle",
+        "roleCode": "Code du poste (facultatif)",
+        "includeStages": "Conserver les étapes de ce poste",
+        "save": "Enregistrer le modèle",
+        "cancel": "Annuler",
+        "saved": "Modèle enregistré.",
+        "open": "Ouvrir"
+      },
+      "list": {
+        "title": "Modèles de poste",
+        "create": "Nouveau modèle",
+        "importPandape": "Importer depuis Pandapé",
+        "emptyTitle": "Aucun modèle pour le moment",
+        "emptyDescription": "Gardez un modèle par poste. La personne qui ouvre un poste le choisit et le formulaire est déjà rempli.",
+        "search": "Rechercher par nom ou code du poste",
+        "department": "Département",
+        "clear": "Effacer",
+        "clearFilters": "Effacer les filtres",
+        "noMatches": "Aucun modèle ne correspond à ces filtres.",
+        "count": "{count, plural, one {# modèle} other {# modèles}}",
+        "template": "Modèle",
+        "type": "Type",
+        "contents": "Formulaire et étapes",
+        "updated": "Mis à jour",
+        "actions": "Actions",
+        "actionsOf": "Actions pour {name}",
+        "code": "Code {code}",
+        "questions": "{count, plural, =0 {aucune question} one {# question} other {# questions}}",
+        "defaultStages": "étapes par défaut",
+        "ownStages": "{count, plural, one {# étape propre} other {# étapes propres}}",
+        "use": "Ouvrir un poste",
+        "edit": "Modifier",
+        "duplicate": "Dupliquer",
+        "duplicated": "Modèle dupliqué.",
+        "delete": "Supprimer",
+        "deleted": "Modèle supprimé.",
+        "deleteTitle": "Supprimer le modèle « {name} » ?",
+        "deleteDescription": "Les postes déjà ouverts à partir de celui-ci ne changent pas. Cette action est irréversible.",
+        "deleteConfirm": "Supprimer le modèle",
+        "cancel": "Annuler"
+      },
+      "copySuffix": "(copie)",
+      "copySuffixNumbered": "(copie {number})",
+      "errors": {
+        "notPermitted": "Vous n’avez pas l’autorisation de modifier les modèles de poste.",
+        "templateNotFound": "Ce modèle n’existe plus.",
+        "jobNotFound": "Poste introuvable.",
+        "jobConfidential": "Un poste confidentiel ne peut pas devenir un modèle, car plus de personnes voient les modèles.",
+        "nameRequired": "Donnez un nom au modèle.",
+        "nameTaken": "Un modèle porte déjà ce nom.",
+        "invalidTemplate": "Vérifiez les champs du modèle et réessayez.",
+        "stagesInvalid": "Vérifiez les étapes du modèle.",
+        "scopeDepartment": "Choisissez l’un de vos départements : votre rôle ne modifie que leurs modèles.",
+        "invalidInput": "La demande n’était pas valide. Réessayez."
       }
     }
   },
@@ -11844,7 +11957,9 @@
         "rejected": "Demande refusée",
         "withdrawn": "Demande d'approbation retirée",
         "cancelled": "Demande annulée",
-        "failed": "Une erreur s'est produite. Réessayez."
+        "failed": "Une erreur s'est produite. Réessayez.",
+        "createJobTitle": "Créer le poste",
+        "createJobDescription": "Le poste est créé en brouillon avec ce qui a été approuvé dans la demande. Un modèle complète le reste."
       },
       "detail": {
         "back": "Toutes les demandes",
@@ -12003,6 +12118,67 @@
         "assigned": "Attribué",
         "expired": "Expiré",
         "unknown": "Inconnu"
+      },
+      "templates": {
+        "title": "Importer des modèles depuis Pandapé",
+        "subtitle": "Ajoutez à la bibliothèque vos modèles d’offre Pandapé et les postes de vos anciens processus. Aucune offre n’est ouverte ni publiée.",
+        "list": "Lister les postes",
+        "selectTitle": "Choisissez les postes à importer",
+        "selectHelp": "Les versions d’un même poste (PCD, confidentiel, mis à jour) deviennent un seul modèle. Les modèles qui vous manquent et les postes recrutés ces 12 derniers mois sont déjà cochés.",
+        "show": "Éléments à afficher",
+        "models": "Modèles d’offre ({count})",
+        "processes": "Anciens processus ({count})",
+        "period": "Date du processus",
+        "periods": {
+          "months12": "12 derniers mois",
+          "months24": "24 derniers mois",
+          "any": "Toutes les dates"
+        },
+        "search": "Rechercher un poste",
+        "columns": {
+          "role": "Poste",
+          "origin": "Dans Pandapé",
+          "lastUsed": "Dernière ouverture",
+          "stage": "Nom de l’étape",
+          "uses": "Modèles"
+        },
+        "inLibrary": "Déjà dans la bibliothèque",
+        "hasModel": "A déjà un modèle d’offre",
+        "modelCount": "{count, plural, one {# modèle} other {# modèles}}",
+        "processCount": "{count, plural, one {# processus} other {# processus}}",
+        "noMatches": "Aucun poste trouvé.",
+        "selected": "{count, plural, =0 {Aucun poste choisi} one {# poste choisi} other {# postes choisis}}",
+        "limit": "Importez {max} postes au maximum à la fois.",
+        "read": "Lire dans Pandapé",
+        "readingTitle": "Lecture des postes dans Pandapé",
+        "creatingTitle": "Création des modèles",
+        "progress": "{done} sur {total}",
+        "waiting": "Pandapé demande de ralentir. La lecture reprend toute seule dans un instant.",
+        "keepOpen": "Gardez cette page ouverte jusqu’à la fin.",
+        "cancel": "Annuler",
+        "nothingRead": "Cette clé ne peut lire aucun des postes choisis. Utilisez le client ID et le secret de l’entreprise à laquelle ils appartiennent.",
+        "unreadableTitle": "{count, plural, one {# poste n’a pas pu être lu avec cette clé} other {# postes n’ont pas pu être lus avec cette clé}}",
+        "unreadableHelp": "Ils appartiennent souvent à une autre entreprise du même compte Pandapé. Relancez l’import avec son client ID et son secret ; rien n’est dupliqué.",
+        "showList": "Voir lesquels",
+        "stagesTitle": "Vérifiez les étapes",
+        "stagesHelp": "Chaque étape Pandapé n’apparaît qu’une fois, quelle que soit son orthographe, et votre choix vaut pour tous les modèles. Les étapes de même nom sont réunies.",
+        "noStages": "Ces postes n’ont pas d’étapes dans Pandapé ; les modèles suivent vos étapes par défaut.",
+        "stageName": "Nom dans TryJobs pour {stage}",
+        "skip": "Ne pas importer",
+        "department": "Département (facultatif)",
+        "departmentHelp": "Vaut pour tous. Laissé vide, il se choisit à l’ouverture de chaque offre.",
+        "create": "{count, plural, one {Créer # modèle} other {Créer # modèles}}",
+        "doneTitle": "Modèles importés",
+        "doneSummary": "Créés : {created}. Déjà importés : {skipped}. En échec : {failed}.",
+        "outcomes": {
+          "created": "Créé",
+          "skipped": "Déjà importé",
+          "failed": "Échec"
+        },
+        "leftOutTitle": "Un formulaire accepte {max} questions au maximum. Celles-ci ont été écartées :",
+        "notBrought": "Volontairement écartés : le sexe, l’âge et les années d’expérience demandés dans Pandapé, le salaire, l’adresse et la présentation de l’entreprise.",
+        "openLibrary": "Ouvrir la bibliothèque de modèles",
+        "importAgain": "Importer avec une autre clé"
       }
     },
     "jobBoards": {
@@ -14635,7 +14811,8 @@
           "hint": "Mark an offer accepted, declined or withdrawn"
         },
         "templates:manage": {
-          "label": "Manage email templates"
+          "label": "Gérer les modèles",
+          "hint": "Modèles d’e-mail, de document et de poste"
         },
         "documents:read": {
           "label": "View documents"
@@ -16545,7 +16722,8 @@
         "rateLimited": "La limite Pandapé de 1 000 requêtes toutes les 5 minutes est atteinte. Patientez quelques minutes puis réessayez.",
         "unavailable": "Impossible de joindre Pandapé. Réessayez dans un instant.",
         "unexpectedResponse": "Pandapé a répondu dans un format inattendu. Réessayez, ou contactez le support si cela se reproduit."
-      }
+      },
+      "noTemplatePermission": "Vous n'avez pas l'autorisation de gérer les modèles."
     },
     "jobBoards": {
       "actions": {

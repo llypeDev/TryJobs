@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { Route } from "next";
 import { Briefcase, Plus, Trash2 } from "lucide-react";
 
 import { EmptyState } from "@/components/ui/empty-state";
@@ -11,10 +10,11 @@ import {
   listJobsWithStats,
   listTrashedJobs,
 } from "@/features/jobs/data";
+import { countJobTemplates } from "@/features/job-templates/data";
 import { JobsTable } from "@/features/jobs/JobsTable";
 import { JobIdentity } from "@/features/jobs/JobIdentity";
+import { JobsTabs } from "@/features/jobs/JobsTabs";
 import { TrashJobActions } from "@/features/jobs/TrashJobActions";
-import { cn } from "@/lib/utils";
 import { can, requirePagePermission } from "@/features/workspaces/permissions-server";
 import { getWorkspaceContext } from "@/features/workspaces/context";
 import { getPublicBoardBase } from "@/lib/public-urls";
@@ -32,16 +32,27 @@ export default async function DashboardJobsPage({ searchParams }: JobsPageProps)
   const { view } = await searchParams;
   const isTrash = view === "trash";
 
-  const [jobs, trashed, { organization: workspace }, canEdit, canCreate, canDelete, canReject] =
-    await Promise.all([
-      listJobsWithStats(),
-      listTrashedJobs(),
-      getWorkspaceContext(),
-      can("jobs:edit"),
-      can("jobs:create"),
-      can("jobs:delete"),
-      can("candidates:reject"),
-    ]);
+  const [
+    jobs,
+    trashed,
+    templates,
+    { organization: workspace },
+    canEdit,
+    canCreate,
+    canDelete,
+    canReject,
+    canManageTemplates,
+  ] = await Promise.all([
+    listJobsWithStats(),
+    listTrashedJobs(),
+    countJobTemplates(),
+    getWorkspaceContext(),
+    can("jobs:edit"),
+    can("jobs:create"),
+    can("jobs:delete"),
+    can("candidates:reject"),
+    can("templates:manage"),
+  ]);
 
   const openRoles = jobs.filter((j) => j.status === "open").length;
   const draftRoles = jobs.filter((j) => j.status === "draft").length;
@@ -101,21 +112,10 @@ export default async function DashboardJobsPage({ searchParams }: JobsPageProps)
         </Card>
       ) : null}
 
-      <div
-        role="tablist"
-        aria-label={t("view")}
-        className="flex w-fit items-center gap-1.5"
-      >
-        <Tab href="/dashboard/jobs" active={!isTrash}>
-          {t("allJobs")}
-          <span className="tabular-nums opacity-70">{jobs.length}</span>
-        </Tab>
-        <Tab href="/dashboard/jobs?view=trash" active={isTrash}>
-          <Trash2 className="size-3.5" />
-          {t("trash")}
-          <span className="tabular-nums opacity-70">{trashed.length}</span>
-        </Tab>
-      </div>
+      <JobsTabs
+        active={isTrash ? "trash" : "jobs"}
+        counts={{ jobs: jobs.length, templates, trash: trashed.length }}
+      />
 
       {isTrash ? (
         trashed.length > 0 ? (
@@ -138,7 +138,7 @@ export default async function DashboardJobsPage({ searchParams }: JobsPageProps)
         <JobsTable
           jobs={jobs}
           boardBase={await getPublicBoardBase(workspace.slug)}
-          permissions={{ canEdit, canCreate, canDelete, canReject }}
+          permissions={{ canEdit, canCreate, canDelete, canReject, canManageTemplates }}
         />
       ) : (
         <EmptyState
@@ -149,31 +149,5 @@ export default async function DashboardJobsPage({ searchParams }: JobsPageProps)
         />
       )}
     </div>
-  );
-}
-
-function Tab({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href as Route}
-      role="tab"
-      aria-selected={active}
-      className={cn(
-        "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink",
-        active
-          ? "bg-near-ink text-pure-snow"
-          : "bg-soft-kraft text-soft-ink hover:bg-row-wash hover:text-near-ink",
-      )}
-    >
-      {children}
-    </Link>
   );
 }

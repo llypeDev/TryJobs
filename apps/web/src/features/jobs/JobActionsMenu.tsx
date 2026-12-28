@@ -7,6 +7,7 @@ import {
   Archive,
   Copy,
   ExternalLink,
+  LayoutTemplate,
   Link2,
   MoreHorizontal,
   Pencil,
@@ -23,6 +24,7 @@ import {
   trashJobAction,
 } from "./actions";
 import { getJobActionErrorKey } from "./action-errors";
+import { SaveAsTemplateDialog } from "@/features/job-templates/SaveAsTemplateDialog";
 import { CloseJobDialog } from "./CloseJobDialog";
 import { TrashJobDialog } from "./TrashJobDialog";
 import { jobTrashImpactIsEmpty, type JobTrashImpact } from "./lifecycle-constants";
@@ -40,6 +42,8 @@ export type JobActionsPermissions = {
   canCreate: boolean;
   canDelete: boolean;
   canReject: boolean;
+  /** May keep a job as a template (`templates:manage`). */
+  canManageTemplates: boolean;
 };
 
 type JobActionsMenuProps = {
@@ -50,6 +54,8 @@ type JobActionsMenuProps = {
   /** The workspace's public board base (`getPublicBoardBase`): `""` at the site root. */
   boardBase: PublicBoardBase;
   activeApplications: number;
+  /** A confidential job never becomes a template: the library is open to more people. */
+  confidential?: boolean;
   permissions: JobActionsPermissions;
   /** When true, redirect to the jobs list after trashing (used on the detail page). */
   redirectAfterTrash?: boolean;
@@ -63,6 +69,7 @@ export function JobActionsMenu({
   status,
   boardBase,
   activeApplications,
+  confidential = false,
   permissions,
   redirectAfterTrash = false,
   align = "end",
@@ -72,6 +79,7 @@ export function JobActionsMenu({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [closeOpen, setCloseOpen] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
   const [trashImpact, setTrashImpact] = useState<JobTrashImpact | null>(null);
   const isPublic = status === "open";
 
@@ -184,6 +192,12 @@ export function JobActionsMenu({
               {t("duplicate")}
             </DropdownMenuItem>
           ) : null}
+          {permissions.canManageTemplates && !confidential ? (
+            <DropdownMenuItem onClick={() => setTemplateOpen(true)}>
+              <LayoutTemplate />
+              {t("saveAsTemplate")}
+            </DropdownMenuItem>
+          ) : null}
           {permissions.canEdit && status === "open" ? (
             <DropdownMenuItem onClick={() => setCloseOpen(true)}>
               <Archive />
@@ -210,6 +224,9 @@ export function JobActionsMenu({
         activeApplications={activeApplications}
         canReject={permissions.canReject}
       />
+      {templateOpen ? (
+        <SaveAsTemplateDialog open onOpenChange={setTemplateOpen} jobId={jobId} jobTitle={jobTitle} />
+      ) : null}
       {trashImpact ? (
         <TrashJobDialog
           open

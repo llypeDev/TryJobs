@@ -26,9 +26,9 @@ export function createRequestLimiter(
   sleepImpl: Sleep,
   requestsPerWindow = 9,
   windowMs = 10_000,
+  /** Pass the same list to limiters that must share one window. */
+  requestTimes: number[] = [],
 ): () => Promise<void> {
-  const requestTimes: number[] = [];
-
   return async function acquire(): Promise<void> {
     while (true) {
       const now = Date.now();

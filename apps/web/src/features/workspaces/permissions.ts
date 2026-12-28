@@ -310,7 +310,8 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       },
       {
         key: "templates:manage",
-        label: "Manage email templates",
+        label: "Manage templates",
+        hint: "Email, document and job templates",
       },
     ],
   },

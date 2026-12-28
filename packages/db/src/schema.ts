@@ -1814,6 +1814,51 @@ export const jobStages = pgTable(
   ],
 );
 
+/**
+ * A job kept ready for reuse, usually one per role: what a new job starts with
+ * and, optionally, its pipeline. Opening a job copies the template, so later
+ * edits to either one never reach the other.
+ */
+export const jobTemplates = pgTable(
+  "job_templates",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    // What the template is called in the library and in the pickers.
+    name: text("name").notNull(),
+    // The job title candidates see on a job opened from it.
+    title: text("title").notNull(),
+    // The code of the role in the company's own HR system.
+    roleCode: text("role_code"),
+    // Roles limited to some departments only reach templates of those, or with none.
+    department: text("department"),
+    // Everything else a job form holds. Read it through `readJobTemplateContent`.
+    content: jsonb("content")
+      .default(sql`'{}'::jsonb`)
+      .notNull(),
+    // [{ name, kind, color }] in order. Null uses the default pipeline.
+    stages: jsonb("stages"),
+    createdById: text("created_by_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    updatedById: text("updated_by_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("job_templates_workspace_name_idx").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+  ],
+);
+
+export type JobTemplate = typeof jobTemplates.$inferSelect;
+export type NewJobTemplate = typeof jobTemplates.$inferInsert;
+
 export const applicationQuestions = pgTable(
   "application_questions",
   {

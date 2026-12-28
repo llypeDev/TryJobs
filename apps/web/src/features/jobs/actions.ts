@@ -21,7 +21,8 @@ import {
   permanentlyDeleteJob,
   updateJob,
 } from "./data";
-import { getPublishBlockers, jobFormSchema } from "./validation";
+import { parseJobFormData } from "./form-data";
+import { getPublishBlockers, type JobFormValues } from "./validation";
 import { duplicateJob } from "./duplicate";
 import {
   changeJobStatusForActor,
@@ -50,60 +51,8 @@ import { operationPermission } from "@/features/workspaces/operation-permissions
 import type { CustomFieldValues } from "@tryjobs/db";
 import { validateEntityCustomFields } from "@/features/custom-fields/server";
 import { readCustomFieldsFromForm } from "@/features/custom-fields/shared";
+import { loadTemplateForJob } from "@/features/job-templates/data";
 import { issueText } from "@/i18n/error-text";
-
-function parseJobFormData(formData: FormData) {
-  return jobFormSchema.safeParse({
-    title: formData.get("title"),
-    slug: formData.get("slug"),
-    department: formData.get("department"),
-    location: formData.get("location"),
-    employmentType: formData.get("employmentType"),
-    workplaceType: formData.get("workplaceType"),
-    experienceLevel: formData.get("experienceLevel"),
-    education: formData.get("education"),
-    evaluationMode: formData.get("evaluationMode"),
-    keywordsJson: formData.get("keywordsJson"),
-    description: formData.get("description"),
-    contentSectionsJson: formData.get("contentSectionsJson"),
-    salaryMin: formData.get("salaryMin"),
-    salaryMax: formData.get("salaryMax"),
-    currency: formData.get("currency"),
-    salaryPeriod: formData.get("salaryPeriod"),
-    officeAddress: formData.get("officeAddress"),
-    jobLocationCountry: formData.get("jobLocationCountry"),
-    jobLocationRegion: formData.get("jobLocationRegion"),
-    remoteEligibleCountries: formData.get("remoteEligibleCountries"),
-    validThrough: formData.get("validThrough"),
-    officePhotosJson: formData.get("officePhotosJson"),
-    applicationPhoneVisibility: formData.get("applicationPhoneVisibility"),
-    applicationAddressVisibility: formData.get("applicationAddressVisibility"),
-    applicationPhotoVisibility: formData.get("applicationPhotoVisibility"),
-    applicationHeadlineVisibility: formData.get(
-      "applicationHeadlineVisibility",
-    ),
-    applicationResumeVisibility: formData.get("applicationResumeVisibility"),
-    applicationLinkedinVisibility: formData.get(
-      "applicationLinkedinVisibility",
-    ),
-    applicationGithubVisibility: formData.get("applicationGithubVisibility"),
-    applicationWebsiteVisibility: formData.get("applicationWebsiteVisibility"),
-    applicationEducationVisibility: formData.get(
-      "applicationEducationVisibility",
-    ),
-    applicationExperienceVisibility: formData.get(
-      "applicationExperienceVisibility",
-    ),
-    applicationCoverLetterVisibility: formData.get(
-      "applicationCoverLetterVisibility",
-    ),
-    applicationQuestionsJson: formData.get("applicationQuestionsJson"),
-    applicationComplianceJson: formData.get("applicationComplianceJson"),
-    openings: formData.get("openings"),
-    includeInJobFeeds: formData.get("includeInJobFeeds"),
-  });
-}
-
 
 export type JobActionState = {
   success: boolean;
@@ -118,7 +67,7 @@ async function failure(code: JobActionErrorKey): Promise<JobActionState & { succ
 }
 
 type ParsedJobForm =
-  | { ok: true; values: Extract<ReturnType<typeof jobFormSchema.safeParse>, { success: true }>["data"] }
+  | { ok: true; values: JobFormValues }
   | { ok: false; state: JobActionState & { success: false } };
 
 async function readJobForm(formData: FormData): Promise<ParsedJobForm> {
@@ -140,6 +89,8 @@ export type SaveJobResult = JobActionState & {
   published?: boolean;
   /** Set when the job was saved as a draft although publishing was asked for. */
   draftReason?: "noPublishPermission";
+  /** The chosen template was deleted meanwhile, so the job got the default stages. */
+  templateMissing?: boolean;
 };
 
 const hiringTeamSchema = z.array(
@@ -196,6 +147,12 @@ export async function createJobAction(formData: FormData): Promise<SaveJobResult
     return { success: false, code: "invalidJob", error: customFields.error };
   }
 
+  // The form already carries the template's fields, edited or not. Its pipeline
+  // is not on the form, so it is read here.
+  const templateId = formData.get("templateId");
+  const wantsTemplate = typeof templateId === "string" && templateId !== "";
+  const template = wantsTemplate ? await loadTemplateForJob(templateId) : null;
+
   let job;
   try {
     job = await createJob(values, {
@@ -203,6 +160,7 @@ export async function createJobAction(formData: FormData): Promise<SaveJobResult
       source: "dashboard",
       team,
       customFields: customFields.values,
+      stages: template?.stages,
     });
   } catch (error) {
     if (error instanceof JobCreatePublishError) return failure(error.code);
@@ -217,7 +175,12 @@ export async function createJobAction(formData: FormData): Promise<SaveJobResult
     resourceType: "job",
     resourceId: job.id,
     severity: "info",
-    metadata: { title: values.title, slug: values.slug, published: canPublish },
+    metadata: {
+      title: values.title,
+      slug: values.slug,
+      published: canPublish,
+      ...(template ? { templateId: template.templateId } : {}),
+    },
   });
 
   revalidateJobSurfaces(context.organization.slug, job);
@@ -226,6 +189,7 @@ export async function createJobAction(formData: FormData): Promise<SaveJobResult
     jobId: job.id,
     published: canPublish,
     draftReason: wantsPublish && !canPublish ? "noPublishPermission" : undefined,
+    templateMissing: wantsTemplate && !template ? true : undefined,
   };
 }
 

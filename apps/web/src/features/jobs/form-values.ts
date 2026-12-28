@@ -16,6 +16,41 @@ import {
   type JobSalaryPeriod,
 } from "./validation";
 
+/** What a job form starts from. A stored job has all of it, and so does a job template. */
+export type JobFormSeed = Pick<
+  Job,
+  | "title"
+  | "slug"
+  | "department"
+  | "sector"
+  | "location"
+  | "employmentType"
+  | "workplaceType"
+  | "experienceLevel"
+  | "education"
+  | "evaluationMode"
+  | "keywords"
+  | "description"
+  | "requirements"
+  | "benefits"
+  | "contentSections"
+  | "salaryMin"
+  | "salaryMax"
+  | "currency"
+  | "salaryPeriod"
+  | "openings"
+  | "includeInJobFeeds"
+  | "officeAddress"
+  | "officePhotos"
+  | "jobLocationCountry"
+  | "jobLocationRegion"
+  | "remoteEligibleCountries"
+  | "validThrough"
+  | "applicationConfig"
+  | "boardConfig"
+  | "customFields"
+>;
+
 export function legacyAwareSections(job: Pick<Job, "contentSections" | "requirements" | "benefits">): JobContentSection[] {
   const existing = parseJobContentSections(job.contentSections);
   if (existing.length > 0) return existing;
@@ -27,8 +62,8 @@ export function legacyAwareSections(job: Pick<Job, "contentSections" | "requirem
   return migrated;
 }
 
-/** Current persisted job as the full value set `updateJob` rewrites. */
-export function jobToFormValues(job: Job): JobFormValues {
+/** Current persisted job (or a template's seed) as the full value set `updateJob` rewrites. */
+export function jobToFormValues(job: JobFormSeed): JobFormValues {
   return {
     title: job.title,
     slug: job.slug,

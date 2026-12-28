@@ -94,6 +94,7 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
     canReject,
     canApprove,
     canManageTeam,
+    canManageTemplates,
     customFieldDefinitions,
     orgUnit,
   ] = await Promise.all([
@@ -114,6 +115,7 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
     can("candidates:reject"),
     can("jobs:approve"),
     can("hiring_team:manage"),
+    can("templates:manage"),
     getCustomFieldDefinitions(workspace.id, "job"),
     getJobOrgUnit(jobId),
   ]);
@@ -204,7 +206,8 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
               status={job.status}
               boardBase={boardLinks.base}
               activeApplications={active}
-              permissions={{ canEdit, canCreate, canDelete, canReject }}
+              confidential={job.confidential}
+              permissions={{ canEdit, canCreate, canDelete, canReject, canManageTemplates }}
               redirectAfterTrash
             />
           </div>

@@ -1507,7 +1507,8 @@
         "application": "Formulario de postulación",
         "advanced": "Avanzado",
         "review": "Equipo y publicación",
-        "customFields": "Campos personalizados"
+        "customFields": "Campos personalizados",
+        "stages": "Etapas del proceso"
       },
       "sectionBlurb": {
         "essentials": "Usa un título de puesto común y fácil de buscar. Crea un puesto por cada tipo de contratación.",
@@ -1516,14 +1517,17 @@
         "application": "Pregunta solo lo que necesitas para decidir. Menos campos obligatorios facilitan completar el formulario.",
         "advanced": "Las palabras clave ayudan a TryJobs a relacionar y puntuar a los postulantes; no se muestran en la página del puesto. Un enlace personalizado mantiene las URL limpias.",
         "review": "Asigna un equipo de contratación y revisa cómo verán el anuncio los candidatos.",
-        "customFields": "Los campos de vacante propios de tu espacio de trabajo. Solo los marcados como públicos aparecen en la página de la vacante."
+        "customFields": "Los campos de vacante propios de tu espacio de trabajo. Solo los marcados como públicos aparecen en la página de la vacante.",
+        "stages": "Las etapas con las que empieza un puesto abierto con esta plantilla."
       },
       "viewJob": "Ver empleo",
       "sectionRequirements": "Requisitos",
       "sectionBenefits": "Beneficios",
       "saveError": "No se pudo guardar el puesto. Inténtalo de nuevo.",
       "savedAsDraftNoPermission": "Guardado como borrador. No tienes permiso para publicar, así que pídeselo a alguien que lo tenga.",
-      "backToJob": "Puesto"
+      "backToJob": "Puesto",
+      "backToTemplates": "Plantillas",
+      "newTemplate": "Nueva plantilla"
     },
     "table": {
       "search": "Buscar puestos…",
@@ -1591,7 +1595,8 @@
       "applications": "Postulaciones",
       "all": "Todos los puestos",
       "views": "Vistas de puestos",
-      "allJobs": "Todos los puestos"
+      "allJobs": "Todos los puestos",
+      "templates": "Plantillas"
     },
     "actions": {
       "publicLinkCopied": "Enlace público copiado.",
@@ -1607,7 +1612,8 @@
       "duplicated": "Puesto duplicado como borrador.",
       "duplicateError": "No se pudo duplicar el puesto.",
       "close": "Cerrar puesto",
-      "restoredAsDraft": "Puesto restaurado como borrador. Vuelve a publicarlo cuando esté listo."
+      "restoredAsDraft": "Puesto restaurado como borrador. Vuelve a publicarlo cuando esté listo.",
+      "saveAsTemplate": "Guardar como plantilla"
     },
     "status": {
       "moveToDraft": "Mover a borradores",
@@ -1748,7 +1754,8 @@
       "mobile": "móvil",
       "closePreview": "Cerrar vista previa",
       "draftNotice": "Borrador: publica el puesto para ver su página pública. Esta vista se actualiza mientras editas.",
-      "careerPageUnavailable": "La página de empleo aún no está configurada, así que no hay una vista previa disponible."
+      "careerPageUnavailable": "La página de empleo aún no está configurada, así que no hay una vista previa disponible.",
+      "templateNotice": "La plantilla no se publica. Esta vista se actualiza mientras editas."
     },
     "questions": {
       "typeShortText": "Respuesta breve",
@@ -2280,6 +2287,112 @@
       "errors": {
         "notPermitted": "You do not have permission to change this job.",
         "jobNotFound": "Job not found."
+      }
+    },
+    "templates": {
+      "form": {
+        "eyebrow": "Plantilla de puesto",
+        "save": "Guardar plantilla",
+        "saved": "Plantilla guardada.",
+        "name": "Nombre de la plantilla",
+        "nameHint": "Lo que ve el equipo al elegir. Si lo dejas vacío, se usa el título del puesto.",
+        "namePlaceholder": "Igual que el título del puesto",
+        "roleCode": "Código del cargo",
+        "roleCodeHint": "El código del cargo en tu sistema de RR. HH. Opcional."
+      },
+      "stages": {
+        "own": "Usar etapas propias",
+        "ownHint": "Desactivado, el puesto empieza con las etapas predeterminadas: {stages}.",
+        "nameOf": "Nombre de la etapa {position}",
+        "kindOf": "Qué significa la etapa {position}",
+        "moveUp": "Subir {name}",
+        "moveDown": "Bajar {name}",
+        "remove": "Quitar {name}",
+        "add": "Añadir etapa",
+        "issues": {
+          "emptyName": "Ponle un nombre a esta etapa.",
+          "duplicateName": "Ya hay otra etapa con ese nombre.",
+          "noActiveStage": "Deja al menos una etapa antes de los resultados, para que las nuevas postulaciones tengan dónde entrar.",
+          "tooMany": "Una plantilla puede tener hasta {max} etapas."
+        }
+      },
+      "picker": {
+        "label": "Plantilla de puesto",
+        "placeholder": "Elige una plantilla (opcional)",
+        "hint": "Rellena todo el formulario. Puedes cambiar lo que quieras antes de publicar.",
+        "choiceHint": "Trae la descripción, las preguntas y las etapas. Revisas todo antes de publicar.",
+        "applied": "El formulario parte de esta plantilla.",
+        "loading": "Cargando la plantilla",
+        "suggestion": "Hay una plantilla para este cargo: {name}.",
+        "useSuggestion": "Usarla",
+        "search": "Buscar por nombre o código del cargo",
+        "noResults": "No se encontró ninguna plantilla.",
+        "blank": "Sin plantilla, empezar en blanco",
+        "replaceTitle": "¿Reemplazar lo que hay en el formulario?",
+        "replaceDescription": "El contenido de la plantilla sustituye todo lo que has rellenado.",
+        "replaceConfirm": "Usar la plantilla",
+        "clearDescription": "El formulario vuelve a quedar en blanco y pierdes lo que has rellenado.",
+        "clearConfirm": "Empezar en blanco",
+        "cancel": "Cancelar",
+        "missing": "La plantilla se eliminó mientras tanto, así que el puesto tiene las etapas predeterminadas."
+      },
+      "saveAs": {
+        "title": "Guardar este puesto como plantilla",
+        "description": "Guarda la descripción, las preguntas, los requisitos y la compensación. Quedan fuera los candidatos, el equipo, el número de vacantes y la fecha de cierre.",
+        "name": "Nombre de la plantilla",
+        "roleCode": "Código del cargo (opcional)",
+        "includeStages": "Mantener las etapas de este puesto",
+        "save": "Guardar plantilla",
+        "cancel": "Cancelar",
+        "saved": "Plantilla guardada.",
+        "open": "Abrir"
+      },
+      "list": {
+        "title": "Plantillas de puesto",
+        "create": "Nueva plantilla",
+        "importPandape": "Importar de Pandapé",
+        "emptyTitle": "Todavía no hay plantillas",
+        "emptyDescription": "Guarda una plantilla por cargo. Quien abre un puesto la elige y el formulario ya viene relleno.",
+        "search": "Buscar por nombre o código del cargo",
+        "department": "Departamento",
+        "clear": "Limpiar",
+        "clearFilters": "Limpiar filtros",
+        "noMatches": "Ninguna plantilla coincide con estos filtros.",
+        "count": "{count, plural, one {# plantilla} other {# plantillas}}",
+        "template": "Plantilla",
+        "type": "Tipo",
+        "contents": "Formulario y etapas",
+        "updated": "Actualizado",
+        "actions": "Acciones",
+        "actionsOf": "Acciones de {name}",
+        "code": "Código {code}",
+        "questions": "{count, plural, =0 {sin preguntas} one {# pregunta} other {# preguntas}}",
+        "defaultStages": "etapas predeterminadas",
+        "ownStages": "{count, plural, one {# etapa propia} other {# etapas propias}}",
+        "use": "Abrir puesto",
+        "edit": "Editar",
+        "duplicate": "Duplicar",
+        "duplicated": "Plantilla duplicada.",
+        "delete": "Eliminar",
+        "deleted": "Plantilla eliminada.",
+        "deleteTitle": "¿Eliminar la plantilla «{name}»?",
+        "deleteDescription": "Los puestos ya abiertos con ella siguen igual. No se puede deshacer.",
+        "deleteConfirm": "Eliminar plantilla",
+        "cancel": "Cancelar"
+      },
+      "copySuffix": "(copia)",
+      "copySuffixNumbered": "(copia {number})",
+      "errors": {
+        "notPermitted": "No tienes permiso para cambiar plantillas de puesto.",
+        "templateNotFound": "Esta plantilla ya no existe.",
+        "jobNotFound": "No se encontró el puesto.",
+        "jobConfidential": "Un puesto confidencial no puede convertirse en plantilla, porque más personas ven las plantillas.",
+        "nameRequired": "Ponle un nombre a la plantilla.",
+        "nameTaken": "Ya existe una plantilla con ese nombre.",
+        "invalidTemplate": "Revisa los campos de la plantilla e inténtalo de nuevo.",
+        "stagesInvalid": "Revisa las etapas de la plantilla.",
+        "scopeDepartment": "Elige uno de tus departamentos: tu rol solo cambia las plantillas de esos.",
+        "invalidInput": "Algo de la solicitud no era válido. Inténtalo de nuevo."
       }
     }
   },
@@ -11844,7 +11957,9 @@
         "rejected": "Requisición rechazada",
         "withdrawn": "Solicitud de aprobación retirada",
         "cancelled": "Requisición cancelada",
-        "failed": "Algo salió mal. Inténtalo de nuevo."
+        "failed": "Algo salió mal. Inténtalo de nuevo.",
+        "createJobTitle": "Crear el puesto",
+        "createJobDescription": "El puesto se crea como borrador con lo aprobado en la requisición. Una plantilla completa el resto."
       },
       "detail": {
         "back": "Todas las requisiciones",
@@ -12003,6 +12118,67 @@
         "assigned": "Asignado",
         "expired": "Vencido",
         "unknown": "Desconocido"
+      },
+      "templates": {
+        "title": "Importar plantillas de Pandapé",
+        "subtitle": "Trae a la biblioteca tus modelos de vacante de Pandapé y los puestos de los procesos que ya abriste allí. No se abre ni se publica ninguna vacante.",
+        "list": "Listar puestos",
+        "selectTitle": "Elige los puestos que quieres traer",
+        "selectHelp": "Las versiones de un mismo puesto (PCD, confidencial, actualizado) se convierten en una sola plantilla. Ya marcamos los modelos que aún no tienes y los puestos con procesos en los últimos 12 meses.",
+        "show": "Qué mostrar",
+        "models": "Modelos de vacante ({count})",
+        "processes": "Procesos anteriores ({count})",
+        "period": "Cuándo se abrió el proceso",
+        "periods": {
+          "months12": "Últimos 12 meses",
+          "months24": "Últimos 24 meses",
+          "any": "Cualquier fecha"
+        },
+        "search": "Buscar puestos",
+        "columns": {
+          "role": "Puesto",
+          "origin": "En Pandapé",
+          "lastUsed": "Última apertura",
+          "stage": "Nombre de la etapa",
+          "uses": "Plantillas"
+        },
+        "inLibrary": "Ya está en la biblioteca",
+        "hasModel": "Ya tiene modelo de vacante",
+        "modelCount": "{count, plural, one {# modelo} other {# modelos}}",
+        "processCount": "{count, plural, one {# proceso} other {# procesos}}",
+        "noMatches": "No se encontró ningún puesto.",
+        "selected": "{count, plural, =0 {Ningún puesto elegido} one {# puesto elegido} other {# puestos elegidos}}",
+        "limit": "Trae como máximo {max} puestos a la vez.",
+        "read": "Leer de Pandapé",
+        "readingTitle": "Leyendo los puestos en Pandapé",
+        "creatingTitle": "Creando las plantillas",
+        "progress": "{done} de {total}",
+        "waiting": "Pandapé pidió ir más despacio. Seguimos solos en un momento.",
+        "keepOpen": "Deja esta página abierta hasta que termine.",
+        "cancel": "Cancelar",
+        "nothingRead": "Esta clave no puede leer ninguno de los puestos elegidos. Usa el client ID y el secret de la empresa a la que pertenecen.",
+        "unreadableTitle": "{count, plural, one {# puesto no se pudo leer con esta clave} other {# puestos no se pudieron leer con esta clave}}",
+        "unreadableHelp": "Suelen ser de otra empresa de la misma cuenta de Pandapé. Importa de nuevo con el client ID y el secret de esa empresa; nada se duplica.",
+        "showList": "Ver cuáles son",
+        "stagesTitle": "Revisa las etapas",
+        "stagesHelp": "Cada etapa de Pandapé aparece una vez, aunque se haya escrito de varias formas, y lo que decidas vale para todas las plantillas. Las etapas con el mismo nombre se unen.",
+        "noStages": "Estos puestos no tienen etapas en Pandapé; las plantillas siguen tus etapas predeterminadas.",
+        "stageName": "Nombre en TryJobs para {stage}",
+        "skip": "No traer",
+        "department": "Departamento (opcional)",
+        "departmentHelp": "Vale para todas. En blanco, se elige al abrir cada vacante.",
+        "create": "{count, plural, one {Crear # plantilla} other {Crear # plantillas}}",
+        "doneTitle": "Plantillas importadas",
+        "doneSummary": "Creadas: {created}. Ya importadas: {skipped}. Con error: {failed}.",
+        "outcomes": {
+          "created": "Creada",
+          "skipped": "Ya importada",
+          "failed": "Error"
+        },
+        "leftOutTitle": "Un formulario admite hasta {max} preguntas. Estas quedaron fuera:",
+        "notBrought": "No se trajeron a propósito: el sexo, la edad y los años de experiencia pedidos en Pandapé, el salario, la dirección y la presentación de la empresa.",
+        "openLibrary": "Abrir la biblioteca de plantillas",
+        "importAgain": "Importar con otra clave"
       }
     },
     "jobBoards": {
@@ -14635,7 +14811,8 @@
           "hint": "Mark an offer accepted, declined or withdrawn"
         },
         "templates:manage": {
-          "label": "Manage email templates"
+          "label": "Gestionar plantillas",
+          "hint": "Plantillas de correo, de documento y de puesto"
         },
         "documents:read": {
           "label": "View documents"
@@ -16545,7 +16722,8 @@
         "rateLimited": "Se alcanzó el límite de Pandapé de 1.000 solicitudes cada 5 minutos. Espera unos minutos e inténtalo de nuevo.",
         "unavailable": "No se pudo conectar con Pandapé. Inténtalo de nuevo en un momento.",
         "unexpectedResponse": "Pandapé respondió con un formato inesperado. Inténtalo de nuevo o contacta con soporte si sigue pasando."
-      }
+      },
+      "noTemplatePermission": "No tienes permiso para gestionar plantillas."
     },
     "jobBoards": {
       "actions": {

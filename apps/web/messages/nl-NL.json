@@ -1507,7 +1507,8 @@
         "application": "Sollicitatieformulier",
         "advanced": "Geavanceerd",
         "review": "Team en publicatie",
-        "customFields": "Aangepaste velden"
+        "customFields": "Aangepaste velden",
+        "stages": "Pipelinefases"
       },
       "sectionBlurb": {
         "essentials": "Gebruik een gangbare, goed vindbare functietitel. Maak voor elk soort aanname één vacature aan.",
@@ -1516,14 +1517,17 @@
         "application": "Vraag alleen wat je nodig hebt om te beslissen. Minder verplichte velden maken invullen makkelijker.",
         "advanced": "Trefwoorden helpen TryJobs om sollicitanten te matchen en te beoordelen; ze worden niet getoond op de vacaturepagina. Een eigen slug houdt URL's overzichtelijk.",
         "review": "Wijs een wervingsteam toe en bekijk de vacature zoals kandidaten die zien.",
-        "customFields": "De eigen vacaturevelden van je werkruimte. Alleen openbare velden verschijnen op de vacaturepagina."
+        "customFields": "De eigen vacaturevelden van je werkruimte. Alleen openbare velden verschijnen op de vacaturepagina.",
+        "stages": "De wervingsfasen waarmee een vacature uit dit sjabloon begint."
       },
       "viewJob": "Vacature bekijken",
       "sectionRequirements": "Vereisten",
       "sectionBenefits": "Voordelen",
       "saveError": "De vacature kon niet worden opgeslagen. Probeer het opnieuw.",
       "savedAsDraftNoPermission": "Opgeslagen als concept. Je hebt geen toestemming om te publiceren, dus vraag iemand die dat wel mag.",
-      "backToJob": "Vacature"
+      "backToJob": "Vacature",
+      "backToTemplates": "Sjablonen",
+      "newTemplate": "Nieuw sjabloon"
     },
     "table": {
       "search": "Vacatures zoeken…",
@@ -1591,7 +1595,8 @@
       "applications": "Sollicitaties",
       "all": "Alle vacatures",
       "views": "Vacatureweergaven",
-      "allJobs": "Alle vacatures"
+      "allJobs": "Alle vacatures",
+      "templates": "Sjablonen"
     },
     "actions": {
       "publicLinkCopied": "Openbare link gekopieerd.",
@@ -1607,7 +1612,8 @@
       "duplicated": "Vacature als concept gedupliceerd.",
       "duplicateError": "De vacature kon niet worden gedupliceerd.",
       "close": "Vacature sluiten",
-      "restoredAsDraft": "Vacature hersteld als concept. Publiceer haar opnieuw wanneer ze klaar is."
+      "restoredAsDraft": "Vacature hersteld als concept. Publiceer haar opnieuw wanneer ze klaar is.",
+      "saveAsTemplate": "Opslaan als sjabloon"
     },
     "status": {
       "moveToDraft": "Terugzetten naar concept",
@@ -1748,7 +1754,8 @@
       "mobile": "mobiel",
       "closePreview": "Preview sluiten",
       "draftNotice": "Concept: publiceer de vacature om de openbare pagina te zien. De preview wordt tijdens het bewerken bijgewerkt.",
-      "careerPageUnavailable": "Je vacaturepagina is nog niet ingesteld. Daarom is er geen preview beschikbaar."
+      "careerPageUnavailable": "Je vacaturepagina is nog niet ingesteld. Daarom is er geen preview beschikbaar.",
+      "templateNotice": "Een sjabloon wordt niet gepubliceerd. De preview wordt tijdens het bewerken bijgewerkt."
     },
     "questions": {
       "typeShortText": "Kort antwoord",
@@ -2280,6 +2287,112 @@
       "errors": {
         "notPermitted": "You do not have permission to change this job.",
         "jobNotFound": "Job not found."
+      }
+    },
+    "templates": {
+      "form": {
+        "eyebrow": "Vacaturesjabloon",
+        "save": "Sjabloon opslaan",
+        "saved": "Sjabloon opgeslagen.",
+        "name": "Naam van het sjabloon",
+        "nameHint": "Dit ziet het team bij het kiezen. Laat je het leeg, dan geldt de vacaturetitel.",
+        "namePlaceholder": "Zelfde als de vacaturetitel",
+        "roleCode": "Functiecode",
+        "roleCodeHint": "De code van de functie in je HR-systeem. Optioneel."
+      },
+      "stages": {
+        "own": "Eigen fasen gebruiken",
+        "ownHint": "Uitgeschakeld begint de vacature met de standaardfasen: {stages}.",
+        "nameOf": "Naam van fase {position}",
+        "kindOf": "Betekenis van fase {position}",
+        "moveUp": "{name} omhoog",
+        "moveDown": "{name} omlaag",
+        "remove": "{name} verwijderen",
+        "add": "Fase toevoegen",
+        "issues": {
+          "emptyName": "Geef deze fase een naam.",
+          "duplicateName": "Een andere fase heeft deze naam al.",
+          "noActiveStage": "Houd minstens één fase vóór de uitkomsten, zodat nieuwe sollicitaties ergens binnenkomen.",
+          "tooMany": "Een sjabloon kan maximaal {max} fasen hebben."
+        }
+      },
+      "picker": {
+        "label": "Vacaturesjabloon",
+        "placeholder": "Kies een sjabloon (optioneel)",
+        "hint": "Vult het hele formulier in. Je kunt alles aanpassen voordat je publiceert.",
+        "choiceHint": "Neemt de beschrijving, de vragen en de fasen over. Je controleert alles voordat je publiceert.",
+        "applied": "Het formulier is gebaseerd op dit sjabloon.",
+        "loading": "Sjabloon laden",
+        "suggestion": "Er is een sjabloon voor deze functie: {name}.",
+        "useSuggestion": "Gebruiken",
+        "search": "Zoeken op naam of functiecode",
+        "noResults": "Geen sjabloon gevonden.",
+        "blank": "Zonder sjabloon, leeg beginnen",
+        "replaceTitle": "Inhoud van het formulier vervangen?",
+        "replaceDescription": "De inhoud van het sjabloon vervangt alles wat je hebt ingevuld.",
+        "replaceConfirm": "Sjabloon gebruiken",
+        "clearDescription": "Het formulier wordt weer leeg en je verliest wat je hebt ingevuld.",
+        "clearConfirm": "Leeg beginnen",
+        "cancel": "Annuleren",
+        "missing": "Het sjabloon is intussen verwijderd, dus de vacature heeft de standaardfasen."
+      },
+      "saveAs": {
+        "title": "Deze vacature opslaan als sjabloon",
+        "description": "Bewaart de beschrijving, de vragen, de eisen en het salaris. Kandidaten, het team, het aantal plekken en de sluitingsdatum blijven erbuiten.",
+        "name": "Naam van het sjabloon",
+        "roleCode": "Functiecode (optioneel)",
+        "includeStages": "Fasen van deze vacature bewaren",
+        "save": "Sjabloon opslaan",
+        "cancel": "Annuleren",
+        "saved": "Sjabloon opgeslagen.",
+        "open": "Openen"
+      },
+      "list": {
+        "title": "Vacaturesjablonen",
+        "create": "Nieuw sjabloon",
+        "importPandape": "Importeren uit Pandapé",
+        "emptyTitle": "Nog geen sjablonen",
+        "emptyDescription": "Bewaar één sjabloon per functie. Wie een vacature opent, kiest het en het formulier is al ingevuld.",
+        "search": "Zoeken op naam of functiecode",
+        "department": "Afdeling",
+        "clear": "Wissen",
+        "clearFilters": "Filters wissen",
+        "noMatches": "Geen sjabloon voldoet aan deze filters.",
+        "count": "{count, plural, one {# sjabloon} other {# sjablonen}}",
+        "template": "Sjabloon",
+        "type": "Type",
+        "contents": "Formulier en fasen",
+        "updated": "Bijgewerkt",
+        "actions": "Acties",
+        "actionsOf": "Acties voor {name}",
+        "code": "Code {code}",
+        "questions": "{count, plural, =0 {geen vragen} one {# vraag} other {# vragen}}",
+        "defaultStages": "standaardfasen",
+        "ownStages": "{count, plural, one {# eigen fase} other {# eigen fasen}}",
+        "use": "Vacature openen",
+        "edit": "Bewerken",
+        "duplicate": "Dupliceren",
+        "duplicated": "Sjabloon gedupliceerd.",
+        "delete": "Verwijderen",
+        "deleted": "Sjabloon verwijderd.",
+        "deleteTitle": "Sjabloon ‘{name}’ verwijderen?",
+        "deleteDescription": "Vacatures die er al uit zijn geopend, blijven zoals ze zijn. Dit kan niet ongedaan worden gemaakt.",
+        "deleteConfirm": "Sjabloon verwijderen",
+        "cancel": "Annuleren"
+      },
+      "copySuffix": "(kopie)",
+      "copySuffixNumbered": "(kopie {number})",
+      "errors": {
+        "notPermitted": "Je mag vacaturesjablonen niet wijzigen.",
+        "templateNotFound": "Dit sjabloon bestaat niet meer.",
+        "jobNotFound": "Vacature niet gevonden.",
+        "jobConfidential": "Een vertrouwelijke vacature kan geen sjabloon worden, omdat meer mensen de sjablonen zien.",
+        "nameRequired": "Geef het sjabloon een naam.",
+        "nameTaken": "Er bestaat al een sjabloon met deze naam.",
+        "invalidTemplate": "Controleer de velden van het sjabloon en probeer het opnieuw.",
+        "stagesInvalid": "Controleer de fasen van het sjabloon.",
+        "scopeDepartment": "Kies een van je afdelingen: met je rol wijzig je alleen de sjablonen daarvan.",
+        "invalidInput": "Iets in het verzoek was ongeldig. Probeer het opnieuw."
       }
     }
   },
@@ -11844,7 +11957,9 @@
         "rejected": "Aanvraag afgewezen",
         "withdrawn": "Goedkeuringsverzoek ingetrokken",
         "cancelled": "Aanvraag geannuleerd",
-        "failed": "Er ging iets mis. Probeer het opnieuw."
+        "failed": "Er ging iets mis. Probeer het opnieuw.",
+        "createJobTitle": "Vacature maken",
+        "createJobDescription": "De vacature wordt een concept met wat in de aanvraag is goedgekeurd. Een sjabloon vult de rest aan."
       },
       "detail": {
         "back": "Alle aanvragen",
@@ -12003,6 +12118,67 @@
         "assigned": "Toegewezen",
         "expired": "Verlopen",
         "unknown": "Onbekend"
+      },
+      "templates": {
+        "title": "Sjablonen importeren uit Pandapé",
+        "subtitle": "Zet je vacaturemodellen uit Pandapé en de functies van eerdere processen in de sjablonenbibliotheek. Er wordt geen vacature geopend of gepubliceerd.",
+        "list": "Functies tonen",
+        "selectTitle": "Kies de functies die je wilt overnemen",
+        "selectHelp": "Varianten van dezelfde functie (PCD, vertrouwelijk, bijgewerkt) worden één sjabloon. De modellen die je nog niet hebt en de functies van de afgelopen 12 maanden zijn al aangevinkt.",
+        "show": "Wat je ziet",
+        "models": "Vacaturemodellen ({count})",
+        "processes": "Eerdere processen ({count})",
+        "period": "Wanneer het proces liep",
+        "periods": {
+          "months12": "Afgelopen 12 maanden",
+          "months24": "Afgelopen 24 maanden",
+          "any": "Elke datum"
+        },
+        "search": "Functies zoeken",
+        "columns": {
+          "role": "Functie",
+          "origin": "In Pandapé",
+          "lastUsed": "Laatst geopend",
+          "stage": "Naam van de fase",
+          "uses": "Sjablonen"
+        },
+        "inLibrary": "Al in de bibliotheek",
+        "hasModel": "Heeft al een vacaturemodel",
+        "modelCount": "{count, plural, one {# model} other {# modellen}}",
+        "processCount": "{count, plural, one {# proces} other {# processen}}",
+        "noMatches": "Geen functie gevonden.",
+        "selected": "{count, plural, =0 {Geen functie gekozen} one {# functie gekozen} other {# functies gekozen}}",
+        "limit": "Neem maximaal {max} functies tegelijk over.",
+        "read": "Lezen uit Pandapé",
+        "readingTitle": "Functies lezen uit Pandapé",
+        "creatingTitle": "Sjablonen maken",
+        "progress": "{done} van {total}",
+        "waiting": "Pandapé vraagt om het rustiger aan te doen. We gaan zo vanzelf verder.",
+        "keepOpen": "Houd deze pagina open tot het klaar is.",
+        "cancel": "Annuleren",
+        "nothingRead": "Met deze sleutel is geen enkele gekozen functie te lezen. Gebruik de client-ID en het secret van het bedrijf waar ze bij horen.",
+        "unreadableTitle": "{count, plural, one {# functie is niet te lezen met deze sleutel} other {# functies zijn niet te lezen met deze sleutel}}",
+        "unreadableHelp": "Meestal horen ze bij een ander bedrijf van hetzelfde Pandapé-account. Importeer opnieuw met de client-ID en het secret van dat bedrijf; er ontstaat niets dubbel.",
+        "showList": "Bekijk welke",
+        "stagesTitle": "Controleer de fasen",
+        "stagesHelp": "Elke Pandapé-fase staat er één keer, hoe die ook gespeld was, en je keuze geldt voor alle sjablonen. Fasen met dezelfde naam worden er één.",
+        "noStages": "Deze functies hebben geen fasen in Pandapé; de sjablonen volgen je standaardfasen.",
+        "stageName": "Naam in TryJobs voor {stage}",
+        "skip": "Weglaten",
+        "department": "Afdeling (optioneel)",
+        "departmentHelp": "Geldt voor alle sjablonen. Laat je dit leeg, dan kies je het bij elke vacature.",
+        "create": "{count, plural, one {# sjabloon maken} other {# sjablonen maken}}",
+        "doneTitle": "Sjablonen geïmporteerd",
+        "doneSummary": "{created} aangemaakt, {skipped} al geïmporteerd, {failed} mislukt.",
+        "outcomes": {
+          "created": "Aangemaakt",
+          "skipped": "Al geïmporteerd",
+          "failed": "Mislukt"
+        },
+        "leftOutTitle": "Een formulier heeft plaats voor {max} vragen. Deze zijn weggelaten:",
+        "notBrought": "Bewust niet overgenomen: het geslacht, de leeftijd en de jaren ervaring die Pandapé vraagt, het salaris, het adres en de presentatie van het bedrijf.",
+        "openLibrary": "Sjablonenbibliotheek openen",
+        "importAgain": "Importeren met een andere sleutel"
       }
     },
     "jobBoards": {
@@ -14635,7 +14811,8 @@
           "hint": "Mark an offer accepted, declined or withdrawn"
         },
         "templates:manage": {
-          "label": "Manage email templates"
+          "label": "Sjablonen beheren",
+          "hint": "Sjablonen voor e-mails, documenten en vacatures"
         },
         "documents:read": {
           "label": "View documents"
@@ -16545,7 +16722,8 @@
         "rateLimited": "De Pandapé-limiet van 1.000 verzoeken per 5 minuten is bereikt. Wacht een paar minuten en probeer het opnieuw.",
         "unavailable": "Pandapé is niet bereikbaar. Probeer het zo opnieuw.",
         "unexpectedResponse": "Pandapé antwoordde in een onverwacht formaat. Probeer het opnieuw of neem contact op met support als het blijft gebeuren."
-      }
+      },
+      "noTemplatePermission": "Je hebt geen toestemming om sjablonen te beheren."
     },
     "jobBoards": {
       "actions": {

@@ -6,6 +6,8 @@ import { z } from "zod";
 import { db, workspaceSettings } from "@tryjobs/db";
 
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
+import { loadTemplateForJob } from "@/features/job-templates/data";
+import { foldTitle } from "@/features/job-templates/title";
 import { createJob } from "@/features/jobs/data";
 import { checkJobCreateScope } from "@/features/jobs/status";
 import { orgChartId } from "@/features/org-chart/href";
@@ -164,8 +166,12 @@ function isUniqueViolation(error: unknown): boolean {
  * Create a draft job from an approved requisition: title, department,
  * location, employment and workplace type, openings, pay and the place on the
  * org chart come across, and the job remembers the requisition it came from.
+ * With a job template, the description, questions and stages come from it.
  */
-export async function createJobFromRequisitionAction(id: string): Promise<RequisitionActionState> {
+export async function createJobFromRequisitionAction(
+  id: string,
+  templateId?: string | null,
+): Promise<RequisitionActionState> {
   assertNotDemo();
   const actor = await sessionRequisitionActor();
   const ready = await requisitionReadyForJob(actor, String(id));
@@ -174,18 +180,39 @@ export async function createJobFromRequisitionAction(id: string): Promise<Requis
   const scope = await checkJobCreateScope(requisition.department);
   if (!scope.ok) return failure(scope.code);
 
+  // What was approved always wins; the template fills in what the requisition
+  // does not say. A salary is taken whole from one or the other, and so is a
+  // place: the template's address and photos show its own.
+  const template = await loadTemplateForJob(templateId);
+  const base = template?.values ?? newJobBase(requisition.title);
+  const approvedSalary = requisition.salaryMin != null || requisition.salaryMax != null;
+  const agrees = (approved: string | null, own: string | undefined) =>
+    !approved || foldTitle(approved) === foldTitle(own);
+  const anotherPlace =
+    !agrees(requisition.location, base.location) || !agrees(requisition.region, base.jobLocationRegion);
   const values = {
-    ...newJobBase(requisition.title),
-    department: requisition.department ?? undefined,
-    location: requisition.location ?? undefined,
-    jobLocationRegion: requisition.region ?? undefined,
+    ...base,
+    title: requisition.title,
+    department: requisition.department ?? base.department,
+    ...(anotherPlace
+      ? {
+          location: requisition.location ?? undefined,
+          jobLocationRegion: requisition.region ?? undefined,
+          officeAddress: undefined,
+          officePhotos: [],
+        }
+      : {}),
     employmentType: requisition.employmentType,
     workplaceType: requisition.workplaceType,
     openings: requisition.openings,
-    salaryMin: requisition.salaryMin ?? undefined,
-    salaryMax: requisition.salaryMax ?? undefined,
-    currency: requisition.currency ?? undefined,
-    salaryPeriod: (requisition.salaryPeriod as "annual" | "monthly" | "hourly" | null) ?? undefined,
+    ...(approvedSalary || !template
+      ? {
+          salaryMin: requisition.salaryMin ?? undefined,
+          salaryMax: requisition.salaryMax ?? undefined,
+          currency: requisition.currency ?? undefined,
+          salaryPeriod: (requisition.salaryPeriod as "annual" | "monthly" | "hourly" | null) ?? undefined,
+        }
+      : {}),
   };
   let jobId: string;
   try {
@@ -193,6 +220,8 @@ export async function createJobFromRequisitionAction(id: string): Promise<Requis
       requisitionId: requisition.id,
       // Without one, the job goes where any other job of its creator would.
       placement: { orgUnitId: requisition.orgUnitId ?? undefined },
+      stages: template?.stages,
+      customFields: template?.customFields,
     });
     jobId = job.id;
   } catch (error) {

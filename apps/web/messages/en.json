@@ -1507,7 +1507,8 @@
         "application": "Application form",
         "advanced": "Advanced",
         "review": "Team & publish",
-        "customFields": "Custom fields"
+        "customFields": "Custom fields",
+        "stages": "Pipeline stages"
       },
       "sectionBlurb": {
         "essentials": "Use a common, searchable job title. Create one job for each kind of hire.",
@@ -1516,14 +1517,17 @@
         "application": "Ask only what you need to decide. Fewer required fields mean more completed applications.",
         "advanced": "Keywords help TryJobs match and score applicants; they are not shown on the job page. A custom slug keeps URLs clean.",
         "review": "Assign a hiring team, then preview the listing as candidates will see it.",
-        "customFields": "Your workspace's own job fields. Only fields marked public appear on the job page."
+        "customFields": "Your workspace's own job fields. Only fields marked public appear on the job page.",
+        "stages": "The hiring stages a job opened from this template starts with."
       },
       "viewJob": "View job",
       "sectionRequirements": "Requirements",
       "sectionBenefits": "Benefits",
       "saveError": "Could not save the job. Try again.",
       "savedAsDraftNoPermission": "Saved as a draft. You do not have permission to publish, so ask someone who does.",
-      "backToJob": "Job"
+      "backToJob": "Job",
+      "backToTemplates": "Templates",
+      "newTemplate": "New template"
     },
     "table": {
       "search": "Search jobs…",
@@ -1591,7 +1595,8 @@
       "applications": "Applications",
       "all": "All jobs",
       "views": "Job views",
-      "allJobs": "All jobs"
+      "allJobs": "All jobs",
+      "templates": "Templates"
     },
     "actions": {
       "publicLinkCopied": "Public link copied.",
@@ -1607,7 +1612,8 @@
       "duplicated": "Job duplicated as a draft.",
       "duplicateError": "Could not duplicate the job.",
       "close": "Close job",
-      "restoredAsDraft": "Job restored as a draft. Publish it again when it is ready."
+      "restoredAsDraft": "Job restored as a draft. Publish it again when it is ready.",
+      "saveAsTemplate": "Save as template"
     },
     "status": {
       "moveToDraft": "Move to draft",
@@ -1748,7 +1754,8 @@
       "mobile": "Mobile",
       "closePreview": "Close preview",
       "draftNotice": "Draft: publish the job to see its public page. This preview updates as you edit.",
-      "careerPageUnavailable": "Your careers page is not set up yet, so a preview is not available."
+      "careerPageUnavailable": "Your careers page is not set up yet, so a preview is not available.",
+      "templateNotice": "A template is never published. This preview updates as you edit."
     },
     "questions": {
       "typeShortText": "Short text",
@@ -2280,6 +2287,112 @@
       "errors": {
         "notPermitted": "You do not have permission to change this job.",
         "jobNotFound": "Job not found."
+      }
+    },
+    "templates": {
+      "form": {
+        "eyebrow": "Job template",
+        "save": "Save template",
+        "saved": "Template saved.",
+        "name": "Template name",
+        "nameHint": "What the team sees when choosing. Leave it empty to use the job title.",
+        "namePlaceholder": "Same as the job title",
+        "roleCode": "Role code",
+        "roleCodeHint": "The code of the role in your HR system. Optional."
+      },
+      "stages": {
+        "own": "Use its own stages",
+        "ownHint": "Turned off, the job starts with the default stages: {stages}.",
+        "nameOf": "Name of stage {position}",
+        "kindOf": "What stage {position} means",
+        "moveUp": "Move {name} up",
+        "moveDown": "Move {name} down",
+        "remove": "Remove {name}",
+        "add": "Add stage",
+        "issues": {
+          "emptyName": "Give this stage a name.",
+          "duplicateName": "Another stage already has this name.",
+          "noActiveStage": "Keep at least one stage before the outcomes, so new applications have somewhere to enter.",
+          "tooMany": "A template can have up to {max} stages."
+        }
+      },
+      "picker": {
+        "label": "Job template",
+        "placeholder": "Choose a template (optional)",
+        "hint": "Fills in the whole form. You can change anything before publishing.",
+        "choiceHint": "Brings the description, the questions and the stages. You review everything before publishing.",
+        "applied": "The form started from this template.",
+        "loading": "Loading the template",
+        "suggestion": "There is a template for this role: {name}.",
+        "useSuggestion": "Use it",
+        "search": "Search by name or role code",
+        "noResults": "No template found.",
+        "blank": "No template, start blank",
+        "replaceTitle": "Replace what is on the form?",
+        "replaceDescription": "The template's content takes the place of everything you filled in.",
+        "replaceConfirm": "Use the template",
+        "clearDescription": "The form goes back to blank and you lose what you filled in.",
+        "clearConfirm": "Start blank",
+        "cancel": "Cancel",
+        "missing": "The template was deleted in the meantime, so the job has the default stages."
+      },
+      "saveAs": {
+        "title": "Save this job as a template",
+        "description": "Keeps the description, the questions, the requirements and the pay. Candidates, the hiring team, openings and the closing date stay out.",
+        "name": "Template name",
+        "roleCode": "Role code (optional)",
+        "includeStages": "Keep this job's stages",
+        "save": "Save template",
+        "cancel": "Cancel",
+        "saved": "Template saved.",
+        "open": "Open"
+      },
+      "list": {
+        "title": "Job templates",
+        "create": "New template",
+        "importPandape": "Import from Pandapé",
+        "emptyTitle": "No templates yet",
+        "emptyDescription": "Keep one template per role. Whoever opens a job picks it and the form comes filled in.",
+        "search": "Search by name or role code",
+        "department": "Department",
+        "clear": "Clear",
+        "clearFilters": "Clear filters",
+        "noMatches": "No template matches these filters.",
+        "count": "{count, plural, one {# template} other {# templates}}",
+        "template": "Template",
+        "type": "Type",
+        "contents": "Form and stages",
+        "updated": "Updated",
+        "actions": "Actions",
+        "actionsOf": "Actions for {name}",
+        "code": "Code {code}",
+        "questions": "{count, plural, =0 {no questions} one {# question} other {# questions}}",
+        "defaultStages": "default stages",
+        "ownStages": "{count, plural, one {# stage of its own} other {# stages of its own}}",
+        "use": "Open job",
+        "edit": "Edit",
+        "duplicate": "Duplicate",
+        "duplicated": "Template duplicated.",
+        "delete": "Delete",
+        "deleted": "Template deleted.",
+        "deleteTitle": "Delete the template “{name}”?",
+        "deleteDescription": "Jobs already opened from it stay as they are. This cannot be undone.",
+        "deleteConfirm": "Delete template",
+        "cancel": "Cancel"
+      },
+      "copySuffix": "(copy)",
+      "copySuffixNumbered": "(copy {number})",
+      "errors": {
+        "notPermitted": "You do not have permission to change job templates.",
+        "templateNotFound": "This template no longer exists.",
+        "jobNotFound": "Job not found.",
+        "jobConfidential": "A confidential job cannot become a template, because more people see the templates.",
+        "nameRequired": "Give the template a name.",
+        "nameTaken": "There is already a template with this name.",
+        "invalidTemplate": "Check the fields of the template and try again.",
+        "stagesInvalid": "Check the stages of the template.",
+        "scopeDepartment": "Choose one of your departments: your role only changes the templates of those.",
+        "invalidInput": "Something in the request was not valid. Try again."
       }
     }
   },
@@ -11844,7 +11957,9 @@
         "rejected": "Requisition rejected",
         "withdrawn": "Approval request withdrawn",
         "cancelled": "Requisition cancelled",
-        "failed": "Something went wrong. Try again."
+        "failed": "Something went wrong. Try again.",
+        "createJobTitle": "Create the job",
+        "createJobDescription": "The job opens as a draft with what was approved in the requisition. A template adds the rest."
       },
       "detail": {
         "back": "All requisitions",
@@ -12003,6 +12118,67 @@
         "assigned": "Assigned",
         "expired": "Expired",
         "unknown": "Unknown"
+      },
+      "templates": {
+        "title": "Import templates from Pandapé",
+        "subtitle": "Bring your Pandapé vacancy models, and the roles you hired for before, into the template library. No job is opened or published.",
+        "list": "List roles",
+        "selectTitle": "Choose the roles to bring",
+        "selectHelp": "Versions of one role (PCD, confidential, updated) become a single template. We already ticked the models you don’t have yet and the roles you hired for in the last 12 months.",
+        "show": "What to list",
+        "models": "Vacancy models ({count})",
+        "processes": "Past processes ({count})",
+        "period": "When the process was opened",
+        "periods": {
+          "months12": "Last 12 months",
+          "months24": "Last 24 months",
+          "any": "Any time"
+        },
+        "search": "Search roles",
+        "columns": {
+          "role": "Role",
+          "origin": "In Pandapé",
+          "lastUsed": "Last opened",
+          "stage": "Stage name",
+          "uses": "Templates"
+        },
+        "inLibrary": "Already in the library",
+        "hasModel": "Has a vacancy model",
+        "modelCount": "{count, plural, one {# model} other {# models}}",
+        "processCount": "{count, plural, one {# process} other {# processes}}",
+        "noMatches": "No role found.",
+        "selected": "{count, plural, =0 {No role chosen} one {# role chosen} other {# roles chosen}}",
+        "limit": "Bring up to {max} roles at a time.",
+        "read": "Read from Pandapé",
+        "readingTitle": "Reading the roles from Pandapé",
+        "creatingTitle": "Creating the templates",
+        "progress": "{done} of {total}",
+        "waiting": "Pandapé asked to slow down. We continue on our own in a moment.",
+        "keepOpen": "Keep this page open until it finishes.",
+        "cancel": "Cancel",
+        "nothingRead": "This key can’t read any of the chosen roles. Use the client ID and secret of the company that owns them.",
+        "unreadableTitle": "{count, plural, one {# role could not be read with this key} other {# roles could not be read with this key}}",
+        "unreadableHelp": "They usually belong to another company of the same Pandapé account. Import again with that company’s client ID and secret; nothing is duplicated.",
+        "showList": "See which ones",
+        "stagesTitle": "Check the stages",
+        "stagesHelp": "Each Pandapé stage appears once, however it was spelled, and what you decide applies to every template. Stages with the same name become one.",
+        "noStages": "These roles have no stages in Pandapé, so their templates follow your default stages.",
+        "stageName": "Name in TryJobs for {stage}",
+        "skip": "Leave out",
+        "department": "Department (optional)",
+        "departmentHelp": "Applies to all of them. Leave it empty to choose it when opening each job.",
+        "create": "{count, plural, one {Create # template} other {Create # templates}}",
+        "doneTitle": "Templates imported",
+        "doneSummary": "{created} created, {skipped} already imported, {failed} failed.",
+        "outcomes": {
+          "created": "Created",
+          "skipped": "Already imported",
+          "failed": "Failed"
+        },
+        "leftOutTitle": "A form holds up to {max} questions. These were left out:",
+        "notBrought": "Not brought on purpose: the sex, age and years of experience asked for in Pandapé, the salary, the address and the company’s own presentation.",
+        "openLibrary": "Open the template library",
+        "importAgain": "Import with another key"
       }
     },
     "jobBoards": {
@@ -14635,7 +14811,8 @@
           "hint": "Mark an offer accepted, declined or withdrawn"
         },
         "templates:manage": {
-          "label": "Manage email templates"
+          "label": "Manage templates",
+          "hint": "Email, document and job templates"
         },
         "documents:read": {
           "label": "View documents"
@@ -16545,7 +16722,8 @@
         "rateLimited": "Pandapé's limit of 1,000 requests every 5 minutes was reached. Wait a few minutes and try again.",
         "unavailable": "Pandapé could not be reached. Try again in a moment.",
         "unexpectedResponse": "Pandapé answered in an unexpected format. Try again, or contact support if it keeps happening."
-      }
+      },
+      "noTemplatePermission": "You don't have permission to manage templates."
     },
     "jobBoards": {
       "actions": {

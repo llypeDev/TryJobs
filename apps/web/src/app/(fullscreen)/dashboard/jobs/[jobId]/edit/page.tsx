@@ -70,6 +70,7 @@ export default async function DashboardJobEditPage({
     canDelete,
     canReject,
     canApprove,
+    canManageTemplates,
     approval,
     workspaceTimeZone,
     hiringCompliance,
@@ -88,6 +89,7 @@ export default async function DashboardJobEditPage({
       can("jobs:delete"),
       can("candidates:reject"),
       can("jobs:approve"),
+      can("templates:manage"),
       getJobApprovalSummary(jobId),
       getWorkspaceTimeZoneForJobs(workspace.id),
       getWorkspaceHiringCompliance(workspace.id),
@@ -130,7 +132,8 @@ export default async function DashboardJobEditPage({
           status={job.status}
           boardBase={await getPublicBoardBase(workspace.slug)}
           activeApplications={counts?.active ?? 0}
-          permissions={{ canEdit: canEditJobs, canCreate, canDelete, canReject }}
+          confidential={job.confidential}
+          permissions={{ canEdit: canEditJobs, canCreate, canDelete, canReject, canManageTemplates }}
           redirectAfterTrash
         />
       }

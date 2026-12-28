@@ -33,8 +33,10 @@ end to end, through the interface and the API.
   gates). What remains is the dashboard editor: build, preview, version and
   publish a rubric without changing feedback recorded against an earlier
   version.
-- **Reusable templates.** Versioned job, interview-kit, scorecard, pipeline and
-  automation templates that a team applies to new jobs.
+- **More reusable templates.** Versioned interview-kit, scorecard and automation
+  templates that a team applies to new jobs, as
+  [job templates](https://docs.tryjobs.dev/product/jobs#job-templates) already do
+  for the description, the application form and the stages.
 - **Language defaults for emails.** A default language for candidate emails
   and messages at the workspace, job and offer level, so a French-speaking
   team doesn't have to set each candidate's language by hand.

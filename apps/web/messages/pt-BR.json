@@ -1507,7 +1507,8 @@
         "application": "Formulário de candidatura",
         "advanced": "Avançado",
         "review": "Equipe e publicação",
-        "customFields": "Campos personalizados"
+        "customFields": "Campos personalizados",
+        "stages": "Etapas do funil"
       },
       "sectionBlurb": {
         "essentials": "Use um título de vaga comum e fácil de buscar. Crie uma vaga para cada tipo de contratação.",
@@ -1516,14 +1517,17 @@
         "application": "Pergunte apenas o que precisa para decidir. Menos campos obrigatórios facilitam o envio.",
         "advanced": "As palavras-chave ajudam o TryJobs a combinar e pontuar candidatos; elas não aparecem na página da vaga. Um slug personalizado mantém as URLs limpas.",
         "review": "Defina a equipe de contratação e veja como os candidatos encontrarão o anúncio.",
-        "customFields": "Os campos de vaga próprios do seu espaço de trabalho. Só os marcados como públicos aparecem na página da vaga."
+        "customFields": "Os campos de vaga próprios do seu espaço de trabalho. Só os marcados como públicos aparecem na página da vaga.",
+        "stages": "As etapas do processo com que a vaga aberta por este modelo começa."
       },
       "viewJob": "Ver vaga",
       "sectionRequirements": "Requisitos",
       "sectionBenefits": "Benefícios",
       "saveError": "Não foi possível salvar a vaga. Tente novamente.",
       "savedAsDraftNoPermission": "Salva como rascunho. Você não tem permissão para publicar, então peça a alguém que tenha.",
-      "backToJob": "Vaga"
+      "backToJob": "Vaga",
+      "backToTemplates": "Modelos",
+      "newTemplate": "Novo modelo"
     },
     "table": {
       "search": "Buscar vagas…",
@@ -1591,7 +1595,8 @@
       "applications": "Candidaturas",
       "all": "Todas as vagas",
       "views": "Visualizações de vagas",
-      "allJobs": "Todas as vagas"
+      "allJobs": "Todas as vagas",
+      "templates": "Modelos"
     },
     "actions": {
       "publicLinkCopied": "Link público copiado.",
@@ -1607,7 +1612,8 @@
       "duplicated": "Vaga duplicada como rascunho.",
       "duplicateError": "Não foi possível duplicar a vaga.",
       "close": "Fechar vaga",
-      "restoredAsDraft": "Vaga restaurada como rascunho. Publique novamente quando estiver pronta."
+      "restoredAsDraft": "Vaga restaurada como rascunho. Publique novamente quando estiver pronta.",
+      "saveAsTemplate": "Salvar como modelo"
     },
     "status": {
       "moveToDraft": "Mover para rascunho",
@@ -1748,7 +1754,8 @@
       "mobile": "celular",
       "closePreview": "Fechar prévia",
       "draftNotice": "Rascunho: publique a vaga para ver a página pública. A prévia acompanha suas edições.",
-      "careerPageUnavailable": "A página de carreiras ainda não está configurada, então a prévia está indisponível."
+      "careerPageUnavailable": "A página de carreiras ainda não está configurada, então a prévia está indisponível.",
+      "templateNotice": "O modelo não é publicado. A prévia acompanha suas edições."
     },
     "questions": {
       "typeShortText": "Resposta curta",
@@ -2280,6 +2287,112 @@
       "errors": {
         "notPermitted": "Você não tem permissão para alterar esta vaga.",
         "jobNotFound": "Vaga não encontrada."
+      }
+    },
+    "templates": {
+      "form": {
+        "eyebrow": "Modelo de vaga",
+        "save": "Salvar modelo",
+        "saved": "Modelo salvo.",
+        "name": "Nome do modelo",
+        "nameHint": "É o que a equipe vê na hora de escolher. Em branco, vale o título da vaga.",
+        "namePlaceholder": "Igual ao título da vaga",
+        "roleCode": "Código do cargo",
+        "roleCodeHint": "O código do cargo no seu sistema de RH. Opcional."
+      },
+      "stages": {
+        "own": "Usar etapas próprias",
+        "ownHint": "Desligado, a vaga começa com as etapas padrão: {stages}.",
+        "nameOf": "Nome da etapa {position}",
+        "kindOf": "O que a etapa {position} significa",
+        "moveUp": "Subir {name}",
+        "moveDown": "Descer {name}",
+        "remove": "Remover {name}",
+        "add": "Adicionar etapa",
+        "issues": {
+          "emptyName": "Dê um nome a esta etapa.",
+          "duplicateName": "Já existe outra etapa com esse nome.",
+          "noActiveStage": "Deixe pelo menos uma etapa antes dos resultados, para as novas candidaturas terem onde entrar.",
+          "tooMany": "Um modelo pode ter até {max} etapas."
+        }
+      },
+      "picker": {
+        "label": "Modelo de vaga",
+        "placeholder": "Escolha um modelo (opcional)",
+        "hint": "Preenche o formulário inteiro. Você pode mudar o que quiser antes de publicar.",
+        "choiceHint": "Traz a descrição, as perguntas e as etapas. Você revisa tudo antes de publicar.",
+        "applied": "O formulário partiu deste modelo.",
+        "loading": "Carregando o modelo",
+        "suggestion": "Existe um modelo para este cargo: {name}.",
+        "useSuggestion": "Usar",
+        "search": "Buscar por nome ou código do cargo",
+        "noResults": "Nenhum modelo encontrado.",
+        "blank": "Sem modelo, começar em branco",
+        "replaceTitle": "Substituir o que está no formulário?",
+        "replaceDescription": "O conteúdo do modelo entra no lugar de tudo o que você preencheu.",
+        "replaceConfirm": "Usar o modelo",
+        "clearDescription": "O formulário volta a ficar em branco e você perde o que preencheu.",
+        "clearConfirm": "Começar em branco",
+        "cancel": "Cancelar",
+        "missing": "O modelo foi excluído nesse meio-tempo, então a vaga ficou com as etapas padrão."
+      },
+      "saveAs": {
+        "title": "Salvar esta vaga como modelo",
+        "description": "Guarda a descrição, as perguntas, os requisitos e a remuneração. Candidatos, equipe, número de vagas e data de encerramento ficam de fora.",
+        "name": "Nome do modelo",
+        "roleCode": "Código do cargo (opcional)",
+        "includeStages": "Manter as etapas desta vaga",
+        "save": "Salvar modelo",
+        "cancel": "Cancelar",
+        "saved": "Modelo salvo.",
+        "open": "Abrir"
+      },
+      "list": {
+        "title": "Modelos de vaga",
+        "create": "Novo modelo",
+        "importPandape": "Importar do Pandapé",
+        "emptyTitle": "Nenhum modelo ainda",
+        "emptyDescription": "Guarde um modelo por cargo. Quem abre a vaga escolhe o modelo e o formulário já vem preenchido.",
+        "search": "Buscar por nome ou código do cargo",
+        "department": "Departamento",
+        "clear": "Limpar",
+        "clearFilters": "Limpar filtros",
+        "noMatches": "Nenhum modelo corresponde a esses filtros.",
+        "count": "{count, plural, one {# modelo} other {# modelos}}",
+        "template": "Modelo",
+        "type": "Tipo",
+        "contents": "Formulário e etapas",
+        "updated": "Atualizado",
+        "actions": "Ações",
+        "actionsOf": "Ações de {name}",
+        "code": "Código {code}",
+        "questions": "{count, plural, =0 {sem perguntas} one {# pergunta} other {# perguntas}}",
+        "defaultStages": "etapas padrão",
+        "ownStages": "{count, plural, one {# etapa própria} other {# etapas próprias}}",
+        "use": "Abrir vaga",
+        "edit": "Editar",
+        "duplicate": "Duplicar",
+        "duplicated": "Modelo duplicado.",
+        "delete": "Excluir",
+        "deleted": "Modelo excluído.",
+        "deleteTitle": "Excluir o modelo “{name}”?",
+        "deleteDescription": "As vagas já abertas por ele continuam como estão. Não dá para desfazer.",
+        "deleteConfirm": "Excluir modelo",
+        "cancel": "Cancelar"
+      },
+      "copySuffix": "(cópia)",
+      "copySuffixNumbered": "(cópia {number})",
+      "errors": {
+        "notPermitted": "Você não tem permissão para alterar modelos de vaga.",
+        "templateNotFound": "Este modelo não existe mais.",
+        "jobNotFound": "Vaga não encontrada.",
+        "jobConfidential": "Uma vaga sigilosa não pode virar modelo, porque mais pessoas veem os modelos.",
+        "nameRequired": "Dê um nome ao modelo.",
+        "nameTaken": "Já existe um modelo com esse nome.",
+        "invalidTemplate": "Confira os campos do modelo e tente de novo.",
+        "stagesInvalid": "Confira as etapas do modelo.",
+        "scopeDepartment": "Escolha um dos seus departamentos: seu perfil só altera os modelos deles.",
+        "invalidInput": "Algo no pedido não era válido. Tente de novo."
       }
     }
   },
@@ -11844,7 +11957,9 @@
         "rejected": "Requisição reprovada",
         "withdrawn": "Pedido de aprovação retirado",
         "cancelled": "Requisição cancelada",
-        "failed": "Algo deu errado. Tente novamente."
+        "failed": "Algo deu errado. Tente novamente.",
+        "createJobTitle": "Criar a vaga",
+        "createJobDescription": "A vaga nasce como rascunho com o que foi aprovado na requisição. Um modelo completa o resto."
       },
       "detail": {
         "back": "Todas as requisições",
@@ -12003,6 +12118,67 @@
         "assigned": "Atribuído",
         "expired": "Expirado",
         "unknown": "Desconhecido"
+      },
+      "templates": {
+        "title": "Importar modelos do Pandapé",
+        "subtitle": "Traga para a biblioteca os modelos de vaga do Pandapé e os cargos dos processos que você já abriu lá. Nenhuma vaga é aberta nem publicada.",
+        "list": "Listar cargos",
+        "selectTitle": "Escolha os cargos que quer trazer",
+        "selectHelp": "As versões do mesmo cargo (PCD, confidencial, atualizado) viram um só modelo. Já marcamos os modelos que você ainda não tem e os cargos com processo nos últimos 12 meses.",
+        "show": "O que listar",
+        "models": "Modelos de vaga ({count})",
+        "processes": "Processos já abertos ({count})",
+        "period": "Quando o processo foi aberto",
+        "periods": {
+          "months12": "Últimos 12 meses",
+          "months24": "Últimos 24 meses",
+          "any": "Qualquer data"
+        },
+        "search": "Buscar cargos",
+        "columns": {
+          "role": "Cargo",
+          "origin": "No Pandapé",
+          "lastUsed": "Última abertura",
+          "stage": "Nome da etapa",
+          "uses": "Modelos"
+        },
+        "inLibrary": "Já está na biblioteca",
+        "hasModel": "Já tem modelo de vaga",
+        "modelCount": "{count, plural, one {# modelo} other {# modelos}}",
+        "processCount": "{count, plural, one {# processo} other {# processos}}",
+        "noMatches": "Nenhum cargo encontrado.",
+        "selected": "{count, plural, =0 {Nenhum cargo escolhido} one {# cargo escolhido} other {# cargos escolhidos}}",
+        "limit": "Traga no máximo {max} cargos por vez.",
+        "read": "Ler no Pandapé",
+        "readingTitle": "Lendo os cargos no Pandapé",
+        "creatingTitle": "Criando os modelos",
+        "progress": "{done} de {total}",
+        "waiting": "O Pandapé pediu para ir mais devagar. Continuamos sozinhos daqui a pouco.",
+        "keepOpen": "Deixe esta página aberta até terminar.",
+        "cancel": "Cancelar",
+        "nothingRead": "Esta chave não lê nenhum dos cargos escolhidos. Use o client ID e o secret da empresa dona deles.",
+        "unreadableTitle": "{count, plural, one {# cargo não pôde ser lido com esta chave} other {# cargos não puderam ser lidos com esta chave}}",
+        "unreadableHelp": "Costumam ser de outra empresa da mesma conta do Pandapé. Importe de novo com o client ID e o secret dessa empresa; nada fica duplicado.",
+        "showList": "Ver quais são",
+        "stagesTitle": "Confira as etapas",
+        "stagesHelp": "Cada etapa do Pandapé aparece uma vez, mesmo escrita de jeitos diferentes, e o que você decidir vale para todos os modelos. Etapas com o mesmo nome viram uma só.",
+        "noStages": "Estes cargos não têm etapas no Pandapé; os modelos seguem as etapas padrão.",
+        "stageName": "Nome no TryJobs para {stage}",
+        "skip": "Não trazer",
+        "department": "Departamento (opcional)",
+        "departmentHelp": "Vale para todos. Em branco, é escolhido na abertura de cada vaga.",
+        "create": "{count, plural, one {Criar # modelo} other {Criar # modelos}}",
+        "doneTitle": "Modelos importados",
+        "doneSummary": "Criados: {created}. Já importados: {skipped}. Com falha: {failed}.",
+        "outcomes": {
+          "created": "Criado",
+          "skipped": "Já importado",
+          "failed": "Falhou"
+        },
+        "leftOutTitle": "Um formulário aceita até {max} perguntas. Estas ficaram de fora:",
+        "notBrought": "Não foram trazidos de propósito: sexo, idade e tempo de experiência pedidos no Pandapé, salário, endereço e o texto de apresentação da empresa.",
+        "openLibrary": "Abrir os modelos de vaga",
+        "importAgain": "Importar com outra chave"
       }
     },
     "jobBoards": {
@@ -14635,7 +14811,8 @@
           "hint": "Marcar uma proposta como aceita, recusada ou retirada"
         },
         "templates:manage": {
-          "label": "Gerenciar modelos de e-mail"
+          "label": "Gerenciar modelos",
+          "hint": "Modelos de e-mail, de documento e de vaga"
         },
         "documents:read": {
           "label": "Ver documentos"
@@ -16545,7 +16722,8 @@
         "rateLimited": "O limite do Pandapé de 1.000 requisições a cada 5 minutos foi atingido. Aguarde alguns minutos e tente de novo.",
         "unavailable": "Não foi possível falar com o Pandapé. Tente de novo em instantes.",
         "unexpectedResponse": "O Pandapé respondeu em um formato inesperado. Tente de novo ou fale com o suporte se continuar."
-      }
+      },
+      "noTemplatePermission": "Você não tem permissão para gerenciar modelos."
     },
     "jobBoards": {
       "actions": {
