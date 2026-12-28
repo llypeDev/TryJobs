@@ -1,6 +1,6 @@
 ---
 title: "API authorization"
-description: "How TryJobs authorizes REST API v1 keys: keys act as their creator, endpoint scopes, role scope limits, write attribution and key types."
+description: "How TryJobs authorizes REST API v1 keys: secret keys act as their creator, endpoint scopes, role scope limits, write attribution and key types."
 ---
 
 This page describes how the v1 REST API decides whether a request may run.
@@ -11,24 +11,26 @@ This page describes how the v1 REST API decides whether a request may run.
   reads that member's current role: the key can do only what its scopes **and**
   the creator's permissions allow, and only on records the creator's role scope
   lets them open in the app (assigned jobs, departments, regions).
-- Removing or suspending the creator stops the key (`401`), publishable keys
-  included. **Settings → Developers** shows it as **Inactive**, and a key past its
-  expiry date as **Expired**. Demoting the creator, or narrowing their role,
-  applies to the key on the next request.
+- Removing or suspending the creator stops their secret keys (`401`), and
+  **Settings → Developers** shows them as **Inactive**. Demoting the creator, or
+  narrowing their role, applies to the key on the next request. A key past its
+  expiry date shows as **Expired**.
 - A record outside the creator's scope answers `404`, like a missing one, so
   the API never confirms that it exists. Lists leave such records out.
 - Owners, admins and roles without limits see and change everything the key's
   scopes allow, as before.
-- There are no workspace-level keys: every key has a creator. Publishable keys
-  (`tryjobs_pk_…`) are public by design and are not limited by the creator's role
-  scope; they can only list public jobs and create applications.
+- There are no workspace-level secret keys: every one acts as a person.
+- Publishable keys (`tryjobs_pk_…`) are public by design: they can only list public
+  jobs and create applications. They are not limited by the creator's role scope
+  and keep working after the creator leaves, so your site does not lose its jobs.
+  Revoke the ones you no longer use.
 
 ## How a request is authorized
 
 1. **Key lookup.** The key is matched by its hash. Malformed, unknown, revoked,
    and expired keys are rejected with `401`.
-2. **Creator.** The creator must still be an active member of the workspace
-   (`401` otherwise). Their permissions and role scope are read now.
+2. **Creator.** The creator of a secret key must still be an active member of the
+   workspace (`401` otherwise). Their permissions and role scope are read now.
 3. **Key type.** Secret keys (`tryjobs_sk_…`) must be sent in the
    `Authorization` header or `x-api-key`; they are refused in the query string.
    Publishable keys may also be sent as the `pk` query parameter. A publishable

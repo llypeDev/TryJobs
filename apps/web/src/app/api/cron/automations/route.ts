@@ -6,7 +6,7 @@ import {
 } from "@/features/automations/dispatch";
 import { reconcileMissedWorkflowEventWaits } from "@/features/automations/runtime/worker";
 import { reconcileOrphanApplyingProposals } from "@/features/automations/run-repair";
-import { reapStaleProcessingAgentReceipts } from "@/lib/ai/agent/action-receipts";
+import { purgeExpiredAgentReceipts, reapStaleProcessingAgentReceipts } from "@/lib/ai/agent/action-receipts";
 import { purgeExpiredAiConversations } from "@/features/ai-chat/data";
 import { processAutomationAiJobs } from "@/features/automations/ai-jobs";
 import { authorizeCron } from "@/server/cron-auth";
@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
       ORPHAN_PROPOSAL_THRESHOLD_MINUTES,
     );
     const agentReceiptsReaped = await reapStaleProcessingAgentReceipts(10, 100);
+    const agentReceiptsPurged = await purgeExpiredAgentReceipts(500);
     const aiConversationsPurged = await purgeExpiredAiConversations(500);
     const automationAiJobs = await processAutomationAiJobs({ limit: 2 });
     const automationBucketsPruned =
@@ -66,6 +67,7 @@ export async function POST(request: NextRequest) {
       workflowRunsQueued: workflowRuns.queued,
       orphanProposalsReconciled,
       agentReceiptsReaped,
+      agentReceiptsPurged,
       aiConversationsPurged,
       automationAiJobs,
       automationBucketsPruned,

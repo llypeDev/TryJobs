@@ -156,7 +156,7 @@ describe("requestPortalErasureAction", () => {
     expect(mocks.enqueue).toHaveBeenCalledWith(
       "workspace-1",
       "privacy.request.received",
-      { candidateEmail: "casey@example.test", candidateName: "Casey Doe" },
+      { candidateId: "candidate-1", candidateEmail: "casey@example.test", candidateName: "Casey Doe" },
       "privacy-request:request-1",
     );
   });

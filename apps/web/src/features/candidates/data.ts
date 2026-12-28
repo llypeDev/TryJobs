@@ -3,9 +3,13 @@ import "server-only";
 import type { CustomFieldValues } from "@tryjobs/db";
 
 import { applicationOriginSql } from "@/features/applications/origin-sql";
-import { deleteSelfIdentification } from "@/features/compliance/self-id-store";
-import { deleteIntegrationCopies } from "@/features/candidates/integration-copies";
 import { hasNoHiredApplication } from "@/features/candidates/lifecycle-sql";
+import {
+  collectPersonalData,
+  deleteStoredFiles,
+  isOneOf,
+} from "@/features/candidates/personal-data";
+import { deletePersonalData } from "@/features/candidates/personal-data-erasure";
 
 import {
   and,
@@ -37,30 +41,17 @@ import {
   candidateReferrals,
   candidateTags,
   candidateMessages,
-  candidatePortalMagicLinks,
-  documentAssociations,
-  documentLegalHolds,
-  documentRequests,
-  documentVersions,
-  documents,
   dsarRequests,
-  emailOutbox,
   interviews,
   jobs,
   jobStages,
   mailAttachments,
   mailMessages,
-  mailIdempotencyKeys,
   mailUnificationMigrations,
   mailThreads,
   poolEntries,
   scorecards,
   offers,
-  savedSignatures,
-  signatureEnvelopes,
-  signatureArtifacts,
-  notifications,
-  tasks,
   user as authUsers,
 } from "@tryjobs/db";
 import type {
@@ -111,9 +102,6 @@ import { getWorkspaceCalConfig } from "@/lib/cal/config";
 import { cancelCalBooking } from "@/lib/cal/client";
 import { getWorkspaceEsignConfig } from "@/lib/esign/config";
 import { archiveSubmissionIdempotent } from "@/lib/esign/client";
-import { storage } from "@/lib/storage";
-import { isWorkspaceStorageKey } from "@/lib/storage-validation";
-import { resumeKeyFromUrl } from "@/lib/resume/storage-key";
 
 export type CandidateApplicationStatus =
   | "active"
@@ -402,29 +390,6 @@ function criterionDetailsByLabel(value: unknown): Map<string, Pick<AiEvaluationC
     }
   }
   return details;
-}
-
-export function workspaceStorageKeyFromUrl(
-  workspaceId: string,
-  fileUrl: string,
-) {
-  const resumeKey = resumeKeyFromUrl(fileUrl);
-  if (resumeKey && isWorkspaceStorageKey(workspaceId, resumeKey, "resumes")) {
-    return resumeKey;
-  }
-
-  const path = fileUrl.startsWith("/")
-    ? fileUrl
-    : (() => {
-        try {
-          return new URL(fileUrl).pathname;
-        } catch {
-          return fileUrl;
-        }
-      })();
-  const marker = path.indexOf("workspaces/");
-  const key = marker >= 0 ? path.slice(marker) : null;
-  return key && isWorkspaceStorageKey(workspaceId, key, "images") ? key : null;
 }
 
 /**
@@ -2265,7 +2230,7 @@ export async function permanentlyDeleteCandidate(
   );
 
   const [candidate] = await db
-    .select({ avatarUrl: candidates.avatarUrl, email: candidates.email })
+    .select({ id: candidates.id })
     .from(candidates)
     .where(
       and(
@@ -2276,278 +2241,22 @@ export async function permanentlyDeleteCandidate(
       ),
     )
     .limit(1);
-  if (!candidate)
-    return { ok: false, error: t("candidateNotFoundInTrash") } as const;
   const purgeStartedAt = Date.now();
-
-  const applicationRows = await db
-    .select({ id: applications.id })
-    .from(applications)
-    .where(
-      and(
-        eq(applications.workspaceId, workspace.id),
-        eq(applications.candidateId, candidateId),
-      ),
-    );
-  const applicationIds = applicationRows.map((row) => row.id);
-
   // Candidate rows cascade-delete most ATS data, but several historical and
-  // hub tables intentionally use SET NULL or have polymorphic links. Collect
-  // those records explicitly so a deleted candidate cannot reappear in other
+  // hub tables intentionally use SET NULL or have polymorphic links. They are
+  // collected explicitly so a deleted candidate cannot reappear in other
   // sections of the product.
-  const [
-    associatedDocuments,
-    requestedDocuments,
-    mailAttachmentRows,
-    mailMessageRows,
-    mailThreadRows,
-    legacyMessageRows,
-    candidateFileRows,
-    candidateSignatureRows,
-  ] = await Promise.all([
-    db
-      .select({ documentId: documentAssociations.documentId })
-      .from(documentAssociations)
-      .where(
-        and(
-          eq(documentAssociations.workspaceId, workspace.id),
-          or(
-            and(
-              eq(documentAssociations.targetType, "candidate"),
-              eq(documentAssociations.targetId, candidateId),
-            ),
-            applicationIds.length > 0
-              ? and(
-                  eq(documentAssociations.targetType, "application"),
-                  inArray(documentAssociations.targetId, applicationIds),
-                )
-              : undefined,
-          ),
-        ),
-      ),
-    db
-      .select({ documentId: documentRequests.documentId })
-      .from(documentRequests)
-      .where(
-        and(
-          eq(documentRequests.workspaceId, workspace.id),
-          or(
-            eq(documentRequests.candidateId, candidateId),
-            applicationIds.length > 0
-              ? inArray(documentRequests.applicationId, applicationIds)
-              : undefined,
-          ),
-        ),
-      ),
-    db
-      .select({
-        messageId: mailAttachments.messageId,
-        storageKey: mailAttachments.storageKey,
+  const person = candidate
+    ? await collectPersonalData({
+        workspaceId: workspace.id,
+        candidateId,
+        includeUnlinkedMail: true,
       })
-      .from(mailAttachments)
-      .innerJoin(
-        mailMessages,
-        and(
-          eq(mailMessages.id, mailAttachments.messageId),
-          eq(mailMessages.workspaceId, workspace.id),
-        ),
-      )
-      .where(
-        and(
-          eq(mailAttachments.workspaceId, workspace.id),
-          or(
-            eq(mailMessages.candidateId, candidateId),
-            applicationIds.length > 0
-              ? inArray(mailMessages.applicationId, applicationIds)
-              : undefined,
-          ),
-        ),
-      ),
-    db
-      .select({ id: mailMessages.id, threadId: mailMessages.threadId })
-      .from(mailMessages)
-      .where(
-        and(
-          eq(mailMessages.workspaceId, workspace.id),
-          or(
-            eq(mailMessages.candidateId, candidateId),
-            applicationIds.length > 0
-              ? inArray(mailMessages.applicationId, applicationIds)
-              : undefined,
-          ),
-        ),
-      ),
-    db
-      .select({ id: mailThreads.id })
-      .from(mailThreads)
-      .where(
-        and(
-          eq(mailThreads.workspaceId, workspace.id),
-          or(
-            eq(mailThreads.candidateId, candidateId),
-            applicationIds.length > 0
-              ? inArray(mailThreads.applicationId, applicationIds)
-              : undefined,
-          ),
-        ),
-      ),
-    db
-      .select({
-        id: candidateMessages.id,
-        attachments: candidateMessages.attachments,
-      })
-      .from(candidateMessages)
-      .where(
-        and(
-          eq(candidateMessages.workspaceId, workspace.id),
-          eq(candidateMessages.candidateId, candidateId),
-        ),
-      ),
-    db
-      .select({ id: candidateFiles.id, fileUrl: candidateFiles.fileUrl })
-      .from(candidateFiles)
-      .where(
-        and(
-          eq(candidateFiles.workspaceId, workspace.id),
-          eq(candidateFiles.candidateId, candidateId),
-        ),
-      ),
-    db
-      .select({ storageKey: savedSignatures.storageKey })
-      .from(savedSignatures)
-      .where(
-        and(
-          eq(savedSignatures.workspaceId, workspace.id),
-          eq(savedSignatures.ownerType, "candidate"),
-          eq(savedSignatures.ownerId, candidateId),
-        ),
-      ),
-  ]);
+    : null;
+  if (!person)
+    return { ok: false, error: t("candidateNotFoundInTrash") } as const;
 
-  const documentIds = [
-    ...associatedDocuments.map((row) => row.documentId),
-    ...requestedDocuments.map((row) => row.documentId),
-  ].filter((id): id is string => Boolean(id));
-  const legacyCandidateFileIds = candidateFileRows.map((row) => row.id);
-  const legacyDocuments =
-    legacyCandidateFileIds.length > 0
-      ? await db
-          .select({ id: documents.id })
-          .from(documents)
-          .where(
-            and(
-              eq(documents.workspaceId, workspace.id),
-              inArray(documents.legacyCandidateFileId, legacyCandidateFileIds),
-            ),
-          )
-      : [];
-  const uniqueDocumentIds = [
-    ...new Set([...documentIds, ...legacyDocuments.map((row) => row.id)]),
-  ];
-
-  const [documentRows, versionRows, signatureArtifactRows, fileRows] =
-    await Promise.all([
-      uniqueDocumentIds.length > 0
-        ? db
-            .select({
-              storageKey: documents.storageKey,
-              signatureEnvelopeRefId: documents.signatureEnvelopeRefId,
-            })
-            .from(documents)
-            .where(
-              and(
-                eq(documents.workspaceId, workspace.id),
-                inArray(documents.id, uniqueDocumentIds),
-              ),
-            )
-        : Promise.resolve([]),
-      uniqueDocumentIds.length > 0
-        ? db
-            .select({ storageKey: documentVersions.storageKey })
-            .from(documentVersions)
-            .where(
-              and(
-                eq(documentVersions.workspaceId, workspace.id),
-                inArray(documentVersions.documentId, uniqueDocumentIds),
-              ),
-            )
-        : Promise.resolve([]),
-      uniqueDocumentIds.length > 0
-        ? db
-            .select({ storageKey: signatureArtifacts.storageKey })
-            .from(signatureArtifacts)
-            .where(
-              and(
-                eq(signatureArtifacts.workspaceId, workspace.id),
-                inArray(signatureArtifacts.documentId, uniqueDocumentIds),
-              ),
-            )
-        : Promise.resolve([]),
-      Promise.resolve(candidateFileRows),
-    ]);
-
-  const candidateOfferRows = await db
-    .select({ signatureEnvelopeRefId: offers.signatureEnvelopeRefId })
-    .from(offers)
-    .where(
-      and(
-        eq(offers.workspaceId, workspace.id),
-        or(
-          eq(offers.candidateId, candidateId),
-          applicationIds.length > 0
-            ? inArray(offers.applicationId, applicationIds)
-            : undefined,
-        ),
-      ),
-    );
-  const signatureEnvelopeIds = [
-    ...new Set(
-      [
-        ...documentRows.map((row) => row.signatureEnvelopeRefId),
-        ...candidateOfferRows.map((row) => row.signatureEnvelopeRefId),
-      ].filter((id): id is string => Boolean(id)),
-    ),
-  ];
-  const signatureEnvelopeRows =
-    signatureEnvelopeIds.length > 0
-      ? await db
-          .select({
-            id: signatureEnvelopes.id,
-            provider: signatureEnvelopes.provider,
-            providerEnvelopeId: signatureEnvelopes.providerEnvelopeId,
-            status: signatureEnvelopes.status,
-          })
-          .from(signatureEnvelopes)
-          .where(
-            and(
-              eq(signatureEnvelopes.workspaceId, workspace.id),
-              inArray(signatureEnvelopes.id, signatureEnvelopeIds),
-            ),
-          )
-      : [];
-
-  const legacyAttachmentKeys = legacyMessageRows.flatMap((row) =>
-    Array.isArray(row.attachments)
-      ? row.attachments.flatMap((attachment) =>
-          typeof attachment === "object" &&
-          attachment !== null &&
-          "storageKey" in attachment &&
-          typeof attachment.storageKey === "string"
-            ? [attachment.storageKey]
-            : [],
-        )
-      : [],
-  );
-
-  const [heldDocument] =
-    uniqueDocumentIds.length > 0
-      ? await db
-          .select({ id: documentLegalHolds.id })
-          .from(documentLegalHolds)
-          .where(inArray(documentLegalHolds.documentId, uniqueDocumentIds))
-          .limit(1)
-      : [];
-  if (heldDocument) {
+  if (person.onLegalHold) {
     return {
       ok: false,
       error: t("legalHoldBlocksErase"),
@@ -2556,43 +2265,21 @@ export async function permanentlyDeleteCandidate(
     } as const;
   }
 
-  // Candidate rows cascade-delete, but object storage does not. Remove every
-  // workspace-owned resume, hub document, mail attachment, and avatar first;
-  // fail closed if any object cannot be erased so the request can be retried.
-  const storageKeys = new Set(
-    [
-      ...fileRows.map((file) => file.fileUrl),
-      ...documentRows.map((file) => file.storageKey),
-      ...versionRows.map((file) => file.storageKey),
-      ...signatureArtifactRows.map((file) => file.storageKey),
-      ...candidateSignatureRows.map((file) => file.storageKey),
-      ...mailAttachmentRows.map((file) => file.storageKey),
-      ...legacyAttachmentKeys.filter((key) =>
-        key.startsWith(`mailboxes/${workspace.id}/`),
-      ),
-      candidate.avatarUrl,
-    ]
-      .filter((url): url is string => Boolean(url))
-      .map((url) => workspaceStorageKeyFromUrl(workspace.id, url) ?? url)
-      .filter(
-        (key) =>
-          key.startsWith(`workspaces/${workspace.id}/`) ||
-          key.startsWith(`mailboxes/${workspace.id}/`),
-      )
-      .filter((key): key is string => Boolean(key)),
-  );
-  const storageResults = await Promise.allSettled(
-    [...storageKeys].map((key) => storage.delete(key)),
-  );
-  if (storageResults.some((result) => result.status === "rejected")) {
+  // Object storage does not cascade. Fail closed if any file cannot be erased
+  // so the request can be retried.
+  if (!(await deleteStoredFiles(person))) {
     return {
       ok: false,
       error: t("eraseStorageFailed"),
     } as const;
   }
 
-  const activeExternalSignatures = signatureEnvelopeRows.filter(
-    (row) => !["voided", "archived"].includes(row.status.toLowerCase()),
+  // Requests signed inside TryJobs have no provider to tell: they close with
+  // their rows.
+  const activeExternalSignatures = person.envelopes.filter(
+    (envelope) =>
+      envelope.provider.toLowerCase() === "docuseal" &&
+      !["voided", "archived"].includes(envelope.status.toLowerCase()),
   );
   if (activeExternalSignatures.length > 0) {
     const esignConfig = await getWorkspaceEsignConfig(workspace.id);
@@ -2603,10 +2290,8 @@ export async function permanentlyDeleteCandidate(
       } as const;
     }
     const signatureResults = await Promise.all(
-      activeExternalSignatures.map((row) =>
-        row.provider.toLowerCase() === "docuseal"
-          ? archiveSubmissionIdempotent(esignConfig, row.providerEnvelopeId)
-          : Promise.resolve(false),
+      activeExternalSignatures.map((envelope) =>
+        archiveSubmissionIdempotent(esignConfig, envelope.providerEnvelopeId),
       ),
     );
     if (signatureResults.some((result) => !result)) {
@@ -2694,22 +2379,9 @@ export async function permanentlyDeleteCandidate(
   // delete covers the same rows and is safe to run regardless.
   await deleteConversationsForCandidate(candidateId, workspace.id);
 
-  const canonicalMessageIds = mailMessageRows.map((row) => row.id);
-  const canonicalThreadIds = [
-    ...new Set([
-      ...mailThreadRows.map((row) => row.id),
-      ...mailMessageRows.map((row) => row.threadId),
-    ]),
-  ];
-  const legacyMessageIds = legacyMessageRows.map((row) => row.id);
-
   const now = new Date();
   const [deleted] = await db.transaction(async (tx) => {
-    // Voluntary self-identification answers go explicitly (the FK would also
-    // cascade), so erasure never depends on a constraint staying in place.
-    await deleteSelfIdentification({ workspaceId: workspace.id, candidateId }, tx);
-    // Remove polymorphic/history rows before the candidate FK is gone. These
-    // are the records that previously survived as orphaned traces.
+    await deletePersonalData(tx, person);
     await tx
       .delete(activityEvents)
       .where(
@@ -2718,153 +2390,13 @@ export async function permanentlyDeleteCandidate(
           or(
             and(
               eq(activityEvents.entityType, "candidate"),
-              eq(activityEvents.entityId, candidateId),
+              isOneOf(activityEvents.entityId, person.candidateIds),
             ),
-            applicationIds.length > 0
-              ? and(
-                  eq(activityEvents.entityType, "application"),
-                  inArray(activityEvents.entityId, applicationIds),
-                )
-              : undefined,
-          ),
-        ),
-      );
-    const relatedIdsPattern = [candidateId, ...applicationIds].join("|");
-    await tx
-      .delete(tasks)
-      .where(
-        and(
-          eq(tasks.workspaceId, workspace.id),
-          or(
-            eq(tasks.candidateId, candidateId),
-            applicationIds.length > 0
-              ? inArray(tasks.applicationId, applicationIds)
-              : undefined,
-          ),
-        ),
-      );
-    await tx
-      .delete(notifications)
-      .where(
-        and(
-          eq(notifications.workspaceId, workspace.id),
-          sql`coalesce(${notifications.metadata}::text, '') ~ ${relatedIdsPattern}`,
-        ),
-      );
-    await tx
-      .delete(emailOutbox)
-      .where(
-        and(
-          eq(emailOutbox.workspaceId, workspace.id),
-          sql`${emailOutbox.payload}::text ~ ${relatedIdsPattern}`,
-        ),
-      );
-    await deleteIntegrationCopies(tx, {
-      workspaceId: workspace.id,
-      candidateId,
-      applicationIds,
-    });
-    if (legacyMessageIds.length > 0 || canonicalMessageIds.length > 0) {
-      await tx
-        .delete(mailUnificationMigrations)
-        .where(
-          and(
-            eq(mailUnificationMigrations.workspaceId, workspace.id),
-            or(
-              legacyMessageIds.length > 0
-                ? inArray(
-                    mailUnificationMigrations.candidateMessageId,
-                    legacyMessageIds,
-                  )
-                : undefined,
-              canonicalMessageIds.length > 0
-                ? inArray(
-                    mailUnificationMigrations.mailMessageId,
-                    canonicalMessageIds,
-                  )
-                : undefined,
+            and(
+              eq(activityEvents.entityType, "application"),
+              isOneOf(activityEvents.entityId, person.applicationIds),
             ),
           ),
-        );
-    }
-    if (canonicalThreadIds.length > 0 || canonicalMessageIds.length > 0) {
-      await tx
-        .delete(mailIdempotencyKeys)
-        .where(
-          and(
-            eq(mailIdempotencyKeys.workspaceId, workspace.id),
-            or(
-              canonicalThreadIds.length > 0
-                ? inArray(mailIdempotencyKeys.threadId, canonicalThreadIds)
-                : undefined,
-              canonicalMessageIds.length > 0
-                ? inArray(
-                    mailIdempotencyKeys.mailMessageId,
-                    canonicalMessageIds,
-                  )
-                : undefined,
-              eq(mailIdempotencyKeys.candidateId, candidateId),
-              applicationIds.length > 0
-                ? inArray(mailIdempotencyKeys.applicationId, applicationIds)
-                : undefined,
-            ),
-          ),
-        );
-    }
-    await tx
-      .delete(mailMessages)
-      .where(
-        and(
-          eq(mailMessages.workspaceId, workspace.id),
-          or(
-            eq(mailMessages.candidateId, candidateId),
-            applicationIds.length > 0
-              ? inArray(mailMessages.applicationId, applicationIds)
-              : undefined,
-          ),
-        ),
-      );
-    await tx
-      .delete(mailThreads)
-      .where(
-        and(
-          eq(mailThreads.workspaceId, workspace.id),
-          or(
-            eq(mailThreads.candidateId, candidateId),
-            applicationIds.length > 0
-              ? inArray(mailThreads.applicationId, applicationIds)
-              : undefined,
-            canonicalThreadIds.length > 0
-              ? inArray(mailThreads.id, canonicalThreadIds)
-              : undefined,
-          ),
-        ),
-      );
-    await tx
-      .delete(candidatePortalMagicLinks)
-      .where(
-        and(
-          eq(candidatePortalMagicLinks.workspaceId, workspace.id),
-          sql`lower(${candidatePortalMagicLinks.email}) = lower(${candidate.email})`,
-        ),
-      );
-    if (uniqueDocumentIds.length > 0) {
-      await tx
-        .delete(documents)
-        .where(
-          and(
-            eq(documents.workspaceId, workspace.id),
-            inArray(documents.id, uniqueDocumentIds),
-          ),
-        );
-    }
-    await tx
-      .delete(savedSignatures)
-      .where(
-        and(
-          eq(savedSignatures.workspaceId, workspace.id),
-          eq(savedSignatures.ownerType, "candidate"),
-          eq(savedSignatures.ownerId, candidateId),
         ),
       );
     await tx
@@ -2882,6 +2414,16 @@ export async function permanentlyDeleteCandidate(
           eq(dsarRequests.candidateId, candidateId),
           eq(dsarRequests.type, "erasure"),
           inArray(dsarRequests.status, ["pending", "processing", "blocked"]),
+        ),
+      );
+    // Duplicates merged into this profile are empty by now, but without it they
+    // would show up in the trash as people of their own.
+    await tx
+      .delete(candidates)
+      .where(
+        and(
+          eq(candidates.workspaceId, workspace.id),
+          eq(candidates.mergedIntoId, candidateId),
         ),
       );
     return tx
@@ -2910,20 +2452,14 @@ export async function permanentlyDeleteCandidate(
     return {
       ok: true,
       stats: {
-        applications: applicationIds.length,
-        candidateFiles: candidateFileRows.length,
-        legacyMessages: legacyMessageRows.length,
-        mailAttachments: mailAttachmentRows.length,
-        mailMessages: mailMessageRows.length,
-        mailThreads: canonicalThreadIds.length,
-        documents: uniqueDocumentIds.length,
-        documentVersions: versionRows.length,
-        signatureArtifacts: signatureArtifactRows.length,
-        savedSignatures: candidateSignatureRows.length,
+        applications: person.applicationIds.length,
+        ...person.counts,
+        mailMessages: person.messageIds.length,
+        mailThreads: person.threadIds.length,
         interviews: linkedInterviews.length,
         externalInterviewResources,
         externalSignatureRequests: activeExternalSignatures.length,
-        storageObjects: storageKeys.size,
+        storageObjects: person.storageKeys.length,
         durationMs: Date.now() - purgeStartedAt,
       },
     } as const;

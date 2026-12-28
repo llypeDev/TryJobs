@@ -4,11 +4,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 
 import {
+  activityEvents,
   applications,
   customRoles,
   db,
   documentAccessRoles,
   documentAssociations,
+  documentLegalHolds,
   documentRequests,
   documents,
   offers,
@@ -82,7 +84,7 @@ vi.mock("@/lib/esign/native/offer-signing", () => ({
 }));
 vi.mock("@/lib/esign/config", () => ({ getWorkspaceEsignStatus: vi.fn(async () => ({ configured: false })) }));
 
-import { createDocument, renameDocument, saveDocumentAcl } from "./actions";
+import { bulkDeleteDocuments, createDocument, deleteDocument, renameDocument, saveDocumentAcl } from "./actions";
 import { requestDocuments, reviewDocumentRequest, waiveDocumentRequest, cancelDocumentRequest } from "./requests-actions";
 import { sendDocumentForSignature } from "./actions";
 import { signDocumentNatively } from "./native-sign-actions";
@@ -371,6 +373,89 @@ describe.skipIf(!runPipelineIntegration)("document writes respect candidate and 
       const result = await reviewDocumentRequest({ requestId: submittedRequestId, decision: "accepted" });
       expect(result.ok).toBe(true);
       expect(await requestStatus(submittedRequestId)).toBe("accepted");
+    });
+  });
+
+  describe("history of a deleted document", () => {
+    /** What the history of the deletion says the document was attached to. */
+    async function targetsInHistory(documentId: string) {
+      const [event] = await db
+        .select({ metadata: activityEvents.metadata })
+        .from(activityEvents)
+        .where(and(eq(activityEvents.entityId, documentId), eq(activityEvents.type, "document.deleted")));
+      return (event?.metadata as { targets?: unknown } | null)?.targets;
+    }
+
+    /** Only owners and admins delete documents. */
+    function actAsOwner() {
+      actAs("full");
+      ctx.roleKey = "owner";
+    }
+
+    it("says whose document it was, so erasing the candidate later can find it", async () => {
+      actAsOwner();
+      const id = await makeDocument("deletedAlone", {
+        associations: [
+          { targetType: "candidate", targetId: fx.candidateB },
+          { targetType: "application", targetId: applicationOnB },
+          { targetType: "workspace", targetId: null },
+        ],
+      });
+
+      expect(await deleteDocument({ documentId: id })).toMatchObject({ ok: true });
+
+      const targets = await targetsInHistory(id);
+      expect(targets).toHaveLength(2);
+      expect(targets).toEqual(
+        expect.arrayContaining([
+          { type: "candidate", id: fx.candidateB },
+          { type: "application", id: applicationOnB },
+        ]),
+      );
+    });
+
+    it("keeps each document with its own records when several are deleted at once", async () => {
+      actAsOwner();
+      const onA = await makeDocument("deletedWithOthersA", {
+        associations: [{ targetType: "candidate", targetId: fx.candidateA }],
+      });
+      const onB = await makeDocument("deletedWithOthersB", {
+        associations: [{ targetType: "candidate", targetId: fx.candidateB }],
+      });
+      const unattached = await makeDocument("deletedWithOthersC");
+
+      expect(await bulkDeleteDocuments({ documentIds: [onA, onB, unattached] })).toMatchObject({ ok: true });
+
+      expect(await targetsInHistory(onA)).toEqual([{ type: "candidate", id: fx.candidateA }]);
+      expect(await targetsInHistory(onB)).toEqual([{ type: "candidate", id: fx.candidateB }]);
+      expect(await targetsInHistory(unattached)).toEqual([]);
+    });
+  });
+
+  describe("deleting a document that was under a legal hold", () => {
+    async function makeHeldDocument(label: string, releasedAt: Date | null) {
+      const id = await makeDocument(label);
+      await db.insert(documentLegalHolds).values({
+        workspaceId: fx.workspaceId, documentId: id, reason: "Audit", placedById: fx.users.full, releasedAt,
+      });
+      return id;
+    }
+
+    it("waits for the hold to be released, one by one and in bulk", async () => {
+      actAs("full");
+      ctx.roleKey = "owner";
+      const held = await makeHeldDocument("held", null);
+      const released = await makeHeldDocument("released", new Date());
+      const releasedToo = await makeHeldDocument("releasedToo", new Date());
+
+      expect(await deleteDocument({ documentId: held })).toMatchObject({ ok: false });
+      expect(await deleteDocument({ documentId: released })).toMatchObject({ ok: true });
+      expect(await bulkDeleteDocuments({ documentIds: [held, releasedToo] })).toMatchObject({ ok: true });
+
+      expect(await documentName(held)).toBeDefined();
+      expect(await documentName(released)).toBeUndefined();
+      expect(await documentName(releasedToo)).toBeUndefined();
+      await db.delete(documentLegalHolds).where(eq(documentLegalHolds.documentId, held));
     });
   });
 

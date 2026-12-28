@@ -1,30 +1,60 @@
 import "server-only";
 
-import { deleteSelfIdentification } from "@/features/compliance/self-id-store";
-
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import type { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
 
 import {
-  aiEvaluations,
   activityEvents,
+  aiEvaluations,
+  applicationAnswers,
   applications,
+  candidateDuplicateDismissals,
   candidateEmbeddings,
   candidateFiles,
+  candidateNotes,
+  candidatePortalChallenges,
+  candidatePortalCodes,
+  candidatePortalCredentials,
+  candidatePortalNotifications,
+  candidatePortalPasskeys,
+  candidatePortalSessions,
+  candidateReferrals,
+  candidateTags,
   candidates,
+  consentRecords,
   db,
-  documentAssociations,
-  documentLegalHolds,
-  documentVersions,
-  documents,
+  documentRequestPackages,
+  documentRequests,
+  dsarRequests,
   evaluationJobs,
+  interviewFeedbackRequests,
+  interviewSyncs,
+  interviews,
+  jobs,
+  offerApprovals,
+  offers,
+  poolEntries,
+  scorecards,
 } from "@tryjobs/db";
 
-import { storage } from "@/lib/storage";
+import { deleteConversationsForCandidate } from "@/features/ai-chat/data";
+import { applicationOriginSql } from "@/features/applications/origin-sql";
+import { OFFER_LETTER_TARGET_TYPES } from "@/lib/esign/offer-letter-targets";
 import { createLogger } from "@/lib/logger";
-import { workspaceStorageKeyFromUrl } from "./data";
-import { deleteIntegrationCopies } from "./integration-copies";
+
+import { collectPersonalData, deleteStoredFiles, isOneOf, type PersonalData } from "./personal-data";
+import { deletePersonalData } from "./personal-data-erasure";
 
 const log = createLogger("candidate-retention");
+
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * What an anonymization erases, saved in its history event. Raise it when it
+ * starts to erase something it used to leave: people anonymized by an earlier
+ * version are then finished too (see `findUnfinishedAnonymizations`).
+ */
+const ANONYMIZATION_VERSION = 2;
 
 export type RetentionOutcome =
   | "anonymized"
@@ -33,6 +63,44 @@ export type RetentionOutcome =
   | "failed";
 
 type DueCandidate = { id: string; workspaceId: string; thresholdMonths: number };
+
+/** Someone in a pipeline, or hired. Expects the candidate as `c`. */
+const isActiveOrHired = sql`exists (
+  select 1 from "applications" a2
+  where a2."candidate_id" = c."id" and a2."status" in ('active', 'hired')
+)`;
+
+/**
+ * One of the person's documents is under a legal hold. The run would skip them
+ * anyway: leaving them out of the batch keeps a few people on hold from taking
+ * every place in it. Expects the candidate as `c`.
+ */
+const isOnLegalHold = sql`exists (
+  select 1 from "document_legal_holds" h
+  where h."workspace_id" = c."workspace_id" and h."released_at" is null and (
+    exists (
+      select 1 from "document_associations" d
+      where d."document_id" = h."document_id" and (
+        (d."target_type" = 'candidate' and d."target_id" = c."id")
+        or (d."target_type" = 'application' and d."target_id" in (
+          select a3."id" from "applications" a3 where a3."candidate_id" = c."id"
+        ))
+        or (d."target_type" in (${sql.join(OFFER_LETTER_TARGET_TYPES.map((type) => sql`${type}`), sql`, `)}) and d."target_id" in (
+          select o."id" from "offers" o where o."candidate_id" = c."id"
+        ))
+      )
+    )
+    or exists (
+      select 1 from "document_requests" r
+      where r."document_id" = h."document_id" and r."candidate_id" = c."id"
+    )
+    or exists (
+      select 1 from "documents" doc
+      inner join "candidate_files" f on f."id" = doc."legacy_candidate_file_id"
+      where doc."id" = h."document_id" and f."candidate_id" = c."id"
+    )
+  )
+)`;
 
 /**
  * Candidates whose last activity is older than their workspace's retention
@@ -58,10 +126,7 @@ export async function findDueCandidatesForRetention(
     where ws."data_retention_enabled" = true
       and c."deleted_at" is null
       and c."anonymized_at" is null
-      and not exists (
-        select 1 from "applications" a2
-        where a2."candidate_id" = c."id" and a2."status" in ('active', 'hired')
-      )
+      and not ${isActiveOrHired}
       and greatest(
         c."updated_at",
         coalesce((select max(a."updated_at") from "applications" a where a."candidate_id" = c."id"), c."updated_at")
@@ -74,6 +139,7 @@ export async function findDueCandidatesForRetention(
           else ws."data_retention_applicants_months"
         end)::text || ' months'
       )::interval
+      and not ${isOnLegalHold}
     order by c."updated_at" asc
     limit ${limit}
   `)) as unknown as Array<{ id: string; workspace_id: string; threshold_months: number }>;
@@ -86,17 +152,62 @@ export async function findDueCandidatesForRetention(
 }
 
 /**
- * Anonymize one candidate for data-retention compliance: redact PII, delete
- * their documents' stored bytes and the copies integrations hold, and keep the
- * candidate + pipeline rows for historical metrics. Idempotent (guarded by
- * `anonymizedAt is null`) and safe to retry — storage deletion happens before
- * any DB write, and the whole write set is one transaction.
+ * People anonymized by an earlier version, which left part of their data. They
+ * are finished even where automatic retention was switched off since: they were
+ * already meant to be anonymous.
+ */
+export async function findUnfinishedAnonymizations(
+  limit: number,
+): Promise<Array<{ id: string; workspaceId: string }>> {
+  const rows = (await db.execute(sql`
+    select c."id" as "id", c."workspace_id" as "workspace_id"
+    from "candidates" c
+    where c."anonymized_at" is not null
+      and not exists (
+        select 1 from "activity_events" e
+        where e."entity_type" = 'candidate' and e."entity_id" = c."id"
+          and e."type" = 'candidate.anonymized'
+          and e."metadata"->'version' >= to_jsonb(${ANONYMIZATION_VERSION}::int)
+      )
+      and not ${isActiveOrHired}
+      and not ${isOnLegalHold}
+    order by c."anonymized_at" asc
+    limit ${limit}
+  `)) as unknown as Array<{ id: string; workspace_id: string }>;
+  return rows.map((row) => ({ id: row.id, workspaceId: row.workspace_id }));
+}
+
+/**
+ * Anonymize one candidate for data-retention compliance: erase what identifies
+ * them everywhere TryJobs keeps it, and keep the candidate, applications,
+ * stage history, ratings, interview times and offer amounts for historical
+ * metrics. Idempotent (guarded by `anonymizedAt is null`) and safe to retry —
+ * storage deletion happens before any DB write, and the whole write set is one
+ * transaction. Calendars and signature providers are not contacted.
  */
 export async function anonymizeCandidateForRetention(
   candidateId: string,
   workspaceId: string,
   thresholdMonths: number,
 ): Promise<RetentionOutcome> {
+  return anonymize({ candidateId, workspaceId, thresholdMonths });
+}
+
+/** Erase what an earlier version left of someone it had anonymized. */
+export async function finishAnonymization(
+  candidateId: string,
+  workspaceId: string,
+): Promise<RetentionOutcome> {
+  return anonymize({ candidateId, workspaceId, thresholdMonths: null });
+}
+
+async function anonymize(input: {
+  candidateId: string;
+  workspaceId: string;
+  /** Null for someone already anonymized. */
+  thresholdMonths: number | null;
+}): Promise<RetentionOutcome> {
+  const { candidateId, workspaceId, thresholdMonths } = input;
   const [blocking] = await db
     .select({ id: applications.id })
     .from(applications)
@@ -104,81 +215,27 @@ export async function anonymizeCandidateForRetention(
     .limit(1);
   if (blocking) return "skipped_blocking_status";
 
-  const candidateApplications = await db
-    .select({ id: applications.id })
-    .from(applications)
-    .where(eq(applications.candidateId, candidateId));
-  const applicationIds = candidateApplications.map((row) => row.id);
+  const inExpectedState = and(
+    eq(candidates.id, candidateId),
+    eq(candidates.workspaceId, workspaceId),
+    thresholdMonths === null ? isNotNull(candidates.anonymizedAt) : isNull(candidates.anonymizedAt),
+  );
+  const [candidate] = await db.select({ id: candidates.id }).from(candidates).where(inExpectedState).limit(1);
+  const person = candidate ? await collectPersonalData({ workspaceId, candidateId }) : null;
+  if (!person) return "failed";
+  if (person.onLegalHold) return "skipped_legal_hold";
 
-  const associatedDocs = await db
-    .select({ documentId: documentAssociations.documentId })
-    .from(documentAssociations)
-    .where(
-      and(
-        eq(documentAssociations.workspaceId, workspaceId),
-        or(
-          and(eq(documentAssociations.targetType, "candidate"), eq(documentAssociations.targetId, candidateId)),
-          applicationIds.length > 0
-            ? and(eq(documentAssociations.targetType, "application"), inArray(documentAssociations.targetId, applicationIds))
-            : undefined,
-        ),
-      ),
-    );
-  const documentIds = [...new Set(associatedDocs.map((row) => row.documentId).filter((id): id is string => Boolean(id)))];
-
-  // documentLegalHolds restricts deletion of its document even after release
-  // (see the schema comment) — any hold history at all blocks this candidate.
-  if (documentIds.length > 0) {
-    const [hold] = await db
-      .select({ id: documentLegalHolds.id })
-      .from(documentLegalHolds)
-      .where(inArray(documentLegalHolds.documentId, documentIds))
-      .limit(1);
-    if (hold) return "skipped_legal_hold";
-  }
-
-  const [documentRows, versionRows, fileRows, candidateRow] = await Promise.all([
-    documentIds.length > 0
-      ? db.select({ storageKey: documents.storageKey }).from(documents).where(inArray(documents.id, documentIds))
-      : Promise.resolve([]),
-    documentIds.length > 0
-      ? db
-          .select({ storageKey: documentVersions.storageKey })
-          .from(documentVersions)
-          .where(inArray(documentVersions.documentId, documentIds))
-      : Promise.resolve([]),
-    db.select({ fileUrl: candidateFiles.fileUrl }).from(candidateFiles).where(eq(candidateFiles.candidateId, candidateId)),
-    db.select({ avatarUrl: candidates.avatarUrl }).from(candidates).where(eq(candidates.id, candidateId)).limit(1),
-  ]);
-
-  const rawKeys = [...documentRows.map((r) => r.storageKey), ...versionRows.map((r) => r.storageKey)];
-  const urlKeys = [...fileRows.map((r) => r.fileUrl), candidateRow[0]?.avatarUrl]
-    .filter((url): url is string => Boolean(url))
-    .map((url) => workspaceStorageKeyFromUrl(workspaceId, url))
-    .filter((key): key is string => Boolean(key));
-  const storageKeys = new Set([...rawKeys, ...urlKeys]);
-
-  const storageResults = await Promise.allSettled([...storageKeys].map((key) => storage.delete(key)));
-  if (storageResults.some((result) => result.status === "rejected")) {
+  if (!(await deleteStoredFiles(person))) {
     log.error({ candidateId }, "retention: could not erase every stored object, will retry next run");
     return "failed";
   }
 
   try {
+    await deleteConversationsForCandidate(candidateId, workspaceId);
     await db.transaction(async (tx) => {
-      if (documentIds.length > 0) {
-        await tx.delete(documents).where(inArray(documents.id, documentIds));
-      }
-      // Derived artifacts can retain candidate data even after the raw resume
-      // is removed. They are not needed for anonymized historical metrics.
-      await tx.delete(aiEvaluations).where(eq(aiEvaluations.candidateId, candidateId));
-      await tx.delete(candidateEmbeddings).where(eq(candidateEmbeddings.candidateId, candidateId));
-      await tx.delete(evaluationJobs).where(eq(evaluationJobs.candidateId, candidateId));
-      await tx.delete(candidateFiles).where(eq(candidateFiles.candidateId, candidateId));
-      // Self-identification is special-category data: once the retention
-      // period ends it goes, even though anonymized pipeline metrics stay.
-      await deleteSelfIdentification({ workspaceId, candidateId }, tx);
-      await deleteIntegrationCopies(tx, { workspaceId, candidateId, applicationIds });
+      await deletePersonalData(tx, person);
+      await deleteRowsOf(tx, person);
+      await reduceRowsToMetrics(tx, person);
 
       const now = new Date();
       const [updated] = await tx
@@ -197,24 +254,21 @@ export async function anonymizeCandidateForRetention(
           headline: null,
           summary: null,
           skills: [],
+          experienceYears: null,
           educationEntries: [],
           experienceEntries: [],
           customFields: {},
-          anonymizedAt: now,
-          updatedAt: now,
+          timezone: null,
+          preferredEmailLocale: null,
+          ...(thresholdMonths === null
+            ? { updatedAt: sql`${candidates.updatedAt}` }
+            : { anonymizedAt: now, updatedAt: now }),
         })
-        .where(and(eq(candidates.id, candidateId), isNull(candidates.anonymizedAt)))
+        .where(inExpectedState)
         .returning({ id: candidates.id });
       if (!updated) throw new Error("Candidate was already anonymized or removed.");
 
-      await tx.insert(activityEvents).values({
-        workspaceId,
-        actorId: null,
-        entityType: "candidate",
-        entityId: candidateId,
-        type: "candidate.anonymized",
-        metadata: { reason: "data_retention", thresholdMonths, documentsDeleted: documentIds.length },
-      });
+      await recordAnonymization(tx, { person, thresholdMonths });
     });
   } catch (error) {
     log.error({ error, candidateId }, "retention: anonymization transaction failed");
@@ -222,4 +276,212 @@ export async function anonymizeCandidateForRetention(
   }
 
   return "anonymized";
+}
+
+/** Rows that are only about who the person is: nothing in them is a metric. */
+async function deleteRowsOf(tx: Transaction, person: PersonalData): Promise<void> {
+  const { candidateId } = person;
+  const tables: Array<PgTable & { candidateId: AnyPgColumn }> = [
+    candidateNotes,
+    candidateTags,
+    candidateFiles,
+    aiEvaluations,
+    candidateEmbeddings,
+    evaluationJobs,
+    candidatePortalSessions,
+    candidatePortalCodes,
+    candidatePortalChallenges,
+    candidatePortalCredentials,
+    candidatePortalPasskeys,
+    candidatePortalNotifications,
+    documentRequests,
+    documentRequestPackages,
+  ];
+  for (const table of tables) {
+    await tx.delete(table).where(eq(table.candidateId, candidateId));
+  }
+  await tx
+    .delete(candidateDuplicateDismissals)
+    .where(
+      or(
+        eq(candidateDuplicateDismissals.candidateAId, candidateId),
+        eq(candidateDuplicateDismissals.candidateBId, candidateId),
+      ),
+    );
+  await tx.delete(applicationAnswers).where(isOneOf(applicationAnswers.applicationId, person.applicationIds));
+  await tx.delete(interviewSyncs).where(isOneOf(interviewSyncs.interviewId, person.interviewIds));
+}
+
+/**
+ * What a history event still says about an anonymized person: which records it
+ * is about and what happened, never names, previews of notes or file names.
+ */
+const KEPT_EVENT_FIELDS = [
+  "applicationId",
+  "jobId",
+  "interviewId",
+  "offerId",
+  "taskId",
+  "stageId",
+  "fromStageId",
+  "toStageId",
+  "fromStatus",
+  "toStatus",
+  "status",
+  "decision",
+  "source",
+  "type",
+  "mode",
+  "reasonCode",
+  "reasonLabel",
+  "emailSent",
+  "bulk",
+  "via",
+  "delivery",
+  "jobTitle",
+  "toOwnerName",
+  "reviewerNames",
+];
+
+/**
+ * Rows the reports count stay, without what was written about the person. Their
+ * `updated_at` does not move: nobody worked on them.
+ */
+async function reduceRowsToMetrics(tx: Transaction, person: PersonalData): Promise<void> {
+  const { candidateId, applicationIds, interviewIds, offerIds } = person;
+  await tx
+    .update(applications)
+    .set({
+      coverLetter: null,
+      rejectionNote: null,
+      inboundToken: null,
+      // Where the application came from is a metric. The rest is the profile.
+      snapshot: applicationOriginSql,
+      updatedAt: sql`${applications.updatedAt}`,
+    })
+    .where(isOneOf(applications.id, applicationIds));
+  await tx
+    .update(scorecards)
+    .set({ comment: null, updatedAt: sql`${scorecards.updatedAt}` })
+    .where(eq(scorecards.candidateId, candidateId));
+  await tx
+    .update(interviews)
+    .set({
+      title: null,
+      location: null,
+      notes: null,
+      briefContent: null,
+      meetLink: null,
+      candidateMessage: null,
+      rescheduleRequestNote: null,
+      calBookingUid: null,
+      gcalEventId: null,
+      teamsMeetingId: null,
+      zoomMeetingId: null,
+      jitsiRoom: null,
+      updatedAt: sql`${interviews.updatedAt}`,
+    })
+    .where(isOneOf(interviews.id, interviewIds));
+  await tx
+    .update(interviewFeedbackRequests)
+    .set({ note: null, updatedAt: sql`${interviewFeedbackRequests.updatedAt}` })
+    .where(
+      or(
+        isOneOf(interviewFeedbackRequests.applicationId, applicationIds),
+        isOneOf(interviewFeedbackRequests.interviewId, interviewIds),
+      ),
+    );
+  await tx
+    .update(offers)
+    .set({
+      title: sql`(select ${jobs.title} from ${jobs} where ${jobs.id} = ${offers.jobId})`,
+      equity: null,
+      notes: null,
+      declineReason: null,
+      signatureEnvelopeRefId: null,
+      esignSubmissionId: null,
+      updatedAt: sql`${offers.updatedAt}`,
+    })
+    .where(isOneOf(offers.id, offerIds));
+  await tx
+    .update(offerApprovals)
+    .set({ requestNote: null, decisionComment: null, updatedAt: sql`${offerApprovals.updatedAt}` })
+    .where(isOneOf(offerApprovals.offerId, offerIds));
+  await tx
+    .update(candidateReferrals)
+    .set({ note: null, updatedAt: sql`${candidateReferrals.updatedAt}` })
+    .where(eq(candidateReferrals.candidateId, candidateId));
+  await tx
+    .update(poolEntries)
+    .set({ reason: null, updatedAt: sql`${poolEntries.updatedAt}` })
+    .where(eq(poolEntries.candidateId, candidateId));
+  await tx
+    .update(consentRecords)
+    .set({ ipAddress: null, userAgent: null })
+    .where(eq(consentRecords.candidateId, candidateId));
+  // A closed privacy request keeps the address that made it, as proof it was
+  // answered, but no longer says whose record this was.
+  await tx
+    .update(dsarRequests)
+    .set({ candidateId: null, updatedAt: sql`${dsarRequests.updatedAt}` })
+    .where(and(eq(dsarRequests.candidateId, candidateId), inArray(dsarRequests.status, ["completed", "denied"])));
+  await tx
+    .update(activityEvents)
+    .set({
+      metadata: sql`(
+        select coalesce(jsonb_object_agg(kept."key", kept."value"), '{}'::jsonb)
+        from jsonb_each(case when jsonb_typeof(${activityEvents.metadata}) = 'object' then ${activityEvents.metadata} else '{}'::jsonb end) as kept
+        where ${inArray(sql`kept."key"`, KEPT_EVENT_FIELDS)}
+      )`,
+      updatedAt: sql`${activityEvents.updatedAt}`,
+    })
+    .where(
+      and(
+        eq(activityEvents.workspaceId, person.workspaceId),
+        ne(activityEvents.type, "candidate.anonymized"),
+        or(
+          and(eq(activityEvents.entityType, "candidate"), isOneOf(activityEvents.entityId, person.candidateIds)),
+          and(eq(activityEvents.entityType, "application"), isOneOf(activityEvents.entityId, applicationIds)),
+        ),
+      ),
+    );
+}
+
+async function recordAnonymization(
+  tx: Transaction,
+  input: { person: PersonalData; thresholdMonths: number | null },
+): Promise<void> {
+  const { workspaceId, candidateId, counts } = input.person;
+  if (input.thresholdMonths === null) {
+    const finished = await tx
+      .update(activityEvents)
+      .set({
+        metadata: sql`coalesce(${activityEvents.metadata}, '{}'::jsonb) || jsonb_build_object('version', ${ANONYMIZATION_VERSION}::int)`,
+        updatedAt: sql`${activityEvents.updatedAt}`,
+      })
+      .where(
+        and(
+          eq(activityEvents.workspaceId, workspaceId),
+          eq(activityEvents.entityType, "candidate"),
+          eq(activityEvents.entityId, candidateId),
+          eq(activityEvents.type, "candidate.anonymized"),
+        ),
+      )
+      .returning({ id: activityEvents.id });
+    if (finished.length > 0) return;
+  }
+  await tx.insert(activityEvents).values({
+    workspaceId,
+    actorId: null,
+    entityType: "candidate",
+    entityId: candidateId,
+    type: "candidate.anonymized",
+    metadata: {
+      reason: "data_retention",
+      version: ANONYMIZATION_VERSION,
+      ...(input.thresholdMonths === null
+        ? {}
+        : { thresholdMonths: input.thresholdMonths, documentsDeleted: counts.documents }),
+    },
+  });
 }

@@ -577,7 +577,8 @@ integration("permanent candidate deletion", () => {
     ).toHaveLength(1);
 
     await db
-      .delete(documentLegalHolds)
+      .update(documentLegalHolds)
+      .set({ releasedAt: new Date(), releasedById: context.userId, releaseReason: "Review closed" })
       .where(eq(documentLegalHolds.id, holdId));
     await expect(
       permanentlyDeleteCandidate(candidateId, "integration"),
@@ -809,7 +810,8 @@ integration("permanent candidate deletion", () => {
     expect(blocked.reviewDueAt).toBeInstanceOf(Date);
 
     await db
-      .delete(documentLegalHolds)
+      .update(documentLegalHolds)
+      .set({ releasedAt: new Date(), releasedById: context.userId, releaseReason: "Review closed" })
       .where(eq(documentLegalHolds.id, holdId));
     await expect(
       fulfilDsarErasureAction({

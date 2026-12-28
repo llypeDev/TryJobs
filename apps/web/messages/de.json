@@ -10562,7 +10562,7 @@
         "dataRetention": "Datenaufbewahrung",
         "dataRetentionDescription": "Wie lange Kandidatendaten nach Abschluss des Einstellungsprozesses gespeichert bleiben.",
         "enforceTitle": "Automatisch durchsetzen",
-        "enforceDescription": "Wenn aktiviert, anonymisiert ein nächtlicher Hintergrundjob Kandidaten, deren Aufbewahrungsfrist abgelaufen ist. Dabei werden Name, Kontaktdaten und Lebenslaufdaten geschwärzt und Dokumente gelöscht. Eingestellte Kandidaten und Daten unter rechtlicher Sperre werden immer übersprungen. Der Pipeline-Verlauf bleibt für Kennzahlen erhalten. Die Funktion ist standardmäßig deaktiviert. Bis du sie einschaltest, sind die Monatsangaben unten nur Richtwerte.",
+        "enforceDescription": "Wenn aktiviert, werden Kandidaten nach Ablauf ihrer Aufbewahrungsfrist automatisch und endgültig anonymisiert. Name, Kontaktdaten, Lebenslauf, Dokumente, Nachrichten, Notizen und Aufgaben werden gelöscht. Bewerbungen, Phasen, Bewertungen und Angebotsbeträge bleiben ohne den Namen für deine Berichte erhalten. Kandidaten, die eingestellt wurden oder ein Dokument unter rechtlicher Sperre haben, werden immer übersprungen. Die Funktion ist standardmäßig deaktiviert. Bis du sie einschaltest, sind die Monatsangaben unten nur Richtwerte.",
         "applicantsMonths": "Bewerber (Monate)",
         "applicantsHelpEnforced": "Abgelehnte Kandidaten werden nach diesem Zeitraum anonymisiert.",
         "applicantsHelpPending": "Abgelehnte Kandidaten werden nach diesem Zeitraum anonymisiert, sobald die automatische Durchsetzung aktiviert ist.",

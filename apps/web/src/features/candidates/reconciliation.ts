@@ -25,7 +25,7 @@ import {
   workspaceSettings,
 } from "@tryjobs/db";
 import { storage } from "@/lib/storage";
-import { workspaceStorageKeyFromUrl } from "./data";
+import { workspaceStorageKeyFromUrl } from "@/lib/workspace-storage-key";
 import { enqueueCandidateDeletionJob } from "./deletion-jobs";
 import {
   purgeOrphanAnonymousUploads,

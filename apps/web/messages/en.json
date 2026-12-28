@@ -10697,7 +10697,7 @@
         "dataRetention": "Data Retention",
         "dataRetentionDescription": "How long candidate data is kept after the hiring process concludes.",
         "enforceTitle": "Enforce automatically",
-        "enforceDescription": "When on, a nightly job anonymizes candidates past their retention window. It redacts their name, contact info, and résumé data and deletes their documents. Hired candidates and anything under legal hold are always skipped. Pipeline history is kept for metrics. This is off by default, so the months below are advisory until you turn it on.",
+        "enforceDescription": "When on, candidates past their retention period are anonymized automatically, and this can't be undone. Their name, contact details, résumé, documents, messages, notes and tasks are erased. Applications, stages, ratings and offer amounts stay, without the name, for your reports. Candidates who were hired or have a document under legal hold are always skipped. This is off by default, so the months below are advisory until you turn it on.",
         "applicantsMonths": "Applicants (months)",
         "applicantsHelpEnforced": "Unsuccessful candidates are anonymized after this period.",
         "applicantsHelpPending": "Unsuccessful candidates are anonymized after this period once enforcement is on.",

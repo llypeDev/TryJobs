@@ -144,6 +144,28 @@ describe("authenticateApiKey creator membership", () => {
       ApiError,
     );
   });
+
+  it.each([
+    ["is no longer an active member", {}],
+    ["account was deleted", { createdById: null }],
+  ])("keeps a publishable key whose creator %s, acting for nobody", async (_name, values) => {
+    const key = generateApiKey({ type: "publishable", environment: "test" });
+    mocks.selectRows = [
+      { ...dbRow(key.raw, "key-public", ["jobs:read"]), type: "publishable", ...values },
+    ];
+    mocks.access = null;
+    mocks.enforceRateLimit.mockResolvedValue(okLimit);
+
+    const ctx = await authenticateApiKey(buildRequest(key.raw), "jobs:read");
+
+    expect(ctx.access).toEqual({
+      workspaceId: "ws-1",
+      // Not whoever left: they can still be on the hiring team of a confidential job.
+      userId: "",
+      permissions: [],
+      scope: { jobAccess: "all", departments: [], regions: [] },
+    });
+  });
 });
 
 describe("authenticateApiKey acts as the creator", () => {
@@ -187,6 +209,22 @@ describe("authenticateApiKey acts as the creator", () => {
       departments: [],
       regions: [],
     });
+  });
+
+  it("never lets a publishable key use a scope that is not public", async () => {
+    const key = generateApiKey({ type: "publishable", environment: "test" });
+    mocks.selectRows = [
+      {
+        ...dbRow(key.raw, "key-public", ["jobs:read", "candidates:read"]),
+        type: "publishable",
+      },
+    ];
+    mocks.enforceRateLimit.mockResolvedValue(okLimit);
+
+    await expect(
+      authenticateApiKey(buildRequest(key.raw), "candidates:read"),
+    ).rejects.toThrow("missing the `candidates:read` scope");
+    expect((await authenticateApiKey(buildRequest(key.raw))).scopes).toEqual(["jobs:read"]);
   });
 
   it("explains that deleting a candidate needs its own scope", async () => {

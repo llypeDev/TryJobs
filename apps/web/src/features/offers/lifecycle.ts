@@ -545,6 +545,7 @@ export async function withdrawOfferNow(input: {
             candidateName: recipient.firstName,
             companyName: recipient.companyName,
             jobTitle: offer.title,
+            offerId: offer.id,
           },
           offerEmailDedupeKey({ offerId: offer.id, kind: "withdrawn" }),
           actorUserId,

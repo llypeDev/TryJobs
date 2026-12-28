@@ -326,6 +326,23 @@ function extractIds(data: EventPayload) {
   return { candidateName, jobTitle, jobId, candidateId };
 }
 
+/**
+ * The records about a candidate an event names. Erasing the candidate finds the
+ * notice by them, because its text can say who it was about.
+ */
+function subjectIds(data: EventPayload): Record<string, string> {
+  const ids: Record<string, unknown> = { candidateId: extractIds(data).candidateId };
+  for (const record of ["application", "interview", "offer", "task", "document"]) {
+    ids[`${record}Id`] =
+      (data[record] as { id?: unknown } | undefined)?.id ?? data[`${record}Id`];
+  }
+  return Object.fromEntries(
+    Object.entries(ids).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
+}
+
 function buildTitle(
   event: WebhookEvent,
   candidateName: string | null,
@@ -525,7 +542,7 @@ export async function notifyInboxEvent(
       body: body ?? undefined,
       href: href ?? undefined,
       copy: buildCopy(event, candidateName, jobTitle, data),
-      metadata: { event },
+      metadata: { event, ...subjectIds(data) },
       dedupeKey: eventId ? `event:${eventId}` : undefined,
     });
   } catch (error) {
