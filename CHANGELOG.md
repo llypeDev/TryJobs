@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-28
+
+This release erases the personal data that stayed behind when a candidate was permanently deleted or anonymized, keeps the jobs on your site when the person who created its API key leaves the company, and fixes the REST API for tasks and webhooks. Text is easier to read, screen readers name more controls, and the Design System has animations, tools and components you can install in another project. One database migration (`0187`) runs automatically on start. It changes no table: it finishes erasing people who were deleted or anonymized before. Permissions do not change. **Before updating**, take a backup (`tryjobs backup`) and decide how long to keep webhook delivery history: anything older than 90 days is deleted unless you set the new variable (under Changed). **After updating**, revoke the publishable API keys you no longer want, because those of people who left the company work again (under Changed). Also check the tasks an integration changed through the API, and copy the example application form again if your site uses it (both under Fixed).
+
 ### Added
 
 - **The Design System now covers animation, has tools, and can install its components in another project.** It is still at `/design-system` on your address. New there:
@@ -31,9 +35,9 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 - **Updating a task through the REST API no longer erases what you did not send.** `PATCH /api/v1/tasks/{id}` with only a new title also set the status back to pending and the priority back to medium, which reopened completed tasks. If an integration updates tasks, check the ones it changed.
 - **Permanently deleting a candidate, or anonymizing one at the end of the retention period, now erases everything that says who they were.** Deletion left names in notifications, emails, the history of automations and signature requests, and failed for someone who had signed a document inside TryJobs. Anonymization also left the copy of the profile kept with each application, the cover letter, notes, messages, tasks and interview details. The numbers your reports need stay after an anonymization, without the name. See [what is erased and what stays](https://docs.tryjobs.dev/security/privacy#what-is-erased-and-what-stays).
+- **The copies integrations kept of that candidate are erased too.** Names, emails and phone numbers stayed in the API responses stored for requests with an `Idempotency-Key` and, after anonymization, in webhook and Slack deliveries. Stored API responses are now deleted after 24 hours too, as intended; they never were. Copies left by candidates deleted before this version go away within those limits, 24 hours and 90 days. See [Privacy and data retention](https://docs.tryjobs.dev/security/privacy).
 - **People deleted or anonymized before this version are cleaned up too**, by a database migration that only changes data (`0187`) and by the scheduler, up to 25 people a minute. There is nothing to do, and it happens even if you have turned automatic retention off since. Two things can stay, because no record says whose they were any more: the history of documents someone deleted by hand before this version, and photos left in file storage.
 - **A released legal hold no longer blocks deletion.** Once a document had been under one, it could not be deleted, and its candidate could not be erased or anonymized, even after the release.
-- **Permanently deleting a candidate, or anonymizing one at the end of the retention period, now also removes the copies integrations kept.** Names, emails and phone numbers stayed in the API responses stored for requests with an `Idempotency-Key` and, after anonymization, in webhook and Slack deliveries. Stored API responses are now deleted after 24 hours too, as intended; they never were. Copies left by candidates deleted before this version go away within those limits, 24 hours and 90 days. See [Privacy and data retention](https://docs.tryjobs.dev/security/privacy).
 - **Webhook deliveries TryJobs gave up on now show as failed.** **Settings → Developers** left them out of the count of failures and showed the endpoint as active, and the API's `dead_letter` filter did not find them. Those from earlier versions show up as well. TryJobs also makes the last retry it promised, 24 hours after the previous one; it used to stop after about 8 and a half hours.
 - **The jobs widget no longer says “No open roles right now.” when it cannot load the jobs**, for example because its key expired or was revoked. Visitors read that the jobs could not be loaded, in the language of your page, and the browser console shows the reason. **Settings → Developers** now shows which keys expired and which secret keys stopped because their creator left, and no longer suggests an expired one for the widget.
 - **The example application form in Settings → Developers works with a job's default settings.** Applications sent through it were refused when the job required a résumé or the workspace had legal pages, and the applicant saw no error. The new example uploads the résumé, asks for the consent and shows each error on its field. **If you use the earlier example on your site, copy it again.**
@@ -1398,7 +1402,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.14.0
 [0.13.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.1
 [0.13.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.0
 [0.12.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.12.0
