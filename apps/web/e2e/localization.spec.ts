@@ -31,6 +31,10 @@ test("account language selection persists across reloads", async ({ page, contex
     await expect
       .poll(async () => (await context.cookies()).find((cookie) => cookie.name === "tryjobs_locale")?.value)
       .toBe(locale);
+    // The page is still refreshing in the new language, and in Firefox that
+    // refresh cancels a reload (NS_BINDING_ABORTED). The selector stays
+    // disabled until it ends.
+    await expect(selector).toBeEnabled();
     await page.reload();
     await preferencesTab.click();
     await expect(selector).toHaveText(name);
