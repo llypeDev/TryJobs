@@ -13,9 +13,13 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-28
+
+This release lets a company with many branches give each person access to their own part of it: a store manager follows their store, and an HR partner follows the branches of the managers they look after. It also adds job templates, which can come from Pandapé, so a job starts with the form filled in. Two additive database migrations (`0188` and `0189`) run automatically on start. **Before updating**, take a backup (`tryjobs backup`) and check the custom roles that can manage email templates, because they will be able to change job templates too (under Changed). **After updating**, whoever invites people has to pick their role, and roles limited to their own unit see more requisitions (both under Changed). If you tuned the Admin role, an Owner has to grant it the new permission (under Added). Nobody's role changes with the update.
+
 ### Added
 
-- **Job templates.** Keep one template per role, and whoever opens a job picks it and gets the form filled in: title, department, location, description, requirements, pay, application form, screening questions, custom fields and stages. The library is under **Hiring → Jobs → Templates**. Start a template from scratch, or keep any job with **Save as template** in its menu. A confidential job cannot become one. Templates can also be chosen when creating a job from an approved requisition and when opening a confidential replacement from the org chart. Everyone who can create jobs can use them. See [Job templates](https://docs.tryjobs.dev/product/jobs#job-templates). One additive database migration (`0188`) runs automatically on start.
+- **Job templates.** Keep one template per role, and whoever opens a job picks it and gets the form filled in: title, department, location, description, requirements, pay, application form, screening questions, custom fields and stages. The library is under **Hiring → Jobs → Templates**. Start a template from scratch, or keep any job with **Save as template** in its menu. A confidential job cannot become one. Templates can also be chosen when creating a job from an approved requisition and when opening a confidential replacement from the org chart. Everyone who can create jobs can use them, and sees the pay kept in them. See [Job templates](https://docs.tryjobs.dev/product/jobs#job-templates). One additive database migration (`0188`) runs automatically on start.
 - **Import vacancy models from Pandapé as job templates.** Under **Hiring → Jobs → Templates → Import from Pandapé**, with Pandapé's API client ID and secret, which are not stored. Versions of the same role become one template, roles you hired for without a model can come too, and running it again duplicates nothing. The sex, age and years of experience asked for in Pandapé are left out on purpose. See [Import job templates](https://docs.tryjobs.dev/integrations/pandape#import-job-templates).
 - **Say which area each HR partner or recruiter looks after.** In **Settings → Members & roles**, the menu of a member now has **Area served**: pick managers, branches or units of the org chart. A manager brings every branch they lead and follows the chart when it changes, so serving a regional manager is enough to follow all of their stores. It counts for roles with the access **Assigned jobs and own unit**, who then see the jobs, candidates, requisitions and people of that area. The members list shows who serves what, who has no area yet, and whose area needs a review because a manager or unit left the chart. See [The area a member serves](https://docs.tryjobs.dev/product/org-chart#the-area-a-member-serves). One additive database migration (`0189`) runs automatically on start.
 - **New permission: Set the areas members serve** (`org_coverage:manage`). Owner and Admin hold it by default, and other roles get it only when you grant it. An Admin role you tuned does not receive it: an Owner grants it.
@@ -1427,7 +1431,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.15.0
 [0.14.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.14.0
 [0.13.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.1
 [0.13.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.0

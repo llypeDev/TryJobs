@@ -8,10 +8,11 @@ requisitions shipped in 0.7.0, the settings for each job site in 0.8.0,
 Brazilian Portuguese by default in 0.9.0, candidate sign-up plus
 applications from Indeed and Talent.com in 0.10.0, the org chart with job
 access by unit in 0.11.0, confidential jobs with people tags in 0.12.0, the job
-site behind each application in 0.13.0, and Design System components to install
-in other projects in 0.14.0.
+site behind each application in 0.13.0, Design System components to install in
+other projects in 0.14.0, and job templates plus the area each member serves in
+0.15.0.
 
-_Last reviewed: 2026-12-28. Current release: 0.14.0._
+_Last reviewed: 2026-12-28. Current release: 0.15.0._
 
 Plans change as we learn. Work in progress is tracked in
 [issues](https://github.com/llypeDev/TryJobs/issues) and
