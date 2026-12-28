@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 
-import { generateApiKey } from "@tryjobs/api";
+import { generateApiKey, type ApiKeyType } from "@tryjobs/api";
 import { apiKeys, db, member, user } from "@tryjobs/db";
 
 import { authenticateApiKey } from "@/server/api/auth";
@@ -27,8 +27,9 @@ describe.skipIf(!runPipelineIntegration)("API key status on the settings screen"
   async function addKey(
     name: string,
     values: { createdById?: string | null; expiresAt?: Date; revokedAt?: Date } = {},
+    type: ApiKeyType = "publishable",
   ) {
-    const generated = generateApiKey({ type: "publishable" });
+    const generated = generateApiKey({ type });
     raw.set(name, generated.raw);
     await db.insert(apiKeys).values({
       workspaceId: fx.workspaceId,
@@ -83,6 +84,10 @@ describe.skipIf(!runPipelineIntegration)("API key status on the settings screen"
     await addKey("creator suspended", { createdById: people.suspended });
     await addKey("creator removed", { createdById: people.removed });
     await addKey("creator account deleted", { createdById: null });
+    await addKey("secret", {}, "secret");
+    await addKey("secret, creator suspended", { createdById: people.suspended }, "secret");
+    await addKey("secret, creator removed", { createdById: people.removed }, "secret");
+    await addKey("secret, creator account deleted", { createdById: null }, "secret");
   });
 
   afterAll(async () => {
@@ -101,9 +106,13 @@ describe.skipIf(!runPipelineIntegration)("API key status on the settings screen"
       "expires later": "active",
       expired: "expired",
       revoked: "revoked",
-      "creator suspended": "creator_left",
-      "creator removed": "creator_left",
-      "creator account deleted": "creator_left",
+      "creator suspended": "active",
+      "creator removed": "active",
+      "creator account deleted": "active",
+      secret: "active",
+      "secret, creator suspended": "creator_left",
+      "secret, creator removed": "creator_left",
+      "secret, creator account deleted": "creator_left",
     });
     expect(
       Object.fromEntries(
@@ -114,9 +123,13 @@ describe.skipIf(!runPipelineIntegration)("API key status on the settings screen"
       "expires later": "accepted",
       expired: "This API key has expired.",
       revoked: "This API key has been revoked.",
-      "creator suspended": creatorLeft,
-      "creator removed": creatorLeft,
-      "creator account deleted": creatorLeft,
+      "creator suspended": "accepted",
+      "creator removed": "accepted",
+      "creator account deleted": "accepted",
+      secret: "accepted",
+      "secret, creator suspended": creatorLeft,
+      "secret, creator removed": creatorLeft,
+      "secret, creator account deleted": creatorLeft,
     });
   });
 });
