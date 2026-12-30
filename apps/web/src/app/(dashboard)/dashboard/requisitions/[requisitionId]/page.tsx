@@ -22,6 +22,7 @@ import {
   canManageRequisition,
   canSubmitRequisition,
 } from "@/features/requisitions/shared";
+import { getRequisitionTemplate, listRequisitionTemplates } from "@/features/requisitions/templates";
 import { requirePagePermission } from "@/features/workspaces/permissions-server";
 
 export const dynamic = "force-dynamic";
@@ -57,13 +58,15 @@ export default async function RequisitionPage({ params }: RequisitionPageProps) 
     canCancel: manage && canCancelRequisition(requisition.status) && !detail.job,
     canCreateJob: has("jobs:create") && canCreateJobFromRequisition(requisition.status) && !detail.job,
   };
-  const [approvers, managers, departments, unitField] = await Promise.all([
+  const [approvers, managers, departments, unitField, templates, formTemplate] = await Promise.all([
     flags.canSubmit || flags.canReassign
       ? listEligibleRequisitionApprovers(actor.workspaceId, requisition)
       : [],
     flags.canEdit ? listRequisitionHiringManagers(actor.workspaceId) : [],
     flags.canEdit ? listWorkspaceDepartments() : [],
     flags.canEdit ? requisitionUnitField(actor) : null,
+    flags.canEdit ? listRequisitionTemplates(actor) : [],
+    flags.canEdit ? getRequisitionTemplate(actor, requisition.jobTemplateId) : null,
   ]);
 
   const salary =
@@ -81,6 +84,7 @@ export default async function RequisitionPage({ params }: RequisitionPageProps) 
       : null;
 
   const facts: Array<[string, string | null]> = [
+    ...(detail.template ? [[t("template"), detail.template.name] as [string, string]] : []),
     ...(detail.unit ? [[t("unit"), orgUnitLabel(detail.unit)] as [string, string]] : []),
     [t("department"), requisition.department],
     [t("location"), requisition.location],
@@ -138,6 +142,9 @@ export default async function RequisitionPage({ params }: RequisitionPageProps) 
               hiringManagerId: requisition.hiringManagerId ?? "",
               orgUnit: detail.unit,
             }}
+            jobTemplateId={requisition.jobTemplateId}
+            formTemplate={formTemplate}
+            templates={templates}
           />
         </div>
       </div>

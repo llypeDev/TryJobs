@@ -16,6 +16,7 @@ import { getTranslations } from "@/i18n/server";
 import { logAuditEvent } from "@/lib/audit-log";
 import { newJobBase } from "@/lib/mcp/tools/jobs/helpers";
 
+import type { RequisitionTemplate } from "./form-values";
 import {
   cancelRequisition,
   createRequisition,
@@ -33,6 +34,7 @@ import {
   requisitionUpdateSchema,
   type RequisitionFailureCode,
 } from "./shared";
+import { getRequisitionTemplate } from "./templates";
 
 /**
  * Dashboard actions for requisitions. Each returns `{ success, code, error }`
@@ -65,13 +67,29 @@ function readOrgUnitId(input: unknown): string | null | undefined | false {
   return (typeof value === "string" ? orgChartId(value) : null) ?? false;
 }
 
+/** The template picked on the form: left out, cleared (null) or an id, which the service looks up. */
+function readJobTemplateId(input: unknown): string | null | undefined {
+  const value = (input as { jobTemplateId?: unknown } | null)?.jobTemplateId;
+  return typeof value === "string" || value === null ? value : undefined;
+}
+
+/** The template chosen on the form, to fill it in. Null when it is gone or out of reach. */
+export async function loadRequisitionTemplateAction(
+  templateId: string,
+): Promise<RequisitionTemplate | null> {
+  return getRequisitionTemplate(await sessionRequisitionActor(), String(templateId));
+}
+
 export async function createRequisitionAction(input: unknown): Promise<RequisitionActionState> {
   assertNotDemo();
   const parsed = requisitionCreateSchema.safeParse(input);
   if (!parsed.success) return failure("invalidInput");
   const orgUnitId = readOrgUnitId(input);
   if (orgUnitId === false) return failure("orgUnitNotFound");
-  const result = await createRequisition(await sessionRequisitionActor(), parsed.data, { orgUnitId });
+  const result = await createRequisition(await sessionRequisitionActor(), parsed.data, {
+    orgUnitId,
+    jobTemplateId: readJobTemplateId(input),
+  });
   if (!result.ok) return failure(result.code);
   refresh(result.requisition.id);
   return { success: true, id: result.requisition.id };
@@ -85,6 +103,7 @@ export async function updateRequisitionAction(id: string, input: unknown): Promi
   if (orgUnitId === false) return failure("orgUnitNotFound");
   const result = await updateRequisition(await sessionRequisitionActor(), String(id), parsed.data, {
     orgUnitId,
+    jobTemplateId: readJobTemplateId(input),
   });
   if (!result.ok) return failure(result.code);
   refresh(result.requisition.id);

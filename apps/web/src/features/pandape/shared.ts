@@ -69,25 +69,65 @@ export function normalizeFolderName(name: string): string {
 }
 
 const STAGE_KIND_RULES: ReadonlyArray<[RegExp, PandapeStageKind]> = [
+  // Whoever turned an invitation or an offer down is in neither of those stages.
+  [/\b(recusou|recusaram)\b/, "custom"],
   [/\b(descart|reprov|recusad|rejeitad|eliminad|desclassificad|nao aprovad|desist)/, "rejected"],
   [/\b(contratad|admitid|admissao|efetivad|hired)/, "hired"],
   [/\b(proposta|oferta|offer)/, "offer"],
-  [/\b(entrevista|dinamica|painel|gestor|interview|\bpi\b)/, "interview"],
-  [/\b(triagem|teste|prova|avaliac|questionario|analise|curricul|screening|pre selec)/, "screening"],
+  [/\b(entrevista|entervista|dinamica|painel|gestor|interview)/, "interview"],
+  // "PI" on its own is a survey to answer. With "Entrevista" beside it, the rule above wins.
+  [
+    /\b(triagem|teste|prova|avaliac|questionario|analise|curricul|screening|pre selec|pi\b|exame(?! (admissional|medico|ocupacional|toxicologico)))/,
+    "screening",
+  ],
   [/\b(lead|inscrit|candidat|recebid|novo|applied|cadastr)/, "applied"],
 ];
 
+function kindFromName(foldedName: string): PandapeStageKind {
+  return STAGE_KIND_RULES.find(([pattern]) => pattern.test(foldedName))?.[1] ?? "custom";
+}
+
+/** The phases of a process, in the order candidates go through them. */
+const PHASES: readonly PandapeStageKind[] = ["applied", "screening", "interview", "offer"];
+
 /**
- * A suggested kind for a Pandapé folder, from its name. Only a starting point
- * shown in the mapping step: what the importer confirms is stored as the
- * stage's kind, and TryJobs never reads meaning from the name afterwards.
+ * A suggested kind for each folder of some processes, by folded name. Only a
+ * starting point shown in the mapping step: what the importer confirms is
+ * stored as the stage's kind, and TryJobs never reads meaning from the name
+ * afterwards.
+ *
+ * The name comes first, then the place. "Avaliação" before the interviews is
+ * screening; after them, calling it that would send candidates back a phase,
+ * so it is another step. The same goes for "Admissão" on the way to
+ * "Contratados". A folder that is out of place in at least half of the
+ * processes that use it counts as such.
  */
-export function suggestPandapeStageKind(name: string): PandapeStageKind {
-  const folded = ` ${foldText(name)} `;
-  for (const [pattern, kind] of STAGE_KIND_RULES) {
-    if (pattern.test(folded)) return kind;
+export function suggestPandapeStageKinds(
+  folderLists: readonly (readonly PandapeFolder[])[],
+): Map<string, PandapeStageKind> {
+  const found = new Map<string, { kind: PandapeStageKind; uses: number; outOfPlace: number }>();
+  for (const folders of folderLists) {
+    const keys = new Set([...folders].sort((a, b) => a.sort - b.sort).map((folder) => foldText(folder.name)));
+    const stages = [...keys].filter(Boolean).map((key) => ({ key, kind: kindFromName(key) }));
+    const lastHired = stages.findLast((stage) => stage.kind === "hired")?.key;
+    let reached = 0;
+    for (const { key, kind } of stages) {
+      const phase = PHASES.indexOf(kind);
+      // An interview is one wherever it stands, and so is an offer.
+      const outOfPlace =
+        kind === "hired" ? key !== lastHired : (kind === "applied" || kind === "screening") && phase < reached;
+      reached = Math.max(reached, phase);
+      const entry = found.get(key) ?? { kind, uses: 0, outOfPlace: 0 };
+      found.set(key, {
+        kind,
+        uses: entry.uses + 1,
+        outOfPlace: entry.outOfPlace + (outOfPlace ? 1 : 0),
+      });
+    }
   }
-  return "custom";
+  return new Map(
+    [...found].map(([key, { kind, uses, outOfPlace }]) => [key, outOfPlace * 2 >= uses ? "custom" : kind]),
+  );
 }
 
 export function isTerminalPandapeKind(kind: PandapeStageKind): boolean {

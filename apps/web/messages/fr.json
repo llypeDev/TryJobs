@@ -12001,7 +12001,11 @@
         "unitRequired": "Choose the unit this requisition is for.",
         "unitChange": "Change",
         "unitRemove": "Remove",
-        "unitKeep": "Keep {name}"
+        "unitKeep": "Keep {name}",
+        "templateHint": "Remplit le poste, le type de contrat et le salaire. Le poste créé ensuite part aussi de ce modèle.",
+        "templateApplied": "Rempli à partir de ce modèle. Vérifiez les champs et modifiez ce qui change cette fois.",
+        "templatePreview": "Lire la description du poste",
+        "templateUnavailable": "Ce modèle n’est plus disponible. Choisissez-en un autre."
       },
       "actions": {
         "createJob": "Créer l'offre",
@@ -12060,7 +12064,8 @@
         "approvalHistory": "Historique d'approbation",
         "noApprovals": "Pas encore envoyée pour approbation.",
         "jobCreated": "Offre créée à partir de cette demande",
-        "unit": "Unit"
+        "unit": "Unit",
+        "template": "Modèle de poste"
       },
       "rounds": {
         "pending": "En attente de {approver}",

@@ -11,7 +11,7 @@ import { planPipeline } from "../pipeline";
 import {
   foldText,
   normalizeFolderName,
-  suggestPandapeStageKind,
+  suggestPandapeStageKinds,
   type PandapeFolder,
   type PandapeStageKind,
 } from "../shared";
@@ -62,12 +62,13 @@ export function folderChoices(pipelines: readonly (readonly PandapeFolder[])[]):
       found.set(key, entry);
     }
   }
+  const suggested = suggestPandapeStageKinds(pipelines);
   const usual = (positions: number[]) => [...positions].sort((a, b) => a - b)[Math.floor(positions.length / 2)] ?? 0;
   return [...found]
     .map(([key, { spellings, positions }]) => ({
       key,
       name: bestSpelling(spellings).slice(0, MAX_TEMPLATE_STAGE_NAME),
-      kind: isLeadFolder(key) ? ("skip" as const) : suggestPandapeStageKind(key),
+      kind: isLeadFolder(key) ? ("skip" as const) : (suggested.get(key) ?? "custom"),
       uses: positions.length,
       position: usual(positions),
     }))

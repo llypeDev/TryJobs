@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { defaultCurrency } from "@tryjobs/config/regional-defaults";
@@ -24,10 +24,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { OrgUnitOption } from "@/features/org-chart/job-unit";
+import type { JobTemplateOption } from "@/features/job-templates/shared";
 import { toast } from "@/lib/notification-island/toast";
 
-import { createRequisitionAction, updateRequisitionAction } from "./actions";
+import {
+  createRequisitionAction,
+  loadRequisitionTemplateAction,
+  updateRequisitionAction,
+} from "./actions";
+import {
+  EMPTY_REQUISITION_FORM,
+  fillFromTemplate,
+  type RequisitionFormValues,
+  type RequisitionTemplate,
+} from "./form-values";
+import { RequisitionTemplatePicker } from "./RequisitionTemplatePicker";
 import { RequisitionUnitPicker } from "./RequisitionUnitPicker";
 import type { RequisitionUnitField } from "./service";
 import {
@@ -37,45 +48,6 @@ import {
   REQUISITION_WORKPLACE_TYPES,
 } from "./shared";
 
-export type RequisitionFormValues = {
-  title: string;
-  department: string;
-  location: string;
-  region: string;
-  employmentType: (typeof REQUISITION_EMPLOYMENT_TYPES)[number];
-  workplaceType: (typeof REQUISITION_WORKPLACE_TYPES)[number];
-  openings: string;
-  salaryMin: string;
-  salaryMax: string;
-  currency: string;
-  salaryPeriod: string;
-  targetStartDate: string;
-  reason: (typeof REQUISITION_REASONS)[number];
-  justification: string;
-  hiringManagerId: string;
-  /** Where the opening is on the org chart. */
-  orgUnit: OrgUnitOption | null;
-};
-
-export const EMPTY_REQUISITION_FORM: RequisitionFormValues = {
-  title: "",
-  department: "",
-  location: "",
-  region: "",
-  employmentType: "full_time",
-  workplaceType: "onsite",
-  openings: "1",
-  salaryMin: "",
-  salaryMax: "",
-  currency: "",
-  salaryPeriod: "",
-  targetStartDate: "",
-  reason: "new_role",
-  justification: "",
-  hiringManagerId: "",
-  orgUnit: null,
-};
-
 const NONE = "__none__";
 
 /** Create or edit a requisition. Editing is possible while it is a draft or rejected. */
@@ -84,6 +56,8 @@ export function RequisitionFormDialog({
   onOpenChange,
   requisitionId,
   initial,
+  initialTemplate = null,
+  templates,
   hiringManagers,
   departments,
   unitField,
@@ -93,6 +67,10 @@ export function RequisitionFormDialog({
   /** Set when editing. */
   requisitionId?: string;
   initial?: RequisitionFormValues;
+  /** The template the requisition started from, when the person editing reaches it. */
+  initialTemplate?: RequisitionTemplate | null;
+  /** The job templates to start from. The form does not ask when there is none. */
+  templates: JobTemplateOption[];
   hiringManagers: Array<{ userId: string; name: string }>;
   departments: string[];
   /** Null when the workspace has no org chart. */
@@ -112,10 +90,28 @@ export function RequisitionFormDialog({
     },
   );
   const [unitMissing, setUnitMissing] = useState(false);
+  const [template, setTemplate] = useState(initialTemplate);
+  const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(null);
+  const latestTemplateChoice = useRef(0);
   const [busy, startTransition] = useTransition();
   const set = <K extends keyof RequisitionFormValues>(key: K, value: RequisitionFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
   const field = (name: string) => `${ids}-${name}`;
+
+  async function chooseTemplate(templateId: string | null) {
+    const choice = (latestTemplateChoice.current += 1);
+    setLoadingTemplateId(templateId);
+    const next = templateId ? await loadRequisitionTemplateAction(templateId).catch(() => null) : null;
+    // Another one was chosen while this one was on its way.
+    if (choice !== latestTemplateChoice.current) return;
+    setLoadingTemplateId(null);
+    if (templateId && !next) {
+      toast.error(t("templateUnavailable"));
+      return;
+    }
+    setValues((current) => fillFromTemplate(current, next?.fields ?? null, template?.fields ?? null));
+    setTemplate(next);
+  }
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -141,6 +137,7 @@ export function RequisitionFormDialog({
       justification: values.justification,
       hiringManagerId: values.hiringManagerId,
       orgUnitId: unitField ? (values.orgUnit?.id ?? null) : undefined,
+      jobTemplateId: template?.id === initialTemplate?.id ? undefined : (template?.id ?? null),
     };
     startTransition(async () => {
       const result = requisitionId
@@ -167,6 +164,18 @@ export function RequisitionFormDialog({
           </DialogHeader>
 
           <div className="grid gap-3 sm:grid-cols-2">
+            {templates.length > 0 ? (
+              <div className="sm:col-span-2">
+                <RequisitionTemplatePicker
+                  id={field("template")}
+                  options={templates}
+                  value={template}
+                  loadingId={loadingTemplateId}
+                  role={values}
+                  onChoose={(templateId) => void chooseTemplate(templateId)}
+                />
+              </div>
+            ) : null}
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor={field("title")}>{t("title")}</Label>
               <Input
@@ -372,7 +381,7 @@ export function RequisitionFormDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy || loadingTemplateId !== null}>
               {requisitionId ? t("save") : t("create")}
             </Button>
           </DialogFooter>

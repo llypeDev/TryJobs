@@ -14,6 +14,7 @@ import {
   sessionRequisitionActor,
 } from "@/features/requisitions/service";
 import { REQUISITION_STATUSES, type RequisitionStatus } from "@/features/requisitions/shared";
+import { listRequisitionTemplates } from "@/features/requisitions/templates";
 import { requirePagePermission } from "@/features/workspaces/permissions-server";
 import { cn } from "@/lib/utils";
 
@@ -38,12 +39,13 @@ export default async function RequisitionsPage({ searchParams }: RequisitionsPag
   const actor = await sessionRequisitionActor();
   const canRequest = actor.permissions.includes("requisitions:request");
   const canApprove = actor.permissions.includes("requisitions:approve");
-  const [result, awaiting, managers, departments, unitField] = await Promise.all([
+  const [result, awaiting, managers, departments, unitField, templates] = await Promise.all([
     listRequisitions(actor, { status, awaitingMe, limit: 200 }),
     canApprove ? listRequisitions(actor, { awaitingMe: true, limit: 1 }) : null,
     canRequest ? listRequisitionHiringManagers(actor.workspaceId) : [],
     canRequest ? listWorkspaceDepartments() : [],
     canRequest ? requisitionUnitField(actor) : null,
+    canRequest ? listRequisitionTemplates(actor) : [],
   ]);
   const list = result.ok ? result : { items: [], total: 0, counts: null };
   const counts = list.counts;
@@ -72,6 +74,7 @@ export default async function RequisitionsPage({ searchParams }: RequisitionsPag
         </div>
         {canRequest ? (
           <NewRequisitionButton
+            templates={templates}
             hiringManagers={managers}
             departments={departments}
             unitField={unitField}

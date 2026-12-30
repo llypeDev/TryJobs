@@ -1550,6 +1550,12 @@ export const jobRequisitions = pgTable(
     orgUnitId: uuid("org_unit_id").references((): AnyPgColumn => orgUnits.id, {
       onDelete: "set null",
     }),
+    // The job template the request started from. The job created from the
+    // requisition is offered the same one.
+    jobTemplateId: uuid("job_template_id").references(
+      (): AnyPgColumn => jobTemplates.id,
+      { onDelete: "set null" },
+    ),
     requestedById: text("requested_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -1569,6 +1575,7 @@ export const jobRequisitions = pgTable(
     ),
     index("job_requisitions_requested_by_idx").on(table.requestedById),
     index("job_requisitions_org_unit_idx").on(table.orgUnitId),
+    index("job_requisitions_job_template_idx").on(table.jobTemplateId),
   ],
 );
 

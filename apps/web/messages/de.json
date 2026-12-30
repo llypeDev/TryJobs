@@ -12001,7 +12001,11 @@
         "unitRequired": "Choose the unit this requisition is for.",
         "unitChange": "Change",
         "unitRemove": "Remove",
-        "unitKeep": "Keep {name}"
+        "unitKeep": "Keep {name}",
+        "templateHint": "Füllt Position, Anstellungsart und Gehalt aus. Auch die später erstellte Stelle geht davon aus.",
+        "templateApplied": "Mit dieser Vorlage ausgefüllt. Prüfe die Felder und ändere, was diesmal anders ist.",
+        "templatePreview": "Stellenbeschreibung lesen",
+        "templateUnavailable": "Diese Vorlage ist nicht mehr verfügbar. Wähle eine andere."
       },
       "actions": {
         "createJob": "Stelle erstellen",
@@ -12060,7 +12064,8 @@
         "approvalHistory": "Freigabeverlauf",
         "noApprovals": "Noch nicht zur Freigabe eingereicht.",
         "jobCreated": "Aus dieser Stellenanforderung erstellte Stelle",
-        "unit": "Unit"
+        "unit": "Unit",
+        "template": "Stellenvorlage"
       },
       "rounds": {
         "pending": "Wartet auf {approver}",
