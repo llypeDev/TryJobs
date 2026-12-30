@@ -9,6 +9,8 @@ import {
   user as authUsers,
 } from "@tryjobs/db";
 
+import { activeMemberEmail } from "@/features/workspaces/active-email";
+
 import type { InterviewParticipantRole } from "./shared";
 
 type Executor = Pick<typeof db, "select" | "insert" | "delete" | "update">;
@@ -16,6 +18,7 @@ type Executor = Pick<typeof db, "select" | "insert" | "delete" | "update">;
 export type InterviewPerson = {
   userId: string;
   name: string | null;
+  /** Null once they have no access to the workspace: they hear no more of the interview. */
   email: string | null;
   role: InterviewParticipantRole;
 };
@@ -48,7 +51,7 @@ export async function loadInterviewPeople(input: {
       userId: interviewParticipants.userId,
       role: interviewParticipants.role,
       name: authUsers.name,
-      email: authUsers.email,
+      email: activeMemberEmail(input.workspaceId),
     })
     .from(interviewParticipants)
     .innerJoin(authUsers, eq(authUsers.id, interviewParticipants.userId))
@@ -63,7 +66,7 @@ export async function loadInterviewPeople(input: {
   const people = new Map<string, InterviewPerson>();
   if (interview.interviewerId) {
     const [lead] = await database
-      .select({ name: authUsers.name, email: authUsers.email })
+      .select({ name: authUsers.name, email: activeMemberEmail(input.workspaceId) })
       .from(authUsers)
       .where(eq(authUsers.id, interview.interviewerId))
       .limit(1);

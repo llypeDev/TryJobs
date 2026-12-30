@@ -26,6 +26,7 @@ import {
 } from "@tryjobs/db";
 
 import { withNotificationCopy } from "@/features/notifications/copy";
+import { activeMemberEmail } from "@/features/workspaces/active-email";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("interview-feedback");
@@ -200,6 +201,7 @@ export type OverdueFeedbackRequest = {
   /** Null for feedback a teammate requested from the candidate profile. */
   interviewId: string | null;
   userId: string;
+  /** Null once they have no access to the workspace. */
   userEmail: string | null;
   userName: string | null;
   candidateId: string;
@@ -226,7 +228,7 @@ export async function listOverdueFeedbackRequests(
       workspaceId: interviewFeedbackRequests.workspaceId,
       interviewId: interviewFeedbackRequests.interviewId,
       userId: interviewFeedbackRequests.userId,
-      userEmail: authUsers.email,
+      userEmail: activeMemberEmail(interviewFeedbackRequests.workspaceId),
       userName: authUsers.name,
       candidateId: applications.candidateId,
       applicationId: applications.id,

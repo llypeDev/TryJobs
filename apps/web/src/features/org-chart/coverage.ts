@@ -1,14 +1,16 @@
 import "server-only";
 
-import { and, asc, count, eq, ilike, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, ilike, isNotNull, or, sql } from "drizzle-orm";
 
 import { db, member, orgCoverage, orgPeople, orgUnits } from "@tryjobs/db";
 
+import type { RoleScope } from "@/features/workspaces/permissions";
 import {
   getRolePolicy,
   manageMemberRolePrivilegeError,
   requirePermission,
 } from "@/features/workspaces/permissions-server";
+import { roleSuggester } from "@/features/workspaces/role-titles";
 
 import type {
   MemberChartNote,
@@ -380,17 +382,18 @@ export async function getMemberCoverage(
 }
 
 /**
- * For the members list: who serves what, and who is limited to a part of the
- * chart they do not have. `unitRoles` are the keys of the roles limited to it.
- * Null when the workspace has no chart: there is nothing to serve.
+ * For the members list: who serves what, who is limited to a part of the chart
+ * they do not have, and, for a caller who reads the whole chart, who left it
+ * with their account open and whose job title now suggests another role. Null
+ * when the workspace has no chart: there is nothing to serve.
  */
 export async function listMemberChartNotes(
-  unitRoles: ReadonlySet<string>,
-  members: readonly { id: string; role: string }[],
+  roles: readonly { key: string; scope: RoleScope; jobTitles: readonly string[] }[],
+  members: readonly { id: string; role: string; status: string }[],
 ): Promise<Record<string, MemberChartNote> | null> {
-  const { context } = await requireCoverageManager();
+  const { context, reach } = await requireCoverageManager();
   const workspaceId = context.organization.id;
-  const [[anyone], served, linked] = await Promise.all([
+  const [[anyone], areas, linked] = await Promise.all([
     db
       .select({ id: orgPeople.id })
       .from(orgPeople)
@@ -408,26 +411,42 @@ export async function listMemberChartNotes(
       .where(eq(orgCoverage.workspaceId, workspaceId))
       .groupBy(orgCoverage.memberId),
     db
-      .select({ memberId: orgPeople.memberId })
+      .select({
+        memberId: orgPeople.memberId,
+        jobTitle: orgPeople.jobTitle,
+        active: orgPeople.active,
+      })
       .from(orgPeople)
-      .where(
-        and(
-          eq(orgPeople.workspaceId, workspaceId),
-          eq(orgPeople.active, true),
-          sql`${orgPeople.memberId} is not null`,
-        ),
-      ),
+      .where(and(eq(orgPeople.workspaceId, workspaceId), isNotNull(orgPeople.memberId))),
   ]);
   if (!anyone) return null;
-  const servedBy = new Map(served.map((row) => [row.memberId, row]));
-  const onChart = new Set(linked.map((row) => row.memberId));
+  const areaOf = new Map(areas.map((row) => [row.memberId, row]));
+  const personOf = new Map(linked.map((row) => [row.memberId, row]));
+  const roleOf = new Map(roles.map((role) => [role.key, role]));
+  const suggest = roleSuggester(roles);
+  // Which account a person signs in with is only for who reads the whole chart.
+  const readsWholeChart = reach.kind === "all";
   const notes: Record<string, MemberChartNote> = {};
   for (const row of members) {
-    const area = servedBy.get(row.id);
+    const role = roleOf.get(row.role);
+    const person = personOf.get(row.id);
+    // A closed account asks for nothing: it only says what someone else may have to take over.
+    const open = row.status === "active";
+    const served = areaOf.get(row.id)?.total ?? 0;
+    const gone = open ? (areaOf.get(row.id)?.gone ?? 0) : 0;
     const nowhere =
-      unitRoles.has(row.role) && !onChart.has(row.id) && (area?.total ?? 0) === (area?.gone ?? 0);
-    if (!area && !nowhere) continue;
-    notes[row.id] = { served: area?.total ?? 0, gone: area?.gone ?? 0, nowhere };
+      open && role?.scope.jobAccess === "unit" && !person?.active && served === gone;
+    const left = readsWholeChart && open && person?.active === false;
+    const suggested =
+      readsWholeChart && open && person?.active && role && role.jobTitles.length > 0
+        ? suggest(person.jobTitle)
+        : null;
+    const note: MemberChartNote = {
+      area: served > 0 || nowhere ? { served, gone, nowhere } : null,
+      left,
+      suggestedRole: suggested === row.role ? null : suggested,
+    };
+    if (note.area || note.left || note.suggestedRole) notes[row.id] = note;
   }
   return notes;
 }

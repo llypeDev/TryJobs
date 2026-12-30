@@ -5,6 +5,7 @@ import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db, jobRequisitions, member, orgCoverage, orgPeople, orgUnits } from "@tryjobs/db";
 
 import { isUnrestrictedScope } from "@/features/search/scope";
+import { getWorkspaceContext } from "@/features/workspaces/context";
 import {
   getRolePolicy,
   requirePermission,
@@ -63,6 +64,19 @@ export async function requireOrgReach(
     context.user.id,
     policy.permissions,
   );
+}
+
+/**
+ * The reach of a signed-in member who holds `permission` and reads the whole
+ * chart, or null. For what is only right over all of it: who can be invited
+ * from the chart, and how many people a role is suggested for.
+ */
+export async function wholeChartReach(permission: Permission): Promise<OrgReach | null> {
+  const { organization, user, roleKey } = await getWorkspaceContext();
+  const { scope, permissions } = await getRolePolicy(organization.id, roleKey);
+  const reach = orgReachFor(scope, organization.id, user.id, permissions);
+  const reads = permissions.includes("org_chart:view") && permissions.includes(permission);
+  return reads && reach.kind === "all" ? reach : null;
 }
 
 /** Predicate over a unit path: the unit is one the member reaches. */

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { jobCreateSchema } from "@tryjobs/validators";
 import {
@@ -45,6 +45,7 @@ vi.mock("@/server/webhooks/emit", () => ({ emitWebhookEvent: vi.fn(async () => u
 import { createJob } from "@/features/jobs/data";
 import { createJobForApi } from "@/features/jobs/service";
 import { searchOrgUnitsAction, setJobOrgUnitAction } from "@/features/org-chart/actions";
+import { listJobTitlesForRoles } from "@/features/org-chart/levels";
 import { homeUnitId } from "@/features/org-chart/placement";
 import { planOrgSnapshot } from "@/features/org-chart/snapshot";
 import { importOrgSnapshot } from "@/features/org-chart/sync";
@@ -69,7 +70,8 @@ import { newJobBase } from "@/lib/mcp/tools/jobs/helpers";
 import { updateMemberRolesAction } from "./actions";
 import { getRolePolicy } from "./member-permissions";
 import { ROLE_TEMPLATES, ROLE_TEMPLATE_IDS, roleTemplateScope } from "./role-templates";
-import { createCustomRole, deleteCustomRole } from "./roles-actions";
+import { listWorkspaceRoles } from "./permissions-server";
+import { createCustomRole, deleteCustomRole, updateCustomRole } from "./roles-actions";
 
 /**
  * Two regions of stores, a warehouse and a head office:
@@ -462,6 +464,41 @@ describe.skipIf(!runPipelineIntegration)("access by profile (database)", () => {
         { actorId: userOf("ada"), metadata: { newRole: roleKeys.store_manager } },
       ]);
       expect(await changesOf("max")).toEqual([]);
+    });
+
+    it("keep the job titles they are for until someone sends a new list", async () => {
+      as("ada");
+      const role = { name: `Titled ${tag}`, permissions: ["jobs:view"], scope: roleTemplateScope() };
+      const key = `titled-${tag}`;
+      const saved = async () =>
+        (await listWorkspaceRoles()).find((summary) => summary.key === key)?.jobTitles;
+      expect(await createCustomRole({ ...role, jobTitles: ["Store Manager", " store  manager "] })).toEqual({ ok: true });
+      expect(await saved()).toEqual(["Store Manager"]);
+      // From a screen that does not show them, as without an org chart.
+      expect(await updateCustomRole({ key, ...role })).toEqual({ ok: true });
+      expect(await saved()).toEqual(["Store Manager"]);
+      expect(await updateCustomRole({ key, ...role, jobTitles: [] })).toEqual({ ok: true });
+      expect(await saved()).toEqual([]);
+      const [created] = await db
+        .select({ metadata: auditLogs.metadata })
+        .from(auditLogs)
+        .where(and(eq(auditLogs.workspaceId, fx.workspaceId), eq(auditLogs.action, "role.created")))
+        .orderBy(desc(auditLogs.createdAt))
+        .limit(1);
+      expect(created!.metadata).toMatchObject({ key, jobTitles: "Store Manager" });
+      expect(await deleteCustomRole({ key })).toEqual({ ok: true });
+    });
+
+    it("list the job titles in use only for whoever edits roles and reads the whole chart", async () => {
+      await db.update(orgPeople).set({ jobTitle: "Store Manager" }).where(eq(orgPeople.id, people.mara!));
+      as("ada");
+      expect(await listJobTitlesForRoles()).toEqual([
+        expect.objectContaining({ title: "Store Manager", people: 1 }),
+      ]);
+      as("max");
+      expect(await listJobTitlesForRoles()).toBeNull();
+      as("lia");
+      expect(await listJobTitlesForRoles()).toBeNull();
     });
 
     it("refuse to be deleted while somebody holds them, and move nobody", async () => {

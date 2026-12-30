@@ -59,13 +59,12 @@ import {
 } from "@/features/candidates/import/candidate-import";
 import { getCustomFieldFormDefinitionsAction } from "@/features/custom-fields/actions";
 import {
-  decodeExportFile,
   isPandapeExport,
   pandapeExportColumns,
   pandapeRowValues,
   type PandapeExportColumns,
 } from "@/features/pandape/export";
-import { toCsv } from "@/lib/csv";
+import { decodeCsvFile, toCsv } from "@/lib/csv";
 import { isXlsxFile, readXlsxFirstSheet } from "@/lib/xlsx";
 import type { CustomFieldDefinitionView } from "@/features/custom-fields/shared";
 import {
@@ -252,7 +251,7 @@ export function ImportCandidatesDrawer({
       }
     } else if (source === "pandape") {
       // Pandapé writes its CSV as UTF-16 without a byte order mark.
-      prepared = prepareCandidateImport(decodeExportFile(await selected.arrayBuffer()), limit);
+      prepared = prepareCandidateImport(decodeCsvFile(await selected.arrayBuffer()), limit);
     } else {
       prepared = prepareCandidateImport(await selected.text(), limit);
     }

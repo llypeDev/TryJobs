@@ -3510,7 +3510,18 @@
           "duplicate_person_id": "Two people share the same id. Each person needs their own.",
           "unknown": "The import failed. Nothing was changed. Try again."
         },
-        "membersLinked": "{count, plural, one {# person was} other {# people were}} linked to a workspace member by email."
+        "membersLinked": "{count, plural, one {# person was} other {# people were}} linked to a workspace member by email.",
+        "checking": "Checking the file…",
+        "summaryAccess": "Accounts: {suspended, number} suspended, {restored, number} given access back. Invitations canceled: {invitationsCanceled, number}.",
+        "access": {
+          "label": "Suspend who left and give access back to who returned",
+          "help": "A suspended account cannot sign in and keeps its history. If the person is in a later file, the account comes back.",
+          "leaving": "Lose access ({count, number})",
+          "returning": "Get access back ({count, number})",
+          "invitations": "Invitations canceled ({count, number})",
+          "locked": "These accounts stay as they are, because you cannot change them: {names}.",
+          "incomplete": "This file leaves out much of the current org chart. Check that it is complete before importing it."
+        }
       },
       "link": {
         "label": "Workspace member",
@@ -3527,7 +3538,9 @@
           "memberNotFound": "Member not found.",
           "memberAlreadyLinked": "This member is already linked to someone else on the org chart.",
           "restrictedScope": "Your role is limited to some jobs, so it cannot change who is linked to the org chart."
-        }
+        },
+        "search": "Search by name or email",
+        "noneFree": "No free account matches. An account linked to someone else is not listed."
       },
       "jobUnit": {
         "label": "Unit:",
@@ -10552,13 +10565,11 @@
         "emailPlaceholder": "compañero@empresa.com",
         "removeRow": "Quitar fila",
         "addAnother": "Agregar otro",
-        "importCsv": "Importar CSV",
         "pasteList": "Pegar una lista",
         "pasteListPlaceholder": "ana@co.com, luis@co.com…",
         "pasteHelp": "Pega correos separados por comas, espacios o saltos de línea. Recibirán el rol indicado arriba, que puedes cambiar después para cada fila.",
         "pending": "Pendientes ({count})",
-        "sending": "Enviando…",
-        "sendInvites": "Enviar {count, plural, one {# invitación} other {# invitaciones}}",
+        "sendInvites": "{count, plural, =0 {Enviar invitaciones} one {Enviar # invitación} other {Enviar # invitaciones}}",
         "invitedAndAdded": "{sent} invitados, {added} agregados",
         "invited": "{count} invitados",
         "added": "{count} añadidos",
@@ -10571,16 +10582,59 @@
         "cancel": "Cancelar",
         "noValidPasteEmails": "No se encontraron correos válidos en el texto pegado.",
         "pastedEmailsAdded": "{count, plural, one {# correo añadido} other {# correos añadidos}}",
-        "csvEmpty": "El archivo CSV está vacío.",
-        "noValidCsvEmails": "No se encontraron correos válidos en el archivo CSV.",
-        "csvImported": "Se importaron {count} desde el CSV",
         "addValidEmail": "Añade al menos un correo válido.",
         "emailNotSent": "{count, plural, one {No se pudo enviar el correo a # persona. Reenvíalo desde las invitaciones pendientes cuando el correo funcione.} other {No se pudieron enviar los correos a # personas. Reenvíalos desde las invitaciones pendientes cuando el correo funcione.}}",
         "role": "Role",
         "roleFor": "Role for {email}",
         "pasteRole": "Role for the pasted list",
         "chooseRole": "Choose a role",
-        "roleMissing": "Choose a role for every person before sending."
+        "roleMissing": "Choose a role for every person before sending.",
+        "importFile": "Import spreadsheet",
+        "importing": "Reading the file…",
+        "importFailed": "The file could not be imported. Try again.",
+        "fileUnreadable": "This file could not be read. Save it as .xlsx or .csv and try again.",
+        "fileEmpty": "The file is empty.",
+        "fileNobody": "The file has nobody to add to the list.",
+        "fileTooLong": "Import up to {count, number} people at a time.",
+        "fileImported": "{count, plural, one {# person added to the list} other {# people added to the list}}",
+        "fileTaken": "{count, plural, one {# already has an account or an invitation.} other {# already have an account or an invitation.}}",
+        "fileNoEmail": "{count, plural, one {# has no email in the file.} other {# have no email in the file.}}",
+        "attention": "{count, plural, one {# row needs a fix and will not be sent.} other {# rows need a fix and will not be sent.}}",
+        "problems": {
+          "unknownNumber": "Nobody on the org chart has the employee number {number}.",
+          "emailMissing": "Type their email.",
+          "emailInvalid": "This email address is not valid.",
+          "emailRepeated": "Another row has this same email."
+        },
+        "emailFor": "Email of {name}",
+        "removeFor": "Remove {name}",
+        "sendFailed": "The send stopped partway. Send again to the people left on the list: nobody gets two invitations.",
+        "linked": "{count, plural, one {# existing account linked to the org chart.} other {# existing accounts linked to the org chart.}}",
+        "columns": {
+          "employeeNumber": "Employee number",
+          "name": "Name",
+          "jobTitle": "Job title",
+          "unit": "Unit",
+          "role": "Role",
+          "email": "Email"
+        },
+        "chart": {
+          "search": "Find someone on the org chart",
+          "searchPlaceholder": "Name, job title or employee number",
+          "searching": "Searching…",
+          "noResults": "Nobody on the org chart matches.",
+          "member": "Has an account",
+          "invited": "Has an invitation",
+          "listed": "On the list",
+          "waiting": "No account yet",
+          "people": "{count, plural, one {# person} other {# people}}",
+          "add": "Add",
+          "addFor": "Add: {role}",
+          "download": "Download spreadsheet",
+          "downloadFor": "Download spreadsheet: {role}",
+          "waitingHelp": "People whose job title suggests one of the roles. For a long list, download the spreadsheet, fill in the emails and import it below.",
+          "failed": "The list could not be read. Try again."
+        }
       },
       "jitsiConnectPanel": {
         "addInstanceUrlFirst": "Primero añade la URL de la instancia.",
@@ -10726,7 +10780,7 @@
         "notSetGenerate": "Sin configurar. Genera una.",
         "noMembersMatch": "Ningún miembro coincide",
         "tryDifferentSearch": "Prueba con otra búsqueda o con otro filtro de rol.",
-        "pendingInvitations": "Invitaciones pendientes",
+        "pendingInvitations": "Invitaciones pendientes ({count, number})",
         "invited": "Invitado",
         "roleExpires": "{role} · caduca el {date}",
         "sending": "Enviando…",
@@ -10822,7 +10876,19 @@
         "servesCount": "Serves {count, plural, one {# area} other {# areas}}",
         "noArea": "No area set",
         "areaToReview": "Area to review",
-        "chooseRole": "Choose a role"
+        "chooseRole": "Choose a role",
+        "emailFailed": "Email not sent",
+        "resendAll": "Resend all",
+        "resendFailedEmails": "{count, plural, one {Resend # that failed} other {Resend # that failed}}",
+        "resendTitle": "{count, plural, one {Resend # invitation?} other {Resend # invitations?}}",
+        "resendDescription": "The email is sent again, and each person gets 7 more days to accept.",
+        "resent": "{count, plural, one {# invitation resent} other {# invitations resent}}",
+        "resentFailed": "{count, plural, one {# email could not be sent.} other {# emails could not be sent.}}",
+        "suspendedLeftChart": "Suspended: left the org chart",
+        "leftChart": "No longer on the org chart",
+        "suggestedRole": "Their job title suggests the role {role}.",
+        "useSuggestedRole": "Use it",
+        "toReview": "{count, number} por revisar"
       },
       "modelCombobox": {
         "searchPlaceholder": "Busca modelos o escribe un ID…",
@@ -11059,7 +11125,8 @@
         "scopedSummary": "Limitado a {access}{departments, plural, =0 {} other { · {departments, plural, one {# departamento} other {# departamentos}}}}{regions, plural, =0 {} other { · {regions, plural, one {# región} other {# regiones}}}}",
         "membersWithRole": "Miembros con este rol",
         "roleFallback": "Rol",
-        "scopeUnitJobs": "assigned jobs and their own unit"
+        "scopeUnitJobs": "assigned jobs and their own unit",
+        "suggestedFor": "Suggested for: {titles}"
       },
       "roleEditor": {
         "newRole": "Nuevo rol",
@@ -11092,7 +11159,12 @@
         "unitJobsHelp": "Uses the org chart. A member sees the jobs of their own part of it (their branch and those of the people who report to them), the jobs of the area they serve, and any job they are assigned to. Link each member to their person on the org chart or set the area they serve under Members, and place each job in a unit.",
         "template": "Start from",
         "templateBlank": "Blank role",
-        "templateHelp": "A template fills in the name, the access and the permissions. Check them before saving."
+        "templateHelp": "A template fills in the name, the access and the permissions. Check them before saving.",
+        "jobTitles": "Job titles",
+        "jobTitlesHelp": "When you invite someone who is on the org chart with one of these job titles, this role comes already chosen. Use * for the part that varies: “store manager*”. A job title alone gives nobody access.",
+        "jobTitlesPeople": "{count, plural, one {# person has one of these job titles:} other {# people have one of these job titles:}}",
+        "jobTitlesElsewhere": "Suggested another role, by a more specific rule:",
+        "jobTitlesNobody": "Nobody has one of these job titles today."
       },
       "signatureSettingsCard": {
         "toggles": {
@@ -11378,6 +11450,14 @@
           "name": "Site recruiter",
           "description": "Runs hiring for the units they serve, without the settings shared by the whole company."
         }
+      },
+      "batchProgress": {
+        "sent": "{done, number} of {total, number} sent",
+        "stop": "Stop",
+        "stopping": "Stopping…"
+      },
+      "longList": {
+        "showMore": "Show more ({count, number})"
       }
     },
     "search": {
@@ -15261,7 +15341,13 @@
         "userAlreadyExists": "Ya existe un usuario con ese correo. Invítalo en su lugar.",
         "unableToCreateMember": "No se pudo crear el miembro.",
         "addedBackSubject": "Te han añadido de nuevo a {workspace}",
-        "invitationEmailNotSent": "Se creó la invitación, pero no se pudo enviar el correo. Revisa Ajustes, Correo y reenvíala desde las invitaciones pendientes."
+        "invitationEmailNotSent": "Se creó la invitación, pero no se pudo enviar el correo. Revisa Ajustes, Correo y reenvíala desde las invitaciones pendientes.",
+        "accountOfAnotherPerson": "This account already belongs to someone else on the org chart.",
+        "personNotOnChart": "This person is not on the org chart.",
+        "personHasAccount": "This person already has an account.",
+        "personAlreadyInvited": "This person already has a pending invitation.",
+        "invitationPersonLeft": "This invitation is no longer valid. Contact whoever sent it.",
+        "accountNotActive": "This account is not active. To let them in again, open its access profile in the members list."
       },
       "permissions": {
         "noPermission": "No tienes permiso para realizar esta acción.",

@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { logAuditEvent } from "@/lib/audit-log";
 import { assertNotDemoOutsideSandbox } from "@/features/demo/sandbox-access";
+import { jobTitleRulesSchema } from "@/features/org-chart/levels-shared";
 
 import { db } from "@tryjobs/db";
 import { customRoles, member as authMembers } from "@tryjobs/db";
@@ -46,6 +47,8 @@ function buildRoleSchema(t: Translate) {
     name: z.string().trim().min(2, t("nameTooShort")).max(40),
     permissions: z.array(permissionEnum).max(PERMISSIONS.length),
     scope: roleScopeSchema.optional(),
+    // Left out by whoever does not see the org chart: the stored list stays.
+    jobTitles: jobTitleRulesSchema.optional(),
   });
 }
 
@@ -53,6 +56,7 @@ export async function createCustomRole(input: {
   name: string;
   permissions: string[];
   scope?: RoleScope;
+  jobTitles?: string[];
 }): Promise<RoleActionResult> {
   await assertNotDemoOutsideSandbox();
   const context = await requirePermission("roles:manage");
@@ -87,6 +91,7 @@ export async function createCustomRole(input: {
       name: parsed.data.name,
       permissions: parsed.data.permissions,
       scope: normalizeRoleScope(parsed.data.scope),
+      jobTitles: parsed.data.jobTitles ?? [],
     });
   } catch (error) {
     log.error(error, "createCustomRole failed");
@@ -103,6 +108,7 @@ export async function createCustomRole(input: {
       key,
       name: parsed.data.name,
       scope: normalizeRoleScope(parsed.data.scope),
+      jobTitles: parsed.data.jobTitles?.join(", ") ?? "",
     },
   });
 
@@ -115,6 +121,7 @@ export async function updateCustomRole(input: {
   name: string;
   permissions: string[];
   scope?: RoleScope;
+  jobTitles?: string[];
 }): Promise<RoleActionResult> {
   await assertNotDemoOutsideSandbox();
   const context = await requirePermission("roles:manage");
@@ -138,6 +145,7 @@ export async function updateCustomRole(input: {
     return { ok: false, error: privilegeError };
   }
 
+  const { jobTitles } = parsed.data;
   const builtin = isBuiltinRole(input.key);
   // Built-in names are fixed; only their permissions are tunable (stored as an
   // override row). Custom roles keep their editable name.
@@ -154,6 +162,7 @@ export async function updateCustomRole(input: {
       ...(parsed.data.scope
         ? { scope: normalizeRoleScope(parsed.data.scope) }
         : {}),
+      ...(jobTitles ? { jobTitles } : {}),
     })
     .onConflictDoUpdate({
       target: [customRoles.workspaceId, customRoles.key],
@@ -163,6 +172,7 @@ export async function updateCustomRole(input: {
         ...(parsed.data.scope
           ? { scope: normalizeRoleScope(parsed.data.scope) }
           : {}),
+        ...(jobTitles ? { jobTitles } : {}),
         updatedAt: new Date(),
       },
     });
@@ -178,6 +188,7 @@ export async function updateCustomRole(input: {
       name,
       permissions: parsed.data.permissions,
       scope: normalizeRoleScope(parsed.data.scope),
+      ...(jobTitles ? { jobTitles: jobTitles.join(", ") } : {}),
     },
   });
 

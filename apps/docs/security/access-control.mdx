@@ -99,10 +99,16 @@ Open **Settings → Members & roles → Members**. Select a role in a member's
 **Role** dropdown, repeat any other changes, and choose **Save changes**.
 
 Invitations, the invite link and direct member creation ask for the role too.
-None is chosen for you, and the Owner role is never available for invitations.
-In a CSV file of invitations, a `role` column takes the name of the role, such
-as `Store manager`, or its key. A row with no role, or with one the workspace
-does not have, waits for you to choose it before sending.
+None is chosen for you, unless the person comes from the org chart and one of
+your roles lists their job title: then that role comes filled in, for you to keep
+or change. The Owner role is never available for invitations. To invite many
+people, import an Excel (`.xlsx`) or CSV file: a `role` column takes the name of
+the role, such as `Store manager`, or its key. A row with no role, or with one
+the workspace does not have, waits for you to choose it before sending.
+
+A company with an org chart can also invite people by job title or employee
+number, and suspend the accounts of the ones who leave. See
+[Accounts for people on the chart](/product/org-chart#accounts-for-people-on-the-chart).
 
 The department, region, team and manager under **Access profile** in a member's
 menu are for reference. They do not limit what the member sees: that comes from

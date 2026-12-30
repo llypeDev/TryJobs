@@ -72,6 +72,8 @@ for (const locale of emailLocales) {
       assert.ok(html.includes(verifyUrl));
       assert.ok(!html.includes("invitation.roles"));
     }
+    const ownRole = await render(<WorkspaceInvitation locale={locale} inviteeName="Ava" inviterName="Sam" workspaceName="Acme" role="store-manager" roleName="Store manager" acceptUrl={verifyUrl} />);
+    assert.ok(ownRole.includes("Store manager"));
     const rejection = await render(<CandidateRejected locale={locale} candidateName="Ava" companyName="Acme" jobTitle="Engineer" customMessage="CUSTOM-MESSAGE" portalUrl={verifyUrl} />);
     assert.match(rejection, new RegExp(`<html[^>]*lang="${locale}"`));
     assert.ok(rejection.includes("CUSTOM-MESSAGE"));

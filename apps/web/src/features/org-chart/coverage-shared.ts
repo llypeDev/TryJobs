@@ -62,12 +62,26 @@ export type MemberCoverage = {
   lockedReason: string | null;
 };
 
-/** What the members list says about a member limited to their part of the chart. */
+/**
+ * What the members list says about a member from the org chart. Of an account
+ * that is suspended or inactive, only what they serve.
+ */
 export type MemberChartNote = {
-  /** People and units they serve. */
-  served: number;
-  /** How many of those are no longer on the chart. */
-  gone: number;
-  /** Neither on the chart nor serving any part of it: they see no job of any unit. */
-  nowhere: boolean;
+  /** The people and units they serve, and whether that leaves them with nothing. Null when there is nothing to say. */
+  area: {
+    /** People and units they serve. */
+    served: number;
+    /** How many of those are no longer on the chart. */
+    gone: number;
+    /** Limited to their part of the chart, neither on it nor serving any of it: they see no job of any unit. */
+    nowhere: boolean;
+  } | null;
+  /** They can sign in, but the person they are is no longer on the chart. */
+  left: boolean;
+  /** Their job title now suggests this role, and theirs is one that is given out by job title. */
+  suggestedRole: string | null;
 };
+
+/** Whether a note asks for something to be done, and does not only say what the member serves. */
+export const asksForReview = ({ area, left, suggestedRole }: MemberChartNote): boolean =>
+  left || suggestedRole !== null || (area !== null && (area.gone > 0 || area.nowhere));

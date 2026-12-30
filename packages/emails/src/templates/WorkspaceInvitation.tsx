@@ -10,6 +10,8 @@ export type WorkspaceInvitationProps = {
   inviterName: string;
   workspaceName: string;
   role: string;
+  /** What the workspace calls a role of its own. Built-in roles are named in the reader's language. */
+  roleName?: string | null;
   acceptUrl: string;
   branding?: WorkspaceEmailBranding;
 };
@@ -31,12 +33,13 @@ export function WorkspaceInvitation({
   inviterName,
   workspaceName,
   role,
+  roleName,
   acceptUrl,
   branding,
 }: WorkspaceInvitationProps) {
   const t = emailTranslator(locale);
   const roleKey: RoleKey | "fallback" = (ROLE_KEYS as readonly string[]).includes(role) ? role as RoleKey : "fallback";
-  const roleLabel = t(`invitation.roles.${roleKey}`);
+  const roleLabel = roleName || t(`invitation.roles.${roleKey}`);
 
   return (
     <TryJobsLayout

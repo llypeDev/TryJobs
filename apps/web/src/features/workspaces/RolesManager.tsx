@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "@/lib/notification-island/toast";
@@ -23,6 +23,16 @@ import {
   type RoleTemplateId,
 } from "@/features/workspaces/role-templates";
 import { DrawerLayout } from "@/features/candidates/DrawerLayout";
+import {
+  JobTitleRulesField,
+  TitleList,
+  useJobTitleRules,
+} from "@/features/org-chart/JobTitleRules";
+import {
+  countPeople,
+  placeJobTitles,
+  type OrgJobTitleUsage,
+} from "@/features/org-chart/levels-shared";
 import {
   LoaderCircleIcon,
   LockIcon,
@@ -53,6 +63,8 @@ export type RoleSummary = {
   name: string;
   permissions: Permission[];
   scope: RoleScope;
+  /** Job titles on the org chart the role is suggested for. */
+  jobTitles: string[];
   isBuiltin: boolean;
   isOwner: boolean;
   editable: boolean;
@@ -71,7 +83,14 @@ const TOTAL_PERMISSIONS = PERMISSION_GROUPS.reduce(
 
 const BLANK_ROLE = "blank";
 
-export function RolesManager({ roles }: { roles: RoleSummary[] }) {
+export function RolesManager({
+  roles,
+  jobTitles,
+}: {
+  roles: RoleSummary[];
+  /** Job titles in use on the org chart. Null when there is none, or the viewer does not read it whole. */
+  jobTitles: OrgJobTitleUsage[] | null;
+}) {
   const t = useTranslations("features.workspaces.rolesManager");
   const tPermissions = useTranslations("labels.permissions");
   const [editing, setEditing] = useState<RoleSummary | null>(null);
@@ -124,6 +143,8 @@ export function RolesManager({ roles }: { roles: RoleSummary[] }) {
                 <RoleEditor
                   mode={role.editable ? "edit" : "view"}
                   role={role}
+                  roles={roles}
+                  titlesInUse={jobTitles}
                   onDone={() => setEditing(null)}
                 />
               </Sheet>
@@ -164,6 +185,12 @@ export function RolesManager({ roles }: { roles: RoleSummary[] }) {
               </p>
             ) : null}
 
+            {jobTitles && role.jobTitles.length > 0 ? (
+              <p className="mt-3 line-clamp-2 text-caption text-soft-ink [overflow-wrap:anywhere]">
+                {t("suggestedFor", { titles: role.jobTitles.join(" · ") })}
+              </p>
+            ) : null}
+
             {role.members.length > 0 ? (
               <div className="mt-4 border-t border-hairline pt-4">
                 <p className="mb-2 text-caption font-medium text-soft-ink">
@@ -195,10 +222,16 @@ export function RolesManager({ roles }: { roles: RoleSummary[] }) {
 export function RoleEditor({
   mode,
   role,
+  roles,
+  titlesInUse,
   onDone,
 }: {
   mode: "create" | "edit" | "view";
   role?: RoleSummary;
+  /** Every role, to show which one a job title listed in two of them goes to. */
+  roles: RoleSummary[];
+  /** Job titles in use on the org chart. Null hides the job titles and leaves them as they are. */
+  titlesInUse: OrgJobTitleUsage[] | null;
   onDone: () => void;
 }) {
   const t = useTranslations("features.workspaces.roleEditor");
@@ -218,6 +251,7 @@ export function RoleEditor({
     role?.scope.departments.join(", ") ?? "",
   );
   const [regions, setRegions] = useState(role?.scope.regions.join(", ") ?? "");
+  const jobTitles = useJobTitleRules(role?.jobTitles ?? []);
   const [saving, startSave] = useTransition();
   const [deleting, startDelete] = useTransition();
 
@@ -248,11 +282,17 @@ export function RoleEditor({
       departments: departments.split(",").map((value) => value.trim()).filter(Boolean),
       regions: regions.split(",").map((value) => value.trim()).filter(Boolean),
     } satisfies RoleScope;
+    const input = {
+      name,
+      permissions,
+      scope,
+      ...(titlesInUse ? { jobTitles: jobTitles.all } : {}),
+    };
     startSave(async () => {
       const result =
         mode === "create"
-          ? await createCustomRole({ name, permissions, scope })
-          : await updateCustomRole({ key: role!.key, name, permissions, scope });
+          ? await createCustomRole(input)
+          : await updateCustomRole({ key: role!.key, ...input });
       if (!result.ok) {
         toast.error(result.error ?? t("couldNotSave"));
         return;
@@ -372,6 +412,25 @@ export function RoleEditor({
           />
         </div>
 
+        {titlesInUse && !readOnly ? (
+          <div className="space-y-2">
+            <JobTitleRulesField
+              id="role-job-titles"
+              label={t("jobTitles")}
+              help={t("jobTitlesHelp")}
+              field={jobTitles}
+              titles={titlesInUse}
+              disabled={saving}
+            />
+            <RoleJobTitlesPreview
+              roleKey={role?.key ?? null}
+              roles={roles}
+              rules={jobTitles.rules}
+              titles={titlesInUse}
+            />
+          </div>
+        ) : null}
+
         <div className="space-y-3 rounded-xl border bg-muted/20 p-4">
           <div>
             <p className="text-sm font-medium">{t("accessScope")}</p>
@@ -445,5 +504,54 @@ export function RoleEditor({
         </div>
       </div>
     </DrawerLayout>
+  );
+}
+
+/** Whom the job titles gather, and those that go to another role instead. */
+function RoleJobTitlesPreview({
+  roleKey,
+  roles,
+  rules,
+  titles,
+}: {
+  /** Null while the role is being created. */
+  roleKey: string | null;
+  roles: RoleSummary[];
+  rules: string[];
+  titles: OrgJobTitleUsage[];
+}) {
+  const t = useTranslations("features.workspaces.roleEditor");
+  const { mine, elsewhere } = useMemo(() => {
+    const lists = roles.map((role) => ({
+      titles: role.key === roleKey ? rules : role.jobTitles,
+    }));
+    if (roleKey === null) lists.push({ titles: rules });
+    const at = roleKey === null ? roles.length : roles.findIndex((role) => role.key === roleKey);
+    const gathered = placeJobTitles(lists, titles).byLevel[at] ?? [];
+    const listed = placeJobTitles([{ titles: rules }], titles).byLevel[0]!;
+    return { mine: gathered, elsewhere: listed.filter((title) => !gathered.includes(title)) };
+  }, [roleKey, roles, rules, titles]);
+
+  if (rules.length === 0) return null;
+  return (
+    <div
+      role="status"
+      className="space-y-1 rounded-[var(--radius-inner)] bg-card-inset px-3.5 py-2.5 text-small text-soft-ink"
+    >
+      {mine.length > 0 ? (
+        <p>
+          <span className="font-medium text-near-ink">
+            {t("jobTitlesPeople", { count: countPeople(mine) })}
+          </span>{" "}
+          <TitleList titles={mine} />
+        </p>
+      ) : null}
+      {elsewhere.length > 0 ? (
+        <p>
+          {t("jobTitlesElsewhere")} <TitleList titles={elsewhere} />
+        </p>
+      ) : null}
+      {mine.length + elsewhere.length === 0 ? <p>{t("jobTitlesNobody")}</p> : null}
+    </div>
   );
 }

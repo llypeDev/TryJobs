@@ -566,6 +566,8 @@ export type WorkspaceRoleSummary = {
   name: string;
   permissions: Permission[];
   scope: RoleScope;
+  /** Job titles on the org chart the role is suggested for. */
+  jobTitles: string[];
   isBuiltin: boolean;
   /** Owner is the locked keyholder , full access, never editable. */
   isOwner: boolean;
@@ -585,6 +587,7 @@ export async function listWorkspaceRoles(): Promise<WorkspaceRoleSummary[]> {
         name: customRoles.name,
         permissions: customRoles.permissions,
         scope: customRoles.scope,
+        jobTitles: customRoles.jobTitles,
         updatedAt: customRoles.updatedAt,
       })
       .from(customRoles)
@@ -640,6 +643,7 @@ export async function listWorkspaceRoles(): Promise<WorkspaceRoleSummary[]> {
           : override
             ? builtinRoleScope(key, override.scope)
             : builtinRoleDefaultScope(key),
+      jobTitles: key === "owner" ? [] : (override?.jobTitles ?? []),
       isBuiltin: true,
       isOwner: key === "owner",
       editable: key !== "owner",
@@ -659,6 +663,7 @@ export async function listWorkspaceRoles(): Promise<WorkspaceRoleSummary[]> {
       // or saving an old role would drop one nobody chose to remove.
       permissions: withLegacyRoleDefaults(row.key, filterPerms(row.permissions), row.updatedAt),
       scope: normalizeRoleScope(row.scope),
+      jobTitles: row.jobTitles,
       isBuiltin: false,
       isOwner: false,
       editable: true,

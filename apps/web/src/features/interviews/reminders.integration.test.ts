@@ -5,6 +5,7 @@ import {
   db,
   interviewFeedbackRequests,
   interviews,
+  member,
   notifications,
 } from "@tryjobs/db";
 
@@ -117,6 +118,17 @@ describe.skipIf(!runPipelineIntegration)("interview reminders and feedback chasi
       expect(mine("interview.reminder")).toHaveLength(0);
     });
 
+    it("writes to no interviewer who lost access to the workspace", async () => {
+      await interview();
+      await db.update(member).set({ status: "suspended" }).where(eq(member.userId, panelist));
+      await sendInterviewReminders();
+      await db.update(member).set({ status: "active" }).where(eq(member.userId, panelist));
+      expect(mine("interview.reminder")).toHaveLength(1);
+      expect(mine("interview.interviewer").map(([, , payload]) => payload.recipientEmail)).toEqual([
+        `${lead}@example.test`,
+      ]);
+    });
+
     it("two overlapping runs send one reminder", async () => {
       await interview();
       await Promise.all([sendInterviewReminders(), sendInterviewReminders()]);
@@ -187,13 +199,21 @@ describe.skipIf(!runPipelineIntegration)("interview reminders and feedback chasi
         ([workspaceId, kind]) => workspaceId === fx.workspaceId && kind === "interview.interviewer",
       );
       expect(emails).toHaveLength(2);
+      m.enqueue.mockClear();
 
       // Not again on the next run.
       await chaseInterviewFeedback(new Date(nudgedAt.getTime() + HOUR));
       expect(await nudgesFor()).toHaveLength(2);
-      // A day later, once more.
+      // A day later, once more. By email only to whoever still has access.
+      await db.update(member).set({ status: "suspended" }).where(eq(member.userId, panelist));
       await chaseInterviewFeedback(new Date(nudgedAt.getTime() + (FEEDBACK_NUDGE_EVERY_HOURS + 1) * HOUR));
+      await db.update(member).set({ status: "active" }).where(eq(member.userId, panelist));
       expect(await nudgesFor()).toHaveLength(4);
+      expect(
+        m.enqueue.mock.calls
+          .filter(([workspaceId]) => workspaceId === fx.workspaceId)
+          .map(([, , payload]) => payload.recipientEmail),
+      ).toEqual([`${lead}@example.test`]);
     });
 
     it("stops nudging after the maximum, and never nudges someone who gave feedback", async () => {

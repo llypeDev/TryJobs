@@ -193,6 +193,10 @@ TryJobs retries with a growing delay (15 minutes, then 30, 60 and so on, up to
 a row the person who created the schedule gets an in-app notification; TryJobs
 keeps retrying, and a successful run resets the count.
 
+A schedule runs with the access of whoever created it. When that person leaves,
+has their account suspended or no longer reads the reports of every job, it is
+skipped and the run records why. Someone with access can create it again.
+
 ### Small groups are hidden in diversity reports
 
 Diversity breakdowns count applicants received in the window. A group with

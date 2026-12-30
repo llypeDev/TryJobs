@@ -34,6 +34,9 @@ chart** permission. How much of it a member sees depends on their role: see
 - **Open a confidential replacement.** Start hiring for someone's position
   from their card, without the unit finding out. See [Open a confidential
   replacement](#open-a-confidential-replacement).
+- **Give accounts to the people on it, and take them back.** Invite people by
+  job title or employee number, and suspend whoever leaves when you load the
+  chart. See [Accounts for people on the chart](#accounts-for-people-on-the-chart).
 
 ## Who sees what
 
@@ -108,7 +111,7 @@ The file lists every unit and every person as the HR system has them today:
 | `people[].jobTitle` | No | Their job title. |
 | `people[].unitId` | No | The `id` of the unit they sit in. |
 | `people[].managerId` | No | The `id` of the person they report to. |
-| `people[].email` | No | Their work email. Used only to link the person to a workspace member. |
+| `people[].email` | No | Their work email. Used only to link the person to a workspace member, and to fill in the address when you invite them. |
 
 Send only what the chart needs. The file should not carry identity documents,
 salaries, home addresses or anything else about the person.
@@ -123,7 +126,9 @@ Rows are matched by `id`, so loading again updates the chart in place:
   Jobs placed in an inactive unit keep pointing at it.
 
 A load either applies in full or not at all. The dialog reports how many units
-and people were added, updated and marked inactive.
+and people were added, updated and marked inactive. It can also suspend the
+accounts of the people who left: see
+[When someone leaves](#when-someone-leaves).
 
 ### What a load repairs
 
@@ -148,9 +153,11 @@ Three things make it work.
     such as `Store manager`) and set **Jobs** to **Assigned jobs and own unit**.
   </Step>
   <Step title="Link each member to their person">
-    Open the person on the org chart and choose their **Workspace member**. A
-    load also links a person by itself when the `email` in the file belongs to
-    exactly one member and to no other person.
+    Open the person on the org chart and choose their **Workspace member**. The
+    list has a search, and shows only accounts that nobody else on the chart
+    has. A load also links a person by itself when the `email` in the file
+    belongs to exactly one member and to no other person, and so does an
+    [invitation](#accounts-for-people-on-the-chart) made from the chart.
   </Step>
   <Step title="Place each job in a unit">
     On the job's overview, next to **Unit**, select **Choose** and pick the
@@ -240,6 +247,93 @@ its regions among the partners, and nothing beyond it.
   do not see the requisitions for the unit they sit in just because they serve
   it.
 </Note>
+
+## Accounts for people on the chart
+
+When every store manager needs an account, invite them from the chart instead of
+typing hundreds of addresses. Each account is then linked to the right person
+from the first sign-in, so a role limited to its own unit works at once.
+
+This needs **Invite members**, **View the org chart** and a role that is not
+limited to some jobs. Anyone else with **Invite members** invites by email alone.
+
+### Say which job titles a role is for
+
+In **Settings → Members & roles → Roles**, edit a role and list its **Job
+titles**, such as `store manager` or `regional manager*`. They work as in
+[Levels](#set-your-own-levels): `*` stands for the part that varies, and a title
+that fits two roles goes to the more specific rule. The editor shows who has one
+of those titles today.
+
+A job title gives nobody access. It only fills in the role when you invite the
+person, and you can pick another one.
+
+### Invite them
+
+Select **Invite** in **Settings → Members & roles**.
+
+- **One person:** search by name, job title or employee number and select them.
+- **Everyone with a job title:** **No account yet** counts, for each role, the
+  people with one of its job titles who have neither an account nor a pending
+  invitation. **Add** puts up to 50 of them on the list.
+- **A long list:** select **Download spreadsheet**, fill in the email column and
+  bring the file back with **Import spreadsheet**. You can fill it in bit by bit:
+  rows with no email are left out, and so is whoever already has an account or an
+  invitation.
+
+The import also takes a spreadsheet of your own, in Excel (`.xlsx`) or CSV, up to
+1,000 people at a time. The columns it reads are:
+
+| Column | Meaning |
+| --- | --- |
+| `Email` | Where the invitation goes. Any heading with “mail” in it works. |
+| `Employee number` | The person's `id` on the chart. Leading zeros do not matter, because spreadsheets drop them. `Matrícula` and `Chapa` work too. |
+| `Role` | The name of the role, or its key. Without it, the job title suggests one. |
+
+The rows that need a fix come first: an employee number nobody has, an address
+that is not valid or that two people share. They are not sent until you fix them.
+
+Invitations go out in groups, and the list shows how many were sent. You can stop
+and go on later. If your email provider refuses some of the messages, those
+invitations are marked **Email not sent** under **Pending invitations**, where you
+can resend only the ones that failed.
+
+Whoever accepts finds their name filled in and only chooses a password. An
+address that already has an account is linked to the person right away. An
+invitation to someone who leaves the chart before accepting it stops working.
+
+### When someone leaves
+
+Before a load is applied, the dialog lists whose access it would change:
+
+- **people who are no longer in the file** have their accounts suspended and
+  their sessions ended, and their pending invitations are canceled;
+- **people who are back** get their accounts back, if a load suspended them.
+
+Clear the checkbox to load the chart without touching any account. TryJobs clears
+it for you, and shows a warning, when the file leaves out at least 20 people and
+more than 20% of the chart, because such a file may be only part of the company.
+
+A suspended account cannot sign in, gets no more emails about candidates, and
+keeps its history. The load never changes your own account, an account whose role
+is not below yours, or a status someone set by hand or through SCIM. The accounts
+that stay open for this reason are listed too. Each change is written to the audit
+log.
+
+Someone hired again under another employee number is a new person on the chart, so
+a load does not give their account back. Set the account to **Active** under
+**Access profile**, in the member's menu, then invite the same address for the
+new person: the account keeps its history and is linked to them.
+
+In **Settings → Members & roles → Members**, people who read the whole chart
+also see:
+
+- **No longer on the org chart**, on an account that is still active;
+- a suggestion of another role, when the person's job title changed and now
+  belongs to it. Select **Use it** and save.
+
+The **to review** filter above the list shows only these members, and the ones
+whose [area](#the-area-a-member-serves) is missing or has left the chart.
 
 ## Levels
 

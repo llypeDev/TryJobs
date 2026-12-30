@@ -434,7 +434,8 @@ export async function finalizeNativeSignature(input: {
           if (id) noticeOutboxIds.push(id);
         }
         const sender = await loadEnvelopeSender(tx, input.workspaceId, envelope.id);
-        if (sender?.email && !everyone.some((person) => person.email.toLowerCase() === sender.email.toLowerCase())) {
+        const senderEmail = sender?.email?.toLowerCase();
+        if (sender?.email && !everyone.some((person) => person.email.toLowerCase() === senderEmail)) {
           const id = await insertNativeNotice(tx, { workspaceId: input.workspaceId, envelopeId: envelope.id, recipientKey: sender.id, payload: { event: "completed", audience: "sender", recipientEmail: sender.email, recipientName: sender.name, documentName: document.name, attachments } });
           if (id) noticeOutboxIds.push(id);
         }

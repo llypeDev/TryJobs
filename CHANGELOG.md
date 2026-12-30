@@ -13,6 +13,28 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Added
+
+- **Invite people from the org chart.** The **Invite** panel now finds people by name, job title or employee number, and counts who has no account yet for each role. Download them as a spreadsheet, fill in the emails and import it back: each account is linked to the right person when they accept, so a store manager sees their store from the first sign-in. It needs **Invite members**, **View the org chart** and a role that is not limited to some jobs. See [Accounts for people on the chart](https://docs.tryjobs.dev/product/org-chart#accounts-for-people-on-the-chart). One additive database migration (`0190`) runs automatically on start.
+- **Say which job titles each role is for.** In the role editor, under **Job titles**. When you invite someone from the org chart, the role of their job title comes already chosen. A job title gives nobody access by itself, and your roles start with none. The members list also points out who changed job title and now belongs in another role.
+- **Suspend whoever left when you load the org chart, and give access back to whoever returned.** Before importing, the dialog lists whose accounts would change, and a checkbox decides whether they do. It comes **selected**, except when the file leaves out at least 20 people and more than 20% of the chart. Pending invitations to people who left are canceled. Your own account, accounts whose role is not below yours and any status set by hand or through SCIM are never changed.
+- **Resend every pending invitation at once**, or only the ones whose email could not be sent, which are now marked. Until now each one had to be resent by itself.
+
+### Changed
+
+- **Long lists of invitations go out in groups**, with the number already sent and a button to stop. Someone the server refuses stays on the list with the reason. The members and invitations lists show 50 rows at a time, the search finds pending invitations too and ignores accents, and a **to review** filter shows only the members whose link to the org chart needs attention.
+- **The invitation email names a custom role** by its name, such as Store manager, and greets people invited from the org chart by their first name. Their full name comes filled in when they accept.
+- **Choosing which account a person on the org chart signs in with** now has a search, and lists only the accounts nobody else has. With hundreds of members, the old list covered the whole screen.
+
+### Fixed
+
+- **The file of invitations can come straight from Excel.** It now takes `.xlsx` and the CSV that Excel saves in Portuguese and other languages, with semicolons and accents. Before, those files were read as having no valid email.
+- **A list of invitations with no header no longer loses its first address** when it has “mail” in it, such as a Gmail one.
+
+### Security
+
+- **People who lost access no longer get automatic emails about candidates.** A suspended, inactive or removed member could no longer sign in, but still received by email the reminders and changes of interviews they were on, with the internal notes, the requests for overdue feedback, and the signed copy of documents they had sent for signature. The reports a suspended or inactive member had scheduled kept going out too: they are now skipped, and the run records why. If a schedule still matters, someone with access should create it again.
+
 ## [0.15.0] - 2026-12-28
 
 This release lets a company with many branches give each person access to their own part of it: a store manager follows their store, and an HR partner follows the branches of the managers they look after. It also adds job templates, which can come from Pandapé, so a job starts with the form filled in. Two additive database migrations (`0188` and `0189`) run automatically on start. **Before updating**, take a backup (`tryjobs backup`) and check the custom roles that can manage email templates, because they will be able to change job templates too (under Changed). **After updating**, whoever invites people has to pick their role, and roles limited to their own unit see more requisitions (both under Changed). If you tuned the Admin role, an Owner has to grant it the new permission (under Added). Nobody's role changes with the update.
