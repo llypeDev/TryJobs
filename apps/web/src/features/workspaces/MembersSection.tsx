@@ -12,11 +12,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "@/lib/notification-island/toast";
 
 import {
-  cancelWorkspaceInvitationAction,
   createMemberAction,
   editMemberProfileAction,
   removeWorkspaceMemberAction,
-  resendWorkspaceInvitationAction,
   setMemberPasswordAction,
   updateMemberRolesAction,
   updateMemberAccessAction,
@@ -35,7 +33,11 @@ import {
   type InviteLinkState,
 } from "@/features/workspaces/InviteTeammatesSheet";
 import { InviteLinkButton } from "@/features/workspaces/InviteLinkButton";
-import type { MemberChartNote } from "@/features/org-chart/coverage-shared";
+import { PendingInvitations } from "@/features/workspaces/PendingInvitations";
+import { ShowMore, useShown } from "@/features/workspaces/ShowMore";
+import { foldName } from "@/features/candidates/duplicate-signals";
+import { asksForReview, type MemberChartNote } from "@/features/org-chart/coverage-shared";
+import type { OrgJobTitleUsage } from "@/features/org-chart/levels-shared";
 import { MemberCoverageSheet } from "@/features/org-chart/MemberCoverageSheet";
 import { roleLabel } from "@/features/workspaces/permissions";
 import {
@@ -48,7 +50,6 @@ import {
   EllipsisVerticalIcon,
   GlobeIcon,
   KeyRoundIcon,
-  MailIcon,
   NetworkIcon,
   PencilIcon,
   PlusIcon,
@@ -65,6 +66,7 @@ import { LinkedinLogo } from "@/components/ui/icons/brands";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ToggleChip } from "@/components/ui/data-table";
 import {
   Dialog,
   DialogContent,
@@ -107,14 +109,6 @@ const initialActionState = { success: false } as {
   error?: string;
 };
 
-function formatInvitationDate(date: Date, locale: string) {
-  return new Intl.DateTimeFormat(locale, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
-
 export function MembersAndRoles({
   members,
   invitations,
@@ -130,8 +124,10 @@ export function MembersAndRoles({
   canEditMemberAccess,
   emailIdentity,
   chartNotes,
+  jobTitles,
 }: {
   members: WorkspaceMemberItem[];
+  /** The ones nobody has answered. */
   invitations: WorkspaceInvitationItem[];
   assignableRoles: AssignableRole[];
   inviteLink: InviteLinkState;
@@ -145,10 +141,12 @@ export function MembersAndRoles({
   canEditMemberAccess: boolean;
   emailIdentity: WorkspaceEmailIdentityStatus;
   /**
-   * What each member serves on the org chart, by member id. Null when there is
-   * no chart, or for a viewer who does not set areas.
+   * What the org chart says of each member, by member id. Null when there is no
+   * chart, or for a viewer who does not set areas.
    */
   chartNotes: Record<string, MemberChartNote> | null;
+  /** Job titles in use on the org chart, for roles to be suggested by. Null when they are not the viewer's to see. */
+  jobTitles: OrgJobTitleUsage[] | null;
 }) {
   const t = useTranslations("features.workspaces.membersSection");
   const [creatingRole, setCreatingRole] = useState(false);
@@ -178,7 +176,12 @@ export function MembersAndRoles({
                 {t("newRole")}
               </Button>
             </SheetTrigger>
-            <RoleEditor mode="create" onDone={() => setCreatingRole(false)} />
+            <RoleEditor
+              mode="create"
+              roles={roles}
+              titlesInUse={jobTitles}
+              onDone={() => setCreatingRole(false)}
+            />
           </Sheet>
         ) : null}
       </div>
@@ -202,7 +205,7 @@ export function MembersAndRoles({
 
       {canManageRoles ? (
         <TabsContent value="roles">
-          <RolesManager roles={roles} />
+          <RolesManager roles={roles} jobTitles={jobTitles} />
         </TabsContent>
       ) : null}
     </Tabs>
@@ -276,11 +279,11 @@ function MembersPanel({
   chartNotes: Record<string, MemberChartNote> | null;
 }) {
   const t = useTranslations("features.workspaces.membersSection");
-  const locale = useLocale();
   const router = useRouter();
   const [overrides, setOverrides] = useState<Record<string, string>>({});
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [reviewing, setReviewing] = useState(false);
   const [saving, startSave] = useTransition();
   const [editingIdentity, setEditingIdentity] = useState<WorkspaceMemberItem | null>(
     null,
@@ -297,25 +300,39 @@ function MembersPanel({
     assignableRoles.find((r) => r.key === key)?.name ?? roleLabel(key);
   const draftFor = (m: WorkspaceMemberItem) => overrides[m.id] ?? m.role;
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return members
-      .filter((m) => {
-        const matchesText =
-          !q ||
-          m.name.toLowerCase().includes(q) ||
-          m.email.toLowerCase().includes(q);
-        const matchesRole =
-          roleFilter === "all" || (overrides[m.id] ?? m.role) === roleFilter;
-        return matchesText && matchesRole;
-      })
-      .sort((a, b) => {
-        const ao = a.role === "owner" ? 0 : 1;
-        const bo = b.role === "owner" ? 0 : 1;
-        if (ao !== bo) return ao - bo;
-        return a.name.localeCompare(b.name);
-      });
-  }, [members, overrides, query, roleFilter]);
+  const toReview = useMemo(
+    () =>
+      new Set(
+        Object.entries(chartNotes ?? {}).flatMap(([id, note]) => (asksForReview(note) ? id : [])),
+      ),
+    [chartNotes],
+  );
+  // With nothing left to review, everyone is back on the list.
+  const onlyToReview = reviewing && toReview.size > 0;
+
+  const [visible, waiting] = useMemo(() => {
+    const q = foldName(query);
+    const matches = (role: string, ...texts: (string | undefined)[]) =>
+      (roleFilter === "all" || role === roleFilter) &&
+      (!q || texts.some((text) => foldName(text).includes(q)));
+    return [
+      members
+        .filter(
+          (m) =>
+            (!onlyToReview || toReview.has(m.id)) &&
+            matches(overrides[m.id] ?? m.role, m.name, m.email),
+        )
+        .sort((a, b) => {
+          const ao = a.role === "owner" ? 0 : 1;
+          const bo = b.role === "owner" ? 0 : 1;
+          if (ao !== bo) return ao - bo;
+          return a.name.localeCompare(b.name);
+        }),
+      invitations.filter((item) => matches(item.role, item.personName, item.email)),
+    ];
+  }, [members, invitations, overrides, query, roleFilter, onlyToReview, toReview]);
+
+  const { shown, hidden, showMore } = useShown(visible);
 
   const dirty = members.filter(
     (m) => overrides[m.id] !== undefined && overrides[m.id] !== m.role,
@@ -336,23 +353,18 @@ function MembersPanel({
     });
   }
 
-  const pendingInvitations = invitations.filter((i) => i.status === "pending");
-
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-56 max-w-sm flex-1 items-center gap-3">
-          <div className="relative min-w-0 flex-1">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("searchPlaceholder")}
-              className="pl-9"
-            />
-          </div>
+          <MemberSearch onSearch={setQuery} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {toReview.size > 0 ? (
+            <ToggleChip pressed={onlyToReview} onPressedChange={setReviewing}>
+              {t("toReview", { count: toReview.size })}
+            </ToggleChip>
+          ) : null}
           <Select value={roleFilter} onValueChange={setRoleFilter}>
             <SelectTrigger className="w-44 shrink-0">
               <SelectValue />
@@ -402,7 +414,7 @@ function MembersPanel({
         </div>
         <CardContent className="p-0">
           <ul className="divide-y">
-            {visible.map((member) => {
+            {shown.map((member) => {
               const isLockedOwner =
                 member.isCurrentUser && member.role === "owner";
               const draft = draftFor(member);
@@ -429,13 +441,36 @@ function MembersPanel({
                     </p>
                     {member.status !== "active" ? (
                       <StatusPill size="sm" tone={member.status === "suspended" ? "warning" : "neutral"} className="mt-1">
-                        {member.status === "suspended" ? t("suspended") : t("inactive")}
+                        {member.status === "inactive"
+                          ? t("inactive")
+                          : member.leftOrgChart
+                            ? t("suspendedLeftChart")
+                            : t("suspended")}
                       </StatusPill>
                     ) : null}
-                    {chartNote ? (
+                    {chartNote?.left ? (
+                      <StatusPill size="sm" tone="warning" className="mt-1">
+                        {t("leftChart")}
+                      </StatusPill>
+                    ) : null}
+                    {chartNote?.area ? (
                       <MemberAreaNote
-                        note={chartNote}
+                        area={chartNote.area}
                         onOpen={canSetArea ? () => openCoverage(member) : null}
+                      />
+                    ) : null}
+                    {chartNote?.suggestedRole && chartNote.suggestedRole !== draft ? (
+                      <SuggestedRoleNote
+                        role={roleName(chartNote.suggestedRole)}
+                        onUse={
+                          canEditMembers && !isLockedOwner
+                            ? () =>
+                                setOverrides((prev) => ({
+                                  ...prev,
+                                  [member.id]: chartNote.suggestedRole!,
+                                }))
+                            : null
+                        }
                       />
                     ) : null}
                     {emailIdentity.enabled ? (
@@ -549,50 +584,13 @@ function MembersPanel({
           </ul>
         </CardContent>
       </Card>
+      <ShowMore hidden={hidden} onClick={showMore} />
 
-      {pendingInvitations.length > 0 ? (
-        <div className="space-y-2.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {t("pendingInvitations")}
-          </p>
-          <Card className="gap-0 overflow-hidden py-0">
-            <ul className="divide-y">
-              {pendingInvitations.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5"
-                >
-                  <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                      <MailIcon className="size-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
-                        <span className="min-w-0 break-words"><EmailText value={item.email} /></span>
-                        <StatusPill tone="info" className="shrink-0">
-                          {t("invited")}
-                        </StatusPill>
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {t("roleExpires", {
-                          role: roleName(item.role),
-                          date: formatInvitationDate(item.expiresAt, locale),
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                  {canInviteMembers ? (
-                    <div className="ml-auto flex items-center gap-2">
-                      <ResendInvitationButton invitationId={item.id} />
-                      <CancelInvitationButton invitationId={item.id} />
-                    </div>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </div>
-      ) : null}
+      <PendingInvitations
+        invitations={waiting}
+        roleName={roleName}
+        canInvite={canInviteMembers}
+      />
 
       {canEditMembers && dirty.length > 0 ? (
         <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-2xl border border-near-ink/30 bg-card px-4 py-3 shadow-[0_8px_24px_-12px_rgba(31,41,38,0.25)]">
@@ -638,23 +636,45 @@ function MembersPanel({
   );
 }
 
+/** Keeps what is typed to itself, so that a long list catches up without holding the typing back. */
+function MemberSearch({ onSearch }: { onSearch: (query: string) => void }) {
+  const t = useTranslations("features.workspaces.membersSection");
+  const [typed, setTyped] = useState("");
+  const [, startSearch] = useTransition();
+  return (
+    <div className="relative min-w-0 flex-1">
+      <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        value={typed}
+        onChange={(e) => {
+          const query = e.target.value;
+          setTyped(query);
+          startSearch(() => onSearch(query));
+        }}
+        placeholder={t("searchPlaceholder")}
+        className="pl-9"
+      />
+    </div>
+  );
+}
+
 /** What the member serves on the org chart, or what is missing for them to see any of it. */
 function MemberAreaNote({
-  note,
+  area,
   onOpen,
 }: {
-  note: MemberChartNote;
+  area: NonNullable<MemberChartNote["area"]>;
   /** Null on the viewer's own row: nobody sets their own area. */
   onOpen: (() => void) | null;
 }) {
   const t = useTranslations("features.workspaces.membersSection");
   const text =
-    note.gone > 0 ? (
+    area.gone > 0 ? (
       <StatusPill size="sm" tone="warning">{t("areaToReview")}</StatusPill>
-    ) : note.nowhere ? (
+    ) : area.nowhere ? (
       <StatusPill size="sm" tone="warning">{t("noArea")}</StatusPill>
     ) : (
-      t("servesCount", { count: note.served })
+      t("servesCount", { count: area.served })
     );
   if (!onOpen) return <p className="mt-1 text-xs text-muted-foreground">{text}</p>;
   return (
@@ -665,6 +685,32 @@ function MemberAreaNote({
     >
       {text}
     </button>
+  );
+}
+
+/** Someone whose job title changed on the org chart, and now goes with another role. */
+function SuggestedRoleNote({
+  role,
+  onUse,
+}: {
+  role: string;
+  /** Picks the role, to be saved with the other changes. Null when the viewer may not. */
+  onUse: (() => void) | null;
+}) {
+  const t = useTranslations("features.workspaces.membersSection");
+  return (
+    <p className="mt-1 text-xs text-muted-foreground">
+      {t("suggestedRole", { role })}{" "}
+      {onUse ? (
+        <button
+          type="button"
+          onClick={onUse}
+          className="rounded-sm font-medium text-near-ink underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
+        >
+          {t("useSuggestedRole")}
+        </button>
+      ) : null}
+    </p>
   );
 }
 
@@ -906,62 +952,6 @@ function RemoveMemberDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function ResendInvitationButton({ invitationId }: { invitationId: string }) {
-  const t = useTranslations("features.workspaces.membersSection");
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      disabled={isPending}
-      onClick={() => {
-        startTransition(async () => {
-          const result = await resendWorkspaceInvitationAction(invitationId);
-          if (result.success) {
-            toast.success(t("invitationResent"));
-            router.refresh();
-          } else {
-            toast.error(result.error ?? t("resendFailed"));
-          }
-        });
-      }}
-    >
-      {isPending ? t("sending") : t("resend")}
-    </Button>
-  );
-}
-
-function CancelInvitationButton({ invitationId }: { invitationId: string }) {
-  const t = useTranslations("features.workspaces.membersSection");
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      disabled={isPending}
-      onClick={() => {
-        startTransition(async () => {
-          const result = await cancelWorkspaceInvitationAction(invitationId);
-          if (result.success) {
-            toast.success(t("invitationCanceled"));
-            router.refresh();
-          } else {
-            toast.error(result.error ?? t("cancelInvitationFailed"));
-          }
-        });
-      }}
-    >
-      {isPending ? t("canceling") : t("cancel")}
-    </Button>
   );
 }
 

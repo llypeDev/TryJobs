@@ -15,31 +15,6 @@ import { knownSourceKey } from "@/lib/application-attribution";
 
 import { foldText } from "./shared";
 
-/** Bytes → text, detecting UTF-16 (with or without BOM), UTF-8 and Windows-1252. */
-export function decodeExportFile(data: ArrayBuffer): string {
-  const bytes = new Uint8Array(data);
-  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes.subarray(2));
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes.subarray(2));
-  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return new TextDecoder("utf-8").decode(bytes.subarray(3));
-  // No BOM: ASCII text in UTF-16 has a zero in every other byte.
-  const sample = bytes.subarray(0, Math.min(bytes.length, 400));
-  let evenZeros = 0;
-  let oddZeros = 0;
-  for (let index = 0; index < sample.length; index += 1) {
-    if (sample[index] !== 0) continue;
-    if (index % 2 === 0) evenZeros += 1;
-    else oddZeros += 1;
-  }
-  const half = sample.length / 2;
-  if (half > 0 && oddZeros > half * 0.3 && evenZeros < oddZeros / 4) return new TextDecoder("utf-16le").decode(bytes);
-  if (half > 0 && evenZeros > half * 0.3 && oddZeros < evenZeros / 4) return new TextDecoder("utf-16be").decode(bytes);
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    return new TextDecoder("windows-1252").decode(bytes);
-  }
-}
-
 /** The export's columns, by their folded header. */
 export const PANDAPE_EXPORT_COLUMNS = {
   appliedAt: "data da candidatura",

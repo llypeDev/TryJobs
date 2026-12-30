@@ -425,6 +425,10 @@ export const member = pgTable(
     // the generated TypeScript schema.
     managerMemberId: text("manager_member_id"),
     status: memberStatusEnum("status").default("active").notNull(),
+    // Set when a load of the org chart suspended this member because the person
+    // had left it, so a later load that has them again can undo exactly that.
+    // Any other change to `status` clears it: from then on it is someone's choice.
+    leftOrgChartAt: timestamp("left_org_chart_at", { withTimezone: true }),
     scimExternalId: text("scim_external_id"),
     createdAt: timestamp("created_at").notNull(),
     updatedAt: timestamp("updated_at")
@@ -540,9 +544,16 @@ export const invitation = pgTable(
       .references(() => organization.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
     role: text("role"),
+    // Who the invited person is on the org chart. Accepting links the two.
+    orgPersonId: uuid("org_person_id").references(
+      (): AnyPgColumn => orgPeople.id,
+      { onDelete: "set null" },
+    ),
     status: text("status").default("pending").notNull(),
     expiresAt: timestamp("expires_at").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
+    // Set while the last email of the invitation could not be sent.
+    emailFailedAt: timestamp("email_failed_at", { withTimezone: true }),
     inviterId: text("inviter_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
@@ -550,6 +561,7 @@ export const invitation = pgTable(
   (table) => [
     index("invitation_organizationId_idx").on(table.organizationId),
     index("invitation_email_idx").on(table.email),
+    index("invitation_orgPersonId_idx").on(table.orgPersonId),
   ],
 );
 
@@ -1474,6 +1486,12 @@ export const customRoles = pgTable(
         regions?: string[];
       }>()
       .default(sql`'{}'::jsonb`)
+      .notNull(),
+    // Job titles on the org chart that usually hold this role, where `*` stands
+    // for anything. A suggestion for whoever invites: it grants nothing.
+    jobTitles: jsonb("job_titles")
+      .$type<string[]>()
+      .default(sql`'[]'::jsonb`)
       .notNull(),
     ...timestamps(),
   },
@@ -5041,6 +5059,8 @@ export type OrgImportSummary = {
   warnings: Record<string, number>;
   /** People matched to a workspace member by email during this load. */
   membersLinked?: number;
+  /** Accounts that followed the load. Absent when whoever loaded it left them alone. */
+  access?: { suspended: number; restored: number; invitationsCanceled: number };
 };
 
 export type OrgImport = typeof orgImports.$inferSelect;

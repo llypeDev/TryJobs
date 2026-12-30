@@ -14,7 +14,7 @@ import {
   type OrgJobTitleUsage,
   type OrgLevel,
 } from "./levels-shared";
-import { personInReachSql, requireOrgReach, type OrgReach } from "./reach";
+import { personInReachSql, requireOrgReach, wholeChartReach, type OrgReach } from "./reach";
 
 /**
  * Levels of the org chart, read side. The levels themselves are workspace
@@ -93,6 +93,21 @@ export async function orgJobTitlesInReach(
     .orderBy(desc(count()), asc(orgPeople.jobTitle));
 }
 
+const named = (
+  titles: Awaited<ReturnType<typeof orgJobTitlesInReach>>,
+): OrgJobTitleUsage[] =>
+  titles.filter((row): row is OrgJobTitleUsage => Boolean(row.title?.trim()));
+
+/**
+ * The job titles in use, for whoever says which ones each role is suggested
+ * for. Null when there is no chart, or the viewer does not read all of it.
+ */
+export async function listJobTitlesForRoles(): Promise<OrgJobTitleUsage[] | null> {
+  const reach = await wholeChartReach("roles:manage");
+  const titles = reach ? named(await orgJobTitlesInReach(reach)) : [];
+  return titles.length > 0 ? titles : null;
+}
+
 export type OrgLevelEditorData = OrgLevels & {
   /** What the editor goes back to when someone asks for the suggestion again. */
   suggested: OrgLevel[];
@@ -115,6 +130,6 @@ export async function getOrgLevelEditor(): Promise<OrgLevelEditorData> {
     ...current,
     suggested,
     version: orgLevelsVersion(stored),
-    titles: titles.filter((row): row is OrgJobTitleUsage => Boolean(row.title?.trim())),
+    titles: named(titles),
   };
 }

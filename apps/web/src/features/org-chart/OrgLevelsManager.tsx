@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDownIcon, ArrowUpIcon, Layers, PencilIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, Layers, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { UnsavedChangesDialog } from "@/components/focus-mode/UnsavedChangesDialog";
@@ -25,43 +25,23 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { toast } from "@/lib/notification-island/toast";
 import { cn, randomId } from "@/lib/utils";
 
+import { JobTitleRulesField, TitleList, useJobTitleRules } from "./JobTitleRules";
 import { saveOrgLevelsAction } from "./levels-actions";
 import {
   ORG_LEVEL_LIMIT,
   ORG_LEVEL_NAME_MAX,
-  ORG_LEVEL_TITLE_LIMIT,
-  ORG_LEVEL_TITLE_MAX,
+  countPeople,
   hasRepeatedLevelName,
-  normalizeJobTitle,
-  orgLevelMatcher,
+  placeJobTitles,
   type OrgJobTitleUsage,
   type OrgLevel,
 } from "./levels-shared";
-
-/** Job titles listed under a level before "and N more". */
-const TITLES_SHOWN = 6;
-const SUGGESTIONS_SHOWN = 4;
 
 type Draft = { index: number | null; level: OrgLevel };
 
 const same = (a: readonly OrgLevel[], b: readonly OrgLevel[]) =>
   JSON.stringify(a.map(({ id, name, titles }) => [id, name, titles])) ===
   JSON.stringify(b.map(({ id, name, titles }) => [id, name, titles]));
-
-/** The job titles each level gathers, by level, and the ones no level does. */
-function placeTitles(levels: readonly OrgLevel[], titles: readonly OrgJobTitleUsage[]) {
-  const levelOf = orgLevelMatcher(levels);
-  const byLevel: OrgJobTitleUsage[][] = levels.map(() => []);
-  const outside: OrgJobTitleUsage[] = [];
-  for (const title of titles) {
-    const index = levelOf(title.title);
-    (index === null ? outside : byLevel[index]!).push(title);
-  }
-  return { byLevel, outside };
-}
-
-const countPeople = (titles: readonly OrgJobTitleUsage[]) =>
-  titles.reduce((total, title) => total + title.people, 0);
 
 /**
  * The levels of the org chart: their order, their names and the job titles each
@@ -95,7 +75,7 @@ export function OrgLevelsManager({
   const rows = edited ?? levels;
   const dirty = edited !== null && !same(edited, levels);
   const { discardDialogProps } = useUnsavedChangesGuard(dirty && !saving);
-  const { byLevel, outside } = useMemo(() => placeTitles(rows, titles), [rows, titles]);
+  const { byLevel, outside } = useMemo(() => placeJobTitles(rows, titles), [rows, titles]);
   const outsideWithTeam = outside.filter((title) => title.withTeam > 0);
   const isSuggestion = same(rows, suggested);
 
@@ -321,26 +301,6 @@ export function OrgLevelsManager({
   );
 }
 
-/** Job titles with their counts, cut short with how many more there are. */
-function TitleList({
-  titles,
-  count = "people",
-}: {
-  titles: readonly OrgJobTitleUsage[];
-  count?: "people" | "withTeam";
-}) {
-  const t = useTranslations("pages.dashboardOrgChart.levelEditor");
-  const shown = titles.slice(0, TITLES_SHOWN);
-  const names = shown.map((title) => `${title.title} (${title[count]})`).join(", ");
-  return (
-    <span className="[overflow-wrap:anywhere]">
-      {titles.length > shown.length
-        ? t("titlesAndMore", { titles: names, count: titles.length - shown.length })
-        : names}
-    </span>
-  );
-}
-
 function LevelDialog({
   draft,
   levels,
@@ -357,8 +317,8 @@ function LevelDialog({
   const t = useTranslations("pages.dashboardOrgChart.levelEditor");
   const fieldId = useId();
   const [name, setName] = useState(draft?.level.name ?? "");
-  const [rules, setRules] = useState<string[]>(draft?.level.titles ?? []);
-  const [typed, setTyped] = useState("");
+  const jobTitles = useJobTitleRules(draft?.level.titles ?? []);
+  const { rules } = jobTitles;
   const isNew = draft?.index === null;
 
   /** The whole list as it would be with this level applied, and where this level is in it. */
@@ -370,57 +330,14 @@ function LevelDialog({
         ? [...levels, level]
         : levels.map((row, index) => (index === draft.index ? level : row));
     const at = draft.index ?? next.length - 1;
-    return { gathered: placeTitles(next, titles).byLevel[at]!, levels: next };
+    return { gathered: placeJobTitles(next, titles).byLevel[at]!, levels: next };
   }, [draft, levels, name, rules, titles]);
 
   const nameTaken = name.trim() !== "" && hasRepeatedLevelName(preview.levels);
-  const full = rules.length >= ORG_LEVEL_TITLE_LIMIT;
 
-  const add = (rule: string) => {
-    const value = rule.trim();
-    if (!value || full) return;
-    const known = rules.some((other) => normalizeJobTitle(other) === normalizeJobTitle(value));
-    if (!known) setRules([...rules, value]);
-    setTyped("");
-  };
-
-  // What the typed text could mean: every title that starts with it, then the
-  // titles in use that contain it.
-  const suggestions = useMemo(() => {
-    const needle = normalizeJobTitle(typed.replaceAll("*", ""));
-    if (needle.length < 2) return [];
-    const taken = new Set(rules.map(normalizeJobTitle));
-    const startsWith = titles.filter((title) => normalizeJobTitle(title.title).startsWith(needle));
-    const all =
-      startsWith.length > 1
-        ? [
-            {
-              rule: `${typed.replaceAll("*", "").trim()}*`,
-              everyStart: true,
-              people: countPeople(startsWith),
-            },
-          ]
-        : [];
-    return [
-      ...all,
-      ...titles
-        .filter((title) => normalizeJobTitle(title.title).includes(needle))
-        .map((title) => ({ rule: title.title, everyStart: false, people: title.people })),
-    ]
-      .filter((option) => !taken.has(normalizeJobTitle(option.rule)))
-      .slice(0, SUGGESTIONS_SHOWN);
-  }, [rules, titles, typed]);
-
-  // Text left in the box counts as a job title, so nobody loses what they typed.
-  const pendingRule = typed.trim();
   const submit = () => {
-    if (!draft || !name.trim() || nameTaken) return;
-    const known = rules.some(
-      (other) => normalizeJobTitle(other) === normalizeJobTitle(pendingRule),
-    );
-    const next = pendingRule && !known && !full ? [...rules, pendingRule] : rules;
-    if (next.length === 0) return;
-    onApply({ id: draft.level.id, name: name.trim(), titles: next });
+    if (!draft || !name.trim() || nameTaken || jobTitles.all.length === 0) return;
+    onApply({ id: draft.level.id, name: name.trim(), titles: jobTitles.all });
   };
 
   return (
@@ -457,82 +374,13 @@ function LevelDialog({
             ) : null}
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor={`${fieldId}-title`}>{t("titles")}</Label>
-            {rules.length > 0 ? (
-              <ul className="flex flex-wrap gap-1.5">
-                {rules.map((rule) => (
-                  <li key={rule} className="min-w-0 max-w-full">
-                    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-soft-kraft py-0.5 pl-2.5 pr-1 text-small text-near-ink">
-                      <span className="min-w-0 [overflow-wrap:anywhere]">{rule}</span>
-                      <button
-                        type="button"
-                        aria-label={t("removeTitleSr", { title: rule })}
-                        onClick={() => setRules(rules.filter((other) => other !== rule))}
-                        className="flex size-5 shrink-0 items-center justify-center rounded-full text-soft-ink hover:bg-row-wash hover:text-near-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-near-ink"
-                      >
-                        <XIcon aria-hidden className="size-3" />
-                      </button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div className="flex gap-2">
-              <Input
-                id={`${fieldId}-title`}
-                value={typed}
-                maxLength={ORG_LEVEL_TITLE_MAX}
-                autoComplete="off"
-                placeholder={t("titlesPlaceholder")}
-                aria-describedby={`${fieldId}-title-help`}
-                disabled={full}
-                onChange={(event) => setTyped(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter" || !pendingRule) return;
-                  // Enter adds the job title; with the box empty it submits the form.
-                  event.preventDefault();
-                  add(typed);
-                }}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!pendingRule || full}
-                onClick={() => add(typed)}
-              >
-                {t("addTitle")}
-              </Button>
-            </div>
-            {suggestions.length > 0 ? (
-              <ul
-                aria-label={t("suggestions")}
-                className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-inner)] border border-mist-border"
-              >
-                {suggestions.map((option) => (
-                  <li key={option.rule}>
-                    <button
-                      type="button"
-                      onClick={() => add(option.rule)}
-                      className="flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left text-small text-near-ink hover:bg-row-wash focus-visible:bg-row-wash focus-visible:outline-none"
-                    >
-                      <span className="min-w-0 [overflow-wrap:anywhere]">
-                        {option.everyStart
-                          ? t("everyStart", { start: option.rule.slice(0, -1) })
-                          : option.rule}
-                      </span>
-                      <span className="shrink-0 text-caption tabular-nums text-soft-ink">
-                        {t("people", { count: option.people })}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <p id={`${fieldId}-title-help`} className="text-caption text-soft-ink">
-              {t("titlesHelp")}
-            </p>
-          </div>
+          <JobTitleRulesField
+            id={`${fieldId}-title`}
+            label={t("titles")}
+            help={t("titlesHelp")}
+            field={jobTitles}
+            titles={titles}
+          />
 
           <div
             role="status"
@@ -556,7 +404,7 @@ function LevelDialog({
             </Button>
             <Button
               type="submit"
-              disabled={!name.trim() || nameTaken || (rules.length === 0 && !pendingRule)}
+              disabled={!name.trim() || nameTaken || jobTitles.all.length === 0}
             >
               {isNew ? t("add") : t("apply")}
             </Button>

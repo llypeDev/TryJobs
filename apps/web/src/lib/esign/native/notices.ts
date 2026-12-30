@@ -10,6 +10,7 @@ import {
   user as authUser,
 } from "@tryjobs/db";
 
+import { activeMemberEmail } from "@/features/workspaces/active-email";
 import { encryptSecret } from "@/lib/crypto";
 
 import type { NativeNoticePayload } from "./notice-content";
@@ -19,10 +20,14 @@ type Executor = typeof db | Tx;
 
 export const NATIVE_NOTICE_KIND = "native.signature.notice";
 
-/** Who asked for the signature (null for workflow-created envelopes). */
+/**
+ * Who asked for the signature (null for workflow-created envelopes). Without an
+ * email once they have no access to the workspace: the notices carry the signed
+ * document.
+ */
 export async function loadEnvelopeSender(executor: Executor, workspaceId: string, envelopeId: string) {
   const [row] = await executor
-    .select({ id: authUser.id, name: authUser.name, email: authUser.email })
+    .select({ id: authUser.id, name: authUser.name, email: activeMemberEmail(workspaceId) })
     .from(signatureEnvelopes)
     .innerJoin(authUser, eq(authUser.id, signatureEnvelopes.createdById))
     .where(and(eq(signatureEnvelopes.id, envelopeId), eq(signatureEnvelopes.workspaceId, workspaceId)))

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { prepareCandidateImport } from "@/features/candidates/import/candidate-import";
 import { importRowSchema, stagedImportValues } from "@/features/candidates/import/rows";
+import { decodeCsvFile } from "@/lib/csv";
 
 import {
-  decodeExportFile,
   isPandapeExport,
   pandapeDate,
   pandapeExportColumns,
@@ -70,23 +70,23 @@ function utf16le(text: string, bom = false): ArrayBuffer {
   return bytes.buffer;
 }
 
-describe("decodeExportFile", () => {
+describe("decodeCsvFile", () => {
   it("reads UTF-16LE without a byte order mark, as Pandapé writes it", () => {
     const text = csv([HEADER, ROW]);
-    expect(decodeExportFile(utf16le(text))).toBe(text);
-    expect(decodeExportFile(utf16le(text, true))).toBe(text);
+    expect(decodeCsvFile(utf16le(text))).toBe(text);
+    expect(decodeCsvFile(utf16le(text, true))).toBe(text);
   });
 
   it("reads UTF-8 and falls back to Windows-1252", () => {
     const utf8 = new TextEncoder().encode("﻿Nome,Formação");
-    expect(decodeExportFile(utf8.buffer as ArrayBuffer)).toBe("Nome,Formação");
+    expect(decodeCsvFile(utf8.buffer as ArrayBuffer)).toBe("Nome,Formação");
     const latin = new Uint8Array([0x46, 0x6f, 0x72, 0x6d, 0x61, 0xe7, 0xe3, 0x6f]);
-    expect(decodeExportFile(latin.buffer)).toBe("Formação");
+    expect(decodeCsvFile(latin.buffer)).toBe("Formação");
   });
 });
 
 describe("Pandapé export rows", () => {
-  const prepared = prepareCandidateImport(decodeExportFile(utf16le(csv([HEADER, ROW]))));
+  const prepared = prepareCandidateImport(decodeCsvFile(utf16le(csv([HEADER, ROW]))));
   if ("error" in prepared) throw new Error("prepare failed");
   const columns = pandapeExportColumns(prepared.headers);
   const values = pandapeRowValues(prepared.dataRows[0]!, columns);

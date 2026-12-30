@@ -21,7 +21,7 @@ vi.mock("@/lib/email/outbox-processor", () => ({
   enqueueEmailOutbox: mocks.enqueueEmailOutbox,
 }));
 
-import { listScheduledReports, runDueScheduledReports } from "./scheduled";
+import { listScheduledReports, resolveScheduleActor, runDueScheduledReports } from "./scheduled";
 
 describe.skipIf(!runPipelineIntegration)("scheduled reports: creator scope (database)", () => {
   let fx: AuthorizationFixture;
@@ -124,7 +124,19 @@ describe.skipIf(!runPipelineIntegration)("scheduled reports: creator scope (data
       .from(scheduledReportRuns)
       .where(eq(scheduledReportRuns.scheduledReportId, removedSchedule));
     expect(run.status).toBe("skipped");
-    expect(run.error).toMatch(/no longer a member/);
+    expect(run.error).toMatch(/no longer an active member/);
+  });
+
+  it("does not act for a creator whose account was suspended", async () => {
+    const setStatus = (status: "active" | "suspended") =>
+      db
+        .update(member)
+        .set({ status })
+        .where(and(eq(member.organizationId, fx.workspaceId), eq(member.userId, fx.users.full)));
+    expect((await resolveScheduleActor(fx.workspaceId, fx.users.full)).ok).toBe(true);
+    await setStatus("suspended");
+    expect((await resolveScheduleActor(fx.workspaceId, fx.users.full)).ok).toBe(false);
+    await setStatus("active");
   });
 
   it("skips a schedule with no creator on record", async () => {

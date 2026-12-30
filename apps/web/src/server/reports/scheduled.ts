@@ -92,8 +92,9 @@ export type ScheduleActorResolution =
 
 /**
  * The actor a schedule runs under: its creator, resolved now. A schedule only
- * sends for a creator who is still a member, still holds reports:read, and has
- * an unrestricted role scope. Anything else is skipped with the reason returned.
+ * sends for a creator who is still an active member, still holds reports:read,
+ * and has an unrestricted role scope. Anything else is skipped with the reason
+ * returned.
  */
 export async function resolveScheduleActor(
   workspaceId: string,
@@ -105,10 +106,16 @@ export async function resolveScheduleActor(
   const [membership] = await db
     .select({ role: member.role })
     .from(member)
-    .where(and(eq(member.organizationId, workspaceId), eq(member.userId, createdById)))
+    .where(
+      and(
+        eq(member.organizationId, workspaceId),
+        eq(member.userId, createdById),
+        eq(member.status, "active"),
+      ),
+    )
     .limit(1);
   if (!membership) {
-    return { ok: false, reason: "The schedule's creator is no longer a member of this workspace." };
+    return { ok: false, reason: "The schedule's creator is no longer an active member of this workspace." };
   }
   const policy = await getRolePolicy(workspaceId, membership.role);
   if (!policy.permissions.includes("reports:read")) {

@@ -441,7 +441,7 @@ export const settingsTools: McpToolDefinition[] = [
   defineMcpTool({
     name: "settings_roles_list",
     title: "List roles and permissions",
-    description: "All roles (built-in owner / admin / recruiter / hiring manager and custom ones) with the permissions each grants, the access scope (all jobs or assigned only, departments, regions) and member counts. Use role keys for settings_members_invite.",
+    description: "All roles (built-in owner / admin / recruiter / hiring manager and custom ones) with the permissions each grants, the access scope (all jobs or assigned only, departments, regions), the org chart job titles it is suggested for and member counts. Use role keys for settings_members_invite.",
     group: "settings",
     scope: "settings:read",
     permission: "members:read",
@@ -457,6 +457,7 @@ export const settingsTools: McpToolDefinition[] = [
           editable: role.editable,
           memberCount: role.memberCount,
           scope: role.scope,
+          jobTitles: role.jobTitles,
           permissions: role.permissions,
         })),
       };

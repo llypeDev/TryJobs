@@ -3510,12 +3510,23 @@
           "duplicate_person_id": "Duas pessoas têm o mesmo id. Cada pessoa precisa do seu.",
           "unknown": "A importação falhou. Nada foi alterado. Tente de novo."
         },
-        "membersLinked": "{count, plural, one {# pessoa foi vinculada} other {# pessoas foram vinculadas}} a um membro do espaço de trabalho pelo e-mail."
+        "membersLinked": "{count, plural, one {# pessoa foi vinculada} other {# pessoas foram vinculadas}} a um membro do espaço de trabalho pelo e-mail.",
+        "checking": "Conferindo o arquivo…",
+        "summaryAccess": "Contas: {suspended, number} suspensas, {restored, number} com acesso devolvido. Convites cancelados: {invitationsCanceled, number}.",
+        "access": {
+          "label": "Suspender quem saiu e devolver o acesso de quem voltou",
+          "help": "A conta suspensa não entra mais e guarda o histórico. Se a pessoa voltar em outro arquivo, a conta volta junto.",
+          "leaving": "Perdem o acesso ({count, number})",
+          "returning": "Recuperam o acesso ({count, number})",
+          "invitations": "Convites cancelados ({count, number})",
+          "locked": "Estas contas ficam como estão, porque você não pode mudá-las: {names}.",
+          "incomplete": "Este arquivo deixa de fora boa parte do organograma atual. Confira se ele está completo antes de importar."
+        }
       },
       "link": {
         "label": "Membro do espaço de trabalho",
         "none": "Não é membro do espaço de trabalho",
-        "help": "Define quais vagas o membro vê quando o papel dele é limitado à própria unidade.",
+        "help": "Define quais vagas o membro vê quando a função dele é limitada à própria unidade.",
         "signsInAs": "Entra como {name}",
         "linked": "Membro vinculado",
         "unlinked": "Vínculo removido",
@@ -3526,8 +3537,10 @@
           "personNotFound": "Pessoa não encontrada.",
           "memberNotFound": "Membro não encontrado.",
           "memberAlreadyLinked": "Este membro já está vinculado a outra pessoa do organograma.",
-          "restrictedScope": "Seu papel é limitado a algumas vagas, então não pode alterar quem está vinculado ao organograma."
-        }
+          "restrictedScope": "Sua função é limitada a algumas vagas e não permite alterar quem está vinculado ao organograma."
+        },
+        "search": "Buscar por nome ou e-mail",
+        "noneFree": "Nenhuma conta livre corresponde à busca. Contas já vinculadas a outra pessoa não aparecem."
       },
       "jobUnit": {
         "label": "Unidade:",
@@ -10552,15 +10565,13 @@
         "emailPlaceholder": "colega@empresa.com.br",
         "removeRow": "Remover linha",
         "addAnother": "Adicionar outro",
-        "importCsv": "Importar CSV",
         "pasteList": "Colar lista",
         "pasteListPlaceholder": "ana@empresa.com.br, luis@empresa.com.br…",
         "pasteHelp": "Cole os e-mails separados por vírgulas, espaços ou quebras de linha. Eles recebem a função acima, que você pode mudar em cada linha depois.",
         "pending": "Pendentes ({count})",
-        "sending": "Enviando…",
-        "sendInvites": "Enviar {count, plural, one {# convite} other {# convites}}",
-        "invitedAndAdded": "{sent} convidados, {added} adicionados",
-        "invited": "{count} convidados",
+        "sendInvites": "{count, plural, =0 {Enviar convites} one {Enviar # convite} other {Enviar # convites}}",
+        "invitedAndAdded": "Convidados: {sent}. Adicionados: {added}.",
+        "invited": "Convidados: {count}",
         "added": "Adicionados: {count}",
         "done": "Concluído",
         "skipped": "Ignorados: {count} ({reason})",
@@ -10571,16 +10582,59 @@
         "cancel": "Cancelar",
         "noValidPasteEmails": "Nenhum e-mail válido encontrado no texto colado.",
         "pastedEmailsAdded": "{count, plural, one {# e-mail adicionado} other {# e-mails adicionados}}",
-        "csvEmpty": "O arquivo CSV está vazio.",
-        "noValidCsvEmails": "Nenhum e-mail válido encontrado no arquivo CSV.",
-        "csvImported": "Importados do CSV: {count}",
         "addValidEmail": "Adicione pelo menos um e-mail válido.",
         "emailNotSent": "{count, plural, one {Não foi possível enviar o e-mail para # pessoa. Reenvie-o pelos convites pendentes quando o e-mail estiver funcionando.} other {Não foi possível enviar os e-mails para # pessoas. Reenvie-os pelos convites pendentes quando o e-mail estiver funcionando.}}",
         "role": "Função",
         "roleFor": "Função de {email}",
         "pasteRole": "Função da lista colada",
         "chooseRole": "Escolha a função",
-        "roleMissing": "Escolha a função de cada pessoa antes de enviar."
+        "roleMissing": "Escolha a função de cada pessoa antes de enviar.",
+        "importFile": "Importar planilha",
+        "importing": "Lendo o arquivo…",
+        "importFailed": "Não foi possível importar o arquivo. Tente de novo.",
+        "fileUnreadable": "Não foi possível ler este arquivo. Salve como .xlsx ou .csv e tente de novo.",
+        "fileEmpty": "O arquivo está vazio.",
+        "fileNobody": "O arquivo não tem ninguém para entrar na lista.",
+        "fileTooLong": "Importe até {count, number} pessoas por vez.",
+        "fileImported": "{count, plural, one {# pessoa entrou na lista} other {# pessoas entraram na lista}}",
+        "fileTaken": "{count, plural, one {# já tem conta ou convite.} other {# já têm conta ou convite.}}",
+        "fileNoEmail": "{count, plural, one {# está sem e-mail no arquivo.} other {# estão sem e-mail no arquivo.}}",
+        "attention": "{count, plural, one {# linha precisa de ajuste e não será enviada.} other {# linhas precisam de ajuste e não serão enviadas.}}",
+        "problems": {
+          "unknownNumber": "Ninguém no organograma tem a matrícula {number}.",
+          "emailMissing": "Digite o e-mail.",
+          "emailInvalid": "Este e-mail não é válido.",
+          "emailRepeated": "Outra linha tem este mesmo e-mail."
+        },
+        "emailFor": "E-mail de {name}",
+        "removeFor": "Remover {name}",
+        "sendFailed": "O envio parou no meio. Envie de novo para quem ficou na lista: ninguém recebe dois convites.",
+        "linked": "{count, plural, one {# conta que já existia foi vinculada ao organograma.} other {# contas que já existiam foram vinculadas ao organograma.}}",
+        "columns": {
+          "employeeNumber": "Matrícula",
+          "name": "Nome",
+          "jobTitle": "Cargo",
+          "unit": "Unidade",
+          "role": "Função",
+          "email": "E-mail"
+        },
+        "chart": {
+          "search": "Buscar no organograma",
+          "searchPlaceholder": "Nome, cargo ou matrícula",
+          "searching": "Buscando…",
+          "noResults": "Ninguém do organograma corresponde à busca.",
+          "member": "Já tem conta",
+          "invited": "Já tem convite",
+          "listed": "Na lista",
+          "waiting": "Ainda sem conta",
+          "people": "{count, plural, one {# pessoa} other {# pessoas}}",
+          "add": "Adicionar",
+          "addFor": "Adicionar: {role}",
+          "download": "Baixar planilha",
+          "downloadFor": "Baixar planilha: {role}",
+          "waitingHelp": "Pessoas cujo cargo indica uma das funções. Se a lista for longa, baixe a planilha, preencha os e-mails e importe aqui embaixo.",
+          "failed": "Não foi possível ler a lista. Tente de novo."
+        }
       },
       "jitsiConnectPanel": {
         "addInstanceUrlFirst": "Adicione primeiro a URL da instância.",
@@ -10726,7 +10780,7 @@
         "notSetGenerate": "Não definido. Gere um.",
         "noMembersMatch": "Nenhum membro corresponde",
         "tryDifferentSearch": "Tente outra busca ou outro filtro de função.",
-        "pendingInvitations": "Convites pendentes",
+        "pendingInvitations": "Convites pendentes ({count, number})",
         "invited": "Convidado",
         "roleExpires": "{role} · expira em {date}",
         "sending": "Enviando…",
@@ -10822,7 +10876,19 @@
         "servesCount": "Atende {count, plural, one {# área} other {# áreas}}",
         "noArea": "Sem área definida",
         "areaToReview": "Área a revisar",
-        "chooseRole": "Escolha a função"
+        "chooseRole": "Escolha a função",
+        "emailFailed": "E-mail não enviado",
+        "resendAll": "Reenviar todos",
+        "resendFailedEmails": "{count, plural, one {Reenviar # que falhou} other {Reenviar # que falharam}}",
+        "resendTitle": "{count, plural, one {Reenviar # convite?} other {Reenviar # convites?}}",
+        "resendDescription": "O e-mail é enviado de novo, e cada pessoa ganha mais 7 dias para aceitar.",
+        "resent": "{count, plural, one {# convite reenviado} other {# convites reenviados}}",
+        "resentFailed": "{count, plural, one {# e-mail não foi enviado.} other {# e-mails não foram enviados.}}",
+        "suspendedLeftChart": "Suspenso: saiu do organograma",
+        "leftChart": "Saiu do organograma",
+        "suggestedRole": "O cargo indica a função {role}.",
+        "useSuggestedRole": "Usar",
+        "toReview": "{count, number} para revisar"
       },
       "modelCombobox": {
         "searchPlaceholder": "Buscar modelos ou digitar um ID…",
@@ -11059,7 +11125,8 @@
         "scopedSummary": "Limitada a {access}{departments, plural, =0 {} other { · {departments, plural, one {# departamento} other {# departamentos}}}}{regions, plural, =0 {} other { · {regions, plural, one {# região} other {# regiões}}}}",
         "membersWithRole": "Membros com esta função",
         "roleFallback": "Função",
-        "scopeUnitJobs": "vagas atribuídas e da própria unidade"
+        "scopeUnitJobs": "vagas atribuídas e da própria unidade",
+        "suggestedFor": "Sugerida para: {titles}"
       },
       "roleEditor": {
         "newRole": "Nova função",
@@ -11092,7 +11159,12 @@
         "unitJobsHelp": "Usa o organograma. O membro vê as vagas da própria parte dele (a filial e as filiais de quem responde a ele), as da área que atende e as vagas a que foi atribuído. Vincule cada membro à sua pessoa no organograma ou defina a área atendida em Membros, e coloque cada vaga em uma unidade.",
         "template": "Começar por",
         "templateBlank": "Função em branco",
-        "templateHelp": "Um modelo preenche o nome, o acesso e as permissões. Confira antes de salvar."
+        "templateHelp": "Um modelo preenche o nome, o acesso e as permissões. Confira antes de salvar.",
+        "jobTitles": "Cargos",
+        "jobTitlesHelp": "Ao convidar quem tem um destes cargos no organograma, esta função já vem escolhida. Use * no lugar do que varia: “gerente de loja*”. Sozinho, o cargo não dá acesso a ninguém.",
+        "jobTitlesPeople": "{count, plural, one {# pessoa tem um destes cargos:} other {# pessoas têm um destes cargos:}}",
+        "jobTitlesElsewhere": "Ficam com outra função, de regra mais específica:",
+        "jobTitlesNobody": "Ninguém tem um destes cargos hoje."
       },
       "signatureSettingsCard": {
         "toggles": {
@@ -11378,6 +11450,14 @@
           "name": "R&S de CD",
           "description": "Conduz a contratação das unidades que atende, sem as configurações que valem para toda a empresa."
         }
+      },
+      "batchProgress": {
+        "sent": "{done, number} de {total, number} enviados",
+        "stop": "Parar",
+        "stopping": "Parando…"
+      },
+      "longList": {
+        "showMore": "Mostrar mais ({count, number})"
       }
     },
     "search": {
@@ -15261,7 +15341,13 @@
         "userAlreadyExists": "Já existe um usuário com este e-mail. Convide essa pessoa em vez de criar uma nova conta.",
         "unableToCreateMember": "Não foi possível criar o membro.",
         "addedBackSubject": "Seu acesso a {workspace} foi restaurado",
-        "invitationEmailNotSent": "O convite foi criado, mas não foi possível enviar o e-mail. Verifique Configurações, E-mail, e reenvie pelos convites pendentes."
+        "invitationEmailNotSent": "O convite foi criado, mas não foi possível enviar o e-mail. Verifique Configurações, E-mail, e reenvie pelos convites pendentes.",
+        "accountOfAnotherPerson": "Esta conta já está vinculada a outra pessoa do organograma.",
+        "personNotOnChart": "Esta pessoa não está no organograma.",
+        "personHasAccount": "Esta pessoa já tem conta.",
+        "personAlreadyInvited": "Esta pessoa já tem um convite pendente.",
+        "invitationPersonLeft": "Este convite não vale mais. Fale com quem o enviou.",
+        "accountNotActive": "Esta conta não está ativa. Para reativar, abra o perfil de acesso dela na lista de membros."
       },
       "permissions": {
         "noPermission": "Você não tem permissão para realizar esta ação.",

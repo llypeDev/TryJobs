@@ -523,6 +523,8 @@ export async function upsertScimUser(
         region: clean(input.region),
         team: clean(input.team),
         managerMemberId: manager?.memberId ?? null,
+        // The status is the directory's from here on, not the org chart's.
+        leftOrgChartAt: null,
         updatedAt: new Date(),
         ...(input.roles && role && !isOwnerRole(existing.role) ? { role } : {}),
       }).where(eq(member.id, existing.memberId));
@@ -571,7 +573,7 @@ export async function deactivateScimUser(workspaceId: string, id: string, baseUr
   const row = await findMember(workspaceId, id);
   if (!row) return null;
   assertScimMayModifyMember(row, { active: false }, row.email.toLowerCase());
-  await db.update(member).set({ status: "inactive", updatedAt: new Date() }).where(eq(member.id, id));
+  await db.update(member).set({ status: "inactive", leftOrgChartAt: null, updatedAt: new Date() }).where(eq(member.id, id));
   await db.delete(session).where(eq(session.userId, row.userId));
   await logAuditEvent({
     workspaceId,

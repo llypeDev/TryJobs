@@ -137,7 +137,8 @@ export function sortByOrgLevel<T extends { jobTitle: string | null }>(
     .map(({ person }) => person);
 }
 
-const titlesSchema = z
+/** A list of job titles as saved, each one once. Roles list them too, for the people they are suggested to. */
+export const jobTitleRulesSchema = z
   .array(z.string().trim().min(1).max(ORG_LEVEL_TITLE_MAX))
   .max(ORG_LEVEL_TITLE_LIMIT)
   .transform((titles) => {
@@ -148,8 +149,9 @@ const titlesSchema = z
       seen.add(rule);
       return true;
     });
-  })
-  .refine((titles) => titles.length > 0);
+  });
+
+const titlesSchema = jobTitleRulesSchema.refine((titles) => titles.length > 0);
 
 /** The whole list, as saved. An empty one is allowed: the chart then has no levels. */
 export const orgLevelsSchema = z
@@ -175,6 +177,24 @@ export type OrgJobTitleUsage = {
   /** How many of them have someone reporting to them. */
   withTeam: number;
 };
+
+export const countPeople = (titles: readonly OrgJobTitleUsage[]): number =>
+  titles.reduce((total, title) => total + title.people, 0);
+
+/** The job titles in use that each level gathers, in the order of the levels, and the ones no level does. */
+export function placeJobTitles(
+  levels: readonly { titles: readonly string[] }[],
+  titles: readonly OrgJobTitleUsage[],
+): { byLevel: OrgJobTitleUsage[][]; outside: OrgJobTitleUsage[] } {
+  const levelOf = orgLevelMatcher(levels);
+  const byLevel: OrgJobTitleUsage[][] = levels.map(() => []);
+  const outside: OrgJobTitleUsage[] = [];
+  for (const title of titles) {
+    const index = levelOf(title.title);
+    (index === null ? outside : byLevel[index]!).push(title);
+  }
+  return { byLevel, outside };
+}
 
 export const ORG_LEVEL_FAILURE_CODES = [
   "notPermitted",

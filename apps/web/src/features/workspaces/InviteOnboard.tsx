@@ -44,16 +44,19 @@ const SOCIAL_META: Record<
 export function InviteOnboard({
   invitationId,
   email,
+  personName,
   methods,
 }: {
   invitationId: string;
   email: string;
+  /** Their name on the org chart, to be corrected if they go by another. Empty when unknown. */
+  personName: string;
   methods: AvailableLoginMethods;
 }) {
   const errorText = useTranslations("accessAuthErrors");
   const t = useTranslations("accessInvitation");
   const router = useRouter();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(personName);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -178,7 +181,7 @@ export function InviteOnboard({
         <Input
           id="invite-name"
           value={name}
-          autoFocus
+          autoFocus={!personName}
           autoComplete="name"
           placeholder={t("namePlaceholder")}
           onChange={(e) => {
@@ -193,6 +196,7 @@ export function InviteOnboard({
           id="invite-password"
           type="password"
           value={password}
+          autoFocus={Boolean(personName)}
           autoComplete="new-password"
           placeholder={t("minLength")}
           onChange={(e) => {

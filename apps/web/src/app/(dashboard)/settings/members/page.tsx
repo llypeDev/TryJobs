@@ -1,4 +1,6 @@
 import { listMemberChartNotes } from "@/features/org-chart/coverage";
+import { listInvitedNames } from "@/features/org-chart/invitees";
+import { listJobTitlesForRoles } from "@/features/org-chart/levels";
 import { MembersAndRoles } from "@/features/workspaces/MembersSection";
 import { getWorkspaceSettingsData } from "@/features/workspaces/data";
 import { effectiveRoleKey } from "@/features/workspaces/permissions";
@@ -36,12 +38,14 @@ export default async function MembersSettingsPage() {
     role: effectiveRoleKey(member.role, roleKeys),
   }));
 
-  const chartNotes = canSetAreas
-    ? await listMemberChartNotes(
-        new Set(roles.filter((role) => role.scope.jobAccess === "unit").map((role) => role.key)),
-        memberItems,
-      )
-    : null;
+  const [chartNotes, jobTitles, invitedNames] = await Promise.all([
+    canSetAreas ? listMemberChartNotes(roles, memberItems) : null,
+    canRoles ? listJobTitlesForRoles() : null,
+    canInvite ? listInvitedNames() : new Map<string, string>(),
+  ]);
+  const pendingInvitations = invitations
+    .filter((invitation) => invitation.status === "pending")
+    .map((invitation) => ({ ...invitation, personName: invitedNames.get(invitation.id) }));
 
   // Managing another member's account (reset password / edit profile) is
   // owner-only; never a grantable permission.
@@ -50,7 +54,7 @@ export default async function MembersSettingsPage() {
   return (
     <MembersAndRoles
       members={memberItems}
-      invitations={invitations}
+      invitations={pendingInvitations}
       assignableRoles={assignableRoles}
       inviteLink={inviteLink}
       roles={roles}
@@ -63,6 +67,7 @@ export default async function MembersSettingsPage() {
       canEditMemberAccess={canEditMembers}
       emailIdentity={emailIdentity}
       chartNotes={chartNotes}
+      jobTitles={jobTitles}
     />
   );
 }

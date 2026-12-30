@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { AcceptInvitationButton } from "@/features/workspaces/AcceptInvitationButton";
 import { InviteOnboard } from "@/features/workspaces/InviteOnboard";
 import { getInvitationById } from "@/features/workspaces/data";
+import { readableName } from "@/features/org-chart/person-name";
 import { roleLabel } from "@/features/workspaces/permissions";
 import { getAvailableLoginMethods } from "@/features/auth/login-methods.server";
 import { NOINDEX_METADATA } from "@/lib/seo/noindex";
@@ -149,6 +150,7 @@ export default async function InvitePage({
                   <InviteOnboard
                     invitationId={invitation.id}
                     email={invitation.email}
+                    personName={readableName(invitation.personName ?? "")}
                     methods={methods}
                   />
                 </div>

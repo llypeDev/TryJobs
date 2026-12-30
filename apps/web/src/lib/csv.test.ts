@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { neutralizeSpreadsheetFormula, parseCsv, toCsv, toSafeCsv } from "./csv";
+import {
+  detectCsvDelimiter,
+  neutralizeSpreadsheetFormula,
+  parseCsv,
+  spreadsheetDelimiter,
+  toCsv,
+  toSafeCsv,
+} from "./csv";
 
 describe("parseCsv", () => {
   it("parses a simple CSV", () => {
@@ -78,6 +85,23 @@ describe("toCsv", () => {
       ["Jane, Doe", 'Said "hi" on\nday one'],
     ];
     expect(parseCsv(toCsv(rows))).toEqual(rows);
+  });
+});
+
+describe("separators", () => {
+  it("finds the one a file was saved with", () => {
+    expect(detectCsvDelimiter("Matrícula;Nome;E-mail\n1;Ana;ana@example.test")).toBe(";");
+    expect(detectCsvDelimiter("id\tname")).toBe("\t");
+    expect(detectCsvDelimiter('"Last; first",email')).toBe(",");
+    expect(detectCsvDelimiter("ana@example.test")).toBe(",");
+  });
+
+  it("writes a semicolon where numbers take a decimal comma, and quotes a value that holds one", () => {
+    expect(spreadsheetDelimiter("pt-BR")).toBe(";");
+    expect(spreadsheetDelimiter("en")).toBe(",");
+    const rows = [["Sales; floor", "A, B"]];
+    expect(toCsv(rows, ";")).toBe('"Sales; floor";A, B');
+    expect(parseCsv(toSafeCsv(rows, ";"), ";")).toEqual(rows);
   });
 });
 

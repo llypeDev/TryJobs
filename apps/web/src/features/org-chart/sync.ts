@@ -15,6 +15,7 @@ import {
   type OrgImportSummary,
 } from "@tryjobs/db";
 
+import type { loadAccessChange } from "./access";
 import type { OrgSnapshotPlan } from "./snapshot";
 
 const BATCH = 500;
@@ -43,14 +44,16 @@ const emptyCounts = (total: number): OrgImportCounts => ({
  * the email of exactly one member and of no other person.
  *
  * One transaction, serialized per workspace, so a failed load changes nothing
- * and two loads cannot interleave.
+ * and two loads cannot interleave. `access` runs in it, for the accounts that
+ * follow the chart.
  */
 export async function importOrgSnapshot(input: {
   workspaceId: string;
   actorId: string | null;
   plan: OrgSnapshotPlan;
+  access?: ReturnType<typeof loadAccessChange>["apply"];
 }): Promise<OrgImportSummary> {
-  const { workspaceId, actorId, plan } = input;
+  const { workspaceId, actorId, plan, access } = input;
 
   return db.transaction(async (tx) => {
     await tx.execute(
@@ -287,6 +290,7 @@ export async function importOrgSnapshot(input: {
       people: peopleCounts,
       warnings: { ...plan.warnings },
       membersLinked: Array.from(linked).length,
+      ...(access ? { access: await access(tx) } : {}),
     };
     await tx.insert(orgImports).values({
       workspaceId,

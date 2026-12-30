@@ -18,6 +18,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import type { LoadAccessReview } from "./access-shared";
+import { LoadAccessChoice, changesAccess } from "./LoadAccessChoice";
 import { ORG_SNAPSHOT_WARNINGS, type OrgSnapshotWarning } from "./snapshot";
 
 const ERROR_CODES = [
@@ -33,7 +35,13 @@ const ERROR_CODES = [
 ] as const;
 type ErrorCode = (typeof ERROR_CODES)[number] | "unknown";
 
-type Picked = { name: string; text: string; units: number; people: number };
+type Picked = {
+  name: string;
+  text: string;
+  units: number;
+  people: number;
+  review: LoadAccessReview;
+};
 type Failure = { code: ErrorCode; detail?: string };
 
 const isErrorCode = (value: unknown): value is (typeof ERROR_CODES)[number] =>
@@ -41,7 +49,35 @@ const isErrorCode = (value: unknown): value is (typeof ERROR_CODES)[number] =>
 
 const lengthOf = (value: unknown): number => (Array.isArray(value) ? value.length : 0);
 
-/** Opens the import dialog: pick the JSON file, see what it holds, load it. */
+const recordOf = (value: unknown): Record<string, unknown> =>
+  value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+
+/** Sends the file, and answers what came back or why it was refused. */
+async function send(
+  text: string,
+  query = "",
+): Promise<{ body: Record<string, unknown> } | { failure: Failure }> {
+  try {
+    const response = await fetch(`/api/org-chart/import${query}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: text,
+    });
+    const body = recordOf(await response.json().catch(() => null));
+    if (response.ok) return { body };
+    const { code, detail } = recordOf(body.error);
+    return {
+      failure: {
+        code: isErrorCode(code) ? code : "unknown",
+        detail: typeof detail === "string" ? detail : undefined,
+      },
+    };
+  } catch {
+    return { failure: { code: "unknown" } };
+  }
+}
+
+/** Opens the import dialog: pick the JSON file, see what it holds and whose access it changes, load it. */
 export function OrgChartImportButton({ variant = "default" }: { variant?: "default" | "outline" }) {
   const t = useTranslations("pages.dashboardOrgChart.importDialog");
   const router = useRouter();
@@ -50,13 +86,15 @@ export function OrgChartImportButton({ variant = "default" }: { variant?: "defau
   const [picked, setPicked] = useState<Picked | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [summary, setSummary] = useState<OrgImportSummary | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [changeAccess, setChangeAccess] = useState(true);
+  const [working, setWorking] = useState<"checking" | "importing" | null>(null);
+  const busy = working !== null;
 
   const reset = () => {
     setPicked(null);
     setFailure(null);
     setSummary(null);
-    setBusy(false);
+    setWorking(null);
   };
 
   const pick = async (file: File | undefined) => {
@@ -64,52 +102,50 @@ export function OrgChartImportButton({ variant = "default" }: { variant?: "defau
     setSummary(null);
     setPicked(null);
     if (!file) return;
+    setWorking("checking");
+    let text: string;
+    let record: Record<string, unknown>;
     try {
-      const text = await file.text();
-      const parsed: unknown = JSON.parse(text);
-      const record =
-        parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+      text = await file.text();
+      record = recordOf(JSON.parse(text));
+    } catch {
+      setFailure({ code: "invalid_json" });
+      setWorking(null);
+      return;
+    }
+    const answer = await send(text, "?check=1");
+    if ("failure" in answer) {
+      setFailure(answer.failure);
+    } else {
+      const review = answer.body.review as LoadAccessReview;
       setPicked({
         name: file.name,
         text,
         units: lengthOf(record.units),
         people: lengthOf(record.people),
+        review,
       });
-    } catch {
-      setFailure({ code: "invalid_json" });
+      // A file that may be missing part of the company suspends nobody by default.
+      setChangeAccess(!review.incomplete);
     }
+    setWorking(null);
   };
 
   const submit = async () => {
     if (!picked) return;
-    setBusy(true);
+    setWorking("importing");
     setFailure(null);
-    try {
-      const response = await fetch("/api/org-chart/import", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: picked.text,
-      });
-      const body: unknown = await response.json().catch(() => null);
-      const record = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
-      if (!response.ok) {
-        const error =
-          record.error && typeof record.error === "object"
-            ? (record.error as Record<string, unknown>)
-            : {};
-        setFailure({
-          code: isErrorCode(error.code) ? error.code : "unknown",
-          detail: typeof error.detail === "string" ? error.detail : undefined,
-        });
-        return;
-      }
-      setSummary(record.summary as OrgImportSummary);
+    const answer = await send(
+      picked.text,
+      changeAccess && changesAccess(picked.review) ? "?access=1" : "",
+    );
+    if ("failure" in answer) {
+      setFailure(answer.failure);
+    } else {
+      setSummary(answer.body.summary as OrgImportSummary);
       setPicked(null);
-    } catch {
-      setFailure({ code: "unknown" });
-    } finally {
-      setBusy(false);
     }
+    setWorking(null);
   };
 
   // The page is refreshed when the dialog closes, not when the load ends: the
@@ -158,6 +194,7 @@ export function OrgChartImportButton({ variant = "default" }: { variant?: "defau
                 {(summary.membersLinked ?? 0) > 0 ? (
                   <p>{t("membersLinked", { count: summary.membersLinked ?? 0 })}</p>
                 ) : null}
+                {summary.access ? <p>{t("summaryAccess", summary.access)}</p> : null}
               </Callout>
               {warnings.length > 0 ? (
                 <Callout tone="warning" title={t("warningsTitle")}>
@@ -179,7 +216,12 @@ export function OrgChartImportButton({ variant = "default" }: { variant?: "defau
                 accept="application/json,.json"
                 hidden
                 tabIndex={-1}
-                onChange={(event) => void pick(event.target.files?.[0])}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  // So that the same file can be chosen again once it is corrected.
+                  event.target.value = "";
+                  void pick(file);
+                }}
               />
               <div className="flex flex-wrap items-center gap-3">
                 <Button
@@ -191,13 +233,21 @@ export function OrgChartImportButton({ variant = "default" }: { variant?: "defau
                   {t("choose")}
                 </Button>
                 <span className="min-w-0 truncate text-small text-soft-ink">
-                  {picked ? picked.name : t("fileHint")}
+                  {picked ? picked.name : working ? t("checking") : t("fileHint")}
                 </span>
               </div>
               {picked ? (
-                <p className="text-small text-near-ink" role="status">
-                  {t("preview", { units: picked.units, people: picked.people })}
-                </p>
+                <>
+                  <p className="text-small text-near-ink" role="status">
+                    {t("preview", { units: picked.units, people: picked.people })}
+                  </p>
+                  <LoadAccessChoice
+                    review={picked.review}
+                    checked={changeAccess}
+                    onChange={setChangeAccess}
+                    disabled={busy}
+                  />
+                </>
               ) : null}
               {failure ? (
                 <Callout tone="danger">
@@ -210,7 +260,8 @@ export function OrgChartImportButton({ variant = "default" }: { variant?: "defau
             </div>
           )}
 
-          <DialogFooter>
+          {/* In view however long the list of accounts is. */}
+          <DialogFooter className="sticky -bottom-6 -mx-6 -mb-6 border-t border-hairline bg-pure-snow px-6 py-4">
             {summary ? (
               <Button onClick={close}>{t("close")}</Button>
             ) : (
@@ -219,7 +270,7 @@ export function OrgChartImportButton({ variant = "default" }: { variant?: "defau
                   {t("cancel")}
                 </Button>
                 <Button disabled={!picked || busy} onClick={() => void submit()}>
-                  {busy ? t("importing") : t("submit")}
+                  {working === "importing" ? t("importing") : t("submit")}
                 </Button>
               </>
             )}

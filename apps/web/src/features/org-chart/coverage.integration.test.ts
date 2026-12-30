@@ -40,6 +40,7 @@ vi.mock("@/features/workspaces/context", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 
 import { getMemberCoverage, listMemberChartNotes, searchCoverageTargets } from "./coverage";
+import type { MemberChartNote } from "./coverage-shared";
 import {
   addMemberCoverageAction,
   getMemberCoverageAction,
@@ -218,6 +219,20 @@ describe.skipIf(!runPipelineIntegration)("areas members serve (database)", () =>
     ];
   };
 
+  /** The roles limited to a part of the chart, as the members page hands them over. */
+  const limitedRoles = (jobTitles: { partner?: string[]; lead?: string[] } = {}) => [
+    { key: roles.partner, scope: UNIT, jobTitles: jobTitles.partner ?? [] },
+    { key: roles.lead, scope: UNIT, jobTitles: jobTitles.lead ?? [] },
+  ];
+  const listed = (who: MemberKey, status = "active") => ({
+    id: memberIds[who],
+    role: { partner: roles.partner, lead: roles.lead }[MEMBERS[who] as string] ?? MEMBERS[who],
+    status,
+  });
+  const noted = (who: MemberKey, note: Partial<MemberChartNote>) => ({
+    [memberIds[who]]: { area: null, left: false, suggestedRole: null, ...note },
+  });
+
   beforeAll(async () => {
     fx = await createPipelineFixture();
     await db.insert(customRoles).values([
@@ -327,8 +342,10 @@ describe.skipIf(!runPipelineIntegration)("areas members serve (database)", () =>
       expect([await answersForWarehouse(), await viewerServesChart(lee)]).toEqual([false, false]);
       as("ada");
       expect(
-        await listMemberChartNotes(new Set([roles.lead]), [{ id: memberIds.lee, role: roles.lead }]),
-      ).toEqual({ [memberIds.lee]: { served: 1, gone: 1, nowhere: true } });
+        await listMemberChartNotes(limitedRoles(), [
+          { id: memberIds.lee, role: roles.lead, status: "active" },
+        ]),
+      ).toEqual(noted("lee", { area: { served: 1, gone: 1, nowhere: true } }));
 
       await load(company());
       expect(await visible("lee")).toEqual(["warehouse", "peopleDesk"]);
@@ -544,30 +561,65 @@ describe.skipIf(!runPipelineIntegration)("areas members serve (database)", () =>
       await load(company({ rita: false }));
       expect(await visible("bea")).toEqual(["hrOffice"]);
       as("ada");
-      const unitRoles = new Set([roles.partner, roles.lead]);
-      const everyone = (Object.keys(MEMBERS) as MemberKey[]).map((key) => ({
-        id: memberIds[key],
-        role: { partner: roles.partner, lead: roles.lead }[MEMBERS[key] as "partner" | "lead"] ?? MEMBERS[key],
-      }));
+      const everyone = (Object.keys(MEMBERS) as MemberKey[]).map((who) => listed(who));
       await serve("remy");
       await serve("bruno");
-      const notes = await listMemberChartNotes(unitRoles, everyone);
-      expect(notes).toEqual({
-        [memberIds.bea]: { served: 1, gone: 1, nowhere: false },
-        [memberIds.lee]: { served: 1, gone: 0, nowhere: false },
+      expect(await listMemberChartNotes(limitedRoles(), everyone)).toEqual({
+        ...noted("bea", { area: { served: 1, gone: 1, nowhere: false } }),
+        ...noted("lee", { area: { served: 1, gone: 0, nowhere: false } }),
       });
       await serve("lee");
-      expect((await listMemberChartNotes(unitRoles, everyone))?.[memberIds.lee]).toEqual({
-        served: 0,
-        gone: 0,
-        nowhere: true,
-      });
+      expect(await listMemberChartNotes(limitedRoles(), everyone)).toMatchObject(
+        noted("lee", { area: { served: 0, gone: 0, nowhere: true } }),
+      );
+      // Nobody signs in with a closed account, so its area is nothing to act on.
+      expect(
+        await listMemberChartNotes(limitedRoles(), [listed("bea", "suspended"), listed("lee", "inactive")]),
+      ).toEqual(noted("bea", { area: { served: 1, gone: 0, nowhere: false } }));
 
       await serve("lee", "theo");
       as("lee");
       const [entry] = await entriesOf("bea");
       expect(entry).toMatchObject({ target: null, gone: true });
       expect(await removeMemberCoverageAction(entry!.id)).toEqual({ ok: true });
+      await load(company());
+    });
+
+    it("tells who reads the whole chart about members who left it or changed job title", async () => {
+      for (const who of ["bea", "bruno", "remy", "mara", "lee"] as const) await serve(who, "1.dc");
+      const chart = company();
+      await load({
+        ...chart,
+        people: chart.people
+          .filter((person) => person.id !== "bruno")
+          .map((person) => (person.id === "bea" ? { ...person, jobTitle: "HR LEAD II" } : person)),
+      });
+      const byTitle = limitedRoles({ partner: ["HR Partner"], lead: ["HR Lead*"] });
+      const area = { served: 1, gone: 0, nowhere: false };
+      const everyone = (Object.keys(MEMBERS) as MemberKey[]).map((who) => listed(who));
+      as("ada");
+      expect(await listMemberChartNotes(byTitle, everyone)).toEqual({
+        // Now has the job title of the lead.
+        ...noted("bea", { area, suggestedRole: roles.lead }),
+        ...noted("bruno", { area, left: true }),
+        // Their job titles suggest no role, so nothing is said of the one they have.
+        ...noted("remy", { area }),
+        ...noted("mara", { area }),
+        ...noted("lee", { area }),
+      });
+      // An account that is closed already is nothing to act on.
+      expect(
+        await listMemberChartNotes(byTitle, [listed("bruno", "suspended"), listed("bea", "suspended")]),
+      ).toEqual({ ...noted("bruno", { area }), ...noted("bea", { area }) });
+      // A role nobody is given by job title says nothing about the job title of whoever has it.
+      expect(await listMemberChartNotes(limitedRoles({ lead: ["HR Lead*"] }), [listed("bea")])).toEqual(
+        noted("bea", { area }),
+      );
+      // Someone limited to a part of the chart is not told which account a person signs in with.
+      as("lee");
+      expect(await listMemberChartNotes(byTitle, everyone)).toEqual(
+        Object.assign({}, ...(["bea", "bruno", "remy", "mara", "lee"] as const).map((who) => noted(who, { area }))),
+      );
       await load(company());
     });
 

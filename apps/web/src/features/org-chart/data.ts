@@ -1,6 +1,19 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, ilike, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  lte,
+  notExists,
+  or,
+  sql,
+} from "drizzle-orm";
 
 import {
   db,
@@ -631,30 +644,35 @@ export async function listOrgPeopleByTag(tagId: string): Promise<OrgPeopleByTag 
   };
 }
 
-export type OrgLinkableMember = OrgLinkedMember & {
-  /** Already linked to someone on the chart: picking them moves nothing, it is refused. */
-  linked: boolean;
-};
-
-/** Workspace members a person can be linked to. For people who can edit members. */
-export async function listOrgLinkableMembers(): Promise<OrgLinkableMember[]> {
+/**
+ * Workspace members a person can be linked to: the ones nobody on the chart
+ * today signs in as. For people who can edit members.
+ */
+export async function listOrgLinkableMembers(): Promise<OrgLinkedMember[]> {
   const { organization } = await requirePermission("members:edit");
-  const rows = await db
-    .select({
-      id: member.id,
-      name: user.name,
-      email: user.email,
-      personId: orgPeople.id,
-    })
+  return db
+    .select({ id: member.id, name: user.name, email: user.email })
     .from(member)
     .innerJoin(user, eq(user.id, member.userId))
-    .leftJoin(
-      orgPeople,
-      and(eq(orgPeople.memberId, member.id), eq(orgPeople.workspaceId, organization.id)),
+    .where(
+      and(
+        eq(member.organizationId, organization.id),
+        eq(member.status, "active"),
+        notExists(
+          db
+            .select({ id: orgPeople.id })
+            .from(orgPeople)
+            .where(
+              and(
+                eq(orgPeople.memberId, member.id),
+                eq(orgPeople.workspaceId, organization.id),
+                eq(orgPeople.active, true),
+              ),
+            ),
+        ),
+      ),
     )
-    .where(and(eq(member.organizationId, organization.id), eq(member.status, "active")))
     .orderBy(asc(user.name));
-  return rows.map(({ personId, ...row }) => ({ ...row, linked: personId !== null }));
 }
 
 function likePattern(query: string): string {

@@ -25,6 +25,7 @@ import {
   invitation,
   member as authMembers,
   organization as authOrganizations,
+  orgPeople,
   session as authSessions,
   user as authUsers,
   workspaceSettings,
@@ -39,6 +40,7 @@ import {
 } from "@tryjobs/emails";
 import {
   getWorkspaceContext,
+  type WorkspaceContext,
 } from "@/features/workspaces/context";
 import {
   assignRolePrivilegeError,
@@ -47,11 +49,20 @@ import {
 } from "@/features/workspaces/permissions-server";
 import { assertNotDemo } from "@/features/demo/assert-not-demo";
 import { assertNotDemoOutsideSandbox } from "@/features/demo/sandbox-access";
+import { invitedPeople } from "@/features/org-chart/invitees";
+import { readableName } from "@/features/org-chart/person-name";
+import {
+  linkInvitedPerson,
+  logPersonMemberChange,
+  setPersonMember,
+} from "@/features/org-chart/person-member";
+import { customRoleName } from "@/features/workspaces/role-names";
 import {
   boardBrandingSchema,
   boardStyles,
   logoStyles,
 } from "@/features/workspaces/board";
+import { INVITE_BATCH } from "@/features/workspaces/invite-batch";
 import { errorText, issueText } from "@/i18n/error-text";
 
 type ServerTranslator = Awaited<ReturnType<typeof getTranslations>>;
@@ -377,19 +388,22 @@ export async function updateWorkspaceProfileAction(
   }
 }
 
-type InviteContext = {
-  organization: { id: string; name: string };
-  user: { id: string; name: string; email: string };
-};
-
 type InviteOneResult =
   | {
       ok: true;
-      outcome: "added" | "invited";
+      /** `linked`: they were a member already, and are now who the invitation says on the org chart. */
+      outcome: "added" | "invited" | "linked";
       /** False when the invitation or welcome email could not be sent. The invitation itself exists and can be resent. */
       emailSent: boolean;
     }
   | { ok: false; reason: string };
+
+type Invite = {
+  email: string;
+  role: string;
+  /** Who they are on the org chart. */
+  person?: { id: string; name: string };
+};
 
 /**
  * Send a workspace email and say whether it left. `sendWorkspaceEmail` reports
@@ -405,19 +419,64 @@ async function deliverWorkspaceEmail(
   return Boolean(delivered);
 }
 
-/**
- * Core invite logic for a single (email, role). Caller must have already
- * authorized the actor. Does NOT revalidate , callers revalidate once.
- * Existing user → added to the org immediately. New user → pending invitation
- * + email. Role is assumed already validated as assignable.
- */
-async function inviteOneMember(
-  context: InviteContext,
-  email: string,
+/** Why nobody can be invited to this role, or null. */
+async function inviteRoleRefusal(
+  context: WorkspaceContext,
   role: string,
   t: ServerTranslator,
+): Promise<string | null> {
+  if (isOwnerRole(role)) return t("inviteOwnerBlocked");
+  if (!(await isAssignableRole(context.organization.id, role))) return t("unknownRole");
+  return assignRolePrivilegeError(context, role);
+}
+
+/** Email the link that accepts an invitation. Whether it left, which the pending list shows. */
+async function sendInvitationEmail(
+  context: WorkspaceContext,
+  invite: Invite & { id: string },
+): Promise<boolean> {
+  const [branding, roleName] = await Promise.all([
+    getWorkspaceEmailBranding(context.organization.id),
+    customRoleName(context.organization.id, invite.role),
+  ]);
+  const delivered = await deliverWorkspaceEmail(context.organization.id, {
+    to: invite.email,
+    subject: workspaceInvitationSubject({
+      inviterName: context.user.name,
+      workspaceName: context.organization.name,
+    }),
+    react: createElement(WorkspaceInvitation, {
+      inviteeName: invite.person
+        ? readableName(invite.person.name).split(" ")[0]
+        : invite.email.split("@")[0],
+      inviterName: context.user.name,
+      workspaceName: context.organization.name,
+      role: invite.role,
+      roleName,
+      acceptUrl: `${getTryJobsPublicOrigin()}/invite/${invite.id}`,
+      branding,
+    }),
+  });
+  await db
+    .update(invitation)
+    .set({ emailFailedAt: delivered ? null : new Date() })
+    .where(eq(invitation.id, invite.id));
+  return delivered;
+}
+
+/**
+ * Core invite logic for a single person. Caller must have already authorized
+ * the actor. Does NOT revalidate , callers revalidate once. Existing user →
+ * added to the org immediately. New user → pending invitation + email. Role is
+ * assumed already validated as assignable, and the person on the org chart as
+ * someone the actor may invite.
+ */
+async function inviteOneMember(
+  context: WorkspaceContext,
+  { email, role, person }: Invite,
+  t: ServerTranslator,
 ): Promise<InviteOneResult> {
-  const appUrl = getTryJobsPublicOrigin();
+  const audit = { email, role, ...(person ? { orgPersonId: person.id } : {}) };
   const authUser = await getAuthUserByEmail(email);
 
   if (authUser) {
@@ -426,7 +485,7 @@ async function inviteOneMember(
     // belonged to). Re-adding them is silent by default; without an email
     // they'd have no idea access came back.
     const [existingMembership] = await db
-      .select({ id: authMembers.id })
+      .select({ id: authMembers.id, status: authMembers.status })
       .from(authMembers)
       .where(
         and(
@@ -440,7 +499,19 @@ async function inviteOneMember(
     // an invite demote an owner (and the last owner). Role changes go through
     // updateWorkspaceMemberRoleAction, which enforces owner protections.
     if (existingMembership) {
-      return { ok: false, reason: t("alreadyMember") };
+      // Someone who came back has to be let in again, not invited.
+      if (existingMembership.status === "suspended" || existingMembership.status === "inactive") {
+        return { ok: false, reason: t("accountNotActive") };
+      }
+      // Saying who they are on the org chart is still worth doing, for a caller
+      // who could do it from the chart.
+      const linked = person ? await setPersonMember(context, person.id, existingMembership.id) : null;
+      if (linked?.ok) return { ok: true, outcome: "linked", emailSent: true };
+      return {
+        ok: false,
+        reason:
+          linked?.code === "memberAlreadyLinked" ? t("accountOfAnotherPerson") : t("alreadyMember"),
+      };
     }
 
     const memberId = crypto.randomUUID();
@@ -468,6 +539,21 @@ async function inviteOneMember(
       name: authUser.name,
     });
 
+    if (person) {
+      const link = { workspaceId: context.organization.id, personId: person.id, memberId };
+      if (await db.transaction((tx) => linkInvitedPerson(tx, link))) {
+        await logPersonMemberChange(
+          {
+            workspaceId: context.organization.id,
+            actorId: context.user.id,
+            actorEmail: context.user.email,
+          },
+          person.id,
+          { memberId, previousMemberId: null, via: "invitation" },
+        );
+      }
+    }
+
     await db
       .update(invitation)
       .set({ status: "accepted" })
@@ -486,7 +572,7 @@ async function inviteOneMember(
       react: createElement(WelcomeEmail, {
         userName: authUser.name,
         workspaceName: context.organization.name,
-        dashboardUrl: `${appUrl}/login`,
+        dashboardUrl: `${getTryJobsPublicOrigin()}/login`,
         branding,
       }),
     });
@@ -497,7 +583,7 @@ async function inviteOneMember(
       actorEmail: context.user.email,
       action: "member.invited",
       severity: "info",
-      metadata: { email, role },
+      metadata: audit,
     });
     return { ok: true, outcome: "added", emailSent: welcomeSent };
   }
@@ -524,28 +610,17 @@ async function inviteOneMember(
     organizationId: context.organization.id,
     email,
     role,
+    orgPersonId: person?.id ?? null,
     status: "pending",
     expiresAt: addDays(new Date(), 7),
     inviterId: context.user.id,
   });
 
-  const acceptUrl = `${appUrl}/invite/${invitationId}`;
-  const branding = await getWorkspaceEmailBranding(context.organization.id);
-
-  const invitationSent = await deliverWorkspaceEmail(context.organization.id, {
-    to: email,
-    subject: workspaceInvitationSubject({
-      inviterName: context.user.name,
-      workspaceName: context.organization.name,
-    }),
-    react: createElement(WorkspaceInvitation, {
-      inviteeName: email.split("@")[0],
-      inviterName: context.user.name,
-      workspaceName: context.organization.name,
-      role,
-      acceptUrl,
-      branding,
-    }),
+  const invitationSent = await sendInvitationEmail(context, {
+    id: invitationId,
+    email,
+    role,
+    person,
   });
 
   await logAuditEvent({
@@ -554,7 +629,7 @@ async function inviteOneMember(
     actorEmail: context.user.email,
     action: "member.invited",
     severity: "info",
-    metadata: { email, role },
+    metadata: audit,
   });
   return { ok: true, outcome: "invited", emailSent: invitationSent };
 }
@@ -579,28 +654,12 @@ export async function inviteWorkspaceMemberAction(
       };
     }
 
-    if (isOwnerRole(parsed.data.role)) {
-      return { success: false, error: t("inviteOwnerBlocked") };
+    const refusal = await inviteRoleRefusal(context, parsed.data.role, t);
+    if (refusal) {
+      return { success: false, error: refusal };
     }
 
-    if (!(await isAssignableRole(context.organization.id, parsed.data.role))) {
-      return { success: false, error: t("unknownRole") };
-    }
-
-    const privilegeError = await assignRolePrivilegeError(
-      context,
-      parsed.data.role,
-    );
-    if (privilegeError) {
-      return { success: false, error: privilegeError };
-    }
-
-    const result = await inviteOneMember(
-      context,
-      parsed.data.email,
-      parsed.data.role,
-      t,
-    );
+    const result = await inviteOneMember(context, parsed.data, t);
     if (!result.ok) {
       return { success: false, error: result.reason };
     }
@@ -627,6 +686,7 @@ function bulkInviteSchema(t: ServerTranslator) {
           .trim()
           .transform((value) => value.toLowerCase()),
         role: z.string().trim().min(1),
+        personId: z.uuid().optional(),
       }),
     )
     .min(1, t("addAtLeastOneEmail"))
@@ -639,11 +699,18 @@ export type BulkInviteResult = {
   error?: string;
   sent?: number;
   added?: number;
+  /** Members already, and now linked to who they are on the org chart. */
+  linked?: number;
   skipped?: { email: string; reason: string }[];
   /** Invited or added, but the email could not be sent. The invitation exists and can be resent from the pending list. */
   emailFailed?: string[];
 };
 
+/**
+ * Invite a list of people. A long list comes in parts, as each email takes its
+ * time: `more` in the form says another part follows, and only the last one
+ * refreshes the pages.
+ */
 export async function inviteWorkspaceMembersAction(
   _previousState: BulkInviteResult,
   formData: FormData,
@@ -669,43 +736,53 @@ export async function inviteWorkspaceMembersAction(
       };
     }
 
-    // Dedupe by email (last role wins), skip blanks.
-    const byEmail = new Map<string, string>();
-    for (const row of parsed.data.invites) {
-      byEmail.set(row.email, row.role);
-    }
+    // Dedupe by email (last role wins).
+    const byEmail = new Map(parsed.data.invites.map((row) => [row.email, row]));
+    const people = await invitedPeople(
+      [...byEmail.values()].flatMap((row) => row.personId ?? []),
+    );
 
     const skipped: { email: string; reason: string }[] = [];
     const emailFailed: string[] = [];
-    let sent = 0;
-    let added = 0;
+    const outcomes = { invited: 0, added: 0, linked: 0 };
+    const refusals = new Map<string, string | null>();
 
-    for (const [email, role] of byEmail) {
-      if (isOwnerRole(role)) {
-        skipped.push({ email, reason: t("inviteOwnerBlocked") });
+    for (const { email, role, personId } of byEmail.values()) {
+      if (!refusals.has(role)) refusals.set(role, await inviteRoleRefusal(context, role, t));
+      const person = personId ? people.get(personId) : undefined;
+      const refusal =
+        refusals.get(role) ??
+        (personId && !person
+          ? t("personNotOnChart")
+          : person?.taken === "member"
+            ? t("personHasAccount")
+            : person?.taken === "invited"
+              ? t("personAlreadyInvited")
+              : null);
+      if (refusal) {
+        skipped.push({ email, reason: refusal });
         continue;
       }
-      if (!(await isAssignableRole(context.organization.id, role))) {
-        skipped.push({ email, reason: t("unknownRole") });
-        continue;
-      }
-      const privilegeError = await assignRolePrivilegeError(context, role);
-      if (privilegeError) {
-        skipped.push({ email, reason: privilegeError });
-        continue;
-      }
-      const result = await inviteOneMember(context, email, role, t);
+      const result = await inviteOneMember(context, { email, role, person }, t);
       if (!result.ok) {
         skipped.push({ email, reason: result.reason });
-      } else {
-        if (result.outcome === "added") added += 1;
-        else sent += 1;
-        if (!result.emailSent) emailFailed.push(email);
+        continue;
       }
+      // Two addresses for one person: the first one is theirs.
+      if (person) person.taken = result.outcome === "invited" ? "invited" : "member";
+      outcomes[result.outcome] += 1;
+      if (!result.emailSent) emailFailed.push(email);
     }
 
-    revalidatePath("/settings");
-    return { success: true, sent, added, skipped, emailFailed };
+    if (formData.get("more") !== "1") revalidatePath("/settings");
+    return {
+      success: true,
+      sent: outcomes.invited,
+      added: outcomes.added,
+      linked: outcomes.linked,
+      skipped,
+      emailFailed,
+    };
   } catch (error) {
     log.error(error, "inviteWorkspaceMembersAction failed");
     return { success: false, error: t("unableToSendInvites") };
@@ -949,7 +1026,7 @@ export async function updateMemberAccessAction(input: {
     const context = await requirePermission("members:edit");
     const parsed = updateMemberAccessSchema.safeParse(input);
     if (!parsed.success) return { success: false, error: t("invalidMemberAccessProfile") };
-    const [target] = await db.select({ id: authMembers.id, userId: authMembers.userId, role: authMembers.role }).from(authMembers).where(and(eq(authMembers.id, parsed.data.memberId), eq(authMembers.organizationId, context.organization.id))).limit(1);
+    const [target] = await db.select({ id: authMembers.id, userId: authMembers.userId, role: authMembers.role, status: authMembers.status }).from(authMembers).where(and(eq(authMembers.id, parsed.data.memberId), eq(authMembers.organizationId, context.organization.id))).limit(1);
     if (!target) return { success: false, error: t("memberNotFound") };
     const targetPrivilegeError = await manageMemberRolePrivilegeError(context, target.role, target.userId);
     if (targetPrivilegeError) return { success: false, error: targetPrivilegeError };
@@ -961,7 +1038,7 @@ export async function updateMemberAccessAction(input: {
       const [manager] = await db.select({ id: authMembers.id }).from(authMembers).where(and(eq(authMembers.id, managerMemberId), eq(authMembers.organizationId, context.organization.id), eq(authMembers.status, "active"))).limit(1);
       if (!manager) return { success: false, error: t("managerMustBeActive") };
     }
-    await db.update(authMembers).set({ department: parsed.data.department?.trim() || null, region: parsed.data.region?.trim() || null, team: parsed.data.team?.trim() || null, managerMemberId, status: parsed.data.status, updatedAt: new Date() }).where(eq(authMembers.id, target.id));
+    await db.update(authMembers).set({ department: parsed.data.department?.trim() || null, region: parsed.data.region?.trim() || null, team: parsed.data.team?.trim() || null, managerMemberId, status: parsed.data.status, updatedAt: new Date(), ...(parsed.data.status === target.status ? {} : { leftOrgChartAt: null }) }).where(eq(authMembers.id, target.id));
     if (parsed.data.status !== "active") await db.delete(authSessions).where(eq(authSessions.userId, target.userId));
     await logAuditEvent({ workspaceId: context.organization.id, actorId: context.user.id, actorEmail: context.user.email, action: "member.access_profile_changed", resourceType: "member", resourceId: target.id, severity: parsed.data.status === "active" ? "info" : "warning", metadata: { department: parsed.data.department ?? null, region: parsed.data.region ?? null, team: parsed.data.team ?? null, managerMemberId, status: parsed.data.status } });
     revalidatePath("/settings/members");
@@ -1054,64 +1131,51 @@ export async function removeWorkspaceMemberAction(
   }
 }
 
-/** Resend a pending invitation email and push its expiry out another 7 days. */
-export async function resendWorkspaceInvitationAction(
-  invitationId: string,
-): Promise<ActionResult> {
-  const t = await getTranslations("server.workspaces.actions");
-  try {
-    assertNotDemo();
-    const context = await requirePermission("members:invite");
-    const appUrl = getTryJobsPublicOrigin();
+const pendingInvitations = (organizationId: string) =>
+  and(eq(invitation.organizationId, organizationId), eq(invitation.status, "pending"));
 
-    const [invite] = await db
-      .select({
-        id: invitation.id,
-        email: invitation.email,
-        role: invitation.role,
-      })
-      .from(invitation)
-      .where(
-        and(
-          eq(invitation.id, invitationId),
-          eq(invitation.organizationId, context.organization.id),
-          eq(invitation.status, "pending"),
-        ),
-      )
-      .limit(1);
+/**
+ * Send pending invitations again and push their expiry out another 7 days: how
+ * many there were, and how many emails left. Whoever has left the org chart
+ * since gets none, as they could not accept it.
+ */
+async function resendInvitations(
+  context: WorkspaceContext,
+  invitationIds: string[],
+): Promise<{ found: number; sent: number; offChart: number }> {
+  const invites = await db
+    .select({
+      id: invitation.id,
+      email: invitation.email,
+      role: invitation.role,
+      personId: orgPeople.id,
+      personName: orgPeople.name,
+      personActive: orgPeople.active,
+    })
+    .from(invitation)
+    .leftJoin(orgPeople, eq(orgPeople.id, invitation.orgPersonId))
+    .where(
+      and(pendingInvitations(context.organization.id), inArray(invitation.id, invitationIds)),
+    );
 
-    if (!invite) {
-      return { success: false, error: t("invitationNotFound") };
+  let sent = 0;
+  let offChart = 0;
+  for (const { personId, personName, personActive, ...invite } of invites) {
+    if (personId && !personActive) {
+      offChart += 1;
+      continue;
     }
-
     await db
       .update(invitation)
       .set({ expiresAt: addDays(new Date(), 7) })
       .where(eq(invitation.id, invite.id));
-
-    const acceptUrl = `${appUrl}/invite/${invite.id}`;
-    const branding = await getWorkspaceEmailBranding(context.organization.id);
-
-    const resent = await deliverWorkspaceEmail(context.organization.id, {
-      to: invite.email,
-      subject: workspaceInvitationSubject({
-        inviterName: context.user.name,
-        workspaceName: context.organization.name,
-      }),
-      react: createElement(WorkspaceInvitation, {
-        inviteeName: invite.email.split("@")[0],
-        inviterName: context.user.name,
-        workspaceName: context.organization.name,
-        role: invite.role ?? "recruiter",
-        acceptUrl,
-        branding,
-      }),
+    const delivered = await sendInvitationEmail(context, {
+      ...invite,
+      role: invite.role ?? "recruiter",
+      person: personId && personName ? { id: personId, name: personName } : undefined,
     });
-
-    if (!resent) {
-      return { success: false, error: t("invitationEmailNotSent") };
-    }
-
+    if (!delivered) continue;
+    sent += 1;
     await logAuditEvent({
       workspaceId: context.organization.id,
       actorId: context.user.id,
@@ -1120,10 +1184,51 @@ export async function resendWorkspaceInvitationAction(
       severity: "info",
       metadata: { invitationId: invite.id, email: invite.email },
     });
+  }
+  return { found: invites.length, sent, offChart };
+}
+
+/** Resend a pending invitation email and push its expiry out another 7 days. */
+export async function resendWorkspaceInvitationAction(
+  invitationId: string,
+): Promise<ActionResult> {
+  const t = await getTranslations("server.workspaces.actions");
+  try {
+    assertNotDemo();
+    const context = await requirePermission("members:invite");
+    const { found, sent, offChart } = await resendInvitations(context, [invitationId]);
+    if (!found) return { success: false, error: t("invitationNotFound") };
+    if (offChart) return { success: false, error: t("personNotOnChart") };
+    if (!sent) return { success: false, error: t("invitationEmailNotSent") };
     revalidatePath("/settings");
     return { success: true };
   } catch (error) {
     log.error(error, "resendWorkspaceInvitationAction failed");
+    return { success: false, error: t("unableToResendInvitation") };
+  }
+}
+
+/**
+ * Resend several pending invitations, up to {@link INVITE_BATCH} at a time.
+ * Whoever answered in the meantime is left alone.
+ */
+export async function resendWorkspaceInvitationsAction(
+  invitationIds: string[],
+): Promise<ActionResult & { sent?: number; failed?: number }> {
+  const t = await getTranslations("server.workspaces.actions");
+  try {
+    assertNotDemo();
+    const context = await requirePermission("members:invite");
+    const parsed = z
+      .array(z.string().trim().min(1).max(200))
+      .min(1)
+      .max(INVITE_BATCH)
+      .safeParse(invitationIds);
+    if (!parsed.success) return { success: false, error: t("invalidInviteData") };
+    const { found, sent } = await resendInvitations(context, parsed.data);
+    return { success: true, sent, failed: found - sent };
+  } catch (error) {
+    log.error(error, "resendWorkspaceInvitationsAction failed");
     return { success: false, error: t("unableToResendInvitation") };
   }
 }
@@ -1182,7 +1287,8 @@ export async function acceptWorkspaceInvitationAction(
 
     const normalizedEmail = session.user.email.trim().toLowerCase();
 
-    const result = await db.transaction<ActionResult>(async (tx) => {
+    type Link = Parameters<typeof linkInvitedPerson>[1];
+    const { link, ...result } = await db.transaction<ActionResult & { link?: Link }>(async (tx) => {
       const [targetInvitation] = await tx
         .select({
           id: invitation.id,
@@ -1191,6 +1297,7 @@ export async function acceptWorkspaceInvitationAction(
           status: invitation.status,
           expiresAt: invitation.expiresAt,
           organizationId: invitation.organizationId,
+          personId: invitation.orgPersonId,
         })
         .from(invitation)
         .where(eq(invitation.id, invitationId))
@@ -1219,6 +1326,17 @@ export async function acceptWorkspaceInvitationAction(
 
       if (!(await isAssignableRole(targetInvitation.organizationId, role))) {
         return { success: false, error: t("invitationRoleMissing") };
+      }
+
+      // Made for someone on the org chart who has left it since.
+      const { personId } = targetInvitation;
+      if (personId) {
+        const [person] = await tx
+          .select({ active: orgPeople.active })
+          .from(orgPeople)
+          .where(eq(orgPeople.id, personId))
+          .limit(1);
+        if (!person?.active) return { success: false, error: t("invitationPersonLeft") };
       }
 
       // Reaching this point means the caller presented the invitation id
@@ -1278,6 +1396,15 @@ export async function acceptWorkspaceInvitationAction(
         name: session.user.name,
       });
 
+      const link = personId
+        ? {
+            workspaceId: targetInvitation.organizationId,
+            personId,
+            memberId: acceptedMember?.id ?? memberId,
+          }
+        : undefined;
+      const linked = link ? await linkInvitedPerson(tx, link) : false;
+
       await tx
         .update(invitation)
         .set({ status: "accepted" })
@@ -1294,8 +1421,20 @@ export async function acceptWorkspaceInvitationAction(
       return {
         success: true,
         organizationId: targetInvitation.organizationId,
+        ...(linked ? { link } : {}),
       };
     });
+    if (link) {
+      await logPersonMemberChange(
+        {
+          workspaceId: link.workspaceId,
+          actorId: session.user.id,
+          actorEmail: session.user.email,
+        },
+        link.personId,
+        { memberId: link.memberId, previousMemberId: null, via: "invitation" },
+      );
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/settings");

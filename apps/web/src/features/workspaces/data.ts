@@ -4,11 +4,11 @@ import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@tryjobs/db";
 import {
-  customRoles,
   invitation,
   member as authMembers,
   memberSenderIdentity,
   organization as authOrganizations,
+  orgPeople,
   user as authUsers,
   workspaceSettings,
 } from "@tryjobs/db";
@@ -24,7 +24,7 @@ import {
   type WorkspaceRole,
   type WorkspaceRoleKey,
 } from "@/features/workspaces/roles";
-import { isBuiltinRole } from "@/features/workspaces/permissions";
+import { customRoleName } from "@/features/workspaces/role-names";
 import {
   normalizeBoardStyle,
   normalizeLogoStyle,
@@ -96,6 +96,8 @@ export type WorkspaceMemberItem = {
   team: string | null;
   managerMemberId: string | null;
   status: "active" | "inactive" | "suspended";
+  /** Suspended by a load of the org chart that no longer had them, which also undoes it. */
+  leftOrgChart: boolean;
   isCurrentUser: boolean;
   createdAt: Date;
   senderLocalPart: string | null;
@@ -116,6 +118,10 @@ export type WorkspaceInvitationItem = {
   status: string;
   expiresAt: Date;
   createdAt: Date;
+  /** The last email of the invitation could not be sent. */
+  emailFailed: boolean;
+  /** Who it is for on the org chart. Only for viewers who read all of it. */
+  personName?: string;
 };
 
 export async function listUserWorkspaceOptions(): Promise<WorkspaceOption[]> {
@@ -228,6 +234,7 @@ export async function getWorkspaceSettingsData() {
           team: authMembers.team,
           managerMemberId: authMembers.managerMemberId,
           status: authMembers.status,
+          leftOrgChart: sql<boolean>`${authMembers.leftOrgChartAt} is not null`,
           createdAt: authMembers.createdAt,
           senderLocalPart: memberSenderIdentity.localPart,
           senderDisplayName: memberSenderIdentity.displayName,
@@ -251,6 +258,7 @@ export async function getWorkspaceSettingsData() {
           status: invitation.status,
           expiresAt: invitation.expiresAt,
           createdAt: invitation.createdAt,
+          emailFailedAt: invitation.emailFailedAt,
         })
         .from(invitation)
         .where(eq(invitation.organizationId, context.organization.id))
@@ -295,19 +303,9 @@ export async function getWorkspaceSettingsData() {
       status: item.status,
       expiresAt: item.expiresAt,
       createdAt: item.createdAt,
+      emailFailed: item.emailFailedAt !== null,
     })) satisfies WorkspaceInvitationItem[],
   };
-}
-
-/** What a workspace calls one of its own roles. Null for a built-in: those are named in the reader's language. */
-async function customRoleName(organizationId: string, key: string): Promise<string | null> {
-  if (isBuiltinRole(key)) return null;
-  const [role] = await db
-    .select({ name: customRoles.name })
-    .from(customRoles)
-    .where(and(eq(customRoles.workspaceId, organizationId), eq(customRoles.key, key)))
-    .limit(1);
-  return role?.name ?? null;
 }
 
 export async function getInvitationById(invitationId: string) {
@@ -323,6 +321,8 @@ export async function getInvitationById(invitationId: string) {
       organizationSlug: authOrganizations.slug,
       organizationLogo: authOrganizations.logo,
       existingAuthUserId: authUsers.id,
+      /** Who they are on the org chart, when they were invited from it. */
+      personName: orgPeople.name,
       inviterId: invitation.inviterId,
       inviterName: authUsers.name,
       inviterImage: authUsers.image,
@@ -336,6 +336,7 @@ export async function getInvitationById(invitationId: string) {
       authUsers,
       eq(sql`lower(${authUsers.email})`, sql`lower(${invitation.email})`),
     )
+    .leftJoin(orgPeople, eq(orgPeople.id, invitation.orgPersonId))
     .where(eq(invitation.id, invitationId))
     .limit(1);
 

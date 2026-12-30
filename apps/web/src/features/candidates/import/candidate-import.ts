@@ -1,4 +1,4 @@
-import { parseCsv } from "@/lib/csv";
+import { detectCsvDelimiter, parseCsv, type CsvDelimiter } from "@/lib/csv";
 
 import {
   type ImportFieldKey,
@@ -37,7 +37,7 @@ export type PreparedCandidateImport =
   | {
       headers: string[];
       dataRows: string[][];
-      delimiter: "," | ";" | "\t";
+      delimiter: CsvDelimiter;
       truncated: boolean;
     }
   | { error: CandidateImportFileError };
@@ -49,7 +49,7 @@ export type PreparedCandidateImport =
  */
 export function prepareCandidateImport(text: string, limit = MAX_IMPORT_ROWS): PreparedCandidateImport {
   const normalized = text.replace(/^\ufeff/, "");
-  const delimiter = detectDelimiter(normalized);
+  const delimiter = detectCsvDelimiter(normalized);
   return prepareCandidateImportRows(parseCsv(normalized, delimiter), delimiter, limit);
 }
 
@@ -59,7 +59,7 @@ export function prepareCandidateImport(text: string, limit = MAX_IMPORT_ROWS): P
  */
 export function prepareCandidateImportRows(
   rows: string[][],
-  delimiter: "," | ";" | "\t" = ",",
+  delimiter: CsvDelimiter = ",",
   /** Rows kept before `truncated` is set; a Pandapé export filters first, then caps. */
   limit = MAX_IMPORT_ROWS,
 ): PreparedCandidateImport {
@@ -176,30 +176,6 @@ function splitFullName(value: string): [string, string] {
   const parts = value.trim().split(/\s+/).filter(Boolean);
   if (parts.length < 2) return [parts[0] ?? "", ""];
   return [parts[0], parts.slice(1).join(" ")];
-}
-
-function detectDelimiter(text: string): "," | ";" | "\t" {
-  const headerLine = text.split(/\r?\n/, 1)[0] ?? "";
-  const candidates: Array<"," | ";" | "\t"> = [",", ";", "\t"];
-  return candidates.reduce((best, delimiter) =>
-    countOutsideQuotes(headerLine, delimiter) > countOutsideQuotes(headerLine, best)
-      ? delimiter
-      : best,
-  );
-}
-
-function countOutsideQuotes(value: string, target: string): number {
-  let count = 0;
-  let quoted = false;
-  for (let index = 0; index < value.length; index += 1) {
-    if (value[index] === '"') {
-      if (quoted && value[index + 1] === '"') index += 1;
-      else quoted = !quoted;
-    } else if (!quoted && value[index] === target) {
-      count += 1;
-    }
-  }
-  return count;
 }
 
 function findDuplicateHeader(headers: string[]): string | null {
