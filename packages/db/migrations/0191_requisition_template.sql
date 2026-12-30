@@ -1,0 +1,3 @@
+ALTER TABLE "job_requisitions" ADD COLUMN "job_template_id" uuid;--> statement-breakpoint
+ALTER TABLE "job_requisitions" ADD CONSTRAINT "job_requisitions_job_template_id_job_templates_id_fk" FOREIGN KEY ("job_template_id") REFERENCES "public"."job_templates"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "job_requisitions_job_template_idx" ON "job_requisitions" USING btree ("job_template_id");

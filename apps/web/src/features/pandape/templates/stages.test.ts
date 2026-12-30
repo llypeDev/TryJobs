@@ -42,6 +42,11 @@ describe("Pandapé folders as template stages", () => {
     expect(parseTemplateStages(stages)).toEqual({ ok: true, stages });
   });
 
+  it("suggests from the place of a folder too, not only from its name", () => {
+    const choices = byKey(folderChoices([[...store, folder("Avaliação final", 4)]]));
+    expect(choices.get("avaliacao final")?.kind).toBe("custom");
+  });
+
   it("joins folders given one name and drops the ones left out", () => {
     const choices = folderChoices([[...store, folder("Entrevista gestor", 4)]]).map((choice): FolderChoice => {
       if (choice.key === "entrevista gestor") return { ...choice, name: "PI / Entrevista" };

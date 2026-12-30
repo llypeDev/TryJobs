@@ -14,10 +14,11 @@ import { createPandapeClient, PandapeApiError, type PandapeVacancy } from "./cli
 import { importedPandapeJobs, importPandapeVacancies, type PandapeJobImportOutcome } from "./service";
 import {
   distinctFolderNames,
+  foldText,
   isPandapeStageKind,
   MAX_PANDAPE_SELECTION,
   pandapeStatusKey,
-  suggestPandapeStageKind,
+  suggestPandapeStageKinds,
   type PandapeStageKind,
   type PandapeVacancyStatusKey,
 } from "./shared";
@@ -142,11 +143,12 @@ export async function loadPandapeStagesAction(
     for (const folders of lists) {
       for (const name of new Set(folders.map((folder) => folder.name))) usage.set(name, (usage.get(name) ?? 0) + 1);
     }
+    const suggested = suggestPandapeStageKinds(lists);
     return {
       ok: true,
       names: distinctFolderNames(lists).map((name) => ({
         name,
-        suggested: suggestPandapeStageKind(name),
+        suggested: suggested.get(foldText(name)) ?? "custom",
         processes: usage.get(name) ?? 0,
       })),
     };

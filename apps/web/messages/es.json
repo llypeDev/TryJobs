@@ -12001,7 +12001,11 @@
         "unitRequired": "Choose the unit this requisition is for.",
         "unitChange": "Change",
         "unitRemove": "Remove",
-        "unitKeep": "Keep {name}"
+        "unitKeep": "Keep {name}",
+        "templateHint": "Rellena el puesto, el tipo de empleo y el salario. El puesto que se cree después también parte de ella.",
+        "templateApplied": "Rellenado con esta plantilla. Revisa los campos y cambia lo que sea distinto esta vez.",
+        "templatePreview": "Leer la descripción del puesto",
+        "templateUnavailable": "Esta plantilla ya no está disponible. Elige otra."
       },
       "actions": {
         "createJob": "Crear empleo",
@@ -12060,7 +12064,8 @@
         "approvalHistory": "Historial de aprobación",
         "noApprovals": "Aún no se ha enviado para aprobación.",
         "jobCreated": "Empleo creado a partir de esta requisición",
-        "unit": "Unit"
+        "unit": "Unit",
+        "template": "Plantilla de puesto"
       },
       "rounds": {
         "pending": "Esperando a {approver}",

@@ -7,6 +7,7 @@ import { db, jobTemplates, user, type CustomFieldValues, type JobTemplate } from
 import { departmentKey } from "@/features/jobs/department";
 import { jobToFormValues } from "@/features/jobs/form-values";
 import type { JobFormValues } from "@/features/jobs/validation";
+import type { RoleScope } from "@/features/workspaces/permissions";
 import {
   can,
   getRolePolicy,
@@ -22,15 +23,26 @@ import { readTemplateStages } from "./stages";
  * (`jobs:create`) is enough to use a template; changing the library needs
  * `templates:manage`. A role limited to some departments reaches the templates
  * of those departments and the ones without a department.
+ *
+ * Asking for headcount (`requisitions:request`) is enough to start a
+ * requisition from one: that check is in `features/requisitions/templates.ts`.
  */
 
-export type TemplateScope = {
+/** The part of the library a role reaches. */
+export type TemplateReach = {
   workspaceId: string;
-  userId: string;
-  userEmail: string;
   /** Folded departments the role is limited to; empty when it is not limited. */
   departments: ReadonlySet<string>;
 };
+
+export type TemplateScope = TemplateReach & { userId: string; userEmail: string };
+
+export function templateReach(
+  workspaceId: string,
+  scope: Pick<RoleScope, "departments">,
+): TemplateReach {
+  return { workspaceId, departments: new Set(scope.departments.map(departmentKey)) };
+}
 
 /** Throws unless the caller holds what `access` needs. */
 export async function requireTemplateScope(access: "use" | "manage"): Promise<TemplateScope> {
@@ -39,15 +51,14 @@ export async function requireTemplateScope(access: "use" | "manage"): Promise<Te
   const context = await requirePermission(permission);
   const { scope } = await getRolePolicy(context.organization.id, context.roleKey);
   return {
-    workspaceId: context.organization.id,
+    ...templateReach(context.organization.id, scope),
     userId: context.user.id,
     userEmail: context.user.email,
-    departments: new Set(scope.departments.map(departmentKey)),
   };
 }
 
 export function templateInScope(
-  scope: Pick<TemplateScope, "departments">,
+  scope: Pick<TemplateReach, "departments">,
   department: string | null | undefined,
 ): boolean {
   const key = departmentKey(department);
@@ -59,7 +70,7 @@ export function templateInScope(
  * without a department is everyone's, so a limited role only reads it.
  */
 export function templateManageable(
-  scope: Pick<TemplateScope, "departments">,
+  scope: Pick<TemplateReach, "departments">,
   department: string | null | undefined,
 ): boolean {
   return scope.departments.size === 0 || scope.departments.has(departmentKey(department));
@@ -104,9 +115,8 @@ export async function listJobTemplates(): Promise<JobTemplateListItem[]> {
     .map((row) => ({ ...row, manageable: templateManageable(scope, row.department) }));
 }
 
-/** The templates a picker offers, by name. */
-export async function listJobTemplateOptions(): Promise<JobTemplateOption[]> {
-  const scope = await requireTemplateScope("use");
+/** The templates within reach, by name. The caller has checked the permission. */
+export async function readTemplateOptions(reach: TemplateReach): Promise<JobTemplateOption[]> {
   const rows = await db
     .select({
       id: jobTemplates.id,
@@ -116,9 +126,14 @@ export async function listJobTemplateOptions(): Promise<JobTemplateOption[]> {
       department: jobTemplates.department,
     })
     .from(jobTemplates)
-    .where(eq(jobTemplates.workspaceId, scope.workspaceId))
+    .where(eq(jobTemplates.workspaceId, reach.workspaceId))
     .orderBy(asc(sql`lower(${jobTemplates.name})`));
-  return rows.filter((row) => templateInScope(scope, row.department));
+  return rows.filter((row) => templateInScope(reach, row.department));
+}
+
+/** The templates a picker offers, by name. */
+export async function listJobTemplateOptions(): Promise<JobTemplateOption[]> {
+  return readTemplateOptions(await requireTemplateScope("use"));
 }
 
 /** How many templates the reader has, or undefined when the library is not theirs to open. */
@@ -129,19 +144,28 @@ export async function countJobTemplates(): Promise<number | undefined> {
 
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
+/** One template within reach, or null. The caller has checked the permission. */
+export async function readTemplate(
+  reach: TemplateReach,
+  templateId: string | null | undefined,
+): Promise<JobTemplate | null> {
+  if (!templateId || !UUID.test(templateId)) return null;
+  const [row] = await db
+    .select()
+    .from(jobTemplates)
+    .where(and(eq(jobTemplates.workspaceId, reach.workspaceId), eq(jobTemplates.id, templateId)))
+    .limit(1);
+  return row && templateInScope(reach, row.department) ? row : null;
+}
+
 /** One template, or null when it does not exist or is out of the caller's reach. */
 export async function getJobTemplate(
   templateId: string | null | undefined,
 ): Promise<(JobTemplate & { manageable: boolean }) | null> {
-  if (!templateId || !UUID.test(templateId)) return null;
+  if (!templateId) return null;
   const scope = await requireTemplateScope("use");
-  const [row] = await db
-    .select()
-    .from(jobTemplates)
-    .where(and(eq(jobTemplates.workspaceId, scope.workspaceId), eq(jobTemplates.id, templateId)))
-    .limit(1);
-  if (!row || !templateInScope(scope, row.department)) return null;
-  return { ...row, manageable: templateManageable(scope, row.department) };
+  const template = await readTemplate(scope, templateId);
+  return template && { ...template, manageable: templateManageable(scope, template.department) };
 }
 
 export type JobFromTemplate = {

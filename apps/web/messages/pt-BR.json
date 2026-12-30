@@ -12001,7 +12001,11 @@
         "unitRequired": "Escolha a unidade desta requisição.",
         "unitChange": "Alterar",
         "unitRemove": "Remover",
-        "unitKeep": "Manter {name}"
+        "unitKeep": "Manter {name}",
+        "templateHint": "Preenche o cargo, o tipo de contratação e o salário. A vaga criada depois também parte dele.",
+        "templateApplied": "Preenchido com este modelo. Confira os campos e mude o que for diferente desta vez.",
+        "templatePreview": "Ler a descrição da vaga",
+        "templateUnavailable": "Este modelo não está mais disponível. Escolha outro."
       },
       "actions": {
         "createJob": "Criar vaga",
@@ -12060,7 +12064,8 @@
         "approvalHistory": "Histórico de aprovação",
         "noApprovals": "Ainda não foi enviada para aprovação.",
         "jobCreated": "Vaga criada a partir desta requisição",
-        "unit": "Unidade"
+        "unit": "Unidade",
+        "template": "Modelo de vaga"
       },
       "rounds": {
         "pending": "Aguardando {approver}",

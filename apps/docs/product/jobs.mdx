@@ -95,10 +95,12 @@ later changes to the template do not reach it.
 What belongs to one opening and not to the role is never part of a template: the
 number of openings, the apply-until date, the hiring team and the public address.
 
-You can also choose a template when you create a job from an approved
-[requisition](/product/requisitions#create-the-job) and when you open a
-[confidential replacement](/product/org-chart#open-a-confidential-replacement).
-Jobs created through the REST API or MCP do not use templates.
+You can also choose a template when you
+[ask for headcount](/product/requisitions#create-a-requisition), and the job
+created from the approved requisition starts from the same one. A
+[confidential replacement](/product/org-chart#open-a-confidential-replacement)
+can start from a template too. Jobs created through the REST API or MCP do not
+use templates.
 
 ### Build the library
 
@@ -116,11 +118,13 @@ A template follows the default stages unless you turn on **Use its own stages**.
 
 ### Who can use and change them
 
-Everyone who can create jobs (`jobs:create`) can use the templates. Changing the
-library needs **Manage templates** (`templates:manage`), which Owners, Admins and
-Recruiters hold by default. A role limited to some departments uses the templates
-of its departments and those without a department, and changes only the ones of
-its departments.
+Everyone who can create jobs (`jobs:create`) can use the templates, and everyone
+who can create requisitions (`requisitions:request`) can start one from them.
+Both see the pay kept in the template they choose. Changing the library needs
+**Manage templates** (`templates:manage`), which Owners, Admins and Recruiters
+hold by default. A role limited to some departments uses the templates of its
+departments and those without a department, and changes only the ones of its
+departments.
 
 ## Voluntary self-identification and notices
 

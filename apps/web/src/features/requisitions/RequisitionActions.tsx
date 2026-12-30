@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { JobTemplateOption } from "@/features/job-templates/shared";
 import { TemplateChoice, useTemplateChoice } from "@/features/job-templates/TemplateChoice";
 import { toast } from "@/lib/notification-island/toast";
 
@@ -35,7 +36,8 @@ import {
   withdrawRequisitionApprovalAction,
   type RequisitionActionState,
 } from "./actions";
-import { RequisitionFormDialog, type RequisitionFormValues } from "./RequisitionFormDialog";
+import type { RequisitionFormValues, RequisitionTemplate } from "./form-values";
+import { RequisitionFormDialog } from "./RequisitionFormDialog";
 import type { RequisitionUnitField } from "./service";
 
 type Person = { userId: string; name: string };
@@ -69,6 +71,9 @@ export function RequisitionActions({
   departments,
   unitField,
   formValues,
+  jobTemplateId,
+  formTemplate,
+  templates,
 }: {
   requisitionId: string;
   flags: RequisitionActionFlags;
@@ -77,6 +82,12 @@ export function RequisitionActions({
   departments: string[];
   unitField: RequisitionUnitField | null;
   formValues: RequisitionFormValues;
+  /** The template the requisition started from: the job is offered the same one. */
+  jobTemplateId: string | null;
+  /** That template as the edit form uses it. */
+  formTemplate: RequisitionTemplate | null;
+  /** The templates the edit form offers. */
+  templates: JobTemplateOption[];
 }) {
   const t = useTranslations("features.requisitions.actions");
   const router = useRouter();
@@ -85,7 +96,11 @@ export function RequisitionActions({
   const [approverId, setApproverId] = useState("");
   const [comment, setComment] = useState("");
   const [busy, startTransition] = useTransition();
-  const template = useTemplateChoice({ title: formValues.title, department: formValues.department });
+  const template = useTemplateChoice({
+    title: formValues.title,
+    department: formValues.department,
+    templateId: jobTemplateId,
+  });
 
   function close() {
     setDialog(null);
@@ -190,6 +205,8 @@ export function RequisitionActions({
           onOpenChange={(open) => (open ? null : close())}
           requisitionId={requisitionId}
           initial={formValues}
+          initialTemplate={formTemplate}
+          templates={templates}
           hiringManagers={hiringManagers}
           departments={departments}
           unitField={unitField}

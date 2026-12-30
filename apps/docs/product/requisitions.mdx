@@ -12,7 +12,14 @@ Requisitions are under **Hiring → Requisitions**.
 
 ## Create a requisition
 
-Select **New requisition** and fill in what you know:
+Select **New requisition**. If your workspace has
+[job templates](/product/jobs#job-templates), choose the one for the role first:
+it fills in the title, the employment type and the workplace, and also the
+department, place and pay when the template has them. When you type a title that
+has a template, TryJobs offers it. Open **Read the job description** to check
+what candidates will read.
+
+Then fill in, or change, what you know:
 
 - the role title (required), department, location and region;
 - the **unit**, the branch or area of the [org chart](/product/org-chart) the
@@ -53,11 +60,16 @@ An approved requisition shows **Create job** to anyone who can create jobs. It
 opens a draft job with the title, department, location, region, employment and
 workplace type, openings and pay filled in, placed in the requisition's unit of
 the org chart. That is what lets the manager of a store see the job of their
-store. If your workspace has [job templates](/product/jobs#job-templates),
-choose one to bring the description, the screening questions and the stages as
-well; what was approved always wins over the template. Finish the description
-and publish it as usual. The job overview links back to its requisition, and the
-requisition links to its job. A requisition has at most one job.
+store.
+
+A [job template](/product/jobs#job-templates) brings the description, the
+screening questions and the stages as well. The one the requisition started from
+comes chosen, or else the one for the same role, and you can pick another. What
+was approved always wins over the template.
+
+Finish the description and publish it as usual. The job overview links back to
+its requisition, and the requisition links to its job. A requisition has at most
+one job.
 
 When that job closes as **filled** (by hand, or by itself when its hires reach
 its openings), the requisition becomes **Filled**.
@@ -89,7 +101,7 @@ reopened.
 | Permission | Lets a role |
 | --- | --- |
 | `requisitions:view` | See requisitions and their approval history |
-| `requisitions:request` | Create requisitions, change them while they are drafts or rejected, send them for approval, withdraw and cancel them (the requester, or an owner or admin) |
+| `requisitions:request` | Create requisitions, from a job template if there is one, change them while they are drafts or rejected, send them for approval, withdraw and cancel them (the requester, or an owner or admin) |
 | `requisitions:approve` | Approve or reject a requisition assigned to you |
 
 By default Recruiters and Hiring managers can view and request, Coordinators,
@@ -127,7 +139,8 @@ audit log records `requisition.created`, `requisition.updated`,
   `requisitions:write` and `requisitions:approve` scopes. See the
   [API reference](/developers/api-reference). The API and MCP do not set the
   unit: a requisition created through them goes to the unit of its creator, when
-  their role is limited to a single one, and to none otherwise.
+  their role is limited to a single one, and to none otherwise. They do not use
+  job templates either.
 - Webhooks: `requisition.created`, `requisition.submitted`,
   `requisition.approved`, `requisition.rejected` and `requisition.cancelled`.
   See [webhooks](/developers/webhooks).

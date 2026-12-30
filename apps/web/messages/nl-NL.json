@@ -12001,7 +12001,11 @@
         "unitRequired": "Choose the unit this requisition is for.",
         "unitChange": "Change",
         "unitRemove": "Remove",
-        "unitKeep": "Keep {name}"
+        "unitKeep": "Keep {name}",
+        "templateHint": "Vult de functie, het dienstverband en het salaris in. De vacature die later wordt gemaakt, gaat er ook van uit.",
+        "templateApplied": "Ingevuld met dit sjabloon. Controleer de velden en pas aan wat deze keer anders is.",
+        "templatePreview": "Vacaturebeschrijving lezen",
+        "templateUnavailable": "Dit sjabloon is niet meer beschikbaar. Kies een ander."
       },
       "actions": {
         "createJob": "Vacature maken",
@@ -12060,7 +12064,8 @@
         "approvalHistory": "Goedkeuringsgeschiedenis",
         "noApprovals": "Nog niet ter goedkeuring ingediend.",
         "jobCreated": "Vacature gemaakt vanuit deze aanvraag",
-        "unit": "Unit"
+        "unit": "Unit",
+        "template": "Vacaturesjabloon"
       },
       "rounds": {
         "pending": "Wacht op {approver}",

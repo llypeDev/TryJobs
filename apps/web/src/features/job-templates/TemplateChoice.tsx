@@ -14,18 +14,21 @@ export type TemplateChoiceState = {
   selectedId: string | null;
   select: (templateId: string | null) => void;
   loading: boolean;
-  /** Reads the library, preselects the template of the role, then calls back with the options. */
+  /** Reads the library, preselects a template, then calls back with the options. */
   load: (then: (options: JobTemplateOption[]) => void) => void;
 };
 
 /**
  * The template for a job that is created without going through the job form
  * (from a requisition, or as a replacement). The library is read only when the
- * dialog opens, and a template of the same role comes chosen.
+ * dialog opens. The template chosen before comes selected, or else the one of
+ * the same role.
  */
 export function useTemplateChoice(role: {
   title: string | null | undefined;
   department?: string | null;
+  /** The one chosen before, such as on the requisition. */
+  templateId?: string | null;
 }): TemplateChoiceState {
   const [options, setOptions] = useState<JobTemplateOption[]>([]);
   const [selectedId, select] = useState<string | null>(null);
@@ -41,7 +44,8 @@ export function useTemplateChoice(role: {
         // The template is optional: a failed read never stops the job from being created.
         const read = await listJobTemplateOptionsAction().catch(() => []);
         setOptions(read);
-        select(suggestJobTemplate(read, role)?.id ?? null);
+        const chosen = read.find((option) => option.id === role.templateId);
+        select((chosen ?? suggestJobTemplate(read, role))?.id ?? null);
         then(read);
       });
     },

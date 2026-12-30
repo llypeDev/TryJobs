@@ -12001,7 +12001,11 @@
         "unitRequired": "Choose the unit this requisition is for.",
         "unitChange": "Change",
         "unitRemove": "Remove",
-        "unitKeep": "Keep {name}"
+        "unitKeep": "Keep {name}",
+        "templateHint": "Fills in the role, the contract type and the pay. The job created later starts from it too.",
+        "templateApplied": "Filled in from this template. Check the fields and change what is different this time.",
+        "templatePreview": "Read the job description",
+        "templateUnavailable": "This template is no longer available. Choose another one."
       },
       "actions": {
         "createJob": "Create job",
@@ -12060,7 +12064,8 @@
         "approvalHistory": "Approval history",
         "noApprovals": "Not sent for approval yet.",
         "jobCreated": "Job created from this requisition",
-        "unit": "Unit"
+        "unit": "Unit",
+        "template": "Job template"
       },
       "rounds": {
         "pending": "Waiting for {approver}",

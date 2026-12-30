@@ -5,9 +5,10 @@
 import { DEFAULT_PIPELINE_STAGES, stageNameKey, type StageKind } from "@tryjobs/db/stage-kind";
 
 import {
+  foldText,
   isTerminalPandapeKind,
   normalizeFolderName,
-  suggestPandapeStageKind,
+  suggestPandapeStageKinds,
   type PandapeFolder,
   type PandapeStageKind,
 } from "./shared";
@@ -38,11 +39,12 @@ export function planPipeline(
     .map((folder) => ({ ...folder, name: normalizeFolderName(folder.name) }))
     .filter((folder) => folder.name.length > 0)
     .sort((a, b) => a.sort - b.sort);
+  const suggested = suggestPandapeStageKinds([ordered]);
   const open: PlannedStage[] = [];
   const terminal: PlannedStage[] = [];
   const used = new Set<string>();
   for (const folder of ordered) {
-    const kind = kinds[folder.name] ?? suggestPandapeStageKind(folder.name);
+    const kind = kinds[folder.name] ?? suggested.get(foldText(folder.name)) ?? "custom";
     let name = folder.name.slice(0, 100);
     for (let suffix = 2; used.has(stageNameKey(name)); suffix += 1) {
       name = `${folder.name.slice(0, 95)} (${suffix})`;

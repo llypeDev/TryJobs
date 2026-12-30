@@ -6,6 +6,7 @@ import {
   db,
   jobRequisitionApprovals,
   jobRequisitions,
+  jobTemplates,
   jobs,
   member,
   user,
@@ -52,6 +53,7 @@ import {
   type RequisitionStatus,
   type RequisitionUpdateInput,
 } from "./shared";
+import { getRequisitionTemplate } from "./templates";
 
 const log = createLogger("requisitions");
 
@@ -333,6 +335,8 @@ export type RequisitionDetail = {
   hiringManager: { id: string; name: string } | null;
   /** Where on the org chart the opening is. */
   unit: OrgUnitOption | null;
+  /** The job template the request started from. */
+  template: { id: string; name: string } | null;
   rounds: RequisitionApprovalRound[];
   pending: RequisitionApprovalRound | null;
   job: { id: string; title: string; status: "draft" | "open" | "closed" } | null;
@@ -349,7 +353,7 @@ export async function getRequisition(
 }
 
 async function buildDetail(actor: RequisitionActor, requisition: JobRequisition): Promise<RequisitionDetail> {
-  const [roundRows, job, unit] = await Promise.all([
+  const [roundRows, job, unit, [template]] = await Promise.all([
     db
       .select()
       .from(jobRequisitionApprovals)
@@ -357,6 +361,17 @@ async function buildDetail(actor: RequisitionActor, requisition: JobRequisition)
       .orderBy(asc(jobRequisitionApprovals.createdAt)),
     liveJobFor(requisition.workspaceId, requisition.id, actor),
     getOrgUnitOption(requisition.workspaceId, requisition.orgUnitId),
+    requisition.jobTemplateId
+      ? db
+          .select({ id: jobTemplates.id, name: jobTemplates.name })
+          .from(jobTemplates)
+          .where(
+            and(
+              eq(jobTemplates.workspaceId, requisition.workspaceId),
+              eq(jobTemplates.id, requisition.jobTemplateId),
+            ),
+          )
+      : [],
   ]);
   const names = await userNames([
     requisition.requestedById,
@@ -380,6 +395,7 @@ async function buildDetail(actor: RequisitionActor, requisition: JobRequisition)
     requestedBy: person(requisition.requestedById),
     hiringManager: requisition.hiringManagerId ? person(requisition.hiringManagerId) : null,
     unit,
+    template: template ?? null,
     rounds,
     pending: rounds.find((round) => round.status === "pending") ?? null,
     job,
@@ -599,13 +615,17 @@ function createScopeFailure(
   return null;
 }
 
-/**
- * Where on the org chart the opening is. The job created from the requisition
- * lands there, which is what lets the people limited to that unit see it. The
- * dashboard sends it; the REST API and MCP do not know about the chart, so what
- * comes from them goes where the requester's own things go.
- */
-export type RequisitionPlacement = { orgUnitId?: string | null };
+/** What only the dashboard form sends. The REST API and MCP know neither the org chart nor the templates. */
+export type RequisitionFormChoices = {
+  /**
+   * Where on the org chart the opening is. The job created from the requisition
+   * lands there, which is what lets the people limited to that unit see it.
+   * Left out, it goes where the requester's own things go.
+   */
+  orgUnitId?: string | null;
+  /** The job template the form was filled in from. The job is offered the same one. */
+  jobTemplateId?: string | null;
+};
 
 /** What the requisition form needs to ask where the opening is. */
 export type RequisitionUnitField = {
@@ -642,10 +662,18 @@ async function resolveOrgUnit(
   return (await canPlaceInUnit(actor, orgUnitId)) ? orgUnitId : false;
 }
 
+/** The template to remember. One deleted in the meantime is let go: the request does not depend on it. */
+async function resolveJobTemplate(
+  actor: RequisitionActor,
+  jobTemplateId: string | null | undefined,
+): Promise<string | null> {
+  return (await getRequisitionTemplate(actor, jobTemplateId))?.id ?? null;
+}
+
 export async function createRequisition(
   actor: RequisitionActor,
   input: RequisitionCreateInput,
-  placement: RequisitionPlacement = {},
+  choices: RequisitionFormChoices = {},
 ): Promise<RequisitionResult<{ requisition: JobRequisition }>> {
   if (!has(actor, "requisitions:request")) return fail("notPermitted");
   const scopeFailure = createScopeFailure(actor, input);
@@ -653,8 +681,9 @@ export async function createRequisition(
   if (input.hiringManagerId && !(await isActiveMember(actor.workspaceId, input.hiringManagerId))) {
     return fail("hiringManagerNotEligible");
   }
-  const orgUnitId = await resolveOrgUnit(actor, placement.orgUnitId);
+  const orgUnitId = await resolveOrgUnit(actor, choices.orgUnitId);
   if (orgUnitId === false) return fail("orgUnitNotFound");
+  const jobTemplateId = await resolveJobTemplate(actor, choices.jobTemplateId);
 
   let created: JobRequisition | undefined;
   for (let attempt = 0; attempt < 5 && !created; attempt += 1) {
@@ -685,6 +714,7 @@ export async function createRequisition(
             justification: input.justification,
             hiringManagerId: input.hiringManagerId,
             orgUnitId,
+            jobTemplateId,
             requestedById: actor.userId,
           })
           .returning();
@@ -706,7 +736,7 @@ export async function updateRequisition(
   actor: RequisitionActor,
   id: string,
   patch: RequisitionUpdateInput,
-  placement: RequisitionPlacement = {},
+  choices: RequisitionFormChoices = {},
 ): Promise<RequisitionResult<{ requisition: JobRequisition }>> {
   if (!has(actor, "requisitions:request")) return fail("notPermitted");
   const requisition = await loadRequisition(actor, id);
@@ -737,10 +767,14 @@ export async function updateRequisition(
   }
   // Left out, or the same as before, the unit stays: it may have left the chart
   // since, or be one the person editing now could not pick.
-  if (placement.orgUnitId !== undefined && placement.orgUnitId !== requisition.orgUnitId) {
-    const orgUnitId = await resolveOrgUnit(actor, placement.orgUnitId);
+  if (choices.orgUnitId !== undefined && choices.orgUnitId !== requisition.orgUnitId) {
+    const orgUnitId = await resolveOrgUnit(actor, choices.orgUnitId);
     if (orgUnitId === false) return fail("orgUnitNotFound");
     changes.orgUnitId = orgUnitId;
+  }
+  // The template too: it may be out of reach of the person editing now.
+  if (choices.jobTemplateId !== undefined && choices.jobTemplateId !== requisition.jobTemplateId) {
+    changes.jobTemplateId = await resolveJobTemplate(actor, choices.jobTemplateId);
   }
   if (Object.keys(changes).length === 0) return { ok: true, requisition };
 
