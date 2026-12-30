@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-30
+
+This release ties accounts to the org chart: invite hundreds of people by employee number, with the role suggested by their job title, and suspend whoever leaves when you load the chart. Requisitions can also start from a job template. Two additive database migrations (`0190` and `0191`) run automatically on start. **Before updating**, take a backup (`tryjobs backup`) and check the pay kept in your job templates, because whoever can create requisitions will see the pay of the template they choose (under Added). **After updating**, read the list of accounts the next time you load the org chart, because the checkbox that suspends whoever left comes selected (under Added). If a report scheduled by someone who lost access still matters, schedule it again, because it is no longer sent (under Security). Nobody's role changes with the update.
+
 ### Added
 
 - **Invite people from the org chart.** The **Invite** panel now finds people by name, job title or employee number, and counts who has no account yet for each role. Download them as a spreadsheet, fill in the emails and import it back: each account is linked to the right person when they accept, so a store manager sees their store from the first sign-in. It needs **Invite members**, **View the org chart** and a role that is not limited to some jobs. See [Accounts for people on the chart](https://docs.tryjobs.dev/product/org-chart#accounts-for-people-on-the-chart). One additive database migration (`0190`) runs automatically on start.
@@ -1455,7 +1459,8 @@ upgrade holds locks until it commits. On managed Postgres, check that
 `statement_timeout` and `idle_in_transaction_session_timeout` are high enough to
 let it finish.
 
-[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/llypeDev/TryJobs/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.16.0
 [0.15.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.15.0
 [0.14.0]: https://github.com/llypeDev/TryJobs/releases/tag/v0.14.0
 [0.13.1]: https://github.com/llypeDev/TryJobs/releases/tag/v0.13.1
